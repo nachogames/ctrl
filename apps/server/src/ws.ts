@@ -3514,6 +3514,7 @@ export const layerWsRpc = (
             ? threadProjectMove.moveThread(input)
             : threadProjectMove.moveGroup(input)
           ).pipe(
+            Effect.asVoid,
             Effect.mapError(
               (cause) => new OrchestrationDispatchCommandError({ message: cause.message, cause }),
             ),

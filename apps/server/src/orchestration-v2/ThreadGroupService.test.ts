@@ -350,6 +350,33 @@ it.effect("moves a group and every chat in it to another project", () => {
   }).pipe(Effect.provide(makeLayer(threads, dispatched)));
 });
 
+it.effect("a retried group move finishes the chats an earlier attempt left behind", () => {
+  const threads = new Map([
+    [a, shell(a)],
+    [b, shell(b)],
+  ]);
+  const dispatched: Array<OrchestrationV2ServerCommand> = [];
+  return Effect.gen(function* () {
+    yield* seedProjects;
+    const service = yield* ThreadGroupService.ThreadGroupService;
+    yield* service.create({
+      commandId: CommandId.make("command:split"),
+      groupId,
+      projectId,
+      threadIds: [a, b],
+    });
+    // An earlier attempt moved a, then was refused at b before the group itself moved.
+    threads.set(a, { ...threads.get(a)!, projectId: otherProjectId });
+    const moved = yield* service.moveToProject({
+      commandId: CommandId.make("command:split-retry"),
+      groupId,
+      projectId: otherProjectId,
+    });
+    assert.sameMembers([...moved], [a, b]);
+    assert.equal(threads.get(b)?.projectId, otherProjectId);
+  }).pipe(Effect.provide(makeLayer(threads, dispatched)));
+});
+
 it.effect("refuses to move a group while one of its chats is running", () => {
   const threads = new Map([
     [a, shell(a)],

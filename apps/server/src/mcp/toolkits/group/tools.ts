@@ -232,13 +232,13 @@ const GroupMoveThreadTool = Tool.make("t3_group_move_thread", {
 const GroupMoveProjectTool = Tool.make("t3_group_move_project", {
   ...groupTool,
   description:
-    "Move a chat (omit threadId and groupId for yours) out of its group, or a whole group with groupId, to another project on this machine. The chats then work in that project's folder; worktrees stay on disk. Refused while a moved chat is running.",
+    "Move a chat (omit threadId and groupId for yours) out of its group, or a whole group with groupId, to another project on this machine. The chats then work in that project's folder; worktrees stay on disk. Moving your own chat or group waits for your turn to end (movesWhenTurnEnds), so finish your reply. Refused while another moved chat is running.",
   parameters: Schema.Struct({
     projectId: ProjectId,
     threadId: Schema.optional(ThreadId),
     groupId: Schema.optional(ThreadGroupId),
   }),
-  success: Schema.Struct({ projectId: ProjectId }),
+  success: Schema.Struct({ projectId: ProjectId, movesWhenTurnEnds: Schema.Boolean }),
   dependencies: [...groupTool.dependencies, ThreadProjectMove.ThreadProjectMove],
 })
   .annotate(Tool.Title, "Move chats to another project")

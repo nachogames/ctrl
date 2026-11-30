@@ -22,6 +22,7 @@ import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.t
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
 import * as ScratchThreadPromotion from "../project/ScratchThreadPromotion.ts";
 import * as ThreadProjectMove from "../project/ThreadProjectMove.ts";
+import * as ReviewSessions from "../persistence/ReviewSessions.ts";
 import * as CheckpointCaptureService from "./CheckpointCaptureService.ts";
 import * as CheckpointService from "./CheckpointService.ts";
 import * as CheckpointRollbackService from "./CheckpointRollbackService.ts";
@@ -391,6 +392,7 @@ const layerThreadProjectMoveProvided = ThreadProjectMove.layer.pipe(
       layerThreadManagementProvided,
       layerThreadGroupService,
       layerScheduledTaskProvided,
+      ReviewSessions.layer,
     ).pipe(Layer.provideMerge(layerProjectService)),
   ),
 );

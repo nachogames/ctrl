@@ -2617,6 +2617,7 @@ export const make = Effect.gen(function* () {
                     body: input.body,
                     comments: input.comments,
                     ...(expectedHeadSha === undefined ? {} : { expectedHeadSha }),
+                    ...(input.hasPendingReview === true ? { submitPendingReview: true } : {}),
                   })
                   .pipe(Effect.mapError(toPullRequestError("submitReview"))),
               ),

@@ -87,7 +87,12 @@ interface Recorded {
   readonly handoffs: Array<ThreadGroupLaunch.ThreadGroupHandoffInput>;
   readonly updates: Array<ThreadGroup.ThreadGroupUpdateInput>;
   readonly settled: Array<{ threadId: ThreadId; commandId: string; byOwnAgent: boolean }>;
-  readonly projectMoves: Array<{ threadId?: ThreadId; groupId?: ThreadGroupId; projectId: string }>;
+  readonly projectMoves: Array<{
+    threadId?: ThreadId;
+    groupId?: ThreadGroupId;
+    projectId: string;
+    afterTurnOf?: ThreadId;
+  }>;
 }
 
 /** The group toolkit for a caller in or out of the group, against mocked services. */
@@ -194,8 +199,16 @@ const makeHarness = (options: {
       }),
       Layer.mock(Project.ProjectService)({}),
       Layer.mock(ThreadProjectMove.ThreadProjectMove)({
-        moveThread: (input) => Effect.sync(() => void recorded.projectMoves.push(input)),
-        moveGroup: (input) => Effect.sync(() => void recorded.projectMoves.push(input)),
+        moveThread: (input) =>
+          Effect.sync(() => {
+            recorded.projectMoves.push(input);
+            return { deferred: input.threadId === input.afterTurnOf };
+          }),
+        moveGroup: (input) =>
+          Effect.sync(() => {
+            recorded.projectMoves.push(input);
+            return { deferred: false };
+          }),
       }),
       Layer.mock(GroupResourceScanner.GroupResourceScanner)({
         scan: options.scan ?? (() => Effect.succeed([])),
@@ -590,13 +603,15 @@ it.effect("moves the caller's chat, or a named group, to another project", () =>
   Effect.gen(function* () {
     const { handle, recorded } = yield* makeHarness({ callerGroupId: groupId });
     const target = ProjectId.make("project-b");
+    // Moving your own chat waits for your turn to end.
     expect(yield* handle("t3_group_move_project", { projectId: target })).toEqual({
       projectId: target,
+      movesWhenTurnEnds: true,
     });
     yield* handle("t3_group_move_project", { projectId: target, groupId });
     expect(recorded.projectMoves).toEqual([
-      { threadId: callerId, projectId: target },
-      { groupId, projectId: target },
+      { threadId: callerId, projectId: target, afterTurnOf: callerId },
+      { groupId, projectId: target, afterTurnOf: callerId },
     ]);
     expect(
       yield* handle("t3_group_move_project", { projectId: target, groupId, threadId: buildId }),

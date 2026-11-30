@@ -4061,6 +4061,7 @@ layer("GitHubPullRequestApi.layer", (it) => {
         number: 7,
         verdict: "approve",
         body: "",
+        submitPendingReview: true,
         comments: [
           {
             path: "src/a.ts",
@@ -4089,6 +4090,36 @@ layer("GitHubPullRequestApi.layer", (it) => {
     }),
   );
 
+  it.effect("leaves the viewer's pending review alone unless asked to submit it", () =>
+    Effect.gen(function* () {
+      route([
+        "ViewerPendingReview",
+        {
+          data: {
+            repository: {
+              pullRequest: { reviews: { nodes: [{ id: "PRR_mine", viewerDidAuthor: true }] } },
+            },
+          },
+        },
+      ]);
+      const cli = yield* GitHubPullRequestApi.GitHubPullRequestApi;
+
+      yield* cli.submitReview({
+        cwd: "/w",
+        repository: "acme/web",
+        host: "github.com",
+        number: 7,
+        verdict: "approve",
+        body: "",
+        comments: [],
+      });
+
+      expect(variablesOf("ViewerPendingReview")).toEqual([]);
+      expect(variablesOf("SubmitPendingReview")).toEqual([]);
+      expect(restCallsTo("pulls/7/reviews").map((call) => call.method)).toEqual(["POST"]);
+    }),
+  );
+
   it.effect("creates a new review when the viewer has no pending one", () =>
     Effect.gen(function* () {
       route([
@@ -4105,6 +4136,7 @@ layer("GitHubPullRequestApi.layer", (it) => {
         verdict: "comment",
         body: "Looks fine.",
         comments: [],
+        submitPendingReview: true,
       });
 
       expect(variablesOf("SubmitPendingReview")).toEqual([]);

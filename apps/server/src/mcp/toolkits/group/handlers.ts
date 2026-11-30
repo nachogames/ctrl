@@ -534,25 +534,27 @@ export const layer = McpToolAccess.toLayer(GroupToolkit, {
       Effect.gen(function* () {
         const moves = yield* ThreadProjectMove.ThreadProjectMove;
         const failure = (error: ThreadProjectMove.ThreadProjectMoveError) => invalid(error.message);
+        const context = yield* readCaller();
+        const callerId = context.caller?.id;
+        const afterTurnOf = callerId === undefined ? {} : { afterTurnOf: callerId };
         if (input.groupId !== undefined) {
           if (input.threadId !== undefined)
             return yield* invalid("Pass threadId or groupId, not both.");
-          yield* moves
-            .moveGroup({ groupId: input.groupId, projectId: input.projectId })
+          const { deferred } = yield* moves
+            .moveGroup({ groupId: input.groupId, projectId: input.projectId, ...afterTurnOf })
             .pipe(Effect.mapError(failure));
-          return { projectId: input.projectId };
+          return { projectId: input.projectId, movesWhenTurnEnds: deferred };
         }
-        const context = yield* readCaller();
-        const threadId = input.threadId ?? context.caller?.id;
+        const threadId = input.threadId ?? callerId;
         if (threadId === undefined)
           return yield* new OrchestratorMcpFailure({
             code: "target_required",
             message: "Pass threadId or groupId: this MCP client is not running inside a T3 thread.",
           });
-        yield* moves
-          .moveThread({ threadId, projectId: input.projectId })
+        const { deferred } = yield* moves
+          .moveThread({ threadId, projectId: input.projectId, ...afterTurnOf })
           .pipe(Effect.mapError(failure));
-        return { projectId: input.projectId };
+        return { projectId: input.projectId, movesWhenTurnEnds: deferred };
       }),
   ),
   t3_group_resource: McpToolAccess.writes((input) =>

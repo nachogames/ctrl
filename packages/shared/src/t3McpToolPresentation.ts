@@ -58,6 +58,7 @@ export type T3McpToolSummaryAction =
   | "group-new-thread"
   | "group-handoff"
   | "group-move-thread"
+  | "group-move-project"
   | "group-resource"
   | "environment-read"
   | "environment-links"
@@ -459,7 +460,7 @@ const T3_MCP_TOOLS: Readonly<Record<string, T3McpToolDefinition>> = {
   ),
   t3_group_move_project: tool(
     ["Move", "Moving", "Moved", "chats to another project"],
-    "group-move-thread",
+    "group-move-project",
   ),
   t3_group_resource: tool(["Update", "Updating", "Updated", "group resources"], "group-resource"),
   review_session_open: tool(

@@ -823,6 +823,8 @@ export class GitHubPullRequestApi extends Context.Service<
       readonly body: string;
       readonly comments: ReadonlyArray<PullRequestReviewCommentDraft>;
       readonly expectedHeadSha?: string;
+      /** Submit the viewer's pending review, with the drafts added, instead of a new one. */
+      readonly submitPendingReview?: boolean;
     }) => Effect.Effect<void, GitHubPullRequestApiError>;
 
     readonly replyToReviewThread: (input: {
@@ -3213,15 +3215,20 @@ export const make = Effect.gen(function* () {
     submitReview: Effect.fn("GitHubPullRequestApi.submitReview")(function* (input) {
       const { owner, name } = parseRepositorySelector(input.repository);
       const target = { ...input, operation: "submitReview" };
-      const pending = yield* client.ViewerPendingReview({ owner, name, number: input.number }).pipe(
-        graphql(target),
-        Effect.map(
-          (result) =>
-            result.repository?.pullRequest?.reviews?.nodes?.find(
-              (review) => review?.viewerDidAuthor === true,
-            )?.id ?? null,
-        ),
-      );
+      // Only a person who chose to submit their pending review publishes it; an agent's review
+      // must never send someone's unfinished one.
+      const pending =
+        input.submitPendingReview !== true
+          ? null
+          : yield* client.ViewerPendingReview({ owner, name, number: input.number }).pipe(
+              graphql(target),
+              Effect.map(
+                (result) =>
+                  result.repository?.pullRequest?.reviews?.nodes?.find(
+                    (review) => review?.viewerDidAuthor === true,
+                  )?.id ?? null,
+              ),
+            );
       if (pending !== null) {
         const submission = buildPendingReviewSubmission(input);
         yield* Effect.forEach(

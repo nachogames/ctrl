@@ -1033,8 +1033,14 @@ const make = Effect.gen(function* () {
         if (group === undefined) {
           return yield* new ThreadGroupNotFoundError({ groupId: input.groupId });
         }
-        const chats = yield* members(group.projectId, input.groupId);
-        if (group.projectId === input.projectId) return chats.map((thread) => thread.id);
+        if (group.projectId === input.projectId) {
+          return (yield* members(group.projectId, input.groupId)).map((thread) => thread.id);
+        }
+        // Chats an earlier, refused attempt already moved count too, so a retry finishes the move.
+        const chats = [
+          ...(yield* members(group.projectId, input.groupId)),
+          ...(yield* members(input.projectId, input.groupId)),
+        ];
         const busy = chats.find(isBusy);
         if (busy !== undefined) return yield* new ThreadGroupThreadBusyError({ threadId: busy.id });
         yield* Effect.forEach(

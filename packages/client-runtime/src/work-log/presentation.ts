@@ -735,6 +735,7 @@ function summaryActionPriority(action: ToolGroupAction | T3McpToolSummaryAction)
     case "group-new-thread":
     case "group-handoff":
     case "group-move-thread":
+    case "group-move-project":
     case "group-resource":
     case "environment-update":
     case "theme-set":

@@ -6071,6 +6071,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     function* (
       command: Extract<OrchestrationV2ServerCommand, { readonly type: "thread.project.move" }>,
       events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+      effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>,
     ) {
       const reject = (cause: string) =>
         new OrchestratorDispatchError({
@@ -6079,7 +6080,11 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           cause: `Thread ${command.threadId} ${cause}`,
         });
       const projection = yield* projectionStore
-        .getThreadRecords(command.threadId, ["runs", "runtimeRequests"], { turnItemTypes: [] })
+        .getThreadRecords(
+          command.threadId,
+          ["runs", "runtimeRequests", "providerSessions", "providerThreads"],
+          { turnItemTypes: [], omitSettledSubagentRecords: true },
+        )
         .pipe(
           Effect.mapError(
             (cause) => new OrchestratorProjectionError({ threadId: command.threadId, cause }),
@@ -6088,6 +6093,17 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       const thread = projection.thread;
       if (thread.deletedAt !== null) return yield* reject("is deleted.");
       if (thread.projectId === command.projectId) return;
+      // A provider session keeps the folder it started in, so every live one is let go.
+      const liveSessions = projection.providerSessions.filter(
+        (session) => session.status !== "stopped" && session.status !== "error",
+      );
+      for (const session of liveSessions) {
+        if (yield* sessionHasBackgroundWork(session, projection.providerThreads)) {
+          return yield* reject(
+            "is still running background agents or commands. Wait for them to finish, or press Stop, then move it.",
+          );
+        }
+      }
       if (threadHasUnfinishedWork(projection)) {
         return yield* reject("still has work in progress. Finish or stop it first.");
       }
@@ -6096,7 +6112,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         return yield* reject(`cannot move to missing project ${command.projectId}.`);
       }
       const now = yield* DateTime.now;
-      // The provider session restarts and resumes in the new folder on the next turn.
       yield* emit(
         events,
         command,
@@ -6114,6 +6129,20 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           updatedAt: now,
         },
       });
+      // The next turn starts a fresh session in the new folder and resumes the conversation.
+      for (const session of liveSessions) {
+        yield* dispatchProviderSessionDetach(
+          {
+            type: "provider-session.detach",
+            commandId: command.commandId,
+            threadId: command.threadId,
+            providerSessionId: session.id,
+            reason: "Project changed.",
+          },
+          events,
+          effects,
+        );
+      }
     },
   );
 
@@ -16392,7 +16421,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         yield* dispatchThreadProjectAdoptFolder(command, events);
         break;
       case "thread.project.move":
-        yield* dispatchThreadProjectMove(command, events);
+        yield* dispatchThreadProjectMove(command, events, effects);
         break;
       case "message.dispatch": {
         const thread = yield* refuseNativeSubagentMessage(command);
