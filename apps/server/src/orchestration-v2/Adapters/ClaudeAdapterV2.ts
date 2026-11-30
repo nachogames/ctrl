@@ -1553,6 +1553,12 @@ function claudeTranscriptHasUnseenMessages(
   return anchored ? claudeMessagesBeforeTrailingAborts(unseen) > 0 : undefined;
 }
 
+/** Claude Code's folder name for a working directory; null past the length it shortens with a hash. */
+export const claudeProjectDirectoryName = (cwd: string): string | null => {
+  const name = cwd.replace(/[^a-zA-Z0-9]/g, "-");
+  return name.length > 200 ? null : name;
+};
+
 const claudeConfigDirOf = (
   path: Path.Path,
   environment: NodeJS.ProcessEnv,
@@ -13586,6 +13592,35 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
           return newest?.path;
         });
 
+        /**
+         * Claude keeps a conversation under the folder it ran in and resumes only from there, so a
+         * chat whose folder changed (a project move or a new worktree) carries its transcript over.
+         * The original stays in place; any failure leaves the resume as it was.
+         */
+        const carryTranscriptToCwd = Effect.fnUntraced(
+          function* (nativeThreadId: string, cwds: ReadonlyArray<string>) {
+            const projectsDir = yield* claudeProjectsDir;
+            const targets = [...new Set(cwds.map(claudeProjectDirectoryName))]
+              .filter((name) => name !== null)
+              .map((name) => path.join(projectsDir, name, `${nativeThreadId}.jsonl`));
+            if (targets.length === 0) return;
+            for (const target of targets) {
+              if (yield* fileSystem.exists(target)) return;
+            }
+            const source = yield* locateClaudeTranscript(nativeThreadId);
+            if (source === undefined) return;
+            const target = targets[0]!;
+            yield* fileSystem.makeDirectory(path.dirname(target), { recursive: true });
+            yield* fileSystem.copyFile(source, target);
+            // Subagent transcripts sit beside it in a folder named for the session.
+            const sourceFolder = path.join(path.dirname(source), nativeThreadId);
+            if (yield* fileSystem.exists(sourceFolder)) {
+              yield* fileSystem.copy(sourceFolder, path.join(path.dirname(target), nativeThreadId));
+            }
+          },
+          Effect.ignoreCause({ log: true }),
+        );
+
         // A failed read keeps the process: replacing it is only right when the file proves a miss.
         const liveProcessMissedTranscriptMessages = Effect.fn(
           "ClaudeAdapterV2.liveProcessMissedTranscriptMessages",
@@ -13913,6 +13948,14 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
           const resolvedTurnCwd = yield* fileSystem
             .realPath(turnInput.runtimePolicy.cwd ?? ".")
             .pipe(Effect.orElseSucceed(() => turnInput.runtimePolicy.cwd));
+          if (shouldResume && turnInput.runtimePolicy.cwd != null) {
+            yield* carryTranscriptToCwd(
+              nativeThreadId,
+              [turnInput.runtimePolicy.cwd, resolvedTurnCwd].filter(
+                (cwd): cwd is string => cwd != null,
+              ),
+            );
+          }
           // Read right before opening so an update during startup counts too.
           const openQueryRuntime = readProgram.pipe(
             Effect.flatMap((program) =>
