@@ -2885,6 +2885,8 @@
   "179817bafafe263b": "Atualização baixada",
   "cfd874b32f0c1855": "Saiba mais",
   "9592253e7bd2bc04": "Reinicie o app pelo botão de atualização para instalá-la.",
+  "728342d20c48bd92": "Mover para projeto (aguarde o fim do turno)",
+  "5965b96c7e7ec5f9": "Mover para projeto…",
   "2172bc45e188ef06": "Executar",
   "5ed80fd96269f7e4": "Testar",
   "4302c12ffe46d49e": "Lint",
@@ -3058,6 +3060,9 @@
   "8f109e64ea66ebaf": "Falha ao copiar o texto para a área de transferência.",
   "3444fc0e046baae6": "A API da área de transferência não está disponível ao ler o texto.",
   "ec2160de6dd9c8d3": "Falha ao ler o texto da área de transferência.",
+  "8ce0bddcf65b0a9b": "Não foi possível mover para {project}",
+  "3d99a2a918d71705": "O servidor recusou a movimentação. Tente novamente.",
+  "f2c1c69e5b59d23f": "“{title}” movido para {project}",
   "433bd7a75c28a858": "Não foi possível criar o repositório no {label}",
   "181a251357eeca66": "{error} Use Publicar repositório no menu do Git para tentar novamente.",
   "fc6379bdbd00c0a3": "Publicado no {label}",
@@ -3366,10 +3371,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "no computador que abriu esta página"
-      ]
+      "c": [" ", "no computador que abriu esta página"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3381,10 +3383,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· quem executar recebe este acesso"
-      ]
+      "c": [" ", "· quem executar recebe este acesso"]
     }
   ],
   "c54cc9c75db9dc58": "Aprove apenas um login que você acabou de iniciar.",

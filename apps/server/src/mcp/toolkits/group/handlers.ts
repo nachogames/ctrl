@@ -21,6 +21,7 @@ import * as ThreadGroupLaunch from "../../../orchestration-v2/ThreadGroupLaunchS
 import * as ThreadGroup from "../../../orchestration-v2/ThreadGroupService.ts";
 import * as ThreadGroupStore from "../../../orchestration-v2/ThreadGroupStore.ts";
 import * as Project from "../../../project/ProjectService.ts";
+import * as ThreadProjectMove from "../../../project/ThreadProjectMove.ts";
 import * as GroupResourceScanner from "../../../threadGroups/GroupResourceScanner.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
@@ -525,6 +526,33 @@ export const layer = McpToolAccess.toLayer(GroupToolkit, {
           })
           .pipe(Effect.mapError(groupFailure));
         return { group, threadId };
+      }),
+  ),
+  t3_group_move_project: McpToolAccess.writesThreads(
+    (input) => [input.threadId],
+    (input) =>
+      Effect.gen(function* () {
+        const moves = yield* ThreadProjectMove.ThreadProjectMove;
+        const failure = (error: ThreadProjectMove.ThreadProjectMoveError) => invalid(error.message);
+        if (input.groupId !== undefined) {
+          if (input.threadId !== undefined)
+            return yield* invalid("Pass threadId or groupId, not both.");
+          yield* moves
+            .moveGroup({ groupId: input.groupId, projectId: input.projectId })
+            .pipe(Effect.mapError(failure));
+          return { projectId: input.projectId };
+        }
+        const context = yield* readCaller();
+        const threadId = input.threadId ?? context.caller?.id;
+        if (threadId === undefined)
+          return yield* new OrchestratorMcpFailure({
+            code: "target_required",
+            message: "Pass threadId or groupId: this MCP client is not running inside a T3 thread.",
+          });
+        yield* moves
+          .moveThread({ threadId, projectId: input.projectId })
+          .pipe(Effect.mapError(failure));
+        return { projectId: input.projectId };
       }),
   ),
   t3_group_resource: McpToolAccess.writes((input) =>

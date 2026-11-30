@@ -457,6 +457,10 @@ const T3_MCP_TOOLS: Readonly<Record<string, T3McpToolDefinition>> = {
     ["Move", "Moving", "Moved", "a chat between groups"],
     "group-move-thread",
   ),
+  t3_group_move_project: tool(
+    ["Move", "Moving", "Moved", "chats to another project"],
+    "group-move-thread",
+  ),
   t3_group_resource: tool(["Update", "Updating", "Updated", "group resources"], "group-resource"),
   review_session_open: tool(
     ["Open", "Opening", "Opened", "a pull request review"],

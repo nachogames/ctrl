@@ -2886,6 +2886,8 @@
   "179817bafafe263b": "Update heruntergeladen",
   "cfd874b32f0c1855": "Mehr erfahren",
   "9592253e7bd2bc04": "Starte die App über die Update-Schaltfläche neu, um es zu installieren.",
+  "728342d20c48bd92": "In Projekt verschieben (Ende des Durchlaufs abwarten)",
+  "5965b96c7e7ec5f9": "In Projekt verschieben…",
   "2172bc45e188ef06": "Abspielen",
   "5ed80fd96269f7e4": "Test",
   "4302c12ffe46d49e": "Lint",
@@ -3059,6 +3061,9 @@
   "8f109e64ea66ebaf": "Der Text konnte nicht in die Zwischenablage kopiert werden.",
   "3444fc0e046baae6": "Die Zwischenablage-API ist beim Lesen des Textes nicht verfügbar.",
   "ec2160de6dd9c8d3": "Der Text konnte nicht aus der Zwischenablage gelesen werden.",
+  "8ce0bddcf65b0a9b": "Verschieben nach {project} fehlgeschlagen",
+  "3d99a2a918d71705": "Der Server hat das Verschieben abgelehnt. Versuche es erneut.",
+  "f2c1c69e5b59d23f": "„{title}“ nach {project} verschoben",
   "433bd7a75c28a858": "Das {label}-Repository konnte nicht erstellt werden",
   "181a251357eeca66": "{error} Verwende „Repository veröffentlichen“ im Git-Menü, um es erneut zu versuchen.",
   "fc6379bdbd00c0a3": "Auf {label} veröffentlicht",
@@ -3367,10 +3372,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "auf dem Computer, der diese Seite geöffnet hat"
-      ]
+      "c": [" ", "auf dem Computer, der diese Seite geöffnet hat"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3382,10 +3384,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· wer es ausführt, erhält diesen Zugriff"
-      ]
+      "c": [" ", "· wer es ausführt, erhält diesen Zugriff"]
     }
   ],
   "c54cc9c75db9dc58": "Genehmige nur eine Anmeldung, die du gerade selbst gestartet hast.",

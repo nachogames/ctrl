@@ -208,6 +208,16 @@ export class ThreadGroupService extends Context.Service<
     readonly delete: (
       input: ThreadGroupDeleteInput,
     ) => Effect.Effect<void, ThreadGroupServiceError>;
+    /**
+     * Moves the group and every chat in it to another project. The chats then work in that
+     * project's folder; the group's worktree stays on disk. Refuses while any chat is running.
+     * Returns the moved chats.
+     */
+    readonly moveToProject: (input: {
+      readonly commandId: CommandId;
+      readonly groupId: ThreadGroupId;
+      readonly projectId: ProjectId;
+    }) => Effect.Effect<ReadonlyArray<ThreadId>, ThreadGroupServiceError>;
     /** Returns the target group, or null when detaching. Empties the previous group's last seat. */
     readonly moveThread: (
       input: ThreadGroupMoveThreadInput,
@@ -1013,6 +1023,54 @@ const make = Effect.gen(function* () {
     return target === null ? null : yield* readShell(target);
   });
 
+  const moveToProject: ThreadGroupService["Service"]["moveToProject"] = Effect.fn(
+    "ThreadGroupService.moveToProject",
+  )(function* (input) {
+    return yield* groupLocks.withLock(
+      input.groupId,
+      Effect.gen(function* () {
+        const group = Option.getOrUndefined(yield* readGroup(input.groupId));
+        if (group === undefined) {
+          return yield* new ThreadGroupNotFoundError({ groupId: input.groupId });
+        }
+        const chats = yield* members(group.projectId, input.groupId);
+        if (group.projectId === input.projectId) return chats.map((thread) => thread.id);
+        const busy = chats.find(isBusy);
+        if (busy !== undefined) return yield* new ThreadGroupThreadBusyError({ threadId: busy.id });
+        yield* Effect.forEach(
+          chats,
+          (thread) =>
+            threads
+              .dispatch({
+                type: "thread.project.move",
+                commandId: CommandId.make(`${input.commandId}:thread:${thread.id}`),
+                threadId: thread.id,
+                projectId: input.projectId,
+                keepGroup: true,
+              })
+              .pipe(
+                Effect.mapError(
+                  (cause) =>
+                    new ThreadGroupOperationError({
+                      operation: "update-thread",
+                      threadId: thread.id,
+                      cause,
+                    }),
+                ),
+              ),
+          { concurrency: 1, discard: true },
+        );
+        yield* commitLocked({
+          type: "thread-group.meta.update",
+          commandId: CommandId.make(`${input.commandId}:group`),
+          groupId: input.groupId,
+          patch: { projectId: input.projectId, branch: null, worktreePath: null },
+        });
+        return chats.map((thread) => thread.id);
+      }),
+    );
+  });
+
   const pruneEmptyGroups: ThreadGroupService["Service"]["pruneEmptyGroups"] = Effect.gen(
     function* () {
       const live = yield* groups
@@ -1186,6 +1244,7 @@ const make = Effect.gen(function* () {
     update,
     delete: deleteGroup,
     moveThread,
+    moveToProject,
     recreateWorktree,
     setHandoffLinks,
     pruneIfEmpty,

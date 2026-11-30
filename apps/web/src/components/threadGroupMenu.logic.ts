@@ -1,6 +1,12 @@
 import type { ContextMenuItem } from "@t3tools/contracts";
 import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
 
+import {
+  buildMoveToProjectMenuItems,
+  type MoveToProjectCandidate,
+  type MoveToProjectMenuId,
+} from "./moveToProjectMenu.logic";
+
 /** Ids for a chat group's right-click menu. Snooze presets dispatch as `snooze-group:<presetId>`. */
 export type ThreadGroupMenuId =
   | "new-chat-in-group"
@@ -13,6 +19,7 @@ export type ThreadGroupMenuId =
   | "settle-group"
   | "unsettle-group"
   | "open-group-panel"
+  | MoveToProjectMenuId
   | "ungroup";
 
 export interface ThreadGroupMenuState {
@@ -31,6 +38,12 @@ export interface ThreadGroupMenuState {
     readonly threadGroups: boolean;
   };
   readonly snoozePresets: ReadonlyArray<SnoozePreset>;
+  /** The other projects on the group's machine; a running chat disables the move. */
+  readonly moveToProject?: {
+    readonly projects: ReadonlyArray<MoveToProjectCandidate>;
+    readonly currentProjectId: MoveToProjectCandidate["id"];
+    readonly running: boolean;
+  } | null;
 }
 
 /** A group is snoozed while its wake time is still ahead. */
@@ -87,6 +100,7 @@ export function buildThreadGroupMenuItems(
       : []),
     // Icons come from a closed set (contextMenuFallback.ts); these two have none.
     { id: "open-group-panel", label: "Open group panel" },
+    ...(state.moveToProject ? buildMoveToProjectMenuItems(state.moveToProject) : []),
     { id: "ungroup", label: "Ungroup", destructive: true, separatorBefore: true },
   ];
   return state.canOperate

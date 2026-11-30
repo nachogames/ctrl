@@ -2885,6 +2885,8 @@
   "179817bafafe263b": "Uppdateringen har laddats ned",
   "cfd874b32f0c1855": "Läs mer",
   "9592253e7bd2bc04": "Starta om appen från uppdateringsknappen för att installera den.",
+  "728342d20c48bd92": "Flytta till projekt (vänta tills turen är klar)",
+  "5965b96c7e7ec5f9": "Flytta till projekt…",
   "2172bc45e188ef06": "Spela",
   "5ed80fd96269f7e4": "Testa",
   "4302c12ffe46d49e": "Linta",
@@ -3058,6 +3060,9 @@
   "8f109e64ea66ebaf": "Kunde inte kopiera text till urklipp.",
   "3444fc0e046baae6": "Urklipps-API:t är inte tillgängligt vid läsning av text.",
   "ec2160de6dd9c8d3": "Kunde inte läsa text från urklipp.",
+  "8ce0bddcf65b0a9b": "Kunde inte flytta till {project}",
+  "3d99a2a918d71705": "Servern nekade flytten. Försök igen.",
+  "f2c1c69e5b59d23f": "”{title}” flyttades till {project}",
   "433bd7a75c28a858": "Kunde inte skapa {label}-repot",
   "181a251357eeca66": "{error} Använd Publicera repo i Git-menyn för att försöka igen.",
   "fc6379bdbd00c0a3": "Publicerat till {label}",
@@ -3366,10 +3371,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "på datorn som öppnade den här sidan"
-      ]
+      "c": [" ", "på datorn som öppnade den här sidan"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3381,10 +3383,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· den som kör den får den här åtkomsten"
-      ]
+      "c": [" ", "· den som kör den får den här åtkomsten"]
     }
   ],
   "c54cc9c75db9dc58": "Godkänn bara en inloggning som du själv precis har startat.",
