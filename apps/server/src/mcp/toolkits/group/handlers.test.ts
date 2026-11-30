@@ -618,3 +618,20 @@ it.effect("moves the caller's chat, or a named group, to another project", () =>
     ).toMatchObject({ code: "invalid_request" });
   }),
 );
+
+it.effect("refuses a linked caller below full access moving a whole group", () =>
+  Effect.gen(function* () {
+    const { handle, recorded } = yield* makeHarness({
+      callerGroupId: groupId,
+      callerFields: {
+        linkOrigin: { sessionId: "peer-session", label: "Laptop", access: "auto" },
+      } as Partial<OrchestrationV2ThreadShell>,
+    });
+    const result = yield* handle("t3_group_move_project", {
+      projectId: ProjectId.make("project-b"),
+      groupId,
+    });
+    expect(result).toMatchObject({ code: "capability_denied" });
+    expect(recorded.projectMoves).toEqual([]);
+  }),
+);

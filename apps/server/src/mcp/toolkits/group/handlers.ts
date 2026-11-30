@@ -25,6 +25,7 @@ import * as ThreadProjectMove from "../../../project/ThreadProjectMove.ts";
 import * as GroupResourceScanner from "../../../threadGroups/GroupResourceScanner.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
+import { assertNotLinked } from "../../linkOrigin.ts";
 import { stableCommandId } from "../../OrchestratorMcpService.ts";
 import {
   assertTargetWithinLimits,
@@ -540,6 +541,8 @@ export const layer = McpToolAccess.toLayer(GroupToolkit, {
         if (input.groupId !== undefined) {
           if (input.threadId !== undefined)
             return yield* invalid("Pass threadId or groupId, not both.");
+          // A group belongs to this environment; a linked caller moves only chats its link started.
+          yield* assertNotLinked(context, "move this environment's groups to another project");
           const { deferred } = yield* moves
             .moveGroup({ groupId: input.groupId, projectId: input.projectId, ...afterTurnOf })
             .pipe(Effect.mapError(failure));
