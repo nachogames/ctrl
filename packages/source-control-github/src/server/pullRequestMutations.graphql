@@ -231,6 +231,12 @@ query ViewerPendingReview($owner: String!, $name: String!, $number: Int!) {
         nodes {
           id
           viewerDidAuthor
+          comments(first: 100) {
+            nodes {
+              path
+              body
+            }
+          }
         }
       }
     }

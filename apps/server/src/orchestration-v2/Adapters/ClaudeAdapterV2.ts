@@ -13603,19 +13603,32 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             const targets = [...new Set(cwds.map(claudeProjectDirectoryName))]
               .filter((name) => name !== null)
               .map((name) => path.join(projectsDir, name, `${nativeThreadId}.jsonl`));
-            if (targets.length === 0) return;
-            for (const target of targets) {
-              if (yield* fileSystem.exists(target)) return;
-            }
+            const target = targets[0];
+            if (target === undefined) return;
             const source = yield* locateClaudeTranscript(nativeThreadId);
-            if (source === undefined) return;
-            const target = targets[0]!;
+            if (source === undefined || targets.includes(source)) return;
+            // A chat moved back to a folder it ran in before has an older copy there.
+            const modified = (file: string) =>
+              fileSystem.stat(file).pipe(
+                Effect.map((info) => Option.getOrUndefined(info.mtime)?.getTime() ?? 0),
+                Effect.orElseSucceed(() => -1),
+              );
+            const sourceModified = yield* modified(source);
+            for (const existing of targets) {
+              if ((yield* modified(existing)) >= sourceModified) return;
+            }
             yield* fileSystem.makeDirectory(path.dirname(target), { recursive: true });
             yield* fileSystem.copyFile(source, target);
             // Subagent transcripts sit beside it in a folder named for the session.
             const sourceFolder = path.join(path.dirname(source), nativeThreadId);
             if (yield* fileSystem.exists(sourceFolder)) {
-              yield* fileSystem.copy(sourceFolder, path.join(path.dirname(target), nativeThreadId));
+              yield* fileSystem.copy(
+                sourceFolder,
+                path.join(path.dirname(target), nativeThreadId),
+                {
+                  overwrite: true,
+                },
+              );
             }
           },
           Effect.ignoreCause({ log: true }),
@@ -13951,7 +13964,8 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
           if (shouldResume && turnInput.runtimePolicy.cwd != null) {
             yield* carryTranscriptToCwd(
               nativeThreadId,
-              [turnInput.runtimePolicy.cwd, resolvedTurnCwd].filter(
+              // Claude names the folder after its resolved working directory.
+              [resolvedTurnCwd, turnInput.runtimePolicy.cwd].filter(
                 (cwd): cwd is string => cwd != null,
               ),
             );

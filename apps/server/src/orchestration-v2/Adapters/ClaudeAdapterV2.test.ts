@@ -4281,6 +4281,58 @@ describe("ClaudeAdapterV2 background wake turns", () => {
     });
   const makeWakeHarness = makeWakeHarnessWithOptions();
 
+  it.effect("replaces an older copy when a chat moves back to a folder it ran in", () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const configDir = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "t3-claude-moved-back-",
+      });
+      const harness = yield* makeWakeHarnessWithOptions({
+        environment: { CLAUDE_CONFIG_DIR: configDir },
+      });
+      const nativeId = harness.providerThread.nativeThreadRef!.nativeId;
+      const here = path.join(configDir, "projects", "-workspace");
+      const elsewhere = path.join(configDir, "projects", "-other-workspace");
+      yield* fileSystem.makeDirectory(here, { recursive: true });
+      yield* fileSystem.makeDirectory(elsewhere, { recursive: true });
+      yield* fileSystem.writeFileString(path.join(here, `${nativeId}.jsonl`), "before the move\n");
+      yield* fileSystem.utimes(path.join(here, `${nativeId}.jsonl`), new Date(0), new Date(0));
+      yield* fileSystem.writeFileString(
+        path.join(elsewhere, `${nativeId}.jsonl`),
+        "turns taken elsewhere\n",
+      );
+
+      yield* harness.runtime.startTurn(
+        makeClaudeTestTurnInput({
+          threadId: harness.threadId,
+          providerThread: harness.providerThread,
+          now: DateTime.makeUnsafe(0),
+          attemptId: RunAttemptId.make("moved-back-resume"),
+          text: "Back home",
+          attachments: [],
+          providerTurnOrdinal: 2,
+          nativeThreadHasTurns: true,
+        }),
+      );
+
+      assert.equal(
+        yield* fileSystem.readFileString(path.join(here, `${nativeId}.jsonl`)),
+        "turns taken elsewhere\n",
+      );
+    }).pipe(
+      Effect.scoped,
+      Effect.provide(
+        Layer.mergeAll(
+          IdAllocator.layer,
+          McpProviderSessions.layer,
+          NodeServices.layer,
+          NodeCrypto.layer,
+        ),
+      ),
+    ),
+  );
+
   it.effect("carries the transcript to a chat's new folder before resuming there", () =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;

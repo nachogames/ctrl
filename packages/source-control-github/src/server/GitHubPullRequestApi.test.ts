@@ -4043,8 +4043,8 @@ layer("GitHubPullRequestApi.layer", (it) => {
               pullRequest: {
                 reviews: {
                   nodes: [
-                    { id: "PRR_theirs", viewerDidAuthor: false },
-                    { id: "PRR_mine", viewerDidAuthor: true },
+                    { id: "PRR_theirs", viewerDidAuthor: false, comments: { nodes: [] } },
+                    { id: "PRR_mine", viewerDidAuthor: true, comments: { nodes: [] } },
                   ],
                 },
               },
@@ -4090,6 +4090,54 @@ layer("GitHubPullRequestApi.layer", (it) => {
     }),
   );
 
+  it.effect("a retried pending-review submit adds each draft once", () =>
+    Effect.gen(function* () {
+      route([
+        "ViewerPendingReview",
+        {
+          data: {
+            repository: {
+              pullRequest: {
+                reviews: {
+                  nodes: [
+                    {
+                      id: "PRR_mine",
+                      viewerDidAuthor: true,
+                      comments: { nodes: [{ path: "src/a.ts", body: "added before the failure" }] },
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        },
+      ]);
+      const cli = yield* GitHubPullRequestApi.GitHubPullRequestApi;
+
+      yield* cli.submitReview({
+        cwd: "/w",
+        repository: "acme/web",
+        host: "github.com",
+        number: 7,
+        verdict: "comment",
+        body: "",
+        submitPendingReview: true,
+        comments: [
+          {
+            path: "src/a.ts",
+            position: { kind: "added", newLine: 3 },
+            body: "added before the failure",
+          },
+          { path: "src/b.ts", position: { kind: "added", newLine: 9 }, body: "still to add" },
+        ],
+      });
+
+      expect(variablesOf("AddPendingReviewThread").map((variables) => variables.body)).toEqual([
+        "still to add",
+      ]);
+    }),
+  );
+
   it.effect("leaves the viewer's pending review alone unless asked to submit it", () =>
     Effect.gen(function* () {
       route([
@@ -4097,7 +4145,11 @@ layer("GitHubPullRequestApi.layer", (it) => {
         {
           data: {
             repository: {
-              pullRequest: { reviews: { nodes: [{ id: "PRR_mine", viewerDidAuthor: true }] } },
+              pullRequest: {
+                reviews: {
+                  nodes: [{ id: "PRR_mine", viewerDidAuthor: true, comments: { nodes: [] } }],
+                },
+              },
             },
           },
         },

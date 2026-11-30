@@ -3226,20 +3226,28 @@ export const make = Effect.gen(function* () {
                 (result) =>
                   result.repository?.pullRequest?.reviews?.nodes?.find(
                     (review) => review?.viewerDidAuthor === true,
-                  )?.id ?? null,
+                  ) ?? null,
               ),
             );
       if (pending !== null) {
         const submission = buildPendingReviewSubmission(input);
+        // A retry after a partial failure finds some drafts already added; add each one once.
+        const added = new Set(
+          (pending.comments?.nodes ?? []).flatMap((comment) =>
+            comment === null ? [] : [`${comment.path}\u0000${comment.body}`],
+          ),
+        );
         yield* Effect.forEach(
-          submission.threads,
+          submission.threads.filter((thread) => !added.has(`${thread.path}\u0000${thread.body}`)),
           (thread) =>
-            client.AddPendingReviewThread({ reviewId: pending, ...thread }).pipe(graphql(target)),
+            client
+              .AddPendingReviewThread({ reviewId: pending.id, ...thread })
+              .pipe(graphql(target)),
           { discard: true },
         );
         yield* client
           .SubmitPendingReview({
-            reviewId: pending,
+            reviewId: pending.id,
             event: submission.event,
             body: input.body.length === 0 ? null : input.body,
           })

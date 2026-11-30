@@ -7,9 +7,11 @@ import {
 } from "@t3tools/contracts";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
+import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 
 import { threadHasUnfinishedWork } from "../orchestration-v2/Orchestrator.ts";
@@ -20,6 +22,8 @@ import * as ScheduledTaskService from "../scheduledTasks/ScheduledTaskService.ts
 import * as ProjectService from "./ProjectService.ts";
 
 const TURN_END_WAIT_MS = 24 * 60 * 60 * 1_000;
+const DEFERRED_MOVE_RETRY = Duration.minutes(1);
+const DEFERRED_MOVE_ATTEMPTS = 24 * 60;
 
 // Same set as ThreadGroupService's and the client's threadRuntimeIsActive.
 const isBusy = (thread: OrchestrationV2ThreadShell) =>
@@ -118,6 +122,21 @@ const make = Effect.gen(function* () {
       yield* move;
       return false;
     }
+    // A follow-up the user queued, or background work, can still hold the chat when the turn
+    // ends; the move keeps trying until it lands, unless the chat was moved elsewhere meanwhile.
+    const askedFrom = caller.projectId;
+    const moveWhileStillAsked = Effect.gen(function* () {
+      const now = yield* threads
+        .getThreadShell(caller.id)
+        .pipe(Effect.mapError(fail("Could not read your chat.")));
+      if (now === null || now.projectId !== askedFrom) return;
+      yield* move;
+    }).pipe(
+      Effect.retry({
+        schedule: Schedule.spaced(DEFERRED_MOVE_RETRY),
+        times: DEFERRED_MOVE_ATTEMPTS,
+      }),
+    );
     yield* threads
       .waitForThread({
         projectId: caller.projectId,
@@ -126,7 +145,7 @@ const make = Effect.gen(function* () {
         timeoutMs: TURN_END_WAIT_MS,
       })
       .pipe(
-        Effect.flatMap(({ timedOut }) => (timedOut ? Effect.void : move)),
+        Effect.flatMap(({ timedOut }) => (timedOut ? Effect.void : moveWhileStillAsked)),
         Effect.ignoreCause({ log: true }),
         Effect.forkIn(layerScope),
       );
