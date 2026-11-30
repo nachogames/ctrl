@@ -328,6 +328,40 @@ function gitHubReviewPosition(position: PullRequestReviewPosition): {
   }
 }
 
+/** A pending review's submit event and the threads that carry the drafts into it. */
+export function buildPendingReviewSubmission(input: {
+  readonly verdict: PullRequestReviewVerdict;
+  readonly comments: ReadonlyArray<PullRequestReviewCommentDraft>;
+}): {
+  readonly event: "COMMENT" | "APPROVE" | "REQUEST_CHANGES";
+  readonly threads: ReadonlyArray<{
+    readonly path: string;
+    readonly line: number;
+    readonly side: "LEFT" | "RIGHT";
+    readonly startLine: number | null;
+    readonly startSide: "LEFT" | "RIGHT" | null;
+    readonly body: string;
+  }>;
+} {
+  return {
+    event: REVIEW_EVENTS[input.verdict],
+    threads: input.comments.map((comment) => {
+      const end = gitHubReviewPosition(comment.position);
+      const start =
+        comment.startPosition === undefined ? null : gitHubReviewPosition(comment.startPosition);
+      const ranged = start !== null && (start.line !== end.line || start.side !== end.side);
+      return {
+        path: comment.path,
+        line: end.line,
+        side: end.side,
+        startLine: ranged ? start.line : null,
+        startSide: ranged ? start.side : null,
+        body: comment.body,
+      };
+    }),
+  };
+}
+
 export function buildReviewSubmission(input: {
   readonly verdict: PullRequestReviewVerdict;
   readonly body: string;

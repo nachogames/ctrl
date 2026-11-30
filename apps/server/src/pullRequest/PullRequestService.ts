@@ -2585,6 +2585,7 @@ export const make = Effect.gen(function* () {
         }
         if (
           input.verdict !== "approve" &&
+          input.hasPendingReview !== true &&
           input.body.trim().length === 0 &&
           input.comments.length === 0
         ) {

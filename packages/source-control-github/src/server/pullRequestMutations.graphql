@@ -222,3 +222,51 @@ mutation DeletePullRequestBranch($input: UpdateRefsInput!) {
     clientMutationId
   }
 }
+
+# GitHub keeps one pending review per person; a review submitted while one exists must go through it.
+query ViewerPendingReview($owner: String!, $name: String!, $number: Int!) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $number) {
+      reviews(first: 5, states: PENDING) {
+        nodes {
+          id
+          viewerDidAuthor
+        }
+      }
+    }
+  }
+}
+
+mutation AddPendingReviewThread(
+  $reviewId: ID!
+  $path: String!
+  $line: Int!
+  $side: DiffSide!
+  $startLine: Int
+  $startSide: DiffSide
+  $body: String!
+) {
+  addPullRequestReviewThread(
+    input: {
+      pullRequestReviewId: $reviewId
+      path: $path
+      line: $line
+      side: $side
+      startLine: $startLine
+      startSide: $startSide
+      body: $body
+    }
+  ) {
+    thread {
+      id
+    }
+  }
+}
+
+mutation SubmitPendingReview($reviewId: ID!, $event: PullRequestReviewEvent!, $body: String) {
+  submitPullRequestReview(input: { pullRequestReviewId: $reviewId, event: $event, body: $body }) {
+    pullRequestReview {
+      id
+    }
+  }
+}

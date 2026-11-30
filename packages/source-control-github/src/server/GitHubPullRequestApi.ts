@@ -69,6 +69,7 @@ import { ReviewRoundGraphQLGroup } from "./reviewRound.graphql.ts";
 import * as SourceControlHost from "@t3tools/source-control-core/server/SourceControlHost";
 import * as SourceControlRateLimit from "@t3tools/source-control-core/server/SourceControlRateLimit";
 import {
+  buildPendingReviewSubmission,
   buildReviewSubmission,
   buildReviewerRequest,
   decodeCommitFilesJson,
@@ -3209,9 +3210,36 @@ export const make = Effect.gen(function* () {
       });
     }),
 
-    submitReview: Effect.fn("GitHubPullRequestApi.submitReview")(function (input) {
+    submitReview: Effect.fn("GitHubPullRequestApi.submitReview")(function* (input) {
       const { owner, name } = parseRepositorySelector(input.repository);
-      return api
+      const target = { ...input, operation: "submitReview" };
+      const pending = yield* client.ViewerPendingReview({ owner, name, number: input.number }).pipe(
+        graphql(target),
+        Effect.map(
+          (result) =>
+            result.repository?.pullRequest?.reviews?.nodes?.find(
+              (review) => review?.viewerDidAuthor === true,
+            )?.id ?? null,
+        ),
+      );
+      if (pending !== null) {
+        const submission = buildPendingReviewSubmission(input);
+        yield* Effect.forEach(
+          submission.threads,
+          (thread) =>
+            client.AddPendingReviewThread({ reviewId: pending, ...thread }).pipe(graphql(target)),
+          { discard: true },
+        );
+        yield* client
+          .SubmitPendingReview({
+            reviewId: pending,
+            event: submission.event,
+            body: input.body.length === 0 ? null : input.body,
+          })
+          .pipe(graphql(target));
+        return;
+      }
+      yield* api
         .rest({
           host: input.host,
           operation: "submitReview",
