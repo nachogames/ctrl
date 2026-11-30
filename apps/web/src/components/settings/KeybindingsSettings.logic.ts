@@ -153,6 +153,11 @@ export function parseWhenExpressionDraft(
   return { ok: true, value: ast };
 }
 
+export const KEYBINDING_SOURCE_LABELS = {
+  Custom: msg("Custom", { $context: "keybinding source badge" }),
+  Project: msg("Project", { $context: "keybinding source badge" }),
+};
+
 function sourceForBinding(binding: ResolvedKeybindingRule): KeybindingSource {
   if (String(binding.command).startsWith("script.")) {
     const source: KeybindingSource = "Project";
@@ -219,7 +224,9 @@ function keybindingRowId(command: KeybindingCommand, key: string, when: string):
 
 function conflictsWithWhen(leftWhen: string, rightWhen: string): boolean {
   if (leftWhen === "false" || rightWhen === "false") return false;
-  return leftWhen.length === 0 || rightWhen.length === 0 || leftWhen === rightWhen;
+  // An empty condition and "true" are both always active.
+  const always = (when: string) => when.length === 0 || when === "true";
+  return always(leftWhen) || always(rightWhen) || leftWhen === rightWhen;
 }
 
 export function keybindingConflictLabels(
@@ -258,6 +265,7 @@ const KEYBINDING_GROUPS = [
     title: msg("Navigation"),
     prefixes: [
       "environmentPicker",
+      "navigation",
       "sidebar",
       "rightPanel",
       "commandPalette",
@@ -386,6 +394,7 @@ export function filterKeybindingRows(
   rows: ReadonlyArray<KeybindingRow>,
   query: string,
   resolve: MessageResolver = m,
+  platform = navigator.platform,
 ): ReadonlyArray<KeybindingRow> {
   const normalizedQuery = query.trim().toLowerCase();
   if (normalizedQuery.length === 0) return rows;
@@ -394,8 +403,12 @@ export function filterKeybindingRows(
       row.command.toLowerCase().includes(normalizedQuery) ||
       commandLabel(row.command, resolve).toLowerCase().includes(normalizedQuery) ||
       row.key.toLowerCase().includes(normalizedQuery) ||
+      // The row shows the platform label ("Ctrl+K"), not the stored "mod+k".
+      formatShortcutLabel(row.binding.shortcut, platform).toLowerCase().includes(normalizedQuery) ||
       row.when.toLowerCase().includes(normalizedQuery) ||
-      row.source.toLowerCase().includes(normalizedQuery)
+      row.source.toLowerCase().includes(normalizedQuery) ||
+      (row.source !== "Default" &&
+        resolve(KEYBINDING_SOURCE_LABELS[row.source]).toLowerCase().includes(normalizedQuery))
     );
   });
 }
@@ -478,6 +491,8 @@ const COMMAND_LABELS: Partial<Record<KeybindingCommand, string>> = {
   "terminal.splitVertical": msg("Terminal: Split Vertical"),
   "terminal.new": msg("Terminal: New"),
   "terminal.close": msg("Terminal: Close"),
+  "terminal.previous": msg("Terminal: Previous"),
+  "terminal.next": msg("Terminal: Next"),
   "rightPanel.toggle": msg("Right Panel: Toggle"),
   "rightPanel.new": msg("Right Panel: New"),
   "threadPanel.toggle": msg("Thread Panel: Toggle"),
@@ -542,6 +557,11 @@ const LATE_COMMAND_LABELS: Partial<Record<KeybindingCommand, string>> = {
   "view.reopenClosed": msg("Reopen Closed Tab"),
   "preview.focusUrl": msg("Preview: Focus URL"),
   "preview.find": msg("Preview: Find on Page"),
+  "environmentPicker.toggle": msg("Machine Picker: Toggle"),
+  "home.open": msg("Shift: Open"),
+  "voice.toggle": msg("Voice: Start or Stop"),
+  "voice.toggleMute": msg("Voice: Mute or Unmute"),
+  "chat.newInGroup": msg("Chat: New in Group"),
 };
 
 export function commandLabel(command: KeybindingCommand, resolve: MessageResolver = m): string {
@@ -554,6 +574,11 @@ export function commandLabel(command: KeybindingCommand, resolve: MessageResolve
   const raw = String(command);
   if (raw.startsWith("thread.jump.")) {
     return resolve(msg("Thread: Jump: {n}", { n: raw.slice("thread.jump.".length) }));
+  }
+  if (raw.startsWith("environmentPicker.jump.")) {
+    return resolve(
+      msg("Machine Picker: Jump: {n}", { n: raw.slice("environmentPicker.jump.".length) }),
+    );
   }
   if (raw.startsWith("modelPicker.jump.")) {
     return resolve(msg("Model Picker: Jump: {n}", { n: raw.slice("modelPicker.jump.".length) }));
@@ -584,7 +609,12 @@ function recordedLayoutShortcutKey(
 ): string {
   const physicalKey = shortcutKeyFromEvent(event, platform);
   const layoutKey = event.key.toLowerCase();
-  if (event.altKey || layoutKey.length !== 1) return physicalKey;
+  if (layoutKey.length !== 1 || (event.altKey && isMacPlatform(platform))) return physicalKey;
+  // A non-Latin letter (Cyrillic, Greek, ...) stops matching once the user switches to a Latin layout.
+  if (/^\p{L}$/u.test(layoutKey) && !/\p{Script=Latin}/u.test(layoutKey)) {
+    return /^Key[A-Z]$/.test(event.code) ? event.code.slice(3).toLowerCase() : physicalKey;
+  }
+  if (event.altKey) return physicalKey;
   // Normalize only US shifted glyphs at their US position. Other layouts can
   // produce the same glyph without Shift or at a different position.
   const unshiftedKey = event.shiftKey ? US_SHIFTED_TO_UNSHIFTED_KEYS.get(layoutKey) : undefined;

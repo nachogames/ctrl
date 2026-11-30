@@ -17,6 +17,7 @@ import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
@@ -170,6 +171,7 @@ function makeLayer(
       ),
     ),
     Layer.provideMerge(SqlitePersistence.layerMemory),
+    Layer.provideMerge(NodeCrypto.layerDigest),
   );
 }
 
