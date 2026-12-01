@@ -2244,6 +2244,13 @@ export function PullRequestDetailPanel({
                     reviewDecision: sharedSummary?.reviewDecision,
                     headSha: detail.headSha,
                   }}
+                  onSubmitReview={
+                    detail.capabilities.review.verdicts.some((verdict) =>
+                      detail.viewerPermissions.verdicts.includes(verdict),
+                    )
+                      ? () => setOpenReviewRequest((count) => count + 1)
+                      : null
+                  }
                   fallback={
                     <HostPullRequestReview
                       detail={detail}

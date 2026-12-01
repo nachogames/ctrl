@@ -11,6 +11,7 @@ import {
   NonNegativeInt,
   PositiveInt,
   ProjectId,
+  ThreadGroupId,
   ThreadId,
   TrimmedNonEmptyString,
   TrimmedString,
@@ -592,6 +593,13 @@ export const ProjectCreateFromThreadResult = Schema.Struct({
   projectId: ProjectId,
 });
 export type ProjectCreateFromThreadResult = typeof ProjectCreateFromThreadResult.Type;
+
+/** Moves one chat (out of its group) or a whole group to another project on the same machine. */
+export const ProjectMoveChatsInput = Schema.Union([
+  Schema.Struct({ threadId: ThreadId, projectId: ProjectId }),
+  Schema.Struct({ groupId: ThreadGroupId, projectId: ProjectId }),
+]);
+export type ProjectMoveChatsInput = typeof ProjectMoveChatsInput.Type;
 
 export class ProjectWriteFileError extends Schema.TaggedError<ProjectWriteFileError>()(
   "ProjectWriteFileError",

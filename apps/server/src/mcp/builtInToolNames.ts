@@ -71,6 +71,7 @@ export const BUILT_IN_MCP_TOOL_NAMES: ReadonlyArray<string> = [
   "t3_feedback",
   "t3_group_create",
   "t3_group_handoff",
+  "t3_group_move_project",
   "t3_group_move_thread",
   "t3_group_new_thread",
   "t3_group_read",

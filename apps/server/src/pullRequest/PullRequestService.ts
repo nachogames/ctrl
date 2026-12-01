@@ -2613,6 +2613,7 @@ export const make = Effect.gen(function* () {
         }
         if (
           input.verdict !== "approve" &&
+          input.hasPendingReview !== true &&
           input.body.trim().length === 0 &&
           input.comments.length === 0
         ) {
@@ -2644,6 +2645,7 @@ export const make = Effect.gen(function* () {
                     body: input.body,
                     comments: input.comments,
                     ...(expectedHeadSha === undefined ? {} : { expectedHeadSha }),
+                    ...(input.hasPendingReview === true ? { submitPendingReview: true } : {}),
                   })
                   .pipe(Effect.mapError(toPullRequestError("submitReview"))),
               ),

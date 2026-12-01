@@ -223,6 +223,9 @@ import { SidebarGroupDraftRow, SidebarGroupRow } from "./sidebar/SidebarGroupRow
 import { SidebarProjectHeading } from "./sidebar/SidebarProjectHeading";
 import { indexThreadGroups, readThreadGroups, useThreadGroups } from "../state/threadGroups";
 import { readMoveToGroupState, useThreadGroupActions } from "../hooks/useThreadGroupActions";
+import { moveToProjectCandidates, useMoveChatsToProject } from "../hooks/useMoveChatsToProject";
+import { useScratchProject } from "../hooks/useScratchProject";
+import { parseMoveToProjectTarget } from "./moveToProjectMenu.logic";
 import { resolveGroupThreadsTarget } from "./moveToGroupMenu.logic";
 import {
   applySidebarThreadDrop,
@@ -1558,6 +1561,17 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     deleteThread,
   } = useThreadActions();
   const groupActions = useThreadGroupActions();
+  const moveChatsToProject = useMoveChatsToProject();
+  const { scratchWorkspaceRootFor } = useScratchProject();
+  const projectMoveTargets = (environmentId: EnvironmentId) =>
+    moveToProjectCandidates({
+      projects,
+      environmentId,
+      displayName: (project) =>
+        projectDisplayNameByKey.get(`${project.environmentId}:${project.id}`) ?? project.title,
+      scratchWorkspaceRoot: scratchWorkspaceRootFor(environmentId),
+      homeWorkspaceRoot: serverConfigs.get(environmentId)?.homeWorkspaceRoot ?? null,
+    });
   const reorderGroupThread = useOrchestrationCommand(threadEnvironment.reorderGroup, {
     reportFailure: false,
   });
@@ -1743,6 +1757,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     readonly arranging: boolean;
   } | null>(null);
   // Where an in-place rearrange would land, in list coordinates.
+  const [projectMoveDropKey, setProjectMoveDropKey] = useState<string | null>(null);
   const [arrangeLine, setArrangeLine] = useState<{
     readonly top: number;
     readonly left: number;
@@ -2863,7 +2878,44 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   }, [listMotionPass, shelfExpansionKey]);
   // A drag that rearranges rows in place: projects, the groups and lone
   // chats inside a project, and the chats inside a group.
+  // A chat or group dropped on another project's heading moves to that project on its machine.
+  const resolveProjectMoveDrop = (activeId: string, overId: string) => {
+    const headingPrefix = "sidebar-project-";
+    if (!overId.startsWith(headingPrefix)) return null;
+    const heading = projectGroupByScopeKey.get(overId.slice(headingPrefix.length));
+    const groupPrefix = "sidebar-group-";
+    const groupEntry = activeId.startsWith(groupPrefix)
+      ? groupEntryByKey.get(activeId.slice(groupPrefix.length))
+      : undefined;
+    const thread = groupEntry === undefined ? threadByKey.get(activeId) : undefined;
+    const source = groupEntry?.group ?? thread;
+    if (heading === undefined || source === undefined) return null;
+    const onMachine = (ref: { readonly environmentId: EnvironmentId }) =>
+      ref.environmentId === source.environmentId;
+    if (
+      heading.memberProjectRefs.some((ref) => onMachine(ref) && ref.projectId === source.projectId)
+    )
+      return null;
+    const member = heading.memberProjectRefs.find(onMachine);
+    const project =
+      member === undefined
+        ? undefined
+        : projectMoveTargets(source.environmentId).find(
+            (candidate) => candidate.id === member.projectId,
+          );
+    if (project === undefined) return null;
+    return {
+      headingKey: heading.projectKey,
+      environmentId: source.environmentId,
+      target:
+        groupEntry === undefined
+          ? { threadId: thread!.id, title: thread!.title }
+          : { groupId: groupEntry.group.id, title: groupEntry.group.title },
+      project,
+    };
+  };
   const resolveArrangement = (activeId: string, overId: string) => {
+    if (resolveProjectMoveDrop(activeId, overId) !== null) return null;
     const arrangement = resolveSidebarArrangement({ items: sidebarListItems, activeId, overId });
     if (arrangement?.kind !== "member") return arrangement;
     // A group's chat order lives on the server, which must be able to store it.
@@ -2912,11 +2964,16 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const handleThreadDragOver = (event: DragOverEvent) => {
     const activeKey = String(event.active.id);
     const overId = event.over ? String(event.over.id) : null;
+    const projectMove = overId === null ? null : resolveProjectMoveDrop(activeKey, overId);
+    setProjectMoveDropKey(projectMove?.headingKey ?? null);
     const arrangement = overId === null ? null : resolveArrangement(activeKey, overId);
     // Rearranging changes no section, so no section reads as the target;
     // nor does any hover of a grouped chat, which only reorders its group.
     const target =
-      overId === null || arrangement !== null || groupKeyByThreadKey.has(activeKey)
+      overId === null ||
+      projectMove !== null ||
+      arrangement !== null ||
+      groupKeyByThreadKey.has(activeKey)
         ? null
         : resolveSidebarDropTarget(sidebarListItems, activeKey, overId);
     setDragState((current) =>
@@ -2962,12 +3019,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     const source = threadByKey.get(draggedThreadKey);
     if (source === undefined) {
       return createSidebarCollisionDetection(
-        (id) => resolveArrangement(draggedThreadKey, id) !== null,
+        (id) =>
+          resolveArrangement(draggedThreadKey, id) !== null ||
+          resolveProjectMoveDrop(draggedThreadKey, id) !== null,
       );
     }
     return createSidebarCollisionDetection(
       (id) => {
         if (resolveArrangement(draggedThreadKey, id) !== null) return true;
+        if (resolveProjectMoveDrop(draggedThreadKey, id) !== null) return true;
         // A grouped chat's own pin and settle state no longer place it.
         if (groupKeyByThreadKey.has(draggedThreadKey)) return false;
         const target = resolveSidebarDropTarget(sidebarListItems, draggedThreadKey, id);
@@ -2997,8 +3057,20 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     );
   })();
   const handleThreadDragEnd = (event: DragEndEvent) => {
+    setProjectMoveDropKey(null);
     if (projectFolders !== null) return;
     const activeKey = String(event.active.id);
+    const projectMove =
+      event.over === null ? null : resolveProjectMoveDrop(activeKey, String(event.over.id));
+    if (projectMove !== null) {
+      const moved =
+        "groupId" in projectMove.target
+          ? groupEntryByKey.get(activeKey.slice("sidebar-group-".length))?.members
+          : [threadByKey.get(activeKey)];
+      if (!checkThreadOperations((moved ?? []).filter((thread) => thread !== undefined))) return;
+      void moveChatsToProject(projectMove.environmentId, projectMove.target, projectMove.project);
+      return;
+    }
     const arrangement =
       event.over === null ? null : resolveArrangement(activeKey, String(event.over.id));
     if (arrangement !== null && arrangement.kind !== "member") {
@@ -3730,6 +3802,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   }
                 : null,
               moveToGroup: readMoveToGroupState(thread),
+              moveToProject: {
+                projects: projectMoveTargets(thread.environmentId),
+                currentProjectId: thread.projectId,
+              },
             }),
             position,
             source,
@@ -3765,6 +3841,19 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         const moveTarget = parseMoveToGroupTarget(clicked.value);
         if (moveTarget !== null) {
           await groupActions.moveThreadToGroupId(thread, moveTarget);
+          return;
+        }
+        const projectTarget = parseMoveToProjectTarget(clicked.value);
+        if (projectTarget !== null) {
+          const target = projectMoveTargets(thread.environmentId).find(
+            (project) => project.id === projectTarget,
+          );
+          if (target)
+            await moveChatsToProject(
+              thread.environmentId,
+              { threadId: thread.id, title: thread.title },
+              target,
+            );
           return;
         }
         switch (clicked.value) {
@@ -4038,6 +4127,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 threadGroups: capabilities?.threadGroups === true,
               },
               snoozePresets,
+              moveToProject: {
+                projects: projectMoveTargets(group.environmentId),
+                currentProjectId: group.projectId,
+                running: members.some((member) => !threadRuntimeCanArchive(member.runtime)),
+              },
             }),
             position,
           ),
@@ -4045,6 +4139,19 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         if (clicked._tag === "Failure" || clicked.value === null) return;
         const action: ThreadGroupMenuId = clicked.value;
         if (action !== "open-group-panel" && !checkThreadOperations([group])) return;
+        const projectTarget = parseMoveToProjectTarget(action);
+        if (projectTarget !== null) {
+          const target = projectMoveTargets(group.environmentId).find(
+            (project) => project.id === projectTarget,
+          );
+          if (target)
+            await moveChatsToProject(
+              group.environmentId,
+              { groupId: group.id, title: group.title },
+              target,
+            );
+          return;
+        }
         if (action.startsWith("snooze-group:")) {
           const preset =
             action === "snooze-group:custom"
@@ -4720,6 +4827,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               onDragStart={handleThreadDragStart}
               onDragOver={handleThreadDragOver}
               onDragEnd={handleThreadDragEnd}
+              onDragCancel={() => setProjectMoveDropKey(null)}
             >
               <SortableContext items={sortableIds} strategy={sidebarSortingStrategy}>
                 <ul
@@ -4992,6 +5100,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             project={project}
                             displayName={project?.displayName ?? "Project"}
                             collapsed={isProjectCollapsed(item.key)}
+                            moveTarget={projectMoveDropKey === item.key}
                             draggable={optimisticDrop === null}
                             onToggleCollapsed={toggleProjectCollapsed}
                             onNewChat={handleProjectHeadingNewChat}

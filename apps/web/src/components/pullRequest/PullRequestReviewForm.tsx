@@ -15,6 +15,7 @@ import { Button } from "../ui/button";
 import { Select, SelectItem, SelectPopup, SelectTrigger } from "../ui/select";
 import { toastManager } from "../ui/toast";
 import { readableFailure } from "./pullRequestDetail.logic";
+import { PendingReviewCommentList, useHostPendingReview } from "./PendingReviewCommentList";
 import {
   pullRequestReviewKey,
   usePendingReviewComments,
@@ -97,6 +98,9 @@ export function PullRequestReviewForm({
   const reviewKey = pullRequestReviewKey(reference);
   const body = usePullRequestReviewStore((store) => store.summaries[reviewKey] ?? "");
   const removeComments = usePullRequestReviewStore((store) => store.removeComments);
+  const removeComment = usePullRequestReviewStore((store) => store.removeComment);
+  const hostPending = useHostPendingReview(environmentId, reference, active);
+  const hostCommentCount = hostPending.review?.comments.length ?? 0;
   const setSummary = usePullRequestReviewStore((store) => store.setSummary);
   const speech = useTextFieldSpeech({
     environmentId,
@@ -123,8 +127,10 @@ export function PullRequestReviewForm({
 
   const submit = async (verdict: (typeof VERDICTS)[number], text: string) => {
     const submittedComments = usePullRequestReviewStore.getState().drafts[reviewKey] ?? [];
-    if (pending || !canSubmit(verdict.value, text, submittedComments.length)) return;
+    if (pending || !canSubmit(verdict.value, text, submittedComments.length + hostCommentCount))
+      return;
     const submittedBody = text;
+    const hasPendingReview = hostPending.review !== null;
     onPendingChange(true);
     const result = await submitReview({
       environmentId,
@@ -134,6 +140,7 @@ export function PullRequestReviewForm({
         verdict: verdict.value,
         body: submittedBody,
         comments: submittedComments,
+        ...(hasPendingReview ? { hasPendingReview } : {}),
       },
     });
     onPendingChange(false);
@@ -156,6 +163,7 @@ export function PullRequestReviewForm({
     );
     clearSummary(reviewKey, submittedBody);
     toastManager.add({ type: "success", title: verdict.sent(term) });
+    hostPending.refresh();
     onSubmitted();
   };
 
@@ -165,7 +173,8 @@ export function PullRequestReviewForm({
       ? summary.trim().length > 0
       : verdict === "approve" || summary.trim().length > 0 || commentCount > 0;
   const placeholder =
-    selectedVerdict === undefined || canSubmit(selectedVerdict.value, "", comments.length)
+    selectedVerdict === undefined ||
+    canSubmit(selectedVerdict.value, "", comments.length + hostCommentCount)
       ? gt("Summarize your review (optional)")
       : selectedVerdict.value === "request-changes" && requestChangesSummaryRequired
         ? gt("Summarize your review (required to request changes)")
@@ -173,6 +182,12 @@ export function PullRequestReviewForm({
 
   return (
     <>
+      <PendingReviewCommentList
+        drafts={comments}
+        host={hostPending.review}
+        disabled={pending}
+        onRemoveDraft={(id) => removeComment(reviewKey, id)}
+      />
       <PullRequestMarkdownTextarea
         ref={textareaRef}
         completionScope={completionScope}
@@ -228,7 +243,8 @@ export function PullRequestReviewForm({
             speech.preparing ||
             pending ||
             selectedVerdict === undefined ||
-            (!canSubmit(selectedVerdict.value, body, comments.length) && !speech.blocksSubmission)
+            (!canSubmit(selectedVerdict.value, body, comments.length + hostCommentCount) &&
+              !speech.blocksSubmission)
           }
           onClick={() => {
             if (selectedVerdict !== undefined)

@@ -4054,6 +4054,169 @@ layer("GitHubPullRequestApi.layer", (it) => {
     }),
   );
 
+  it.effect("submits the viewer's pending review with the drafts added to it", () =>
+    Effect.gen(function* () {
+      route([
+        "ViewerPendingReview",
+        {
+          data: {
+            repository: {
+              pullRequest: {
+                reviews: {
+                  nodes: [
+                    { id: "PRR_theirs", viewerDidAuthor: false, comments: { nodes: [] } },
+                    { id: "PRR_mine", viewerDidAuthor: true, comments: { nodes: [] } },
+                  ],
+                },
+              },
+            },
+          },
+        },
+      ]);
+      const cli = yield* GitHubPullRequestApi.GitHubPullRequestApi;
+
+      yield* cli.submitReview({
+        cwd: "/w",
+        repository: "acme/web",
+        host: "github.com",
+        number: 7,
+        verdict: "approve",
+        body: "",
+        submitPendingReview: true,
+        comments: [
+          {
+            path: "src/a.ts",
+            startPosition: { kind: "added", newLine: 10 },
+            position: { kind: "added", newLine: 12 },
+            body: "rename this",
+          },
+        ],
+      });
+
+      expect(variablesOf("AddPendingReviewThread")).toEqual([
+        {
+          reviewId: "PRR_mine",
+          path: "src/a.ts",
+          line: 12,
+          side: "RIGHT",
+          startLine: 10,
+          startSide: "RIGHT",
+          body: "rename this",
+        },
+      ]);
+      expect(variablesOf("SubmitPendingReview")).toEqual([
+        { reviewId: "PRR_mine", event: "APPROVE", body: null },
+      ]);
+      expect(restCallsTo("/reviews")).toEqual([]);
+    }),
+  );
+
+  it.effect("a retried pending-review submit adds each draft once", () =>
+    Effect.gen(function* () {
+      route([
+        "ViewerPendingReview",
+        {
+          data: {
+            repository: {
+              pullRequest: {
+                reviews: {
+                  nodes: [
+                    {
+                      id: "PRR_mine",
+                      viewerDidAuthor: true,
+                      comments: { nodes: [{ path: "src/a.ts", body: "added before the failure" }] },
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        },
+      ]);
+      const cli = yield* GitHubPullRequestApi.GitHubPullRequestApi;
+
+      yield* cli.submitReview({
+        cwd: "/w",
+        repository: "acme/web",
+        host: "github.com",
+        number: 7,
+        verdict: "comment",
+        body: "",
+        submitPendingReview: true,
+        comments: [
+          {
+            path: "src/a.ts",
+            position: { kind: "added", newLine: 3 },
+            body: "added before the failure",
+          },
+          { path: "src/b.ts", position: { kind: "added", newLine: 9 }, body: "still to add" },
+        ],
+      });
+
+      expect(variablesOf("AddPendingReviewThread").map((variables) => variables.body)).toEqual([
+        "still to add",
+      ]);
+    }),
+  );
+
+  it.effect("leaves the viewer's pending review alone unless asked to submit it", () =>
+    Effect.gen(function* () {
+      route([
+        "ViewerPendingReview",
+        {
+          data: {
+            repository: {
+              pullRequest: {
+                reviews: {
+                  nodes: [{ id: "PRR_mine", viewerDidAuthor: true, comments: { nodes: [] } }],
+                },
+              },
+            },
+          },
+        },
+      ]);
+      const cli = yield* GitHubPullRequestApi.GitHubPullRequestApi;
+
+      yield* cli.submitReview({
+        cwd: "/w",
+        repository: "acme/web",
+        host: "github.com",
+        number: 7,
+        verdict: "approve",
+        body: "",
+        comments: [],
+      });
+
+      expect(variablesOf("ViewerPendingReview")).toEqual([]);
+      expect(variablesOf("SubmitPendingReview")).toEqual([]);
+      expect(restCallsTo("pulls/7/reviews").map((call) => call.method)).toEqual(["POST"]);
+    }),
+  );
+
+  it.effect("creates a new review when the viewer has no pending one", () =>
+    Effect.gen(function* () {
+      route([
+        "ViewerPendingReview",
+        { data: { repository: { pullRequest: { reviews: { nodes: [] } } } } },
+      ]);
+      const cli = yield* GitHubPullRequestApi.GitHubPullRequestApi;
+
+      yield* cli.submitReview({
+        cwd: "/w",
+        repository: "acme/web",
+        host: "github.com",
+        number: 7,
+        verdict: "comment",
+        body: "Looks fine.",
+        comments: [],
+        submitPendingReview: true,
+      });
+
+      expect(variablesOf("SubmitPendingReview")).toEqual([]);
+      expect(restCallsTo("pulls/7/reviews").map((call) => call.method)).toEqual(["POST"]);
+    }),
+  );
+
   // regression: #41735 a thread id from another pull request is refused before any write
   it.effect.each([
     { mutation: "AddReviewThreadReply", body: "hello" },

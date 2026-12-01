@@ -1551,6 +1551,22 @@ export function summarizeT3ToolCalls(
               );
       break;
     }
+    case "group-move-project": {
+      const group = selected.some((call) => call.input?.groupId !== undefined);
+      const waits = selected.some((call) => call.output?.movesWhenTurnEnds === true);
+      label = !done
+        ? group
+          ? resolve(msg("Tried to move a group to another project"))
+          : resolve(msg("Tried to move a chat to another project"))
+        : waits
+          ? group
+            ? resolve(msg("Moves this group to another project when the turn ends"))
+            : resolve(msg("Moves this chat to another project when the turn ends"))
+          : group
+            ? resolve(msg("Moved a group to another project"))
+            : resolve(msg("Moved a chat to another project"));
+      break;
+    }
     case "group-resource": {
       const removing = selected.every((call) => call.input?.action === "remove");
       const adding = selected.every((call) => call.input?.action === "add");

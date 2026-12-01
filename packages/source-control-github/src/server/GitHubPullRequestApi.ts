@@ -69,6 +69,7 @@ import { ReviewRoundGraphQLGroup } from "./reviewRound.graphql.ts";
 import * as SourceControlHost from "@t3tools/source-control-core/server/SourceControlHost";
 import * as SourceControlRateLimit from "@t3tools/source-control-core/server/SourceControlRateLimit";
 import {
+  buildPendingReviewSubmission,
   buildReviewSubmission,
   buildReviewerRequest,
   decodeCommitFilesJson,
@@ -822,6 +823,8 @@ export class GitHubPullRequestApi extends Context.Service<
       readonly body: string;
       readonly comments: ReadonlyArray<PullRequestReviewCommentDraft>;
       readonly expectedHeadSha?: string;
+      /** Submit the viewer's pending review, with the drafts added, instead of a new one. */
+      readonly submitPendingReview?: boolean;
     }) => Effect.Effect<void, GitHubPullRequestApiError>;
 
     readonly replyToReviewThread: (input: {
@@ -3209,9 +3212,49 @@ export const make = Effect.gen(function* () {
       });
     }),
 
-    submitReview: Effect.fn("GitHubPullRequestApi.submitReview")(function (input) {
+    submitReview: Effect.fn("GitHubPullRequestApi.submitReview")(function* (input) {
       const { owner, name } = parseRepositorySelector(input.repository);
-      return api
+      const target = { ...input, operation: "submitReview" };
+      // Only a person who chose to submit their pending review publishes it; an agent's review
+      // must never send someone's unfinished one.
+      const pending =
+        input.submitPendingReview !== true
+          ? null
+          : yield* client.ViewerPendingReview({ owner, name, number: input.number }).pipe(
+              graphql(target),
+              Effect.map(
+                (result) =>
+                  result.repository?.pullRequest?.reviews?.nodes?.find(
+                    (review) => review?.viewerDidAuthor === true,
+                  ) ?? null,
+              ),
+            );
+      if (pending !== null) {
+        const submission = buildPendingReviewSubmission(input);
+        // A retry after a partial failure finds some drafts already added; add each one once.
+        const added = new Set(
+          (pending.comments?.nodes ?? []).flatMap((comment) =>
+            comment === null ? [] : [`${comment.path}\u0000${comment.body}`],
+          ),
+        );
+        yield* Effect.forEach(
+          submission.threads.filter((thread) => !added.has(`${thread.path}\u0000${thread.body}`)),
+          (thread) =>
+            client
+              .AddPendingReviewThread({ reviewId: pending.id, ...thread })
+              .pipe(graphql(target)),
+          { discard: true },
+        );
+        yield* client
+          .SubmitPendingReview({
+            reviewId: pending.id,
+            event: submission.event,
+            body: input.body.length === 0 ? null : input.body,
+          })
+          .pipe(graphql(target));
+        return;
+      }
+      yield* api
         .rest({
           host: input.host,
           operation: "submitReview",

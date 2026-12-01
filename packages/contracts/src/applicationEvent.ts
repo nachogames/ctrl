@@ -134,6 +134,8 @@ export type ApplicationThreadGroupCreatedPayload = typeof ApplicationThreadGroup
 export const ApplicationThreadGroupMetaUpdatedPayload = Schema.Struct({
   groupId: ThreadGroupId,
   ...ThreadGroupUpdatePayload.fields,
+  /** Set only when the server moves the whole group to another project. */
+  projectId: Schema.optional(ProjectId),
   updatedAt: IsoDateTime,
 });
 export type ApplicationThreadGroupMetaUpdatedPayload =

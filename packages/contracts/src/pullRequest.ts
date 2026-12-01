@@ -927,6 +927,8 @@ export const PullRequestSubmitReviewInput = Schema.Struct({
   verdict: PullRequestReviewVerdict,
   body: Schema.String.check(Schema.isMaxLength(65_536)),
   comments: Schema.Array(PullRequestReviewCommentDraft),
+  /** The viewer's host-side pending review already holds comments, so an empty body may submit it. */
+  hasPendingReview: Schema.optional(Schema.Boolean),
 });
 export type PullRequestSubmitReviewInput = typeof PullRequestSubmitReviewInput.Type;
 

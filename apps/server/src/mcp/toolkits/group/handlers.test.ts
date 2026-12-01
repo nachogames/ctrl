@@ -23,6 +23,7 @@ import * as ThreadGroup from "../../../orchestration-v2/ThreadGroupService.ts";
 import * as ThreadGroupStore from "../../../orchestration-v2/ThreadGroupStore.ts";
 import * as ThreadManagement from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as Project from "../../../project/ProjectService.ts";
+import * as ThreadProjectMove from "../../../project/ThreadProjectMove.ts";
 import * as GroupResourceScanner from "../../../threadGroups/GroupResourceScanner.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
@@ -86,6 +87,12 @@ interface Recorded {
   readonly handoffs: Array<ThreadGroupLaunch.ThreadGroupHandoffInput>;
   readonly updates: Array<ThreadGroup.ThreadGroupUpdateInput>;
   readonly settled: Array<{ threadId: ThreadId; commandId: string; byOwnAgent: boolean }>;
+  readonly projectMoves: Array<{
+    threadId?: ThreadId;
+    groupId?: ThreadGroupId;
+    projectId: string;
+    afterTurnOf?: ThreadId;
+  }>;
 }
 
 /** The group toolkit for a caller in or out of the group, against mocked services. */
@@ -112,6 +119,7 @@ const makeHarness = (options: {
       handoffs: [],
       updates: [],
       settled: [],
+      projectMoves: [],
     };
     const dependencies = Layer.mergeAll(
       NodeCrypto.layer,
@@ -190,6 +198,18 @@ const makeHarness = (options: {
         },
       }),
       Layer.mock(Project.ProjectService)({}),
+      Layer.mock(ThreadProjectMove.ThreadProjectMove)({
+        moveThread: (input) =>
+          Effect.sync(() => {
+            recorded.projectMoves.push(input);
+            return { deferred: input.threadId === input.afterTurnOf };
+          }),
+        moveGroup: (input) =>
+          Effect.sync(() => {
+            recorded.projectMoves.push(input);
+            return { deferred: false };
+          }),
+      }),
       Layer.mock(GroupResourceScanner.GroupResourceScanner)({
         scan: options.scan ?? (() => Effect.succeed([])),
       }),
@@ -576,5 +596,42 @@ it.effect("links tickets to a group, skips a URL it already links, and removes o
     expect(yield* handle("t3_group_read", {})).toMatchObject({
       group: { links: [{ label: "#88" }] },
     });
+  }),
+);
+
+it.effect("moves the caller's chat, or a named group, to another project", () =>
+  Effect.gen(function* () {
+    const { handle, recorded } = yield* makeHarness({ callerGroupId: groupId });
+    const target = ProjectId.make("project-b");
+    // Moving your own chat waits for your turn to end.
+    expect(yield* handle("t3_group_move_project", { projectId: target })).toEqual({
+      projectId: target,
+      movesWhenTurnEnds: true,
+    });
+    yield* handle("t3_group_move_project", { projectId: target, groupId });
+    expect(recorded.projectMoves).toEqual([
+      { threadId: callerId, projectId: target, afterTurnOf: callerId },
+      { groupId, projectId: target, afterTurnOf: callerId },
+    ]);
+    expect(
+      yield* handle("t3_group_move_project", { projectId: target, groupId, threadId: buildId }),
+    ).toMatchObject({ code: "invalid_request" });
+  }),
+);
+
+it.effect("refuses a linked caller below full access moving a whole group", () =>
+  Effect.gen(function* () {
+    const { handle, recorded } = yield* makeHarness({
+      callerGroupId: groupId,
+      callerFields: {
+        linkOrigin: { sessionId: "peer-session", label: "Laptop", access: "auto" },
+      } as Partial<OrchestrationV2ThreadShell>,
+    });
+    const result = yield* handle("t3_group_move_project", {
+      projectId: ProjectId.make("project-b"),
+      groupId,
+    });
+    expect(result).toMatchObject({ code: "capability_denied" });
+    expect(recorded.projectMoves).toEqual([]);
   }),
 );

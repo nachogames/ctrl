@@ -1448,6 +1448,66 @@ it.layer(layerTest)("OrchestrationV2LayerLive", (it) => {
     }),
   );
 
+  it.effect("moves an idle chat to another project, out of its group and worktree", () =>
+    Effect.gen(function* () {
+      const orchestrator = yield* Orchestrator.OrchestratorV2;
+      const threadId = ThreadId.make("runtime-layer-project-move");
+      const targetProjectId = ProjectId.make("runtime-layer-project-move-target");
+      yield* seedProject({
+        projectId: targetProjectId,
+        title: "Target",
+        workspaceRoot: "/tmp/runtime-layer-project-move-target",
+        defaultModelSelection: null,
+        createdAt: "2026-11-30T00:00:00.000Z",
+      });
+      yield* orchestrator.dispatch({
+        type: "thread.create",
+        createdBy: "user",
+        creationSource: "web",
+        commandId: CommandId.make("runtime-layer-project-move-create"),
+        threadId,
+        projectId: ProjectId.make("runtime-layer-project-move-source"),
+        title: "Wrong project",
+        modelSelection,
+        runtimeMode: "full-access",
+        interactionMode: "default",
+        branch: "feat/wrong",
+        worktreePath: "/tmp/runtime-layer-project-move-worktree",
+        groupId: ThreadGroupId.make("group:runtime-layer-project-move"),
+      });
+
+      yield* orchestrator.dispatch({
+        type: "thread.project.move",
+        commandId: CommandId.make("runtime-layer-project-move-move"),
+        threadId,
+        projectId: targetProjectId,
+        keepGroup: false,
+      });
+      const moved = yield* orchestrator.getThreadShell(threadId);
+      assert.deepStrictEqual(
+        {
+          projectId: moved?.projectId,
+          branch: moved?.branch,
+          worktreePath: moved?.worktreePath,
+          groupId: moved?.groupId,
+        },
+        { projectId: targetProjectId, branch: null, worktreePath: null, groupId: null },
+      );
+
+      const missing = yield* orchestrator
+        .dispatch({
+          type: "thread.project.move",
+          commandId: CommandId.make("runtime-layer-project-move-missing"),
+          threadId,
+          projectId: ProjectId.make("runtime-layer-project-move-nowhere"),
+          keepGroup: false,
+        })
+        .pipe(Effect.flip);
+      assert.equal(missing._tag, "OrchestratorDispatchError");
+      assert.equal((yield* orchestrator.getThreadShell(threadId))?.projectId, targetProjectId);
+    }),
+  );
+
   it.effect("orders a chat inside its group and drops the slot when it changes groups", () =>
     Effect.gen(function* () {
       const orchestrator = yield* Orchestrator.OrchestratorV2;
