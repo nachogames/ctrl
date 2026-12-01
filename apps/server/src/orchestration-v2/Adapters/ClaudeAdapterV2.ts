@@ -1595,7 +1595,7 @@ function claudeTranscriptHasUnseenMessages(
 }
 
 /** Claude Code's folder name for a working directory; null past the length it shortens with a hash. */
-export const claudeProjectDirectoryName = (cwd: string): string | null => {
+const claudeProjectDirectoryName = (cwd: string): string | null => {
   const name = cwd.replace(/[^a-zA-Z0-9]/g, "-");
   return name.length > 200 ? null : name;
 };
