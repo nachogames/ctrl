@@ -1,6 +1,7 @@
 import * as AssetSigner from "../../../assets/AssetSigner.ts";
 import * as Orchestrator from "../../../orchestration-v2/Orchestrator.ts";
 import * as ProjectionStore from "../../../orchestration-v2/ProjectionStore.ts";
+import * as ThreadViewers from "../../../orchestration-v2/ThreadViewers.ts";
 import * as DeviceService from "../../../device/DeviceService.ts";
 import * as ServerConfig from "../../../config.ts";
 import { expect, it } from "@effect/vitest";
@@ -65,6 +66,7 @@ import * as TaskFolders from "../../../workspace/TaskFolders.ts";
 import * as Workflows from "../../../workflows/Workflows.ts";
 
 const layerStubServices = Layer.mergeAll(
+  ThreadViewers.layer,
   Layer.mock(Orchestrator.OrchestratorV2)({}),
   Layer.mock(ProjectionStore.ProjectionStoreV2)({ getThreadShell: () => Effect.succeed(null) }),
   Layer.mock(DeviceService.DeviceService)({}),

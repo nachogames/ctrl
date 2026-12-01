@@ -1,3 +1,4 @@
+import { stripAppImageRuntimeEnv } from "@t3tools/shared/appImageRuntimeEnv";
 import * as Cause from "effect/Cause";
 import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";
@@ -19,6 +20,7 @@ import {
   type SerializedRunnerFailure,
   decodeWorkerFrame,
   encodeWorkerFrame,
+  makeCustomToolBridge,
   serializeRunResult,
   serializeWorkerError,
 } from "./CursorAgentSdkWorkerProtocol.ts";
@@ -84,6 +86,7 @@ const runCursorSdkWorkerWithStdio = Effect.fn("CursorAgentSdkWorker.run")(functi
   const pendingCancelledSendIds = new Set<number>();
   const sessionIdByOptions = new WeakMap<object, number>();
   let shuttingDown = false;
+  const customTools = makeCustomToolBridge(writeMessage);
 
   const runner = yield* CursorAgentSdk.makeCursorAgentSdkRunner((input) => {
     const boundSessionId = sessionIdByOptions.get(input.options);
@@ -216,7 +219,9 @@ const runCursorSdkWorkerWithStdio = Effect.fn("CursorAgentSdkWorker.run")(functi
         const exit = yield* Effect.exit(
           session.send({
             message: req.message,
-            ...(req.options === undefined ? {} : { options: req.options }),
+            ...(req.options === undefined
+              ? {}
+              : { options: customTools.bridgeSendOptions(req.id, req.options) }),
             ...(req.summarize === undefined ? {} : { summarize: req.summarize }),
             ...(req.resume === undefined ? {} : { resume: req.resume }),
             onDelta: (update) =>
@@ -324,6 +329,12 @@ const runCursorSdkWorkerWithStdio = Effect.fn("CursorAgentSdkWorker.run")(functi
           Effect.asVoid,
           Effect.forkIn(workerScope),
         );
+        return;
+      }
+
+      case "customToolResult": {
+        customTools.settle(req);
+        writeMessage({ type: "response", id: req.id, ok: true, result: null });
         return;
       }
 
@@ -586,11 +597,20 @@ const runCursorSdkWorkerWithStdio = Effect.fn("CursorAgentSdkWorker.run")(functi
   yield* Fiber.await(writerFiber).pipe(Effect.timeoutOption(CLOSE_GRACE), Effect.ignore);
 });
 
+// The worker has already booted, so agent shells can drop Electron's Node flag and the AppImage env.
+export function scrubCursorWorkerEnvironment(env: NodeJS.ProcessEnv): void {
+  delete env.ELECTRON_RUN_AS_NODE;
+  const scrubbed = stripAppImageRuntimeEnv(env);
+  for (const key of Object.keys(env)) {
+    if (!Object.hasOwn(scrubbed, key)) delete env[key];
+  }
+  Object.assign(env, scrubbed);
+}
+
 export async function runCursorSdkWorker(
   platformLayer: Layer.Layer<FileSystem.FileSystem | Path.Path | Stdio.Stdio>,
 ): Promise<void> {
-  // Electron has already booted in Node mode; strip the flag so agent shells do not inherit it.
-  delete process.env.ELECTRON_RUN_AS_NODE;
+  scrubCursorWorkerEnvironment(process.env);
 
   // Reserve fd 1 exclusively for NDJSON frames; redirect stray SDK logs to stderr.
   const rawStdoutWrite = process.stdout.write.bind(process.stdout);

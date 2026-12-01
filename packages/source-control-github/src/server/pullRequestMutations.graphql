@@ -151,6 +151,15 @@ mutation DisablePullRequestAutoMerge($pullRequestId: ID!) {
   }
 }
 
+# Its own document: Enterprise Server rejects `includeStack` wherever it is named.
+mutation DisableStackAutoMerge($pullRequestId: ID!) {
+  disablePullRequestAutoMerge(input: { pullRequestId: $pullRequestId, includeStack: true }) {
+    pullRequest {
+      ...PullRequestActionSummary
+    }
+  }
+}
+
 mutation UpdatePullRequestBranch(
   $pullRequestId: ID!
   $expectedHeadOid: GitObjectID!
@@ -211,5 +220,59 @@ mutation AddComment($subjectId: ID!, $body: String!) {
 mutation DeletePullRequestBranch($input: UpdateRefsInput!) {
   updateRefs(input: $input) {
     clientMutationId
+  }
+}
+
+# GitHub keeps one pending review per person; a review submitted while one exists must go through it.
+query ViewerPendingReview($owner: String!, $name: String!, $number: Int!) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $number) {
+      reviews(first: 5, states: PENDING) {
+        nodes {
+          id
+          viewerDidAuthor
+          comments(first: 100) {
+            nodes {
+              path
+              body
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+mutation AddPendingReviewThread(
+  $reviewId: ID!
+  $path: String!
+  $line: Int!
+  $side: DiffSide!
+  $startLine: Int
+  $startSide: DiffSide
+  $body: String!
+) {
+  addPullRequestReviewThread(
+    input: {
+      pullRequestReviewId: $reviewId
+      path: $path
+      line: $line
+      side: $side
+      startLine: $startLine
+      startSide: $startSide
+      body: $body
+    }
+  ) {
+    thread {
+      id
+    }
+  }
+}
+
+mutation SubmitPendingReview($reviewId: ID!, $event: PullRequestReviewEvent!, $body: String) {
+  submitPullRequestReview(input: { pullRequestReviewId: $reviewId, event: $event, body: $body }) {
+    pullRequestReview {
+      id
+    }
   }
 }

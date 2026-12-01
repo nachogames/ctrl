@@ -17,6 +17,7 @@ import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
@@ -137,6 +138,17 @@ function makeLayer(
                 command.type === "thread.metadata.update" || command.type === "thread.group.reorder"
                   ? threads.get(command.threadId)
                   : undefined;
+              if (command.type === "thread.project.move") {
+                const moving = threads.get(command.threadId);
+                if (moving !== undefined) {
+                  threads.set(command.threadId, {
+                    ...moving,
+                    projectId: command.projectId,
+                    branch: null,
+                    worktreePath: null,
+                  });
+                }
+              }
               // Arranging a group is not thread activity, so a reorder keeps updatedAt.
               if (command.type === "thread.group.reorder" && thread !== undefined) {
                 threads.set(command.threadId, { ...thread, groupOrderKey: command.orderKey });
@@ -170,6 +182,7 @@ function makeLayer(
       ),
     ),
     Layer.provideMerge(SqlitePersistence.layerMemory),
+    Layer.provideMerge(NodeCrypto.layerDigest),
   );
 }
 
@@ -289,6 +302,107 @@ it.effect("refuses to move a thread into another project's group", () => {
       .pipe(Effect.flip);
     assert.equal(error._tag, "ThreadGroupProjectMismatchError");
     assert.isNull(threads.get(a)?.groupId);
+  }).pipe(Effect.provide(makeLayer(threads, dispatched)));
+});
+
+it.effect("moves a group and every chat in it to another project", () => {
+  const threads = new Map([
+    [a, shell(a)],
+    [b, shell(b)],
+    [c, shell(c, { projectId: otherProjectId, branch: null, worktreePath: null })],
+  ]);
+  const dispatched: Array<OrchestrationV2ServerCommand> = [];
+  return Effect.gen(function* () {
+    yield* seedProjects;
+    const service = yield* ThreadGroupService.ThreadGroupService;
+    yield* service.create({
+      commandId: CommandId.make("command:move-me"),
+      groupId,
+      projectId,
+      threadIds: [a, b],
+    });
+    const moved = yield* service.moveToProject({
+      commandId: CommandId.make("command:project-move"),
+      groupId,
+      projectId: otherProjectId,
+    });
+    assert.sameMembers([...moved], [a, b]);
+    assert.deepStrictEqual(
+      dispatched
+        .filter((command) => command.type === "thread.project.move")
+        .map((command) => [command.threadId, command.projectId, command.keepGroup]),
+      [
+        [a, otherProjectId, true],
+        [b, otherProjectId, true],
+      ].sort(([left], [right]) => String(left).localeCompare(String(right))),
+    );
+    const groups = yield* ThreadGroupStore.ThreadGroupStoreV2;
+    const group = Option.getOrThrow(yield* groups.get(groupId));
+    assert.deepStrictEqual(
+      { projectId: group.projectId, branch: group.branch, worktreePath: group.worktreePath },
+      { projectId: otherProjectId, branch: null, worktreePath: null },
+    );
+    // A chat of the new project can now join the group.
+    yield* service.moveThread({
+      commandId: CommandId.make("command:join-c"),
+      threadId: c,
+      groupId,
+    });
+    assert.equal(threads.get(c)?.groupId, groupId);
+  }).pipe(Effect.provide(makeLayer(threads, dispatched)));
+});
+
+it.effect("a retried group move finishes the chats an earlier attempt left behind", () => {
+  const threads = new Map([
+    [a, shell(a)],
+    [b, shell(b)],
+  ]);
+  const dispatched: Array<OrchestrationV2ServerCommand> = [];
+  return Effect.gen(function* () {
+    yield* seedProjects;
+    const service = yield* ThreadGroupService.ThreadGroupService;
+    yield* service.create({
+      commandId: CommandId.make("command:split"),
+      groupId,
+      projectId,
+      threadIds: [a, b],
+    });
+    // An earlier attempt moved a, then was refused at b before the group itself moved.
+    threads.set(a, { ...threads.get(a)!, projectId: otherProjectId });
+    const moved = yield* service.moveToProject({
+      commandId: CommandId.make("command:split-retry"),
+      groupId,
+      projectId: otherProjectId,
+    });
+    assert.sameMembers([...moved], [a, b]);
+    assert.equal(threads.get(b)?.projectId, otherProjectId);
+  }).pipe(Effect.provide(makeLayer(threads, dispatched)));
+});
+
+it.effect("refuses to move a group while one of its chats is running", () => {
+  const threads = new Map([
+    [a, shell(a)],
+    [b, shell(b, { status: "running" })],
+  ]);
+  const dispatched: Array<OrchestrationV2ServerCommand> = [];
+  return Effect.gen(function* () {
+    yield* seedProjects;
+    const service = yield* ThreadGroupService.ThreadGroupService;
+    yield* service.create({
+      commandId: CommandId.make("command:busy"),
+      groupId,
+      projectId,
+      threadIds: [a, b],
+    });
+    const error = yield* service
+      .moveToProject({
+        commandId: CommandId.make("command:busy-move"),
+        groupId,
+        projectId: otherProjectId,
+      })
+      .pipe(Effect.flip);
+    assert.equal(error._tag, "ThreadGroupThreadBusyError");
+    assert.isFalse(dispatched.some((command) => command.type === "thread.project.move"));
   }).pipe(Effect.provide(makeLayer(threads, dispatched)));
 });
 

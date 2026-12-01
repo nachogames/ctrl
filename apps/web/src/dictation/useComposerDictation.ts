@@ -24,16 +24,18 @@ type DraftSelection = { readonly start: number; readonly end: number };
 
 type ComposerDictationInput = Parameters<typeof useComposerDictation>[0] & {
   readonly environmentId: EnvironmentId | null;
+  readonly modelLoaded: boolean;
 };
 
 /** Wires a controller to the composer's latest input, read when callbacks run. */
 function createComposerDictationController(input: {
   readonly registry: AtomRegistry.AtomRegistry;
-  readonly latest: { readonly current: ComposerDictationInput };
-  readonly committed: { current: boolean };
+  readonly initial: ComposerDictationInput;
   readonly setState: (state: VoiceInputState) => void;
 }) {
-  const { latest, committed } = input;
+  // The controller owns these so the hook never hands it a ref during render.
+  const latest = { current: input.initial };
+  const committed = { current: false };
   let controller: VoiceInputController | null = null;
   const streaming = createStreamingDictation({
     registry: input.registry,
@@ -71,7 +73,20 @@ function createComposerDictationController(input: {
     },
   });
   controller = created;
-  return { controller: created, level: streaming.level, capturedAudio: streaming.capturedAudio };
+  return {
+    controller: created,
+    level: streaming.level,
+    capturedAudio: streaming.capturedAudio,
+    setLatest: (next: ComposerDictationInput) => {
+      latest.current = next;
+    },
+    /** True once after a transcript was committed. */
+    takeCommitted: () => {
+      const was = committed.current;
+      committed.current = false;
+      return was;
+    },
+  };
 }
 
 /**
@@ -115,17 +130,19 @@ export function useComposerDictation(input: {
   const { state: environmentState } = useDictationState(environmentId);
   const modelLoaded = environmentState?.loadedModel != null;
   const latest = useRef({ ...input, environmentId, modelLoaded });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes committed inputs to a ref the dictation controller reads from its callbacks
+  const [state, setState] = useState(IDLE_STATE);
+  const [{ controller, level, capturedAudio, setLatest, takeCommitted }] = useState(() =>
+    createComposerDictationController({
+      registry,
+      initial: { ...input, environmentId, modelLoaded },
+      setState,
+    }),
+  );
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes committed inputs to the hook's ref and the dictation controller, read from its callbacks
   useLayoutEffect(() => {
     latest.current = { ...input, environmentId, modelLoaded };
+    setLatest(latest.current);
   });
-  const committed = useRef(false);
-  const [state, setState] = useState(IDLE_STATE);
-
-  // oxlint-disable-next-line react/refs -- The controller reads these refs only from its callbacks, after render.
-  const [{ controller, level, capturedAudio }] = useState(() =>
-    createComposerDictationController({ registry, latest, committed, setState }),
-  );
 
   const ownerKey = useRef(input.ownerKey);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- tells the dictation controller its owner changed so it drops the old recording
@@ -141,10 +158,9 @@ export function useComposerDictation(input: {
   // The editor is enabled again by the time this parent effect runs.
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- calls onCommitted after the commit renders, once the editor is enabled again
   useEffect(() => {
-    if (state.phase !== "idle" || !committed.current) return;
-    committed.current = false;
+    if (state.phase !== "idle" || !takeCommitted()) return;
     latest.current.onCommitted();
-  }, [state.phase]);
+  }, [state.phase, takeCommitted]);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- shows the error toast and resets the dictation controller
   useEffect(() => {

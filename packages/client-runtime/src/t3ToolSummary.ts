@@ -70,6 +70,37 @@ export function t3ToolResultIndicatesFailure(output: unknown): boolean {
   return readResult(output).failed;
 }
 
+// A row's static past-tense verb ("Opened a pull request") is wrong when the call reports another outcome.
+export function t3ToolOutcomeLabel(
+  action: T3McpToolSummaryAction,
+  call: T3ToolSummaryCall,
+  resolve: MFunctionType = mFallback,
+): string | undefined {
+  if (
+    action !== "create-pr" &&
+    action !== "merge-pr" &&
+    action !== "write-pr-guides" &&
+    action !== "ci-rerun"
+  ) {
+    return undefined;
+  }
+  const output = readResult(call.output).data;
+  const contradicted =
+    action === "create-pr"
+      ? output?.created === false
+      : action === "merge-pr"
+        ? output?.state === undefined
+          ? readInput(call.input)?.auto === true
+          : output.state !== "merged"
+        : action === "write-pr-guides"
+          ? Array.isArray(output?.guides) &&
+            output.guides.some((guide) => asRecord(guide)?.outcome === "failed")
+          : Array.isArray(output?.checks) &&
+            (output.checks.length === 0 ||
+              output.checks.some((check) => asRecord(check)?.rerun !== true));
+  return contradicted ? summarizeT3ToolCalls(action, [call], resolve).label : undefined;
+}
+
 function countEntities(ids: ReadonlyArray<string | undefined>): number {
   return (
     new Set(ids.filter((value) => value !== undefined)).size +
@@ -1520,6 +1551,22 @@ export function summarizeT3ToolCalls(
               );
       break;
     }
+    case "group-move-project": {
+      const group = selected.some((call) => call.input?.groupId !== undefined);
+      const waits = selected.some((call) => call.output?.movesWhenTurnEnds === true);
+      label = !done
+        ? group
+          ? resolve(msg("Tried to move a group to another project"))
+          : resolve(msg("Tried to move a chat to another project"))
+        : waits
+          ? group
+            ? resolve(msg("Moves this group to another project when the turn ends"))
+            : resolve(msg("Moves this chat to another project when the turn ends"))
+          : group
+            ? resolve(msg("Moved a group to another project"))
+            : resolve(msg("Moved a chat to another project"));
+      break;
+    }
     case "group-resource": {
       const removing = selected.every((call) => call.input?.action === "remove");
       const adding = selected.every((call) => call.input?.action === "add");
@@ -1792,6 +1839,23 @@ export function summarizeT3ToolCalls(
         : resolve(
             msg(
               "{count, plural, one {Tried to list pull requests {count} time} other {Tried to list pull requests {count} times}}",
+              { count },
+            ),
+          );
+      break;
+    }
+    case "search-repo-prs": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg(
+              "{count, plural, =1 {Searched pull requests} other {Searched pull requests {count} times}}",
+              { count },
+            ),
+          )
+        : resolve(
+            msg(
+              "{count, plural, =1 {Tried to search pull requests} other {Tried to search pull requests {count} times}}",
               { count },
             ),
           );

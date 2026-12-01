@@ -21,9 +21,11 @@ import * as ThreadGroupLaunch from "../../../orchestration-v2/ThreadGroupLaunchS
 import * as ThreadGroup from "../../../orchestration-v2/ThreadGroupService.ts";
 import * as ThreadGroupStore from "../../../orchestration-v2/ThreadGroupStore.ts";
 import * as Project from "../../../project/ProjectService.ts";
+import * as ThreadProjectMove from "../../../project/ThreadProjectMove.ts";
 import * as GroupResourceScanner from "../../../threadGroups/GroupResourceScanner.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
+import { assertNotLinked } from "../../linkOrigin.ts";
 import { stableCommandId } from "../../OrchestratorMcpService.ts";
 import {
   assertTargetWithinLimits,
@@ -525,6 +527,37 @@ export const layer = McpToolAccess.toLayer(GroupToolkit, {
           })
           .pipe(Effect.mapError(groupFailure));
         return { group, threadId };
+      }),
+  ),
+  t3_group_move_project: McpToolAccess.writesThreads(
+    (input) => [input.threadId],
+    (input) =>
+      Effect.gen(function* () {
+        const moves = yield* ThreadProjectMove.ThreadProjectMove;
+        const failure = (error: ThreadProjectMove.ThreadProjectMoveError) => invalid(error.message);
+        const context = yield* readCaller();
+        const callerId = context.caller?.id;
+        const afterTurnOf = callerId === undefined ? {} : { afterTurnOf: callerId };
+        if (input.groupId !== undefined) {
+          if (input.threadId !== undefined)
+            return yield* invalid("Pass threadId or groupId, not both.");
+          // A group belongs to this environment; a linked caller moves only chats its link started.
+          yield* assertNotLinked(context, "move this environment's groups to another project");
+          const { deferred } = yield* moves
+            .moveGroup({ groupId: input.groupId, projectId: input.projectId, ...afterTurnOf })
+            .pipe(Effect.mapError(failure));
+          return { projectId: input.projectId, movesWhenTurnEnds: deferred };
+        }
+        const threadId = input.threadId ?? callerId;
+        if (threadId === undefined)
+          return yield* new OrchestratorMcpFailure({
+            code: "target_required",
+            message: "Pass threadId or groupId: this MCP client is not running inside a T3 thread.",
+          });
+        const { deferred } = yield* moves
+          .moveThread({ threadId, projectId: input.projectId, ...afterTurnOf })
+          .pipe(Effect.mapError(failure));
+        return { projectId: input.projectId, movesWhenTurnEnds: deferred };
       }),
   ),
   t3_group_resource: McpToolAccess.writes((input) =>

@@ -66,6 +66,27 @@ jobs:
       - name: Install desktop dependencies
         run: vp install --filter=@t3tools/desktop... --filter=t3... --filter=@t3tools/scripts...
 
+      # The bundler ships undefined names (a sync merge once dropped a function and
+      # every install crashed on start). CI is off on this fork, so gate here on
+      # compiler errors in shipped code; tests and Effect lint advice don't block.
+      - name: Typecheck shipped code
+        run: |
+          set -uo pipefail
+          failed=0
+          for app in server desktop; do
+            # To a file: tsgo exits before a slow pipe drains and drops the rest.
+            log="$RUNNER_TEMP/typecheck-$app.log"
+            (cd "apps/$app" && npx effect-tsgo tsrs --noEmit > "$log" 2>&1) || true
+            errors="$(grep -E '^src/[^ ]+\.tsx?\([0-9]+,[0-9]+\): error TS[0-9]{4}:' "$log" \
+              | grep -vE '\.test\.tsx?\(' || true)"
+            if [[ -n "$errors" ]]; then
+              echo "::error::Type errors in apps/$app"
+              echo "$errors"
+              failed=1
+            fi
+          done
+          exit "$failed"
+
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:

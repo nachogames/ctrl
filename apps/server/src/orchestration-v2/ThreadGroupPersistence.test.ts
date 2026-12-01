@@ -2,6 +2,7 @@ import { assert, it } from "@effect/vitest";
 import { CommandId, ProjectId, ThreadGroupId } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Stream from "effect/Stream";
@@ -18,7 +19,10 @@ const layerTest = Layer.mergeAll(
   RuntimeLayer.layerEventSink,
   RuntimeLayer.layerEventInfrastructure,
   ThreadGroupStore.layer,
-).pipe(Layer.provideMerge(SqlitePersistence.layerMemory));
+).pipe(
+  Layer.provideMerge(SqlitePersistence.layerMemory),
+  Layer.provideMerge(NodeCrypto.layerDigest),
+);
 
 const acceptedAt = DateTime.makeUnsafe("2026-10-10T00:00:00.000Z");
 

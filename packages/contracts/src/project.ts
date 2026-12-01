@@ -11,6 +11,7 @@ import {
   NonNegativeInt,
   PositiveInt,
   ProjectId,
+  ThreadGroupId,
   ThreadId,
   TrimmedNonEmptyString,
   TrimmedString,
@@ -491,6 +492,8 @@ export const ProjectReadFileResult = Schema.Struct({
   truncated: Schema.Boolean,
   // Omitted by older servers; false only for an absent optional file.
   exists: Schema.optional(Schema.Boolean),
+  // True when a link takes a workspace path outside the root, where writes are refused.
+  readOnly: Schema.optional(Schema.Boolean),
 });
 export type ProjectReadFileResult = typeof ProjectReadFileResult.Type;
 
@@ -590,6 +593,13 @@ export const ProjectCreateFromThreadResult = Schema.Struct({
   projectId: ProjectId,
 });
 export type ProjectCreateFromThreadResult = typeof ProjectCreateFromThreadResult.Type;
+
+/** Moves one chat (out of its group) or a whole group to another project on the same machine. */
+export const ProjectMoveChatsInput = Schema.Union([
+  Schema.Struct({ threadId: ThreadId, projectId: ProjectId }),
+  Schema.Struct({ groupId: ThreadGroupId, projectId: ProjectId }),
+]);
+export type ProjectMoveChatsInput = typeof ProjectMoveChatsInput.Type;
 
 export class ProjectWriteFileError extends Schema.TaggedError<ProjectWriteFileError>()(
   "ProjectWriteFileError",

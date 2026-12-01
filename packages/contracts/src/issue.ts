@@ -55,11 +55,24 @@ export type IssueLabel = typeof IssueLabel.Type;
 export const IssueStateCategory = Schema.Literals(["open", "closed"]);
 export type IssueStateCategory = typeof IssueStateCategory.Type;
 
+/** Where a state sits in a workflow, for trackers that say: ordered left to right on a board. */
+export const IssueStateStage = Schema.Literals([
+  "backlog",
+  "unstarted",
+  "started",
+  "completed",
+  "canceled",
+]);
+export type IssueStateStage = typeof IssueStateStage.Type;
+
 export const IssueState = Schema.Struct({
   category: IssueStateCategory,
   name: TrimmedNonEmptyString,
   /** How a closed state ended, where the tracker says: `completed`, or its word for not done. */
   closeReason: Schema.optional(TrimmedNonEmptyString),
+  stage: Schema.optional(IssueStateStage),
+  /** The state's place within its stage in the team's workflow. */
+  order: Schema.optional(Schema.Finite),
 });
 export type IssueState = typeof IssueState.Type;
 
@@ -103,6 +116,31 @@ export const IssueScopeRef = Schema.Struct({
 });
 export type IssueScopeRef = typeof IssueScopeRef.Type;
 
+/** A tracker's own grouping above issues, such as a Linear project or milestone. */
+export const IssueGroupRef = Schema.Struct({
+  id: TrimmedNonEmptyString,
+  name: TrimmedNonEmptyString,
+  url: Schema.optional(TrimmedNonEmptyString),
+});
+export type IssueGroupRef = typeof IssueGroupRef.Type;
+
+/** The issue this one is a sub-issue of, in the same scope. */
+export const IssueParentRef = Schema.Struct({
+  key: TrimmedNonEmptyString,
+  displayKey: TrimmedNonEmptyString,
+  title: TrimmedNonEmptyString,
+  url: Schema.optional(TrimmedNonEmptyString),
+  /** The tracker scope it lives in, when that can differ from the child's (a Linear team). */
+  scope: Schema.optional(TrimmedNonEmptyString),
+});
+export type IssueParentRef = typeof IssueParentRef.Type;
+export const IssueCandidatesInput = Schema.Struct({
+  ...IssueScopeRef.fields,
+  /** A name or email to search people for, where the candidates offer `assigneeSearch`. */
+  query: Schema.optional(Schema.String.check(Schema.isMaxLength(320))),
+});
+export type IssueCandidatesInput = typeof IssueCandidatesInput.Type;
+
 /** One row of a listing. Carries everything a list needs and nothing a detail needs. */
 export const IssueSummary = Schema.Struct({
   tracker: IssueTrackerKind,
@@ -121,6 +159,10 @@ export const IssueSummary = Schema.Struct({
   assignees: Schema.Array(IssueActor),
   labels: Schema.Array(IssueLabel),
   commentCount: NonNegativeInt,
+  /** Absent where the tracker has no such grouping or the issue is in none. */
+  trackerProject: Schema.optional(IssueGroupRef),
+  milestone: Schema.optional(IssueGroupRef),
+  parent: Schema.optional(IssueParentRef),
 });
 export type IssueSummary = typeof IssueSummary.Type;
 
@@ -139,8 +181,16 @@ export const IssueComment = Schema.Struct({
   url: Schema.NullOr(Schema.String),
   /** Absent from a tracker with no reactions, which differs from none on this comment. */
   reactions: Schema.optional(Schema.Array(IssueReaction)),
+  /** The comment this one replies to, on a tracker that threads its conversation. */
+  parentId: Schema.optional(TrimmedNonEmptyString),
+  /** Hidden from the customer: a Jira Service Management internal note. */
+  internal: Schema.optional(Schema.Boolean),
 });
 export type IssueComment = typeof IssueComment.Type;
+
+/** Who a new comment is for where the issue has a customer: agents only, or the customer too. */
+export const IssueCommentAudience = Schema.Literals(["internal", "public"]);
+export type IssueCommentAudience = typeof IssueCommentAudience.Type;
 
 /**
  * Something that happened to an issue that nobody wrote words for: it was closed, labelled,
@@ -214,6 +264,10 @@ export const IssueCapabilities = Schema.Struct({
   events: Schema.Boolean,
   /** The tracker narrows a listing by free text itself. */
   search: Schema.Boolean,
+  /** A comment can reply to another one, which threads under it. */
+  replies: Schema.optional(Schema.Boolean),
+  /** Some issues keep internal notes apart from customer replies; see `commentAudiences`. */
+  internalComments: Schema.optional(Schema.Boolean),
 });
 export type IssueCapabilities = typeof IssueCapabilities.Type;
 
@@ -230,6 +284,18 @@ export const IssueViewerPermissions = Schema.Struct({
   assignees: Schema.Boolean,
 });
 export type IssueViewerPermissions = typeof IssueViewerPermissions.Type;
+
+/** An issue filed under another, as its parent's detail lists it. */
+export const IssueSubIssue = Schema.Struct({
+  key: TrimmedNonEmptyString,
+  displayKey: TrimmedNonEmptyString,
+  title: TrimmedNonEmptyString,
+  url: TrimmedNonEmptyString,
+  state: IssueState,
+  /** The tracker scope it lives in, when that can differ from its parent's (a Linear team). */
+  scope: Schema.optional(TrimmedNonEmptyString),
+});
+export type IssueSubIssue = typeof IssueSubIssue.Type;
 
 export const IssueDetail = Schema.Struct({
   ...IssueSummary.fields,
@@ -249,12 +315,23 @@ export const IssueDetail = Schema.Struct({
   body: Schema.String,
   reactions: Schema.optional(Schema.Array(IssueReaction)),
   comments: Schema.Array(IssueComment),
+  /** A new comment here is an internal note unless its audience is public. */
+  commentAudiences: Schema.optional(Schema.Boolean),
   /** Where older comments carry on; null once the conversation is whole. */
   commentsCursor: Schema.NullOr(TrimmedNonEmptyString),
   events: Schema.Array(IssueEvent),
   linkedPullRequests: Schema.Array(IssueLinkedPullRequest),
+  /** Issues filed under this one; absent where the tracker has no sub-issues. */
+  subIssues: Schema.optional(Schema.Array(IssueSubIssue)),
 });
 export type IssueDetail = typeof IssueDetail.Type;
+
+export const IssueDetailInput = Schema.Struct({
+  ...IssueRef.fields,
+  /** An explicit refresh reads the tracker instead of a recently shared read. */
+  refresh: Schema.optional(Schema.Boolean),
+});
+export type IssueDetailInput = typeof IssueDetailInput.Type;
 
 /** Older comments, one page past a cursor the detail or a previous page handed over. */
 export const IssueCommentsPageInput = Schema.Struct({
@@ -332,7 +409,7 @@ export const IssueListResult = Schema.Struct({
   /** The signed-in account per host that involvement compared against. Empty for `all`. */
   viewers: Schema.Record(TrimmedNonEmptyString, TrimmedNonEmptyString),
   trackers: Schema.Array(IssueTrackerSummary),
-  /** By update, newest first, across every scope this answer covers. */
+  /** Newest first by the requested `sort` (`updated` when absent), across every scope this answer covers. */
   entries: Schema.Array(IssueListEntry),
   errors: Schema.Array(IssueListProjectError),
   /** Where each scope carries on, sent straight back as `cursors`. Absent once a scope is done. */
@@ -371,6 +448,10 @@ export type IssueCreateResult = typeof IssueCreateResult.Type;
 export const IssueCommentInput = Schema.Struct({
   ...IssueRef.fields,
   body: CommentBody,
+  /** Replies to this comment; only for a tracker whose capabilities include `replies`. */
+  parentId: Schema.optional(TrimmedNonEmptyString.check(Schema.isMaxLength(256))),
+  /** Internal unless public where the detail has `commentAudiences`; internal is refused elsewhere. */
+  audience: Schema.optional(IssueCommentAudience),
 });
 export type IssueCommentInput = typeof IssueCommentInput.Type;
 
@@ -456,6 +537,8 @@ export type IssueAssigneeCandidate = typeof IssueAssigneeCandidate.Type;
 export const IssueCandidates = Schema.Struct({
   labels: Schema.Array(IssueLabelCandidate),
   assignees: Schema.Array(IssueAssigneeCandidate),
+  /** `assignees` is incomplete, and the tracker searches the rest by `IssueCandidatesInput.query`. */
+  assigneeSearch: Schema.optional(Schema.Boolean),
   /** The tracker has more than were read, so somebody missing is not necessarily ineligible. */
   truncated: Schema.Boolean,
 });
@@ -503,10 +586,11 @@ export class IssueOperationError extends Schema.TaggedError<IssueOperationError>
     retryAt: Schema.optional(Schema.Number),
     cause: Schema.optional(Schema.Defect()),
   },
-  { httpApiStatus: 502 },
+  // Not 502: Cloudflare, in front of T3 Connect, swaps an origin 502 for its own page.
+  { httpApiStatus: 503 },
 ) {
   [HttpServerRespondable.symbol]() {
-    return HttpServerResponse.schemaJson(IssueOperationError)(this, { status: 502 });
+    return HttpServerResponse.schemaJson(IssueOperationError)(this, { status: 503 });
   }
 
   override get message(): string {
@@ -588,6 +672,19 @@ export const StandaloneIssueTrackerDescriptor = Schema.Struct({
     label: TrimmedNonEmptyString,
     /** Where to mint one, or null when the tracker has no stable page for it. */
     helpUrl: Schema.NullOr(TrimmedNonEmptyString),
+    /**
+     * What the tracker must be told beside the secret, in the order a form asks: a Jira site, the
+     * account's email. None of it is secret. Absent for a tracker its key alone identifies.
+     */
+    fields: Schema.optional(
+      Schema.Array(
+        Schema.Struct({
+          key: TrimmedNonEmptyString,
+          label: TrimmedNonEmptyString,
+          placeholder: Schema.NullOr(TrimmedNonEmptyString),
+        }),
+      ),
+    ),
   }),
 });
 export type StandaloneIssueTrackerDescriptor = typeof StandaloneIssueTrackerDescriptor.Type;
@@ -640,6 +737,8 @@ export const IssueTrackerConnection = Schema.Struct({
   /** The workspace the credential reaches, as its issue URLs name it; links elsewhere are foreign. */
   workspace: Schema.optional(TrimmedNonEmptyString),
   scopes: Schema.Array(IssueTrackerScope),
+  /** What was saved for each of `credential.fields`, so a form can show and resend it. */
+  fields: Schema.optional(Schema.Record(Schema.String, Schema.String)),
 });
 export type IssueTrackerConnection = typeof IssueTrackerConnection.Type;
 
@@ -668,6 +767,10 @@ export const IssueTrackerConnectInput = Schema.Struct({
   accountId: Schema.optional(IssueTrackerAccountId),
   addAccount: Schema.optional(Schema.Boolean),
   token: Schema.NullOr(TrimmedNonEmptyString.check(Schema.isMaxLength(4_096))),
+  /** A value for each of the tracker's `credential.fields`; ignored when disconnecting. */
+  fields: Schema.optional(
+    Schema.Record(Schema.String, TrimmedNonEmptyString.check(Schema.isMaxLength(512))),
+  ),
 });
 export type IssueTrackerConnectInput = typeof IssueTrackerConnectInput.Type;
 
@@ -692,10 +795,11 @@ export class IssueTrackerConnectionError extends Schema.TaggedError<IssueTracker
     detail: TrimmedNonEmptyString,
     cause: Schema.optional(Schema.Defect()),
   },
-  { httpApiStatus: 502 },
+  // Not 502: Cloudflare, in front of T3 Connect, swaps an origin 502 for its own page.
+  { httpApiStatus: 503 },
 ) {
   [HttpServerRespondable.symbol]() {
-    return HttpServerResponse.schemaJson(IssueTrackerConnectionError)(this, { status: 502 });
+    return HttpServerResponse.schemaJson(IssueTrackerConnectionError)(this, { status: 503 });
   }
 
   override get message(): string {
