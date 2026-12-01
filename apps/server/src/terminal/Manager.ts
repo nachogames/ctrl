@@ -3704,6 +3704,14 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
     ),
   );
 
+  const readTerminalMetadata = (input: {
+    readonly threadId: string;
+    readonly terminalId: string;
+  }) =>
+    getSession(input.threadId, input.terminalId).pipe(
+      Effect.map((session) => (Option.isSome(session) ? summary(session.value) : null)),
+    );
+
   const subscribe: TerminalManager["Service"]["subscribe"] = (listener, registerCleanup) =>
     Effect.sync(() => {
       terminalEventListeners.add(listener);
