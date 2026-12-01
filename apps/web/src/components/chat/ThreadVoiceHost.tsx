@@ -34,6 +34,9 @@ const VOICE_MESSAGE_CONTEXT = buildMessageContext({
 
 const DRAFT = { ownerKey: "thread-voice", text: "", selection: { start: 0, end: 0 }, revision: 0 };
 
+/** A conversation with no speech and no reply for this long ends. */
+const VOICE_IDLE_TIMEOUT_MS = 60_000;
+
 /**
  * Runs Ctrl's own voice conversation for the thread `threadVoice` names, whichever
  * thread is open: it listens hands-free, sends each turn to that thread, and reads
@@ -92,6 +95,9 @@ function ThreadVoiceSession(props: { readonly target: ScopedThreadRef }) {
     let transcript = "";
     let endOfTurnAt: number | null = null;
     let controller: VoiceInputController | null = null;
+    // When the user last spoke or heard a reply; a long silence after it ends the conversation,
+    // so a forgotten one does not keep the microphone streaming to the environment.
+    let lastActivityAt = Date.now();
     const listen = () => {
       if (stopped || mutedNow || controller === null) return;
       if (controller.currentState.phase === "idle") void controller.start();
@@ -112,7 +118,10 @@ function ThreadVoiceSession(props: { readonly target: ScopedThreadRef }) {
       handsFree: () => true,
       voiceThreadId: () => target.threadId,
       // Barge-in: talking over a reply stops it.
-      onSpeechStart: () => replySpeaker.stop(),
+      onSpeechStart: () => {
+        lastActivityAt = Date.now();
+        replySpeaker.stop();
+      },
       playback: () => replySpeaker.isSpeaking(),
       onEndOfTurn: (at) => {
         endOfTurnAt = at;
@@ -134,13 +143,25 @@ function ThreadVoiceSession(props: { readonly target: ScopedThreadRef }) {
             threadVoice.stop();
             return;
           }
+          if (replySpeaker.isSpeaking()) lastActivityAt = Date.now();
+          if (Date.now() - lastActivityAt > VOICE_IDLE_TIMEOUT_MS) {
+            toastManager.add({
+              type: "info",
+              title: m(msg("Voice ended after a minute of silence")),
+            });
+            threadVoice.stop();
+            return;
+          }
           queueMicrotask(() => controller?.cancel());
           return;
         }
         if (state.phase !== "idle") return;
         const text = transcript;
         transcript = "";
-        if (text) send(text, endOfTurnAt);
+        if (text) {
+          lastActivityAt = Date.now();
+          send(text, endOfTurnAt);
+        }
         endOfTurnAt = null;
         queueMicrotask(listen);
       },

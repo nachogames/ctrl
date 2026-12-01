@@ -1,6 +1,8 @@
 package expo.modules.t3voicetranscription
 
 import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class ReplyAudioTest {
@@ -31,6 +33,23 @@ class ReplyAudioTest {
     // Streaming encoders write 0 or 0xFFFFFFFF before they know the length.
     assertArrayEquals(samples, pcmOf(wav(chunk("fmt ", ByteArray(16)), chunk("data", samples, 0))))
     assertArrayEquals(samples, pcmOf(wav(chunk("fmt ", ByteArray(16)), chunk("data", samples, -1))))
+  }
+
+  private fun fmt(rate: Int) =
+    chunk("fmt ", byteArrayOf(1, 0, 1, 0) + littleEndian(rate) + littleEndian(rate * 2) + byteArrayOf(2, 0, 16, 0))
+
+  @Test
+  fun readsTheSampleRateFromTheFmtChunk() {
+    assertEquals(22050, wavSampleRate(wav(fmt(22050), chunk("data", samples))))
+    assertNull(wavSampleRate(samples))
+  }
+
+  @Test
+  fun convertsAWavAtAnotherRateToTheReplyRate() {
+    // 12 kHz to 24 kHz doubles the samples, so the voice plays at its own speed.
+    val pcm = replyPcmOf(wav(fmt(REPLY_RATE / 2), chunk("data", byteArrayOf(0, 0, 100, 0))))
+    assertArrayEquals(byteArrayOf(0, 0, 50, 0, 100, 0, 100, 0), pcm)
+    assertArrayEquals(samples, replyPcmOf(wav(fmt(REPLY_RATE), chunk("data", samples))))
   }
 
   @Test

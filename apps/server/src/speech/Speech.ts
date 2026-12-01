@@ -328,7 +328,8 @@ const make = Effect.gen(function* () {
         reason: "not-installed",
         message: "The voice model is not downloaded yet.",
       });
-    const speaker = voiceId === "mac" ? 0 : speechModel.voices[voiceId].speaker;
+    // "mac" here means a Mac's choice synced to a machine without that voice.
+    const speaker = speechModel.voices[voiceId === "mac" ? "af_heart" : voiceId].speaker;
     const audio = yield* native.withPermit(
       Effect.gen(function* () {
         lastUse = yield* Clock.currentTimeMillis;

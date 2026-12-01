@@ -13,6 +13,7 @@ import java.nio.FloatBuffer
 import java.nio.LongBuffer
 import java.util.Locale
 import kotlin.math.sqrt
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +23,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 
@@ -54,6 +57,8 @@ internal class DirectVoiceListener(
   private val recent = RecentPcm(RECENT_SAMPLES)
   @Volatile private var utterance: Utterance? = null
   @Volatile private var stopping = false
+  private val lock = Any()
+  private val recognition = Mutex()
 
   fun start(vadModel: String, turnModel: String?, locale: String, mode: Int) {
     check(loop == null) { "Voice is already listening." }
@@ -79,17 +84,25 @@ internal class DirectVoiceListener(
       .setBufferSizeInBytes(capacity)
       .build()
     check(audio.state == AudioRecord.STATE_INITIALIZED) { "The microphone could not prepare." }
-    recorder = audio
-    if (AcousticEchoCanceler.isAvailable()) {
-      echo = AcousticEchoCanceler.create(audio.audioSessionId)?.also { it.enabled = true }
-    }
-    audio.startRecording()
-    check(audio.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
-      "The microphone could not start."
-    }
-    loop = scope.launch(Dispatchers.IO) {
-      val error = runCatching { listen(audio) }.exceptionOrNull()
-      if (!stopping) onStopped(error?.message ?: "The microphone stopped.")
+    // A stop can arrive while this start is still loading models; whichever runs second
+    // releases everything, so the microphone is never left recording with no owner.
+    synchronized(lock) {
+      recorder = audio
+      if (stopping) {
+        releaseAll()
+        throw CancellationException("Voice was stopped while it was starting.")
+      }
+      if (AcousticEchoCanceler.isAvailable()) {
+        echo = AcousticEchoCanceler.create(audio.audioSessionId)?.also { it.enabled = true }
+      }
+      audio.startRecording()
+      check(audio.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
+        "The microphone could not start."
+      }
+      loop = scope.launch(Dispatchers.IO) {
+        val error = runCatching { listen(audio) }.exceptionOrNull()
+        if (!stopping) onStopped(error?.message ?: "The microphone stopped.")
+      }
     }
   }
 
@@ -192,12 +205,19 @@ internal class DirectVoiceListener(
   }
 
   suspend fun stop() {
-    stopping = true
-    val running = loop
-    loop = null
+    val running = synchronized(lock) {
+      stopping = true
+      loop.also { loop = null }
+    }
     cancelUtterance()
     runCatching { recorder?.stop() }
     running?.let { withContext(NonCancellable) { it.cancel(); it.join() } }
+    // A start still loading models finds `stopping` and releases what it made itself.
+    synchronized(lock) { releaseAll() }
+  }
+
+  private fun releaseAll() {
+    runCatching { recorder?.stop() }
     runCatching { echo?.release() }
     runCatching { recorder?.release() }
     runCatching { speech?.close() }
@@ -223,12 +243,21 @@ internal class DirectVoiceListener(
           pipe.write(chunk, chunk.size)
           if (!chunks.isEmpty) delay(chunk.size * 1000L / 32000 / 2)
         }
+      } catch (error: CancellationException) {
+        throw error
+      } catch (error: Exception) {
+        // Recognition stopped reading (it ended or failed); `text` reports why, and an
+        // uncaught error here would end the app.
       } finally {
-        pipe.finish()
+        runCatching { pipe.finish() }
       }
     }
+    // One recognizer serves every turn, and its stop ends whatever it is running, so a turn
+    // starts recognizing only once the last one has stopped. Its audio waits in the pipe.
     private val text: Deferred<String> = scope.async(Dispatchers.IO) {
-      client.transcribeStream(pipe) { heard -> if (utterance === this@Utterance) onHeard(heard) }
+      recognition.withLock {
+        client.transcribeStream(pipe) { heard -> if (utterance === this@Utterance) onHeard(heard) }
+      }
     }
 
     fun offer(bytes: ByteArray) {

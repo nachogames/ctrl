@@ -239,11 +239,16 @@ describe("VoiceSetupSync", () => {
     }).pipe(Effect.scoped),
   );
 
-  it.effect("takes a setup only from a link that may write here", () =>
+  it.effect("takes a setup only from a full-access link", () =>
     Effect.gen(function* () {
       const { b } = yield* linkedPair({ linkedFromStart: false });
       const setup: PeerLinkVoiceSetup = { keys: [key("openai", "sk", 5)] };
-      for (const caller of [linkCaller("read-only"), linkCaller("full-access", false)]) {
+      // Below full access a link may not read this machine's keys or change its settings.
+      for (const caller of [
+        linkCaller("read-only"),
+        linkCaller("approval-required"),
+        linkCaller("full-access", false),
+      ]) {
         const refused = yield* b.sync.receive(caller, setup).pipe(Effect.flip);
         assert.strictEqual(refused._tag, "VoiceSetupRefused");
       }

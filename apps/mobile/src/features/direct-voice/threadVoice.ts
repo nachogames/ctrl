@@ -92,8 +92,8 @@ export interface ThreadVoiceChoice {
 
 /**
  * Which voice a thread's waveform button runs. Regular threads talk through
- * Direct; Shift through Codex's realtime voice when it offers one and the Voice
- * setting prefers it. A conversation already live keeps its engine.
+ * Direct, or Codex's realtime voice where Direct is not offered; Shift through
+ * Codex voice when the Voice setting prefers it. A live conversation keeps its engine.
  */
 export function chooseThreadVoice(input: {
   readonly isShift: boolean;
@@ -105,5 +105,7 @@ export function chooseThreadVoice(input: {
   const direct = { ...input.direct, engine: directVoiceEngine };
   if (codex.phase !== "idle") return { ...codex, offered: true };
   if (direct.phase !== "idle") return { ...direct, offered: true };
-  return input.isShift && input.prefersCodex && codex.offered ? codex : direct;
+  if (!codex.offered) return direct;
+  // Codex voice also covers a Codex thread where Direct is not offered, such as on iOS.
+  return (input.isShift && input.prefersCodex) || !direct.offered ? codex : direct;
 }

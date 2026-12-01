@@ -244,7 +244,9 @@ class DirectVoice {
             ),
           ])
         : final;
-      void text.then((heard) => {
+      // A failed or empty final falls back to the live text rather than dropping the turn.
+      void text.then((settled) => {
+        const heard = settled.trim() ? settled : partial;
         if (this.#session !== session || !heard.trim()) return;
         this.#heard(heard.trim());
         replyPlayer.listenToReply();
@@ -270,7 +272,11 @@ class DirectVoice {
       for (const listener of this.#levelListeners) listener(levels);
       if (muted) {
         if (!wasMuted && turn.started) native.cancelDirectUtterance();
-        if (!wasMuted) turn = newTurn();
+        if (!wasMuted) {
+          turn = newTurn();
+          // What was heard before muting was cancelled; it must never be sent.
+          heardSoFar = "";
+        }
         wasMuted = true;
         return;
       }
@@ -284,6 +290,7 @@ class DirectVoice {
           void this.#interrupt(session.target);
           replyPlayer.bargeIn();
         }
+        heardSoFar = "";
         native.beginDirectUtterance(PRE_ROLL_MS);
       }
       if (turn.detector.push(heard, frame.atMs).endOfTurn) finish(turn);

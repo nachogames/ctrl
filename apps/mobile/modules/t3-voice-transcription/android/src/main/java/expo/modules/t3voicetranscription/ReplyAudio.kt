@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 
-private const val REPLY_RATE = 24000
+internal const val REPLY_RATE = 24000
 /** 50 ms of audio per write, so playback starts on the first bytes and levels stay current. */
 private const val CHUNK_BYTES = REPLY_RATE / 20 * 2
 
@@ -188,7 +188,7 @@ internal class ReplyAudio(
   private fun load(source: ReplySource, audio: Channel<ByteArray>): Int {
     when (source) {
       is ReplySource.Wav -> {
-        sendPcm(pcmOf(source.bytes), audio)
+        sendPcm(replyPcmOf(source.bytes), audio)
         return 200
       }
       is ReplySource.Fetch -> {
@@ -222,7 +222,7 @@ internal class ReplyAudio(
               val json = JSONObject(input.readBytes().decodeToString())
               val encoded = valueAt(json, source.audioPath) as? String
                 ?: throw IllegalStateException("No audio in the reply.")
-              sendPcm(pcmOf(Base64.decode(encoded, Base64.DEFAULT)), audio)
+              sendPcm(replyPcmOf(Base64.decode(encoded, Base64.DEFAULT)), audio)
             }
           }
           return 200
@@ -243,16 +243,58 @@ internal class ReplyAudio(
   }
 }
 
+/** A WAV's samples at the reply stream's rate; raw PCM is already at that rate. */
+internal fun replyPcmOf(bytes: ByteArray): ByteArray {
+  val rate = wavSampleRate(bytes) ?: return pcmOf(bytes)
+  return resample(pcmOf(bytes), rate, REPLY_RATE)
+}
+
+/** The sample rate in a WAV's `fmt ` chunk, or null when the bytes are not a WAV. */
+internal fun wavSampleRate(bytes: ByteArray): Int? {
+  if (bytes.size < 12 || bytes.decodeToString(0, 4) != "RIFF") return null
+  var offset = 12
+  while (offset + 8 <= bytes.size) {
+    val size = littleEndianInt(bytes, offset + 4)
+    if (bytes.decodeToString(offset, offset + 4) == "fmt " && offset + 16 <= bytes.size) {
+      return littleEndianInt(bytes, offset + 12).takeIf { it > 0 }
+    }
+    if (size < 0) return null
+    offset += 8 + size + (size and 1)
+  }
+  return null
+}
+
+/** Linear resampling of mono 16-bit little-endian PCM. */
+internal fun resample(pcm: ByteArray, from: Int, to: Int): ByteArray {
+  val count = pcm.size / 2
+  if (from == to || count == 0) return pcm
+  val sample = { index: Int -> ((pcm[2 * index].toInt() and 0xff) or (pcm[2 * index + 1].toInt() shl 8)) }
+  val outCount = (count.toLong() * to / from).toInt()
+  val out = ByteArray(outCount * 2)
+  for (index in 0 until outCount) {
+    val position = index.toDouble() * from / to
+    val left = position.toInt().coerceAtMost(count - 1)
+    val right = (left + 1).coerceAtMost(count - 1)
+    val value = (sample(left) + (sample(right) - sample(left)) * (position - left)).toInt()
+    out[2 * index] = value.toByte()
+    out[2 * index + 1] = (value shr 8).toByte()
+  }
+  return out
+}
+
+private fun littleEndianInt(bytes: ByteArray, offset: Int): Int =
+  (bytes[offset].toInt() and 0xff) or
+    ((bytes[offset + 1].toInt() and 0xff) shl 8) or
+    ((bytes[offset + 2].toInt() and 0xff) shl 16) or
+    ((bytes[offset + 3].toInt() and 0xff) shl 24)
+
 /** The samples of a WAV file, or the bytes themselves when they are raw PCM. */
 internal fun pcmOf(bytes: ByteArray): ByteArray {
   if (bytes.size < 12 || bytes.decodeToString(0, 4) != "RIFF") return bytes
   var offset = 12
   while (offset + 8 <= bytes.size) {
     val id = bytes.decodeToString(offset, offset + 4)
-    val size = (bytes[offset + 4].toInt() and 0xff) or
-      ((bytes[offset + 5].toInt() and 0xff) shl 8) or
-      ((bytes[offset + 6].toInt() and 0xff) shl 16) or
-      ((bytes[offset + 7].toInt() and 0xff) shl 24)
+    val size = littleEndianInt(bytes, offset + 4)
     if (id == "data") {
       val end = if (size <= 0) bytes.size else minOf(bytes.size, offset + 8 + size)
       return bytes.copyOfRange(offset + 8, end)

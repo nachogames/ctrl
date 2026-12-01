@@ -221,10 +221,10 @@ const make = Effect.gen(function* () {
           message: "Only a linked environment may share a voice setup.",
         });
       }
-      // Writing a key here is a write; a read-only link only reads.
-      if (caller.access === "read-only") {
+      // The setup carries plaintext API keys and settings, which only full access may touch.
+      if (caller.access !== "full-access") {
         return yield* new VoiceSetupRefused({
-          message: "A read-only link cannot change the voice setup here.",
+          message: "Only a full-access link can share the voice setup here.",
         });
       }
       if (!(yield* linksEnabled)) {
@@ -289,7 +289,9 @@ export const layerPeers = Layer.effect(
           .get(name.environmentId)
           .pipe(
             Effect.map((link) =>
-              Option.isSome(link) && link.value.access !== "read-only" ? [name.environmentId] : [],
+              Option.isSome(link) && link.value.access === "full-access"
+                ? [name.environmentId]
+                : [],
             ),
           ),
       );
@@ -308,7 +310,8 @@ export const layerPeers = Layer.effect(
         const resolved = yield* links.resolve(environmentId).pipe(Effect.option);
         if (Option.isNone(resolved)) return yield* skipped(environmentId, "unreachable");
         const peer = resolved.value;
-        if (peer.link.access === "read-only") return yield* skipped(environmentId, "read-only");
+        if (peer.link.access !== "full-access")
+          return yield* skipped(environmentId, "not full access");
         if (peer.capabilities.linkVoiceSetup !== true)
           return yield* skipped(environmentId, "version");
         const api = yield* HttpApiClient.make(PeerVoiceApi, { baseUrl: peer.url }).pipe(

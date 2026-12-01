@@ -118,7 +118,8 @@ class T3VoiceTranscriptionModule : Module() {
 
     OnDestroy {
       recorders.values.toList().forEach { it.sharedObjectDidRelease() }
-      direct?.let { listener -> scope.launch { listener.stop() } }
+      // Its own scope: `scope` is cancelled next, which would drop the stop before it runs.
+      direct?.let { listener -> CoroutineScope(Dispatchers.IO).launch { listener.stop() } }
       reply?.release()
       scope.cancel()
     }
@@ -219,7 +220,8 @@ class T3VoiceTranscriptionModule : Module() {
         try {
           listener.start(vadModel, turnModel, locale, mode)
         } catch (error: Throwable) {
-          direct = null
+          // A newer start may already own `direct`; clearing it would orphan that microphone.
+          if (direct === listener) direct = null
           listener.stop()
           throw error
         }

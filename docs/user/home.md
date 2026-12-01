@@ -46,7 +46,8 @@ any thread:
   and download a local voice the first time (dictation downloads nothing on
   macOS 26 or later).
 
-On your phone, tap the waveform on Shift's row, or in any Codex thread's composer.
+On your phone, tap the waveform on Shift's row, or in a thread's composer. On
+Android every thread uses Direct; on the iPhone, Codex threads use Codex voice.
 The same strip appears under Shift's row. The conversation works like a phone call: it keeps going when you leave the
 thread, switch apps, or lock the screen. A call notification on Android, and a
 Live Activity on the iPhone Lock Screen and Dynamic Island, show the call's time
