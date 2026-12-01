@@ -27,6 +27,7 @@ import { EditorId, FileManagerRevealKind, RemoteOpenTarget } from "./editor.ts";
 import { ManagedPolicySummary } from "./managedPolicy.ts";
 import { ModelCapabilities, ProviderOptionDescriptor } from "./model.ts";
 import { RuntimeMode } from "./providerPolicy.ts";
+import { HostPressure } from "./resourceTelemetry.ts";
 import { ProviderDriverKind, ProviderInstanceId } from "./providerInstance.ts";
 import { ServerProviderUsageLimits, UsageLimitSourceSnapshots } from "./providerUsageLimits.ts";
 import { ServerSettings } from "./settings.ts";
@@ -184,6 +185,34 @@ export function isProviderWorkspaceSnapshotPending(
   return snapshot.slashCommandsPending === true || snapshot.modelsPending === true;
 }
 
+/** Whose settings keep a provider from running a mode; "settings" when the source is not known. */
+export const ProviderRuntimeModeLimitReason = Schema.Literals([
+  "managed-settings",
+  "user-settings",
+  "project-settings",
+  "settings",
+]);
+export type ProviderRuntimeModeLimitReason = typeof ProviderRuntimeModeLimitReason.Type;
+
+/**
+ * A mode a provider offers that cannot run in one folder. The mode stays selectable by every
+ * caller; clients show it as unavailable with the reason.
+ */
+export const ProviderRuntimeModeLimit = Schema.Struct({
+  mode: RuntimeMode,
+  reason: ProviderRuntimeModeLimitReason,
+});
+export type ProviderRuntimeModeLimit = typeof ProviderRuntimeModeLimit.Type;
+
+export const ProviderRuntimeModeLimitsInput = Schema.Struct({
+  instanceId: ProviderInstanceId,
+  cwd: TrimmedNonEmptyString,
+});
+export const ProviderRuntimeModeLimitsResult = Schema.Struct({
+  limits: ForwardCompatibleArray(ProviderRuntimeModeLimit),
+});
+export type ProviderRuntimeModeLimitsResult = typeof ProviderRuntimeModeLimitsResult.Type;
+
 /** Unavailable snapshots must set installed and enabled false. */
 export const ServerProviderAvailability = Schema.Literals(["available", "unavailable"]);
 export type ServerProviderAvailability = typeof ServerProviderAvailability.Type;
@@ -305,6 +334,8 @@ export const ServerProvider = Schema.Struct({
   subProviders: Schema.optional(Schema.Array(ServerProviderSubProvider)),
   // Set for the one failed check that follows a ready one: pickers keep offering `models`.
   modelsRetained: Schema.optionalKey(Schema.Boolean),
+  // Set by a ready check whose `models` may lack some the provider still offers, so they are kept.
+  modelsIncomplete: Schema.optionalKey(Schema.Boolean),
   // Kept apart from `models` so clients that predate it never offer them.
   updateRequiredModels: Schema.optionalKey(Schema.Array(ServerProviderUpdateRequiredModel)),
   slashCommands: Schema.Array(ServerProviderSlashCommand).pipe(
@@ -922,6 +953,8 @@ export const ServerConfig = Schema.Struct({
    * `hostBattery` get `hostBatteryUpdated` events as it changes.
    */
   hostBattery: Schema.optional(HostBattery),
+  /** Stream-only and opt-in, like `usageLimitSources`; absent while there is none. */
+  hostPressure: Schema.optional(HostPressure),
 });
 export type ServerConfig = typeof ServerConfig.Type;
 
@@ -1079,6 +1112,13 @@ export const ServerConfigStreamHostBatteryUpdatedEvent = Schema.Struct({
 });
 export type ServerConfigStreamHostBatteryUpdatedEvent =
   typeof ServerConfigStreamHostBatteryUpdatedEvent.Type;
+export const ServerConfigStreamHostPressureUpdatedEvent = Schema.Struct({
+  version: Schema.Literal(1),
+  type: Schema.Literal("hostPressureUpdated"),
+  payload: HostPressure,
+});
+export type ServerConfigStreamHostPressureUpdatedEvent =
+  typeof ServerConfigStreamHostPressureUpdatedEvent.Type;
 
 export const ServerConfigStreamEvent = Schema.Union([
   ServerConfigStreamSnapshotEvent,
@@ -1089,6 +1129,7 @@ export const ServerConfigStreamEvent = Schema.Union([
   ServerConfigStreamEnvironmentThemesUpdatedEvent,
   ServerConfigStreamUsageLimitSourcesUpdatedEvent,
   ServerConfigStreamHostBatteryUpdatedEvent,
+  ServerConfigStreamHostPressureUpdatedEvent,
 ]);
 export type ServerConfigStreamEvent = typeof ServerConfigStreamEvent.Type;
 

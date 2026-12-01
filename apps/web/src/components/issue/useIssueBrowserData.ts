@@ -1,5 +1,6 @@
 import {
   continueIssuePage,
+  createIssuePageRereader,
   groupIssues,
   holdIssuePages,
   issueCursorsForHost,
@@ -9,9 +10,9 @@ import {
 } from "@t3tools/client-runtime/issue-list";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
-import type { EnvironmentId, IssueListInput } from "@t3tools/contracts";
+import type { EnvironmentId, IssueListCursors, IssueListInput } from "@t3tools/contracts";
 import { msg } from "gt-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useLiveRefresh } from "~/hooks/useLiveRefresh";
 import { m } from "~/i18n/messages";
@@ -29,30 +30,33 @@ const PAGE_SIZE = 200;
 function usePagedIssueList(targets: ReadonlyArray<IssueListTarget>) {
   const list = useIssueList(targets);
   const [pages, setPages] = useState<ReadonlyMap<EnvironmentId, HeldIssuePage>>(new Map());
-  const held = holdIssuePages(list.answers, pages);
+  const held = holdIssuePages(list.answers, pages, JSON.stringify(targets));
   const loadPage = useAtomCommand(issueEnvironment.listPage, { reportFailure: false });
+  const readPage = async (environmentId: EnvironmentId, cursors: IssueListCursors) => {
+    const input = targets.find((target) => target.environmentId === environmentId)?.input;
+    if (!input) return { failure: m(msg("The next page failed.")) };
+    const result = await loadPage({ environmentId, input: { ...input, cursors } });
+    if (result._tag !== "Failure") return result.value;
+    const failure = squashAtomCommandFailure(result);
+    return {
+      failure: failure instanceof Error ? failure.message : m(msg("The next page failed.")),
+    };
+  };
+  const [rereadPages] = useState(createIssuePageRereader);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- A refreshed first page reads the pages "Load more" had reached again from the server, so they show what changed.
+  useEffect(() => {
+    rereadPages(held, readPage, (environmentId, next) =>
+      setPages((current) => new Map(current).set(environmentId, next)),
+    );
+  });
   // One tracker's next page, from that tracker's own cursors; nothing when it has no more.
   const loadNext = async (environmentId: EnvironmentId, host: string) => {
     const page = held.get(environmentId);
     const cursors = page ? issueCursorsForHost(page.nextCursors, host) : {};
-    const target = targets.find((entry) => entry.environmentId === environmentId)?.input;
-    if (!page || !target || Object.keys(cursors).length === 0) return;
-    const result = await loadPage({ environmentId, input: { ...target, cursors } });
-    const failure = result._tag === "Failure" ? squashAtomCommandFailure(result) : null;
+    if (!page || page.rereading || Object.keys(cursors).length === 0) return;
+    const result = await readPage(environmentId, cursors);
     setPages((current) =>
-      new Map(current).set(
-        environmentId,
-        continueIssuePage(
-          page,
-          result._tag === "Failure"
-            ? {
-                failure:
-                  failure instanceof Error ? failure.message : m(msg("The next page failed.")),
-              }
-            : result.value,
-          cursors,
-        ),
-      ),
+      new Map(current).set(environmentId, continueIssuePage(page, result, cursors)),
     );
   };
   return { list, held, loadNext };
