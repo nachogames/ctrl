@@ -371,6 +371,8 @@ function formatComposerContextProviderPayload(record: KnownComposerContextRecord
       );
       return lines.join("\n");
     }
+    case "voice":
+      return VOICE_REPLY_GUIDANCE;
     case "environment":
       return [
         `label: ${record.label}`,
@@ -379,6 +381,10 @@ function formatComposerContextProviderPayload(record: KnownComposerContextRecord
       ].join("\n");
   }
 }
+
+/** What the provider is told with every message sent during a voice conversation. */
+const VOICE_REPLY_GUIDANCE =
+  "The user is talking to you by voice, and your reply is read aloud. Write for listening: lead with the answer in short, plain spoken sentences, usually one to three. Use no markdown, headings, lists, tables or code blocks, and do not read out file paths, URLs, IDs or code; name things in words instead. Before a tool call that will take a while, first say in one short sentence what you are about to do. When work finishes, say the outcome briefly. The message is a speech transcript and can contain recognition errors: read it charitably, and ask one short question if it is unclear.";
 
 /** Chip-less label for a handoff record: clients show it as a divider above the message. */
 export function formatHandoffDisplayLabel(record: { readonly title: string }): string {
@@ -407,12 +413,14 @@ export function projectComposerContextForProvider(input: {
   text: string;
   records: ReadonlyArray<ComposerContextRecord>;
 }): string {
-  // Handoff records are never referenced from the text; the provider always sees them.
+  // Handoff and voice records are never referenced from the text; the provider always sees them.
   const handoffs = input.records.flatMap((record) =>
     record.kind === "handoff" && "summary" in record
       ? [escapeComposerContextPayloadText(formatHandoffProviderText(record))]
       : [],
   );
+  if (input.records.some((record) => record.kind === "voice" && !("payload" in record)))
+    handoffs.push(VOICE_REPLY_GUIDANCE);
   const withHandoffs = (text: string) =>
     handoffs.length === 0 ? text : `${handoffs.join("\n\n")}\n\n${text}`;
   const occurrences = collectComposerContextReferences(input.text);

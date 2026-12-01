@@ -3,7 +3,7 @@ import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as DictationArtifacts from "./DictationArtifacts.ts";
-import { MEL_BINS, MEL_FRAMES, smartTurnFeatures } from "./smartTurnFeatures.ts";
+import { MEL_BINS, MEL_FRAMES, smartTurnFeatures } from "@t3tools/shared/smartTurnFeatures";
 
 /** Longest a verdict may take before it is dropped; the turn's silence cap covers the rest. */
 const VERDICT_TIMEOUT = "2 seconds";

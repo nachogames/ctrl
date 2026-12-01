@@ -1,6 +1,6 @@
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { spokenOpening } from "@t3tools/client-runtime/spoken-opening";
-import { GEMINI_LIVE_OUTPUT_SAMPLE_RATE, type EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts";
 import type { AtomRegistry } from "effect/reactivity";
 
 import { speechEnvironment } from "../state/speech";
@@ -10,15 +10,7 @@ interface Pending {
   readonly environmentId: EnvironmentId;
   readonly messageId: string;
   readonly text: string;
-  /** The front voice's own words, which it captions itself. */
-  readonly front: boolean;
 }
-
-/**
- * Where the front voice is in the current voice turn. While it is "pending",
- * new agent replies wait; once it "answered", they are not read for that turn.
- */
-export type FrontMode = "idle" | "pending" | "answered";
 
 export function decodeBase64(base64: string): ArrayBuffer {
   const binary = atob(base64);
@@ -27,26 +19,18 @@ export function decodeBase64(base64: string): ArrayBuffer {
   return bytes.buffer;
 }
 
-/** Lead time for a fresh audio stream, so network jitter between its chunks does not click. */
-const STREAM_LEAD_SECONDS = 0.12;
+// The microphone level's scale (pcmProcessor.worklet.ts), so both sides of a waveform match.
+const LEVEL_FLOOR_DB = -60;
+const LEVEL_ATTACK = 0.6;
+const LEVEL_RELEASE = 0.2;
+// Synthesized replies arrive normalized, far louder than a voice reaching the microphone.
+const REPLY_HEADROOM_DB = 12;
 
-/** 16-bit little-endian PCM as samples for an AudioBuffer. */
-function decodePcm16(base64: string): Float32Array<ArrayBuffer> {
-  const view = new DataView(decodeBase64(base64));
-  const samples = new Float32Array(Math.floor(view.byteLength / 2));
-  for (let index = 0; index < samples.length; index++)
-    samples[index] = view.getInt16(index * 2, true) / 32768;
-  return samples;
-}
-
-/**
- * Reads the openings of agent replies aloud, one sentence at a time. Each
- * sentence is synthesized by the environment while the previous one plays,
- * and played back to back through one AudioContext. `stop` silences it at
- * once and drops whatever was left of the messages it was reading.
- */
 class ReplySpeaker {
   #context: AudioContext | null = null;
+  #output: AnalyserNode | null = null;
+  #samples: Float32Array<ArrayBuffer> | null = null;
+  #level = 0;
   #generation = 0;
   #queue: Pending[] = [];
   #pumping = false;
@@ -57,13 +41,16 @@ class ReplySpeaker {
   /** Per message: how many opening sentences were queued, and whether it is finished. */
   #messages = new Map<string, { queued: number; done: boolean }>();
   #warnedFailure = false;
-  #front: FrontMode = "idle";
-  /** Resolved with `performance.now()` when a message's first sentence starts playing. */
-  #firstAudio = new Map<string, (at: number) => void>();
-  /** Audio streams still sending chunks; speech counts as going on between them. */
-  #openStreams = new Set<string>();
-  /** The agent reply being read so far, for a caption; the front voice captions its own words. */
+  /** The agent reply being read so far, for a caption. */
   #caption = { messageId: "", text: "" };
+  /** `performance.now()` marks of the latest voice turn, for one latency line in the console. */
+  #timing: { endOfSpeech: number; sent: number; firstText: number | null } | null = null;
+
+  /** A voice turn was sent; logs how long until its reply is first heard. */
+  timeTurn(endOfSpeechAt: number | null) {
+    const sent = performance.now();
+    this.#timing = { endOfSpeech: endOfSpeechAt ?? sent, sent, firstText: null };
+  }
 
   readonly subscribe = (listener: () => void) => {
     this.#listeners.add(listener);
@@ -72,7 +59,21 @@ class ReplySpeaker {
 
   readonly isSpeaking = () => this.#speaking;
 
-  readonly frontMode = () => this.#front;
+  /** How loud the reply playing now is, 0 to 1, smoothed like the microphone level. */
+  readonly level = () => {
+    if (!this.#speaking || this.#output === null || this.#samples === null) {
+      this.#level = 0;
+      return 0;
+    }
+    this.#output.getFloatTimeDomainData(this.#samples);
+    let squares = 0;
+    for (const sample of this.#samples) squares += sample * sample;
+    const rms = Math.sqrt(squares / this.#samples.length);
+    const db = rms > 0 ? 20 * Math.log10(rms) - REPLY_HEADROOM_DB : LEVEL_FLOOR_DB;
+    const target = Math.max(0, Math.min(1, 1 - db / LEVEL_FLOOR_DB));
+    this.#level += (target - this.#level) * (target > this.#level ? LEVEL_ATTACK : LEVEL_RELEASE);
+    return this.#level;
+  };
 
   /** The sentences of the latest agent reply read so far. */
   readonly spokenCaption = () => this.#caption.text;
@@ -88,35 +89,21 @@ class ReplySpeaker {
     for (const listener of this.#listeners) listener();
   }
 
-  /** A voice turn went out and the front voice is answering: hold new agent replies. */
-  holdForFront() {
-    this.#front = "pending";
-    this.#notify();
-  }
-
-  /** The front voice finished. When it fully answered, this turn's agent replies stay quiet. */
-  releaseFront(answered: boolean) {
-    if (this.#front !== "pending") return;
-    this.#front = answered ? "answered" : "idle";
-    this.#notify();
-  }
-
-  /** A new turn that is not a voice turn: agent replies are read again. */
-  clearFront() {
-    if (this.#front === "idle") return;
-    this.#front = "idle";
-    this.#notify();
-  }
-
-  /** Resolves with `performance.now()` once this message's first sentence starts playing. */
-  whenPlaying(messageId: string): Promise<number> {
-    return new Promise((resolve) => this.#firstAudio.set(messageId, resolve));
-  }
-
   #setSpeaking(speaking: boolean) {
     if (this.#speaking === speaking) return;
     this.#speaking = speaking;
     this.#notify();
+  }
+
+  /** Where replies play: through a meter on the way to the speakers. */
+  #destination(context: AudioContext): AudioNode {
+    if (this.#output === null) {
+      this.#output = context.createAnalyser();
+      this.#output.fftSize = 1024;
+      this.#output.connect(context.destination);
+      this.#samples = new Float32Array(this.#output.fftSize);
+    }
+    return this.#output;
   }
 
   #audio(): AudioContext {
@@ -148,21 +135,13 @@ class ReplySpeaker {
     readonly messageId: string;
     readonly text: string;
     readonly streaming: boolean;
-    /** The front voice's own reply, which the front mode never holds back. */
-    readonly front?: boolean;
   }) {
-    if (!input.front && this.isNew(input.messageId)) {
-      // Not recorded yet, so the reply is fed again once the front decides.
-      if (this.#front === "pending") return;
-      if (this.#front === "answered") {
-        this.markHeard([input.messageId]);
-        return;
-      }
-    }
     let entry = this.#messages.get(input.messageId);
     if (!entry) {
       entry = { queued: 0, done: false };
       this.#messages.set(input.messageId, entry);
+      if (this.#timing && this.#timing.firstText === null)
+        this.#timing.firstText = performance.now();
     }
     if (entry.done) return;
     const opening = spokenOpening(input.text, input.streaming);
@@ -172,7 +151,6 @@ class ReplySpeaker {
         environmentId: input.environmentId,
         messageId: input.messageId,
         text,
-        front: input.front === true,
       });
     }
     entry.queued = Math.max(entry.queued, opening.sentences.length);
@@ -181,58 +159,6 @@ class ReplySpeaker {
       this.#setSpeaking(true);
       void this.#pump();
     }
-  }
-
-  /**
-   * Plays the front voice's own audio (Gemini's 24 kHz PCM) as its chunks
-   * arrive, after anything already playing. `done` ends the stream; a stream
-   * `stop` silenced ignores the rest of its chunks.
-   */
-  feedAudio(input: {
-    readonly messageId: string;
-    readonly chunks: ReadonlyArray<string>;
-    readonly done: boolean;
-  }) {
-    let entry = this.#messages.get(input.messageId);
-    if (!entry) {
-      entry = { queued: 0, done: false };
-      this.#messages.set(input.messageId, entry);
-    }
-    if (entry.done) return;
-    if (input.done) {
-      entry.done = true;
-      this.#openStreams.delete(input.messageId);
-    } else this.#openStreams.add(input.messageId);
-    const context = input.chunks.length > 0 ? this.#audio() : null;
-    for (const chunk of input.chunks) {
-      if (!context) break;
-      const samples = decodePcm16(chunk);
-      if (samples.length === 0) continue;
-      const buffer = context.createBuffer(1, samples.length, GEMINI_LIVE_OUTPUT_SAMPLE_RATE);
-      buffer.copyToChannel(samples, 0);
-      const source = context.createBufferSource();
-      source.buffer = buffer;
-      source.connect(context.destination);
-      const start =
-        this.#playheadEnd > context.currentTime
-          ? this.#playheadEnd
-          : context.currentTime + STREAM_LEAD_SECONDS;
-      this.#playheadEnd = start + buffer.duration;
-      const firstAudio = this.#firstAudio.get(input.messageId);
-      if (firstAudio) {
-        this.#firstAudio.delete(input.messageId);
-        firstAudio(performance.now() + (start - context.currentTime) * 1000);
-      }
-      source.onended = () => {
-        this.#sources.delete(source);
-        this.#settle();
-      };
-      this.#sources.add(source);
-      source.start(start);
-      entry.queued += 1;
-    }
-    if (this.#sources.size > 0 || this.#openStreams.size > 0) this.#setSpeaking(true);
-    this.#settle();
   }
 
   /** Silences playback now and drops the rest of every message being read. */
@@ -246,8 +172,6 @@ class ReplySpeaker {
     }
     this.#sources.clear();
     this.#playheadEnd = 0;
-    this.#firstAudio.clear();
-    this.#openStreams.clear();
     this.#setSpeaking(false);
   }
 
@@ -278,27 +202,29 @@ class ReplySpeaker {
         if (buffer === null) continue;
         const source = context.createBufferSource();
         source.buffer = buffer;
-        source.connect(context.destination);
+        source.connect(this.#destination(context));
         const start = Math.max(context.currentTime + 0.02, this.#playheadEnd);
         this.#playheadEnd = start + buffer.duration;
-        const firstAudio = this.#firstAudio.get(next.messageId);
-        if (firstAudio) {
-          this.#firstAudio.delete(next.messageId);
-          firstAudio(performance.now() + (start - context.currentTime) * 1000);
-        }
         source.onended = () => {
           this.#sources.delete(source);
           this.#settle();
         };
         this.#sources.add(source);
         source.start(start);
-        if (!next.front) {
-          this.#caption =
-            this.#caption.messageId === next.messageId
-              ? { messageId: next.messageId, text: `${this.#caption.text} ${next.text}` }
-              : { messageId: next.messageId, text: next.text };
-          this.#notify();
+        if (this.#timing) {
+          const { endOfSpeech, sent, firstText } = this.#timing;
+          this.#timing = null;
+          const heard = performance.now() + (start - context.currentTime) * 1000;
+          const ms = (at: number | null) => (at === null ? "?" : `${Math.round(at - endOfSpeech)}`);
+          console.info(
+            `[voice] after you stopped talking: sent ${ms(sent)} ms, first reply text ${ms(firstText)} ms, first audio ${ms(heard)} ms`,
+          );
         }
+        this.#caption =
+          this.#caption.messageId === next.messageId
+            ? { messageId: next.messageId, text: `${this.#caption.text} ${next.text}` }
+            : { messageId: next.messageId, text: next.text };
+        this.#notify();
       }
     } finally {
       this.#pumping = false;
@@ -309,12 +235,7 @@ class ReplySpeaker {
   }
 
   #settle() {
-    if (
-      !this.#pumping &&
-      this.#queue.length === 0 &&
-      this.#sources.size === 0 &&
-      this.#openStreams.size === 0
-    ) {
+    if (!this.#pumping && this.#queue.length === 0 && this.#sources.size === 0) {
       this.#setSpeaking(false);
     }
   }

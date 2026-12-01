@@ -151,7 +151,10 @@ import * as DictationVocabulary from "./dictation/DictationVocabulary.ts";
 import * as SmartTurn from "./dictation/SmartTurn.ts";
 import * as VoiceActivity from "./dictation/VoiceActivity.ts";
 import * as Speech from "./speech/Speech.ts";
+import * as VoiceSetupSync from "./speech/VoiceSetupSync.ts";
 import * as SpeechSynthesizer from "./speech/SpeechSynthesizer.ts";
+import * as CloudVoice from "./speech/CloudVoice.ts";
+import * as MacVoice from "./speech/MacVoice.ts";
 import * as ManagedLimits from "./policy/managedLimits.ts";
 import * as ManagedPolicy from "./policy/ManagedPolicy.ts";
 import * as ProjectEnrichmentService from "./project/ProjectEnrichmentService.ts";
@@ -474,6 +477,9 @@ const layerDictation = Dictation.layer.pipe(
 );
 const layerSpeech = Speech.layer.pipe(
   Layer.provide(SpeechSynthesizer.layer.pipe(Layer.provide(layerDictationArtifacts))),
+  Layer.provide(MacVoice.layer),
+  // Ctrl: also read by the voice setup shared with linked environments.
+  Layer.provideMerge(CloudVoice.layer.pipe(Layer.provide(ServerSecretStore.layer))),
   Layer.provide(layerDictationArtifacts),
   Layer.provide(layerServerSettings),
 );
@@ -1040,14 +1046,17 @@ const layerMakeRoutes = Layer.mergeAll(
       ),
     ),
     Layer.provide(PreviewBrowser.layer),
-    // Shift's front voice asks linked environments, so Home sits above the links.
+    // Shift's Home asks linked environments, so Home sits above the links.
     Layer.provide(HomeLayer),
     // Links to other environments, shared by clients (WebSocket) and agents (/mcp).
     Layer.provide(
-      Layer.mergeAll(PeerForwarding.layer, PeerThreadRelay.layer, PeerClientPairing.layer).pipe(
-        Layer.provideMerge(PeerMcpClient.layer),
-        Layer.provideMerge(PeerLinks.layer),
-      ),
+      Layer.mergeAll(
+        PeerForwarding.layer,
+        PeerThreadRelay.layer,
+        PeerClientPairing.layer,
+        // Ctrl: the spoken-reply voice setup, shared with linked environments.
+        VoiceSetupSync.layer.pipe(Layer.provide(VoiceSetupSync.layerPeers)),
+      ).pipe(Layer.provideMerge(PeerMcpClient.layer), Layer.provideMerge(PeerLinks.layer)),
     ),
   )
   .pipe(

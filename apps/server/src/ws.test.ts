@@ -189,7 +189,7 @@ import * as ThreadGroupService from "./orchestration-v2/ThreadGroupService.ts";
 import * as HostBattery from "./environment/HostBattery.ts";
 import * as Dictation from "./dictation/Dictation.ts";
 import * as Speech from "./speech/Speech.ts";
-import * as VoiceFront from "./voiceFront/VoiceFront.ts";
+import * as VoiceSetupSync from "./speech/VoiceSetupSync.ts";
 import * as FleetService from "./home/FleetService.ts";
 import * as HomeService from "./home/HomeService.ts";
 import * as RemoteMcpServers from "./remoteMcp/RemoteMcpServers.ts";
@@ -1014,7 +1014,7 @@ it.live.each([
         Layer.mergeAll(
           Layer.mock(Dictation.Dictation)({}),
           Layer.mock(Speech.Speech)({}),
-          Layer.mock(VoiceFront.VoiceFront)({}),
+          Layer.mock(VoiceSetupSync.VoiceSetupSync)({}),
           Layer.mock(FleetService.FleetService)({}),
           Layer.mock(HomeService.HomeService)({ available: false }),
           Layer.mock(RemoteMcpServers.RemoteMcpServers)({

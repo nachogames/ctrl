@@ -1,4 +1,5 @@
 import { SidebarPluginStatus } from "../plugins/SidebarPluginStatus";
+import { useThreadRowVoice, VoiceEndButton } from "../home/ShiftVoiceButton";
 import { useAtomMount } from "@effect/atom-react";
 import { asLaunchingThread } from "@t3tools/client-runtime/state/thread-inbox";
 import { ThreadHoverCard, ThreadHoverCardPopup } from "../ThreadHoverCard";
@@ -720,6 +721,7 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
   } = props;
   const threadRef = scopeThreadRef(thread.environmentId, thread.id);
   const threadKey = scopedThreadKey(threadRef);
+  const voice = useThreadRowVoice(threadRef);
   const canOperateThread = useEnvironmentScope(thread.environmentId, AuthOrchestrationOperateScope);
   const { leaseLiveStatus, rowRef: leaseRowRef } = useSidebarRowSubscriptionLease(props.isActive);
   const { revealRef } = props;
@@ -1384,6 +1386,11 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
           ) : null}
           {sortable?.isDragging ? (
             dragDestination
+          ) : voice.phase !== "idle" ? (
+            // A live voice takes the time slot and its row actions; hovering it offers End.
+            <span className="ml-auto flex shrink-0 items-center justify-end">
+              <VoiceEndButton engine={voice.engine} onEnd={voice.stop} />
+            </span>
           ) : (
             // Outside folders the time gives way to the row action, which then sits
             // in flow so it hugs the "+" instead of leaving a gap.
@@ -1652,6 +1659,11 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
               )}
               {sortable?.isDragging ? (
                 dragDestination
+              ) : voice.phase !== "idle" ? (
+                // A live voice takes the status slot and its row actions; hovering it offers End.
+                <span className="ml-auto flex shrink-0 items-center justify-end">
+                  <VoiceEndButton engine={voice.engine} onEnd={voice.stop} />
+                </span>
               ) : (
                 <span
                   className={cn(

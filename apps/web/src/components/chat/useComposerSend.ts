@@ -91,6 +91,7 @@ import {
   DraftId,
 } from "../../composerDraftStore";
 import type { TerminalContextDraft } from "../../lib/terminalContext";
+import { isVoiceModeOn } from "../../speech/voiceMode";
 import {
   collectInlineContextIds,
   ensureInlineContextReferences,
@@ -1086,6 +1087,7 @@ export function useComposerSend(input: ComposerSendInput) {
           attachment,
           attachmentId: attachmentIds[index] ?? attachment.id,
         })),
+        voice: isVoiceModeOn(),
       });
     const outgoingMessageContext = buildOutgoingMessageContext(
       composerAttachmentsSnapshot.map((attachment) => attachment.id),

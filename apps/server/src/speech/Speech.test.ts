@@ -5,17 +5,23 @@ import type {
   SpeechState,
 } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
 import * as Layer from "effect/Layer";
 import * as PubSub from "effect/PubSub";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 import * as DictationArtifacts from "../dictation/DictationArtifacts.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import * as CloudVoice from "./CloudVoice.ts";
+import * as MacVoice from "./MacVoice.ts";
 import * as Speech from "./Speech.ts";
 import * as SpeechSynthesizer from "./SpeechSynthesizer.ts";
 
 interface Engine {
+  cloudKeys: Set<string>;
+  cloudRequests: { provider: string; voice: string; text: string }[];
   loads: number;
+  macLoads: number;
   releases: number;
   removed: number;
   requests: { text: string; speaker: number; speed: number }[];
@@ -23,7 +29,13 @@ interface Engine {
 
 const testLayer = (
   engine: Engine,
-  options: { enabled?: boolean; installed?: boolean; supported?: boolean } = {},
+  options: {
+    enabled?: boolean;
+    installed?: boolean;
+    supported?: boolean;
+    voice?: "mac" | "af_heart";
+    provider?: "local" | "elevenlabs";
+  } = {},
 ) =>
   Speech.layer.pipe(
     Layer.provide(
@@ -58,6 +70,48 @@ const testLayer = (
             model = { _tag: "not-installed" };
           }),
         } satisfies DictationArtifacts.DictationArtifacts["Service"];
+      }),
+    ),
+    Layer.provide(
+      Layer.succeed(CloudVoice.CloudVoice, {
+        getKey: (provider) =>
+          Effect.succeed(engine.cloudKeys.has(provider) ? Option.some("key") : Option.none()),
+        keys: Effect.sync(
+          () =>
+            Object.fromEntries(
+              ["elevenlabs", "google", "gemini", "openai", "xai", "cartesia", "inworld"].map(
+                (provider) => [provider, engine.cloudKeys.has(provider)],
+              ),
+            ) as never,
+        ),
+        setKey: (provider, key) =>
+          Effect.sync(() => {
+            if (key === null) engine.cloudKeys.delete(provider);
+            else engine.cloudKeys.add(provider);
+          }),
+        synthesize: (input) =>
+          Effect.sync(() => {
+            engine.cloudRequests.push(input);
+            return { samples: new Float32Array([0, 0.5, 0.5]), sampleRate: 3 };
+          }),
+      }),
+    ),
+    Layer.provide(
+      Layer.succeed(MacVoice.MacVoice, {
+        available: true,
+        load: Effect.sync((): SpeechSynthesizer.Voice => {
+          engine.macLoads++;
+          return {
+            generate: (request) =>
+              Effect.sync(() => {
+                engine.requests.push(request);
+                return { samples: new Float32Array([0, 0.25]), sampleRate: 2 };
+              }),
+            release: Effect.sync(() => {
+              engine.releases++;
+            }),
+          };
+        }),
       }),
     ),
     Layer.provide(
@@ -96,14 +150,26 @@ const testLayer = (
       ).pipe(
         Layer.provide(
           ServerSettings.layerTest({
-            speech: { enabled: options.enabled ?? true, voice: "af_heart" },
+            speech: {
+              enabled: options.enabled ?? true,
+              voice: options.voice ?? "af_heart",
+              provider: options.provider ?? "local",
+            },
           }),
         ),
       ),
     ),
   );
 
-const newEngine = (): Engine => ({ loads: 0, releases: 0, removed: 0, requests: [] });
+const newEngine = (): Engine => ({
+  cloudKeys: new Set(),
+  cloudRequests: [],
+  loads: 0,
+  macLoads: 0,
+  releases: 0,
+  removed: 0,
+  requests: [],
+});
 
 const waitFor = (predicate: (state: SpeechState) => boolean) =>
   Effect.gen(function* () {
@@ -193,4 +259,46 @@ it.effect("removes the voice only while spoken replies are off", () => {
     assert.deepStrictEqual(state.model.install, { _tag: "not-installed" });
     assert.isFalse(state.ready);
   }).pipe(Effect.provide(testLayer(engine)), Effect.scoped);
+});
+
+it.effect("the Mac voice speaks with no Kokoro download", () => {
+  const engine = newEngine();
+  return Effect.gen(function* () {
+    const speech = yield* Speech.Speech;
+    const state = yield* speech.state;
+    assert.isTrue(state.ready);
+    const result = yield* speech.synthesize({ text: "Hi." });
+    assert.strictEqual(result.durationMs, 1000);
+    yield* speech.synthesize({ text: "Kokoro now.", voice: "af_heart" }).pipe(Effect.flip);
+    yield* speech.synthesize({ text: "Again." });
+    assert.deepStrictEqual([engine.macLoads, engine.loads], [1, 0]);
+  }).pipe(
+    Effect.provide(testLayer(engine, { installed: false, supported: false, voice: "mac" })),
+    Effect.scoped,
+  );
+});
+
+it.effect("a cloud voice is ready once its key is saved, and speaks with the default voice", () => {
+  const engine = newEngine();
+  return Effect.gen(function* () {
+    const speech = yield* Speech.Speech;
+    assert.isFalse((yield* speech.state).ready);
+    assert.isNull(yield* speech.cloudVoiceAccess);
+    yield* speech.setCloudKey("elevenlabs", "key");
+    assert.isTrue((yield* speech.state).ready);
+    assert.deepStrictEqual(yield* speech.cloudVoiceAccess, {
+      provider: "elevenlabs",
+      voice: "JBFqnCBsd6RMkjVDRZzb",
+      key: "key",
+    });
+    const result = yield* speech.synthesize({ text: "Hi." });
+    assert.strictEqual(result.durationMs, 1000);
+    assert.deepStrictEqual(engine.cloudRequests, [
+      { provider: "elevenlabs", voice: "JBFqnCBsd6RMkjVDRZzb", text: "Hi." },
+    ]);
+    assert.strictEqual(engine.loads, 0);
+  }).pipe(
+    Effect.provide(testLayer(engine, { installed: false, provider: "elevenlabs" })),
+    Effect.scoped,
+  );
 });

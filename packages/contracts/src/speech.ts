@@ -1,6 +1,7 @@
 /**
  * Speech - text-to-speech for spoken replies, run by an environment with an
- * opt-in local Kokoro voice (sherpa-onnx) that returns 16-bit PCM WAV.
+ * opt-in local Kokoro voice (sherpa-onnx) or, on a Mac, the system voice. Both
+ * return 16-bit PCM WAV.
  */
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -9,8 +10,12 @@ import * as SchemaTransformation from "effect/SchemaTransformation";
 import { TrimmedNonEmptyString } from "./baseSchemas.ts";
 import { DictationInstallState } from "./dictation.ts";
 
-/** Kokoro voices offered for spoken replies. */
+/**
+ * Voices offered for spoken replies: Kokoro's, and "mac", the Mac's system voice
+ * (a Siri voice when chosen in System Settings → Accessibility → Spoken Content).
+ */
 export const SpeechVoiceId = Schema.Literals([
+  "mac",
   "af_heart",
   "af_bella",
   "af_nicole",
@@ -19,6 +24,114 @@ export const SpeechVoiceId = Schema.Literals([
   "am_puck",
 ]);
 export type SpeechVoiceId = typeof SpeechVoiceId.Type;
+export type KokoroVoiceId = Exclude<SpeechVoiceId, "mac">;
+
+/** Where spoken replies are synthesized: on this machine (Mac voice, Kokoro) or a cloud voice. */
+export const SpeechProvider = Schema.Literals([
+  "local",
+  "elevenlabs",
+  "google",
+  "gemini",
+  "openai",
+  "xai",
+  "cartesia",
+  "inworld",
+]);
+export type SpeechProvider = typeof SpeechProvider.Type;
+export type CloudSpeechVoiceProvider = Exclude<SpeechProvider, "local">;
+export const CLOUD_VOICE_PROVIDERS = SpeechProvider.literals.filter(
+  (provider): provider is CloudSpeechVoiceProvider => provider !== "local",
+);
+
+/**
+ * Cloud voices offered for spoken replies: a few good English voices each, the
+ * first being the default. `note` says what the key is and what it costs.
+ */
+export const CLOUD_VOICE_CATALOG: Record<
+  CloudSpeechVoiceProvider,
+  {
+    readonly label: string;
+    readonly note: string;
+    readonly voices: ReadonlyArray<{ readonly id: string; readonly label: string }>;
+  }
+> = {
+  elevenlabs: {
+    label: "ElevenLabs",
+    note: "ElevenLabs API key. Flash model, about $40 per million characters; 20K free a month.",
+    voices: [
+      { id: "JBFqnCBsd6RMkjVDRZzb", label: "George" },
+      { id: "21m00Tcm4TlvDq8ikWAM", label: "Rachel" },
+      { id: "EXAVITQu4vr4xnSDxMaL", label: "Sarah" },
+      { id: "pNInz6obpgDQGcFmaJgB", label: "Adam" },
+      { id: "IKne3meq5aSn9XLyUdCD", label: "Charlie" },
+    ],
+  },
+  xai: {
+    label: "Grok (xAI)",
+    note: "xAI API key. About $15 per million characters.",
+    voices: [
+      { id: "eve", label: "Eve" },
+      { id: "ara", label: "Ara" },
+      { id: "rex", label: "Rex" },
+    ],
+  },
+  gemini: {
+    label: "Gemini",
+    note: "AI Studio key. Flash-Lite TTS, about $0.01 a minute.",
+    voices: [
+      { id: "Kore", label: "Kore (firm)" },
+      { id: "Puck", label: "Puck (upbeat)" },
+      { id: "Charon", label: "Charon (informative)" },
+      { id: "Aoede", label: "Aoede (breezy)" },
+      { id: "Sulafat", label: "Sulafat (warm)" },
+      { id: "Achird", label: "Achird (friendly)" },
+    ],
+  },
+  google: {
+    label: "Google Chirp 3 HD",
+    note: "Google Cloud API key with Text-to-Speech enabled. First million characters a month free, then $30 per million.",
+    voices: [
+      { id: "en-US-Chirp3-HD-Charon", label: "Charon" },
+      { id: "en-US-Chirp3-HD-Kore", label: "Kore" },
+      { id: "en-US-Chirp3-HD-Puck", label: "Puck" },
+      { id: "en-US-Chirp3-HD-Aoede", label: "Aoede" },
+      { id: "en-US-Chirp3-HD-Leda", label: "Leda" },
+      { id: "en-US-Chirp3-HD-Fenrir", label: "Fenrir" },
+    ],
+  },
+  openai: {
+    label: "OpenAI",
+    note: "OpenAI API key. gpt-4o-mini-tts, about $0.015 a minute; OpenAI ends it on Jan 6, 2027.",
+    voices: [
+      { id: "marin", label: "Marin" },
+      { id: "cedar", label: "Cedar" },
+      { id: "coral", label: "Coral" },
+      { id: "nova", label: "Nova" },
+      { id: "onyx", label: "Onyx" },
+    ],
+  },
+  cartesia: {
+    label: "Cartesia",
+    note: "Cartesia API key. Sonic 3.6, fast; 20K free characters a month, then about $40-65 per million.",
+    voices: [
+      { id: "db6b0ed5-d5d3-463d-ae85-518a07d3c2b4", label: "Skylar" },
+      { id: "47c38ca4-5f35-497b-b1a3-415245fb35e1", label: "Daniel" },
+      { id: "9626c31c-bec5-4cca-baa8-f8ba9e84c8bc", label: "Jacqueline" },
+      { id: "62ae83ad-4f6a-430b-af41-a9bede9286ca", label: "Gemma (British)" },
+      { id: "ef191366-f52f-447a-a398-ed8c0f2943a1", label: "Archie (British)" },
+    ],
+  },
+  inworld: {
+    label: "Inworld",
+    note: "Inworld API key (the Basic credential from its portal). TTS-2 Flash, about $15 per million characters.",
+    voices: [
+      { id: "Ashley", label: "Ashley" },
+      { id: "Alex", label: "Alex" },
+    ],
+  },
+};
+/** Cloud voice id; each provider names its own voices. */
+export const CloudVoiceId = Schema.String.check(Schema.isMaxLength(200));
 
 /** Longest text one synthesize call accepts; clients send one sentence at a time. */
 const SPEECH_MAX_TEXT_LENGTH = 600;
@@ -30,12 +143,17 @@ const SPEECH_MAX_TEXT_LENGTH = 600;
 export const SpeechSettings = Schema.Struct({
   enabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   voice: SpeechVoiceId.pipe(Schema.withDecodingDefault(Effect.succeed("af_heart" as const))),
+  provider: SpeechProvider.pipe(Schema.withDecodingDefault(Effect.succeed("local" as const))),
+  /** The cloud provider's voice; empty uses that provider's first listed voice. */
+  cloudVoice: CloudVoiceId.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
 });
 export type SpeechSettings = typeof SpeechSettings.Type;
 
 export const SpeechSettingsPatch = Schema.Struct({
   enabled: Schema.optionalKey(Schema.Boolean),
   voice: Schema.optionalKey(SpeechVoiceId),
+  provider: Schema.optionalKey(SpeechProvider),
+  cloudVoice: Schema.optionalKey(CloudVoiceId),
 });
 export type SpeechSettingsPatch = typeof SpeechSettingsPatch.Type;
 
@@ -54,7 +172,9 @@ export const SpeechState = Schema.Struct({
   voices: Schema.Array(Schema.Struct({ id: SpeechVoiceId, label: TrimmedNonEmptyString })),
   /** True while the voice model is held in memory. */
   loaded: Schema.Boolean,
-  /** True when a client can synthesize right now (enabled, runtime and model installed). */
+  /** Which cloud voice providers have an API key on this machine. Older servers omit it. */
+  cloudKeys: Schema.optionalKey(Schema.Record(Schema.String, Schema.Boolean)),
+  /** True when a client can synthesize right now: enabled, and the Mac voice or Kokoro installed. */
   ready: Schema.Boolean,
 });
 export type SpeechState = typeof SpeechState.Type;
@@ -63,6 +183,8 @@ export const SpeechSynthesizeInput = Schema.Struct({
   text: TrimmedNonEmptyString.check(Schema.isMaxLength(SPEECH_MAX_TEXT_LENGTH)),
   /** Defaults to the environment's chosen voice. */
   voice: Schema.optionalKey(SpeechVoiceId),
+  /** A cloud voice to use instead of the chosen one, e.g. to preview it. */
+  cloud: Schema.optionalKey(Schema.Struct({ provider: SpeechProvider, voice: CloudVoiceId })),
   /** Playback rate; 1 is normal. */
   speed: Schema.optionalKey(
     Schema.Number.check(Schema.isGreaterThanOrEqualTo(0.5), Schema.isLessThanOrEqualTo(2)),
@@ -76,6 +198,27 @@ export const SpeechSynthesizeResult = Schema.Struct({
   durationMs: Schema.Number,
 });
 export type SpeechSynthesizeResult = typeof SpeechSynthesizeResult.Type;
+
+/**
+ * What a client needs to call the chosen cloud voice itself, skipping a hop
+ * through the environment: the provider, voice and API key. Null when spoken
+ * replies are off, use a local voice, or have no key.
+ */
+export const SpeechCloudVoiceAccess = Schema.NullOr(
+  Schema.Struct({
+    provider: Schema.Literals(CLOUD_VOICE_PROVIDERS),
+    voice: CloudVoiceId,
+    key: Schema.String,
+  }),
+);
+export type SpeechCloudVoiceAccess = typeof SpeechCloudVoiceAccess.Type;
+
+/** Stores or removes a cloud voice provider's API key on the environment. */
+export const SpeechSetCloudKeyInput = Schema.Struct({
+  provider: SpeechProvider,
+  key: Schema.NullOr(TrimmedNonEmptyString.check(Schema.isMaxLength(512))),
+});
+export type SpeechSetCloudKeyInput = typeof SpeechSetCloudKeyInput.Type;
 
 export const SpeechErrorReason = Schema.Literals([
   "unsupported-platform",

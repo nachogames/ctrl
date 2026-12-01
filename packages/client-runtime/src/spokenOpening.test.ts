@@ -90,12 +90,26 @@ describe("spokenOpening", () => {
   it("keeps abbreviations and decimals inside a sentence", () => {
     expect(
       spokenOpening("Use a fast model, e.g. Haiku. Costs 0.5 cents.", false).sentences,
-    ).toEqual(["Use a fast model, e.g. Haiku.", "Costs 0.5 cents."]);
+    ).toEqual(["Use a fast model,", "e.g. Haiku.", "Costs 0.5 cents."]);
+  });
+
+  it("speaks a long first sentence's opening clause before the rest arrives", () => {
+    expect(spokenOpening("The capital of France is Paris, which", true).sentences).toEqual([
+      "The capital of France is Paris,",
+    ]);
+    expect(
+      spokenOpening(
+        "The capital of France is Paris, which is lovely. It has, I think, a lot.",
+        false,
+      ).sentences,
+    ).toEqual(["The capital of France is Paris,", "which is lovely.", "It has, I think, a lot."]);
+    // A short lead-in is not worth a clip of its own.
+    expect(spokenOpening("Sure, here it is", true).sentences).toEqual([]);
   });
 
   it("each streamed result extends the previous one", () => {
     const message =
-      "Got it. I'm handing the redesign to a deeper agent and will report back.\n\nDetails follow.";
+      "Got it. I'm handing the redesign, as you asked, to a deeper agent.\n\nDetails follow.";
     let previous: ReadonlyArray<string> = [];
     for (let end = 1; end <= message.length; end++) {
       const { sentences } = spokenOpening(message.slice(0, end), end < message.length);
@@ -104,7 +118,7 @@ describe("spokenOpening", () => {
     }
     expect(previous).toEqual([
       "Got it.",
-      "I'm handing the redesign to a deeper agent and will report back.",
+      "I'm handing the redesign, as you asked, to a deeper agent.",
       "Details follow.",
     ]);
   });

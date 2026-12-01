@@ -9,6 +9,7 @@ android {
   compileSdk rootProject.ext.compileSdkVersion
 
   defaultConfig {
+    consumerProguardFiles 'consumer-rules.pro'
     minSdkVersion rootProject.ext.minSdkVersion
     targetSdkVersion rootProject.ext.targetSdkVersion
   }
@@ -19,6 +20,7 @@ dependencies {
   implementation project(':expo-audio')
   implementation 'androidx.media3:media3-common:1.9.1'
   implementation 'com.google.mlkit:genai-speech-recognition:1.0.0-alpha2'
+  implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.31.1'
   testImplementation 'junit:junit:4.13.2'
   testImplementation 'com.facebook.react:react-android'
   testImplementation 'org.robolectric:robolectric:4.16.1'

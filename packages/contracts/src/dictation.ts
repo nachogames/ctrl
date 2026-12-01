@@ -154,9 +154,7 @@ export const DictationStartInput = Schema.Struct({
    */
   handsFree: Schema.optionalKey(Schema.Boolean),
   /**
-   * Hands-free voice mode: the thread this turn talks to. With the Gemini
-   * front voice, the environment streams the turn's speech to that thread's
-   * live session as it is heard.
+   * Hands-free voice mode: the thread this turn talks to.
    */
   voiceThreadId: Schema.optionalKey(ThreadId),
 });

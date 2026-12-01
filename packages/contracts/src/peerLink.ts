@@ -2,6 +2,13 @@ import * as Schema from "effect/Schema";
 
 import { AuthEnvironmentScope, AuthMcpClientAccess } from "./auth.ts";
 import { EnvironmentId, ThreadId, TrimmedNonEmptyString, TurnItemId } from "./baseSchemas.ts";
+import {
+  CLOUD_VOICE_PROVIDERS,
+  CloudSpeechApiKey,
+  CloudVoiceId,
+  SpeechProvider,
+  SpeechVoiceId,
+} from "./speech.ts";
 
 /**
  * A link from this environment to another one (the peer). This environment
@@ -286,3 +293,27 @@ export class PeerLinkRequestError extends Schema.TaggedError<PeerLinkRequestErro
     return PEER_LINK_REQUEST_FAILURE_MESSAGES[this.reason];
   }
 }
+
+/**
+ * Ctrl: the spoken-reply voice setup one environment shares with the environments it links to.
+ * Each part carries when it last changed (ms since epoch), and the newer side wins per part. A
+ * key of `null` means removed. The answer holds the parts where the receiving side is newer.
+ */
+export const PeerLinkVoiceSetup = Schema.Struct({
+  settings: Schema.optionalKey(
+    Schema.Struct({
+      provider: SpeechProvider,
+      voice: SpeechVoiceId,
+      cloudVoice: CloudVoiceId,
+      updatedAt: Schema.Number,
+    }),
+  ),
+  keys: Schema.Array(
+    Schema.Struct({
+      provider: Schema.Literals(CLOUD_VOICE_PROVIDERS),
+      key: Schema.NullOr(Schema.RedactedFromValue(CloudSpeechApiKey)),
+      updatedAt: Schema.Number,
+    }),
+  ),
+});
+export type PeerLinkVoiceSetup = typeof PeerLinkVoiceSetup.Type;

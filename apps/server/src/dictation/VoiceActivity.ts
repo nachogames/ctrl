@@ -9,8 +9,9 @@ import * as DictationArtifacts from "./DictationArtifacts.ts";
 import {
   BARGE_IN_VAD_THRESHOLD,
   VAD_MIN_SILENCE_MS,
+  VAD_MIN_SPEECH_MS,
   type VoiceActivityFrame,
-} from "./endOfTurn.ts";
+} from "@t3tools/shared/endOfTurn";
 
 interface VadConfig {
   sileroVad: {
@@ -73,7 +74,7 @@ const make = Effect.gen(function* () {
               sileroVad: {
                 model,
                 threshold,
-                minSpeechDuration: 0.25,
+                minSpeechDuration: VAD_MIN_SPEECH_MS / 1000,
                 minSilenceDuration: VAD_MIN_SILENCE_MS / 1000,
                 // Long turns stay one segment; the turn detector decides when they end.
                 maxSpeechDuration: 60,

@@ -438,6 +438,11 @@ describe("provider projection", () => {
     expect(formatHandoffDisplayLabel({ title: "Fix login flow" })).toBe(
       "Continued from Fix login flow",
     );
+    const spoken = projectComposerContextForProvider({
+      text: "Did the tests pass?",
+      records: [{ version: 1, kind: "voice", contextId: ctx("voice"), label: "Voice" }],
+    });
+    expect(spoken).toMatch(/^The user is talking to you by voice, .*\n\nDid the tests pass\?$/s);
   });
 
   it("projects a mentioned machine as its identity and how to use it, never an address", () => {

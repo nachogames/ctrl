@@ -271,7 +271,7 @@ import {
   type SidebarV2TopStatusKind,
 } from "./Sidebar.logic";
 import { ShiftKeyIcon } from "./home/ShiftKeyIcon";
-import { ShiftVoiceButton, ShiftVoiceStrip, useShiftVoice } from "./home/ShiftVoiceButton";
+import { ShiftVoiceButton, useShiftVoice } from "./home/ShiftVoiceButton";
 import {
   createSidebarCollisionDetection,
   createSidebarSortingStrategy,
@@ -565,7 +565,6 @@ const SidebarHomeRow = memo(function SidebarHomeRow(props: {
         ) : null}
         <ShiftVoiceButton voice={voice} />
       </div>
-      <ShiftVoiceStrip voice={voice} />
     </li>
   );
 });
