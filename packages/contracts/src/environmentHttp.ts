@@ -72,7 +72,11 @@ import {
   EnvironmentSpeechStatus,
   EnvironmentSpeechTranscriptionResult,
 } from "./speech.ts";
-import { PeerLinkClientPairingCredential, PeerLinkClientPairingRequest } from "./peerLink.ts";
+import {
+  PeerLinkClientPairingCredential,
+  PeerLinkClientPairingRequest,
+  PeerLinkVoiceSetup,
+} from "./peerLink.ts";
 import { SecretReference } from "./secretReference.ts";
 import {
   OrchestrationV2ShellHttpSnapshot,
@@ -1113,18 +1117,32 @@ class EnvironmentConnectHttpApi extends HttpApiGroup.make("connect")
  * What a linking environment asks of this one over its link, outside `/mcp`. The handler accepts
  * only a peer link's own session, so no agent's tool list ever carries it.
  */
-class EnvironmentPeerLinkHttpApi extends HttpApiGroup.make("peerLink").add(
-  HttpApiEndpoint.post("clientPairing", "/api/peer-link/client-pairing", {
-    headers: OptionalBearerHeaders,
-    payload: PeerLinkClientPairingRequest,
-    success: PeerLinkClientPairingCredential,
-    error: [
-      EnvironmentHttpUnauthorizedError,
-      EnvironmentHttpForbiddenError,
-      EnvironmentHttpInternalServerError,
-    ],
-  }),
-) {}
+class EnvironmentPeerLinkHttpApi extends HttpApiGroup.make("peerLink")
+  .add(
+    HttpApiEndpoint.post("clientPairing", "/api/peer-link/client-pairing", {
+      headers: OptionalBearerHeaders,
+      payload: PeerLinkClientPairingRequest,
+      success: PeerLinkClientPairingCredential,
+      error: [
+        EnvironmentHttpUnauthorizedError,
+        EnvironmentHttpForbiddenError,
+        EnvironmentHttpInternalServerError,
+      ],
+    }),
+  )
+  .add(
+    // Ctrl: the linking environment shares its spoken-reply voice setup, and hears back newer parts.
+    HttpApiEndpoint.post("voiceSetup", "/api/peer-link/voice-setup", {
+      headers: OptionalBearerHeaders,
+      payload: PeerLinkVoiceSetup,
+      success: PeerLinkVoiceSetup,
+      error: [
+        EnvironmentHttpUnauthorizedError,
+        EnvironmentHttpForbiddenError,
+        EnvironmentHttpInternalServerError,
+      ],
+    }),
+  ) {}
 
 // Path tokens and optional body signatures authenticate webhooks; read raw bytes to verify signatures.
 const WebhookParams = Schema.Struct({

@@ -1,5 +1,4 @@
-import { mergeVoiceFrontReplies, WS_METHODS } from "@t3tools/contracts";
-import * as Stream from "effect/Stream";
+import { WS_METHODS } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
 
 import type { EnvironmentRegistry } from "../connection/registry.ts";
@@ -44,33 +43,15 @@ export function createSpeechEnvironmentAtoms<R, E>(
       label: "environment-data:speech:synthesize",
       tag: WS_METHODS.speechSynthesize,
     }),
-    /** Whether the front voice can answer on this environment, for settings. */
-    frontStatus: createEnvironmentRpcCommand(runtime, {
-      label: "environment-data:voice-front:status",
-      tag: WS_METHODS.voiceFrontStatus,
+    /** Stores or removes a cloud voice provider's API key on the environment. */
+    setCloudKey: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:speech:set-cloud-key",
+      tag: WS_METHODS.speechSetCloudKey,
     }),
-    /**
-     * The front voice's reply to one voice turn. The atom keeps only the last
-     * value of each batch it receives, so a batch is merged into one value
-     * first, keeping every audio chunk.
-     */
-    frontReply: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
-      label: "environment-data:voice-front:reply",
-      tag: WS_METHODS.voiceFrontRespond,
-      completeWhen: (reply) => reply.done,
-      idleTtlMs: 0,
-      sensitiveInput: true,
-      transform: Stream.mapArray((replies) => [replies.reduce(mergeVoiceFrontReplies)]),
-    }),
-    /** Hands-free voice ended in a thread; closes its Gemini session. */
-    frontEnd: createEnvironmentRpcCommand(runtime, {
-      label: "environment-data:voice-front:end",
-      tag: WS_METHODS.voiceFrontEnd,
-    }),
-    /** Stores or removes the environment's Gemini API key. */
-    setGeminiKey: createEnvironmentRpcCommand(runtime, {
-      label: "environment-data:voice-front:set-gemini-key",
-      tag: WS_METHODS.voiceFrontSetGeminiKey,
+    /** The chosen cloud voice and its key, so this client can call the provider itself. */
+    cloudVoiceAccess: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:speech:cloud-voice-access",
+      tag: WS_METHODS.speechCloudVoiceAccess,
     }),
   };
 }

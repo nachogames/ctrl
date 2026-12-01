@@ -3,9 +3,11 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   END_OF_TURN_SILENCE_MS,
   TURN_CHECK_SILENCE_MS,
+  TURN_RECHECK_SILENCE_MS,
   TURN_MAX_SILENCE_MS,
   VAD_REPORT_LAG_MS,
   createBargeInGate,
+  createSpeechGate,
   createTurnDetector,
 } from "./endOfTurn.ts";
 
@@ -78,13 +80,26 @@ describe("createTurnDetector with a semantic check", () => {
     return detector.state;
   };
 
-  it("asks once per pause, after the short silence", () => {
+  it("asks after the short silence, then again at each re-check point of the same pause", () => {
     const { checks, detector } = semantic();
     pauseAfterSpeech(detector, 200 + TURN_CHECK_SILENCE_MS - 50);
     expect(checks).toEqual([]);
     detector.push(false, 200 + TURN_CHECK_SILENCE_MS);
     detector.push(false, 200 + TURN_CHECK_SILENCE_MS + 100);
     expect(checks).toEqual([0]);
+    detector.push(false, 200 + TURN_RECHECK_SILENCE_MS[0]);
+    detector.push(false, 200 + TURN_RECHECK_SILENCE_MS[1]);
+    detector.push(false, 200 + TURN_RECHECK_SILENCE_MS[1] + 100);
+    expect(checks).toEqual([0, 0, 0]);
+  });
+
+  it("ends a trailing-off pause at a re-check once the model calls it finished", () => {
+    const { checks, detector } = semantic();
+    pauseAfterSpeech(detector, 200 + TURN_CHECK_SILENCE_MS);
+    expect(detector.verdict(checks[0]!, false).endOfTurn).toBe(false);
+    detector.push(false, 200 + TURN_RECHECK_SILENCE_MS[0]);
+    expect(checks).toEqual([0, 0]);
+    expect(detector.verdict(checks[1]!, true).endOfTurn).toBe(true);
   });
 
   it("ends the turn as soon as the model says it is finished", () => {
@@ -106,7 +121,7 @@ describe("createTurnDetector with a semantic check", () => {
   it("ends at the cap when the model never answers", () => {
     const { checks, detector } = semantic();
     expect(pauseAfterSpeech(detector, 200 + TURN_MAX_SILENCE_MS - 50).endOfTurn).toBe(false);
-    expect(checks).toEqual([0]);
+    expect(checks).toEqual([0, 0, 0, 0, 0]);
     expect(detector.push(false, 200 + TURN_MAX_SILENCE_MS).endOfTurn).toBe(true);
   });
 
@@ -172,5 +187,34 @@ describe("createBargeInGate", () => {
     // A pause, then softer speech, still counts while the reply is winding down.
     expect(gate.accept(silence, true, 300)).toBe(false);
     expect(gate.accept(faint, true, 400)).toBe(true);
+  });
+});
+
+describe("createSpeechGate", () => {
+  /** One 32 ms window per probability; returns what the gate heard for each. */
+  const feed = (probabilities: ReadonlyArray<number>) => {
+    const gate = createSpeechGate({ threshold: 0.5 });
+    return probabilities.map((probability) => gate.accept(probability));
+  };
+  const windows = (probability: number, count: number) =>
+    Array.from({ length: count }, () => probability);
+
+  it("reports speech only after 250 ms above the threshold", () => {
+    const heard = feed(windows(0.9, 10));
+    // The run starts at window 1; 250 ms is 7.8 windows after it.
+    expect(heard.indexOf(true)).toBe(8);
+    expect(heard.slice(8).every(Boolean)).toBe(true);
+  });
+
+  it("ignores a burst shorter than the minimum speech", () => {
+    expect(feed([...windows(0.9, 5), ...windows(0.1, 5), ...windows(0.9, 5)])).not.toContain(true);
+  });
+
+  it("holds through dips above threshold - 0.15 and ends after 100 ms below the threshold", () => {
+    const heard = feed([...windows(0.9, 9), ...windows(0.4, 3), ...windows(0.2, 5)]);
+    expect(heard.slice(8, 12).every(Boolean)).toBe(true);
+    // Silence starts at window 13; 100 ms is 3.1 windows later.
+    expect(heard.slice(12, 16).every(Boolean)).toBe(true);
+    expect(heard[16]).toBe(false);
   });
 });

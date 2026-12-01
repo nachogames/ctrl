@@ -95,6 +95,8 @@ import {
   DraftId,
 } from "../../composerDraftStore";
 import type { TerminalContextDraft } from "../../lib/terminalContext";
+import { isThreadVoiceOn, threadVoice } from "../../speech/threadVoice";
+import { isVoiceModeOn } from "../../speech/voiceMode";
 import {
   collectInlineContextIds,
   ensureInlineContextReferences,
@@ -1183,6 +1185,13 @@ export function useComposerSend(input: ComposerSendInput) {
           attachment,
           attachmentId: attachmentIds[index] ?? attachment.id,
         })),
+        // Only a message to the thread being talked to is answered for speech.
+        voice:
+          isVoiceModeOn() &&
+          isThreadVoiceOn(threadVoice.getTarget(), {
+            environmentId,
+            threadId: threadIdForSend,
+          }),
       });
     const outgoingMessageContext = buildOutgoingMessageContext(
       composerAttachmentsSnapshot.map((attachment) => attachment.id),

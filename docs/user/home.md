@@ -39,15 +39,15 @@ answers quick questions itself and hands bigger thinking to a stronger agent,
 then tells you the short version. It works like [voice](./composer.md#voice) in
 any thread:
 
-- With a Codex model for Shift, you talk with Codex's own voice. It runs on your
-  ChatGPT sign-in and needs no setup.
-- With any other model, turn on **Dictation** and **Spoken replies** in
-  **Settings → Devices** first. They run on your machine at no cost, and download
-  a local voice the first time (dictation downloads nothing on macOS 26 or later).
-  The sidebar button needs a Codex model; with other models, talk from Shift's
-  composer.
+- With a Codex model for Shift, the arrow next to Shift's waveform picks **Codex
+  voice** (Codex's own voice, on your ChatGPT sign-in, no setup) or **Direct**.
+- Direct, and any model other than Codex, needs **Dictation** and **Spoken
+  replies** on in **Settings → Devices**. They run on your machine at no cost,
+  and download a local voice the first time (dictation downloads nothing on
+  macOS 26 or later).
 
-On your phone, tap the waveform on Shift's row, or in any Codex thread's composer.
+On your phone, tap the waveform on Shift's row, or in a thread's composer. On
+Android every thread uses Direct; on the iPhone, Codex threads use Codex voice.
 The same strip appears under Shift's row. The conversation works like a phone call: it keeps going when you leave the
 thread, switch apps, or lock the screen. A call notification on Android, and a
 Live Activity on the iPhone Lock Screen and Dynamic Island, show the call's time
@@ -74,9 +74,6 @@ work laptop, connect to that machine, then pick it under **Settings → Shift �
 Use Shift from**. The choice is per device. The pinned Shift row, its shortcut
 and **Open Shift** then open that machine's Shift, which thinks and talks there:
 its model, its Codex sign-in for voice, and its tools. The row names the machine.
-
-In voice mode, Shift's quick voice also answers about threads on your linked machines. A machine
-that is offline, expired, or slow to answer is left out, and the voice says so.
 
 ## Instructions and fresh starts
 

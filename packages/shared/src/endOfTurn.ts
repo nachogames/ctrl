@@ -19,8 +19,14 @@ export const VAD_REPORT_LAG_MS = 250;
  */
 export const TURN_CHECK_SILENCE_MS = 250;
 
+/**
+ * With Smart Turn: later points in the same pause where the model is asked again,
+ * so a thought that trails off ends the turn well before the cap.
+ */
+export const TURN_RECHECK_SILENCE_MS = [700, 1200, 2000, 2800] as const;
+
 /** With Smart Turn: the longest pause the turn waits through when the model hears a mid-thought pause. */
-export const TURN_MAX_SILENCE_MS = 1800;
+export const TURN_MAX_SILENCE_MS = 3500;
 
 /** Smart Turn probability at or above which the turn counts as finished. */
 export const TURN_COMPLETE_PROBABILITY = 0.5;
@@ -35,10 +41,9 @@ export interface TurnState {
 export type TurnCheck = (pause: number) => void;
 
 /**
- * Ends a hands-free turn from per-frame voice activity, timed on the recording's
- * own clock so frame delivery does not matter. Once ended it stays ended. With
- * `check`, a `checkAfterMs` pause asks the turn model once and a "finished" verdict
- * ends a still-quiet turn; `maxSilenceMs` (`silenceMs` without `check`) is the cap.
+ * Ends a hands-free turn from per-frame voice activity on the recording's own clock; once
+ * ended it stays ended. With `check`, the model is asked at `checkAfterMs` and each re-check
+ * point of a pause, and a "finished" verdict ends a still-quiet turn. `maxSilenceMs` caps it.
  */
 export function createTurnDetector(options?: {
   readonly silenceMs?: number;
@@ -52,6 +57,7 @@ export function createTurnDetector(options?: {
     ? (options?.maxSilenceMs ?? TURN_MAX_SILENCE_MS)
     : (options?.silenceMs ?? END_OF_TURN_SILENCE_MS);
   const checkAfterMs = options?.checkAfterMs ?? TURN_CHECK_SILENCE_MS;
+  const checkPoints = [checkAfterMs, ...TURN_RECHECK_SILENCE_MS.filter((ms) => ms > checkAfterMs)];
   const lagMs = options?.detectorLagMs ?? VAD_REPORT_LAG_MS;
   let speaking = false;
   let endOfTurn = false;
@@ -59,7 +65,8 @@ export function createTurnDetector(options?: {
   let silenceSince: number | null = null;
   /** Counts pauses, so a verdict for one the user already spoke through is ignored. */
   let pause = 0;
-  let checked = false;
+  /** How many of `checkPoints` this pause has asked at. */
+  let checked = 0;
   const state = (): TurnState => ({ speaking, endOfTurn });
   return {
     /** Feeds whether the detector hears speech at `atMs` of audio. */
@@ -69,13 +76,13 @@ export function createTurnDetector(options?: {
         speaking = true;
         if (silenceSince !== null) pause += 1;
         silenceSince = null;
-        checked = false;
+        checked = 0;
       } else if (speaking) {
         silenceSince ??= Math.max(0, atMs - lagMs);
         const quietMs = atMs - silenceSince;
         if (quietMs >= silenceMs) endOfTurn = true;
-        else if (check && !checked && quietMs >= checkAfterMs) {
-          checked = true;
+        else if (check && checked < checkPoints.length && quietMs >= checkPoints[checked]!) {
+          while (checked < checkPoints.length && quietMs >= checkPoints[checked]!) checked += 1;
           check(pause);
         }
       }
@@ -146,3 +153,74 @@ export function createBargeInGate(options?: { readonly minSpeechMs?: number }) {
 }
 
 export type BargeInGate = ReturnType<typeof createBargeInGate>;
+
+/** Speech must last this long before the voice activity detector reports it. */
+export const VAD_MIN_SPEECH_MS = 250;
+
+/** Silero's window: 512 samples, 32 ms at 16 kHz. */
+const VAD_WINDOW_SAMPLES = 512;
+
+/**
+ * Turns Silero's per-window speech probability into "speech is heard", the
+ * way sherpa-onnx's detector (the server's) does: speech starts after
+ * `minSpeechMs` above `threshold`, holds while it stays above `threshold - 0.15`,
+ * and ends after `minSilenceMs` below `threshold`.
+ */
+export function createSpeechGate(options: {
+  readonly threshold: number;
+  readonly minSpeechMs?: number;
+  readonly minSilenceMs?: number;
+  readonly sampleRate?: number;
+}) {
+  const { threshold } = options;
+  const perMs = (options.sampleRate ?? 16_000) / 1000;
+  const minSpeech = (options.minSpeechMs ?? VAD_MIN_SPEECH_MS) * perMs;
+  const minSilence = (options.minSilenceMs ?? VAD_MIN_SILENCE_MS) * perMs;
+  let current = 0;
+  let tempStart = 0;
+  let tempEnd = 0;
+  let triggered = false;
+  return {
+    /** The next window's probability; true while speech is heard. */
+    accept(probability: number, windowSamples = VAD_WINDOW_SAMPLES): boolean {
+      current += windowSamples;
+      const above = probability > threshold;
+      if (above && tempEnd !== 0) tempEnd = 0;
+      if (!triggered) {
+        if (!above) {
+          tempStart = 0;
+          tempEnd = 0;
+          return false;
+        }
+        if (tempStart === 0) {
+          tempStart = current;
+          return false;
+        }
+        if (current - tempStart < minSpeech) return false;
+        triggered = true;
+        return true;
+      }
+      if (probability > threshold - 0.15) return true;
+      if (tempEnd === 0) tempEnd = current;
+      if (current - tempEnd < minSilence) return true;
+      tempStart = 0;
+      tempEnd = 0;
+      triggered = false;
+      return false;
+    },
+  };
+}
+
+/** The two detectors the server runs, from one probability stream: normal and barge-in confident. */
+export function createVoiceActivity(options?: { readonly sampleRate?: number }) {
+  const normal = createSpeechGate({ threshold: 0.5, ...options });
+  const confident = createSpeechGate({ threshold: BARGE_IN_VAD_THRESHOLD, ...options });
+  return {
+    accept(probability: number, windowSamples = VAD_WINDOW_SAMPLES): VoiceActivityFrame {
+      return {
+        detected: normal.accept(probability, windowSamples),
+        confident: confident.accept(probability, windowSamples),
+      };
+    },
+  };
+}

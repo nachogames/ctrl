@@ -1,15 +1,19 @@
 import {
   SpeechError,
+  type SpeechProvider,
+  type SpeechVoiceId,
   type DictationInstallState,
   type SpeechState,
   type SpeechSynthesizeInput,
   type SpeechSynthesizeResult,
+  type SpeechCloudVoiceAccess,
 } from "@t3tools/contracts";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as Schedule from "effect/Schedule";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
@@ -17,6 +21,9 @@ import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as DictationArtifacts from "../dictation/DictationArtifacts.ts";
 import { speechModel } from "../dictation/models.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import * as CloudVoice from "./CloudVoice.ts";
+import { defaultCloudVoice } from "./cloudVoiceProviders.ts";
+import * as MacVoice from "./MacVoice.ts";
 import * as SpeechSynthesizer from "./SpeechSynthesizer.ts";
 import { encodeWav } from "./wav.ts";
 
@@ -35,6 +42,12 @@ export class Speech extends Context.Service<
     readonly synthesize: (
       input: SpeechSynthesizeInput,
     ) => Effect.Effect<SpeechSynthesizeResult, SpeechError>;
+    readonly setCloudKey: (
+      provider: SpeechProvider,
+      key: string | null,
+    ) => Effect.Effect<void, SpeechError>;
+    /** The chosen cloud voice and its key, for a client that calls the provider itself. */
+    readonly cloudVoiceAccess: Effect.Effect<SpeechCloudVoiceAccess>;
   }
 >()("t3/speech/Speech") {}
 
@@ -49,6 +62,10 @@ const make = Effect.gen(function* () {
   const settings = yield* ServerSettings.ServerSettingsService;
   const artifacts = yield* DictationArtifacts.DictationArtifacts;
   const synthesizer = yield* SpeechSynthesizer.SpeechSynthesizer;
+  const macVoice = yield* MacVoice.MacVoice;
+  const cloud = yield* CloudVoice.CloudVoice;
+  // The Mac voice needs no download; anywhere else "mac" falls back to Kokoro's default voice.
+  const usesMacVoice = (id: SpeechVoiceId) => id === "mac" && macVoice.available;
   const settingsChanges = yield* settings.subscribeChanges;
   const readSettings = settings.getSettings.pipe(
     Effect.map((current) => current.speech),
@@ -74,11 +91,15 @@ const make = Effect.gen(function* () {
       downloadBytes: speechModel.files.reduce((total, file) => total + file.bytes, 0),
       install: installed.model,
     },
-    voices: Object.entries(speechModel.voices).map(([id, voice]) => ({
-      id: id as keyof typeof speechModel.voices,
-      label: voice.label,
-    })),
+    voices: [
+      ...(macVoice.available ? [{ id: "mac" as const, label: "Mac voice (Siri)" }] : []),
+      ...Object.entries(speechModel.voices).map(([id, voice]) => ({
+        id: id as keyof typeof speechModel.voices,
+        label: voice.label,
+      })),
+    ],
     loaded: false,
+    cloudKeys: yield* cloud.keys,
     ready: false,
   });
   const update = (change: (current: SpeechState) => SpeechState) =>
@@ -87,10 +108,13 @@ const make = Effect.gen(function* () {
       return {
         ...next,
         ready:
-          next.supported &&
           next.settings.enabled &&
-          next.runtime._tag === "installed" &&
-          next.model.install._tag === "installed",
+          (next.settings.provider !== "local"
+            ? next.cloudKeys?.[next.settings.provider] === true
+            : usesMacVoice(next.settings.voice) ||
+              (next.supported &&
+                next.runtime._tag === "installed" &&
+                next.model.install._tag === "installed")),
       };
     });
   yield* update((current) => current);
@@ -98,7 +122,8 @@ const make = Effect.gen(function* () {
   // Native calls cannot be cancelled; loading, synthesis and release take turns on this permit.
   const native = yield* Semaphore.make(1);
   const lifecycle = yield* Semaphore.make(1);
-  let voice: SpeechSynthesizer.Voice | null = null;
+  /** The loaded voice, and whether it is the Mac's or Kokoro's. */
+  let voice: { readonly mac: boolean; readonly voice: SpeechSynthesizer.Voice } | null = null;
   let lastUse = yield* Clock.currentTimeMillis;
   let installing: { fiber: Fiber.Fiber<void> | null } | null = null;
 
@@ -106,7 +131,7 @@ const make = Effect.gen(function* () {
     Effect.gen(function* () {
       const previous = voice;
       voice = null;
-      if (previous) yield* previous.release;
+      if (previous) yield* previous.voice.release;
       yield* update((current) => ({ ...current, loaded: false }));
     }),
   );
@@ -134,7 +159,14 @@ const make = Effect.gen(function* () {
   const beginInstallation = Effect.fnUntraced(function* (retry: boolean) {
     const current = yield* SubscriptionRef.get(state);
     if (!current.supported || !current.settings.enabled || installing) return;
-    if (current.runtime._tag === "installed" && current.model.install._tag === "installed") return;
+    // The Mac voice still needs the runtime, whose VAD hears when a hands-free turn ends.
+    const runtimeOnly =
+      current.settings.provider !== "local" || usesMacVoice(current.settings.voice);
+    if (
+      current.runtime._tag === "installed" &&
+      (runtimeOnly || current.model.install._tag === "installed")
+    )
+      return;
     if (!retry && (current.runtime._tag === "failed" || current.model.install._tag === "failed"))
       return;
     const job: { fiber: Fiber.Fiber<void> | null } = { fiber: null };
@@ -153,8 +185,10 @@ const make = Effect.gen(function* () {
       );
     installing = job;
     job.fiber = yield* artifacts
-      .installSpeech((artifact, value) =>
-        Effect.suspend(() => (installing === job ? progress(artifact, value) : Effect.void)),
+      .installSpeech(
+        (artifact, value) =>
+          Effect.suspend(() => (installing === job ? progress(artifact, value) : Effect.void)),
+        { runtimeOnly },
       )
       .pipe(
         Effect.catchTags({ DictationError: (error) => fail(error.message) }),
@@ -175,7 +209,12 @@ const make = Effect.gen(function* () {
       yield* stopInstallation;
       yield* unload;
     }
-    if (before.settings.enabled !== next.enabled || before.settings.voice !== next.voice) {
+    if (
+      before.settings.enabled !== next.enabled ||
+      before.settings.voice !== next.voice ||
+      before.settings.provider !== next.provider ||
+      before.settings.cloudVoice !== next.cloudVoice
+    ) {
       yield* update((current) => ({
         ...current,
         settings: next,
@@ -246,7 +285,30 @@ const make = Effect.gen(function* () {
 
   const synthesize = Effect.fnUntraced(function* (input: SpeechSynthesizeInput) {
     let current = yield* SubscriptionRef.get(state);
-    if (!current.supported)
+    const cloudChoice =
+      input.cloud ??
+      (input.voice === undefined && current.settings.provider !== "local"
+        ? { provider: current.settings.provider, voice: current.settings.cloudVoice }
+        : undefined);
+    if (cloudChoice !== undefined && cloudChoice.provider !== "local") {
+      if (!current.settings.enabled)
+        return yield* new SpeechError({
+          reason: "disabled",
+          message: "Turn on spoken replies in environment settings.",
+        });
+      const audio = yield* cloud.synthesize({
+        provider: cloudChoice.provider,
+        voice: cloudChoice.voice || defaultCloudVoice(cloudChoice.provider),
+        text: input.text,
+      });
+      return {
+        wav: Buffer.from(encodeWav(audio.samples, audio.sampleRate)).toString("base64"),
+        durationMs: Math.round((audio.samples.length / audio.sampleRate) * 1000),
+      };
+    }
+    const voiceId = input.voice ?? current.settings.voice;
+    const mac = usesMacVoice(voiceId);
+    if (!current.supported && !mac)
       return yield* new SpeechError({
         reason: "unsupported-platform",
         message: "Spoken replies are unavailable on this platform.",
@@ -261,20 +323,41 @@ const make = Effect.gen(function* () {
       yield* refresh;
       current = yield* SubscriptionRef.get(state);
     }
-    if (!current.ready)
+    if (!mac && !current.ready)
       return yield* new SpeechError({
         reason: "not-installed",
         message: "The voice model is not downloaded yet.",
       });
-    const speaker = speechModel.voices[input.voice ?? current.settings.voice].speaker;
+    // "mac" here means a Mac's choice synced to a machine without that voice.
+    const speaker = speechModel.voices[voiceId === "mac" ? "af_heart" : voiceId].speaker;
     const audio = yield* native.withPermit(
       Effect.gen(function* () {
         lastUse = yield* Clock.currentTimeMillis;
+        if (voice && voice.mac !== mac) {
+          const previous = voice;
+          voice = null;
+          yield* previous.voice.release;
+        }
         if (!voice) {
-          voice = yield* synthesizer.load;
+          voice = { mac, voice: yield* mac ? macVoice.load : synthesizer.load };
           yield* update((current) => ({ ...current, loaded: true }));
         }
-        return yield* voice.generate({ text: input.text, speaker, speed: input.speed ?? 1 });
+        const loaded = voice;
+        return yield* loaded.voice
+          .generate({ text: input.text, speaker, speed: input.speed ?? 1 })
+          .pipe(
+            // A failed helper is dropped, so the next sentence starts a fresh one.
+            Effect.tapError(() =>
+              voice === loaded
+                ? Effect.suspend(() => {
+                    voice = null;
+                    return loaded.voice.release.pipe(
+                      Effect.andThen(update((current) => ({ ...current, loaded: false }))),
+                    );
+                  })
+                : Effect.void,
+            ),
+          );
       }).pipe(Effect.uninterruptible),
     );
     lastUse = yield* Clock.currentTimeMillis;
@@ -292,10 +375,30 @@ const make = Effect.gen(function* () {
     Effect.gen(function* () {
       const previous = voice;
       voice = null;
-      if (previous) yield* previous.release;
+      if (previous) yield* previous.voice.release;
     }),
   );
   yield* reconcile.pipe(Effect.catchTags({ SpeechError: () => Effect.void }));
+
+  const setCloudKey = Effect.fn("Speech.setCloudKey")(function* (
+    provider: SpeechProvider,
+    key: string | null,
+  ) {
+    if (provider === "local")
+      return yield* new SpeechError({ reason: "disabled", message: "Local voices need no key." });
+    yield* cloud.setKey(provider, key);
+    const cloudKeys = yield* cloud.keys;
+    yield* update((current) => ({ ...current, cloudKeys }));
+  });
+
+  const cloudVoiceAccess = Effect.gen(function* () {
+    const { settings } = yield* SubscriptionRef.get(state);
+    if (!settings.enabled || settings.provider === "local") return null;
+    const provider = settings.provider;
+    const key = yield* cloud.getKey(provider);
+    if (Option.isNone(key)) return null;
+    return { provider, voice: settings.cloudVoice || defaultCloudVoice(provider), key: key.value };
+  });
 
   return Speech.of({
     state: SubscriptionRef.get(state),
@@ -303,6 +406,8 @@ const make = Effect.gen(function* () {
     install,
     remove,
     synthesize,
+    setCloudKey,
+    cloudVoiceAccess,
   });
 });
 

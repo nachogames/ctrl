@@ -294,7 +294,6 @@ import {
   resolveProvidersForCwd,
 } from "@t3tools/client-runtime/providerSkills";
 import { chatGitStatusAtom, NO_CHAT_GIT_STATUS_ATOM, vcsEnvironment } from "../state/vcs";
-import { VoiceReplies } from "./chat/VoiceReplies";
 import {
   type EnvironmentPresentation,
   useEnvironment,
@@ -3786,13 +3785,6 @@ export default function ChatView(props: ChatViewProps) {
               {...conversationArea}
               className="relative flex min-h-0 flex-1 flex-col bg-background"
             >
-              {isServerThread && !embedded ? (
-                <VoiceReplies
-                  key={`${environmentId}:${threadId}`}
-                  environmentId={environmentId}
-                  threadId={threadId}
-                />
-              ) : null}
               <WorkspaceMutationIdContext value={workspaceMutationId}>
                 <ThreadTimeline
                   pendingApprovals={pendingApprovals}

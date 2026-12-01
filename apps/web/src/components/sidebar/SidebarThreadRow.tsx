@@ -1,4 +1,5 @@
 import { SidebarPluginStatus } from "../plugins/SidebarPluginStatus";
+import { useThreadRowVoice, VoiceEndButton } from "../home/ShiftVoiceButton";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import { asLaunchingThread } from "@t3tools/client-runtime/state/thread-inbox";
 import { ThreadHoverCard, ThreadHoverCardTrigger } from "../ThreadHoverCard";
@@ -788,6 +789,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   } = props;
   const threadRef = scopeThreadRef(thread.environmentId, thread.id);
   const threadKey = scopedThreadKey(threadRef);
+  const voice = useThreadRowVoice(threadRef);
   const canOperateThread = useEnvironmentScope(thread.environmentId, AuthOrchestrationOperateScope);
   const canTriageThread = !useEnvironmentScopeDenied(
     thread.environmentId,
@@ -1775,6 +1777,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           ) : null}
           {sortable?.isDragging ? (
             dragDestination
+          ) : voice.phase !== "idle" ? (
+            // A live voice takes the time slot and its row actions; hovering it offers End.
+            <span className="ml-auto flex shrink-0 items-center justify-end">
+              <VoiceEndButton engine={voice.engine} onEnd={voice.stop} />
+            </span>
           ) : (
             // Outside folders the time gives way to the row action, which then sits
             // in flow so it hugs the "+" instead of leaving a gap.
@@ -2061,6 +2068,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             </div>
             {sortable?.isDragging ? (
               dragDestination
+            ) : voice.phase !== "idle" ? (
+              // A live voice takes the time slot and its row actions; hovering it offers End.
+              <span className="ml-auto flex shrink-0 items-center justify-end">
+                <VoiceEndButton engine={voice.engine} onEnd={voice.stop} />
+              </span>
             ) : (
               <span
                 className={cn(

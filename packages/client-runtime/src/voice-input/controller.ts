@@ -390,9 +390,10 @@ export class VoiceInputController {
     this.setState({ phase: "preparing", error: null, errorAction: null });
 
     try {
+      // A recording this controller just finished is still released after it goes idle.
       for (
         let previousSession = activeSession;
-        previousSession?.abandoned;
+        previousSession?.abandoned || (previousSession && previousSession === this.sessionToken);
         previousSession = activeSession
       ) {
         await previousSession.released;

@@ -239,7 +239,7 @@ import { invalidateSettingsSecrets } from "./sourceControl/sourceControlHostSecr
 import * as DatabaseStorage from "./persistence/DatabaseStorage.ts";
 import * as Dictation from "./dictation/Dictation.ts";
 import * as Speech from "./speech/Speech.ts";
-import * as VoiceFront from "./voiceFront/VoiceFront.ts";
+import * as VoiceSetupSync from "./speech/VoiceSetupSync.ts";
 import * as StorageCleanup from "./storageCleanup.ts";
 import * as TerminalManager from "./terminal/Manager.ts";
 import { makePrepareTerminalLaunch } from "./workspace/restoreMissingWorktree.ts";
@@ -1775,15 +1775,13 @@ const layerCursorMcpRpc = ServerCursorMcpRpcGroup.toLayer(
 const layerSpeechRpc = ServerSpeechRpcGroup.toLayer(
   Effect.gen(function* () {
     const speech = yield* Speech.Speech;
-    const voiceFront = yield* VoiceFront.VoiceFront;
+    const voiceSetup = yield* VoiceSetupSync.VoiceSetupSync;
     return ServerSpeechRpcGroup.of({
-      [WS_METHODS.voiceFrontStatus]: () => voiceFront.status,
-      [WS_METHODS.voiceFrontRespond]: (input) => voiceFront.respond(input),
-      [WS_METHODS.voiceFrontEnd]: (input) => voiceFront.end(input.threadId),
-      [WS_METHODS.voiceFrontSetGeminiKey]: (input) => voiceFront.setGeminiKey(input.key),
       [WS_METHODS.speechInstall]: () => speech.install,
       [WS_METHODS.speechRemove]: () => speech.remove,
       [WS_METHODS.speechSynthesize]: (input) => speech.synthesize(input),
+      [WS_METHODS.speechSetCloudKey]: (input) => voiceSetup.setCloudKey(input.provider, input.key),
+      [WS_METHODS.speechCloudVoiceAccess]: () => speech.cloudVoiceAccess,
       [WS_METHODS.subscribeSpeechState]: () => speech.stateStream,
     });
   }),
@@ -4370,7 +4368,6 @@ export const layer = Layer.unwrap(
     const homeLayer = Layer.mergeAll(
       Layer.succeed(HomeService.HomeService, yield* HomeService.HomeService),
       Layer.succeed(FleetService.FleetService, yield* FleetService.FleetService),
-      Layer.succeed(VoiceFront.VoiceFront, yield* VoiceFront.VoiceFront),
     );
     const serverSelfUpdate = yield* ServerSelfUpdate.ServerSelfUpdate;
     const providerMaintenanceRunner = yield* ProviderMaintenanceRunner.ProviderMaintenanceRunner;
@@ -4391,6 +4388,7 @@ export const layer = Layer.unwrap(
     const connectionOffers = yield* ConnectionOffers.ConnectionOffers;
     const peerThreadRelay = yield* PeerThreadRelay.PeerThreadRelay;
     const peerClientPairing = yield* PeerClientPairing.PeerClientPairing;
+    const voiceSetupSync = yield* VoiceSetupSync.VoiceSetupSync;
     const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
     const sql = yield* SqlClient.SqlClient;
     return HttpRouter.add(
@@ -4528,6 +4526,7 @@ export const layer = Layer.unwrap(
                 Layer.provide(
                   Layer.succeed(PeerClientPairing.PeerClientPairing, peerClientPairing),
                 ),
+                Layer.provide(Layer.succeed(VoiceSetupSync.VoiceSetupSync, voiceSetupSync)),
                 Layer.provide(Layer.succeed(ThreadHandoff.ThreadHandoff, threadHandoff)),
                 Layer.provide(Layer.succeed(TailnetSignIn.TailnetSignIn, tailnetSignIn)),
                 Layer.provide(Layer.succeed(TailnetPeers.TailnetPeers, tailnetPeers)),

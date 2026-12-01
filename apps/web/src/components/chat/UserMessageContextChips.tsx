@@ -348,6 +348,12 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
       render: () => null,
     },
     {
+      // Marks a message sent in a voice conversation; never shown.
+      kind: "voice",
+      canRender: (record) => record.kind === "voice",
+      render: () => null,
+    },
+    {
       kind: "response",
       canRender: (record) => record.kind === "response",
       render: (record, context) =>

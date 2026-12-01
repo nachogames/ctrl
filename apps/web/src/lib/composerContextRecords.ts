@@ -7,11 +7,11 @@ import {
   COMPOSER_CONTEXT_REVIEW_DIFF_MAX_CHARS,
   COMPOSER_CONTEXT_REVIEW_TEXT_MAX_CHARS,
   COMPOSER_CONTEXT_TERMINAL_TEXT_MAX_CHARS,
+  ComposerContextId,
 } from "@t3tools/contracts";
 import type {
   ChatFileAttachment,
   ChatImageAttachment,
-  ComposerContextId,
   ComposerContextRecord,
   EnvironmentContextRecord,
   EnvironmentId,
@@ -27,6 +27,7 @@ import type {
   TerminalContextRecord,
   ThreadContextRecord,
   ThreadId,
+  VoiceContextRecord,
 } from "@t3tools/contracts";
 import { decodeMsg, msg } from "gt-react";
 import { upgradeLegacyContextMessage } from "@t3tools/shared/composerContextLegacy";
@@ -545,6 +546,14 @@ export function attachmentContextRecord(
     : { ...base, kind: "file" };
 }
 
+const VOICE_CONTEXT_RECORD: VoiceContextRecord = {
+  version: 1,
+  contextId: ComposerContextId.make("voice"),
+  // oxlint-disable-next-line t3code/no-untranslated-copy -- never shown; the record is hidden in every client
+  label: "Voice",
+  kind: "voice",
+};
+
 export function buildMessageContext(input: {
   terminalContexts: ReadonlyArray<TerminalContextDraft>;
   reviewComments: ReadonlyArray<ReviewCommentContext>;
@@ -553,6 +562,8 @@ export function buildMessageContext(input: {
   environmentContexts?: ReadonlyArray<EnvironmentContextRecord>;
   replyTo?: ResponseContextRecord | null;
   attachments?: ReadonlyArray<BoundComposerAttachment>;
+  /** Sent during a voice conversation, so the reply is written to be read aloud. */
+  voice?: boolean;
 }): OrchestrationMessageContext | undefined {
   const screenshotAttachmentIds = new Set(
     (input.attachments ?? []).flatMap(({ attachment }) =>
@@ -571,6 +582,7 @@ export function buildMessageContext(input: {
       }),
     ),
     ...(input.attachments ?? []).map(attachmentContextRecord),
+    ...(input.voice ? [VOICE_CONTEXT_RECORD] : []),
   ];
   return records.length === 0 ? undefined : { version: 1, records };
 }

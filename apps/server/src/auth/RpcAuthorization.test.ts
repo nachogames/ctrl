@@ -102,14 +102,11 @@ describe("RPC authorization scopes", () => {
     );
   });
 
-  it("lets operators end a voice session but only settings writers store the Gemini key", () => {
-    expect(requiredScopeForRpcMethod(WS_METHODS.voiceFrontEnd)).toBe(AuthOrchestrationOperateScope);
-    expect(requiredScopeForRpcMethod(WS_METHODS.voiceFrontSetGeminiKey)).toBe(
-      AuthSettingsWriteScope,
-    );
-    expect(clientRpcRequiredScopes(WS_METHODS.voiceFrontSetGeminiKey, { key: null })).toEqual([
-      AuthSettingsWriteScope,
-    ]);
+  it("lets only settings writers store a voice API key", () => {
+    expect(requiredScopeForRpcMethod(WS_METHODS.speechSetCloudKey)).toBe(AuthSettingsWriteScope);
+    expect(
+      clientRpcRequiredScopes(WS_METHODS.speechSetCloudKey, { provider: "google", key: null }),
+    ).toEqual([AuthSettingsWriteScope]);
   });
 
   it("lets readers watch a review but only operators change it or start its chats", () => {

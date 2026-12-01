@@ -13,6 +13,7 @@ import { clampFileAttachmentUploadBytes } from "@t3tools/client-runtime/state/at
 import { pastedTextDisposition, replaceTextSelection } from "@t3tools/client-runtime/text-paste";
 import {
   AuthOrchestrationOperateScope,
+  isHomeThreadId,
   PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
   type ChatAttachment,
@@ -127,6 +128,13 @@ import { useVoiceInputController } from "../voice-input/useVoiceInputController"
 import { resolveVoiceComposerPresentation } from "../voice-input/voiceInputPresentation";
 import type { ExistingThreadSettingsRouteParams } from "./ThreadSettingsSheet";
 import { ComposerVoiceModeButton, ComposerVoiceStrip } from "../voice-mode/ComposerVoiceMode";
+import {
+  chooseThreadVoice,
+  toggleDirectVoice,
+  useDirectVoiceOffered,
+  useDirectVoicePhase,
+  useShiftPrefersCodexVoice,
+} from "../direct-voice/threadVoice";
 import { useVoiceModePhase } from "../voice-mode/useVoiceMode";
 import { voiceMode, voiceModeSupported } from "../voice-mode/voiceMode";
 import { perfProbe } from "../development/perf-probe-hooks";
@@ -462,9 +470,12 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     offersSideChat: props.offersSideChat === true,
   });
   const voiceTarget = { environmentId: props.environmentId, threadId: props.selectedThread.id };
-  const voicePhase = useVoiceModePhase(voiceTarget);
+  const codexVoicePhase = useVoiceModePhase(voiceTarget);
+  const directVoicePhase = useDirectVoicePhase(voiceTarget);
+  const directVoiceOffered = useDirectVoiceOffered(props.environmentId);
+  const shiftPrefersCodexVoice = useShiftPrefersCodexVoice(props.environmentId);
   // Dictation and a voice conversation both need the microphone.
-  const voiceConversationLive = voicePhase !== "idle";
+  const voiceConversationLive = codexVoicePhase !== "idle" || directVoicePhase !== "idle";
   const voiceInput = useVoiceInputController({
     ownerKey: composerDraftKey,
     label: props.selectedThread.title || gt("Untitled thread"),
@@ -477,20 +488,33 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   });
   const isSubmissionLocked =
     props.interactionLocked === true || queuedEdit?.saving === true || voiceInput.blocksSubmission;
-  const offersVoiceConversation =
+  const codexVoiceOffered =
     voiceModeSupported &&
     props.serverConfig?.providers.find(
       (provider) => provider.instanceId === props.selectedThread.providerInstanceId,
-    )?.supportsVoice === true;
-  // The server attaches voice to the thread's provider thread, which the first
-  // run creates. An optimistic pending thread already has a message timestamp.
+    )?.supportsVoice === true &&
+    // The server attaches Codex voice to the thread's provider thread, which the first run creates.
+    props.selectedThread.activeProviderThreadId !== null;
+  const threadVoice = chooseThreadVoice({
+    isShift: isHomeThreadId(props.selectedThread.id),
+    prefersCodex: shiftPrefersCodexVoice,
+    codex: {
+      offered: codexVoiceOffered,
+      phase: codexVoicePhase,
+      toggle: () => voiceMode.toggle(voiceTarget),
+    },
+    direct: {
+      offered: directVoiceOffered,
+      phase: directVoicePhase,
+      toggle: () => toggleDirectVoice(voiceTarget),
+    },
+  });
+  const voicePhase = threadVoice.phase;
+  const offersVoiceConversation = threadVoice.offered;
   const canToggleVoiceConversation =
     voiceConversationLive ||
-    (props.connectionState === "connected" &&
-      props.canOperateThread &&
-      props.selectedThread.activeProviderThreadId !== null &&
-      !voiceInput.isGloballyBusy);
-  const toggleVoiceConversation = () => voiceMode.toggle(voiceTarget);
+    (props.connectionState === "connected" && props.canOperateThread && !voiceInput.isGloballyBusy);
+  const toggleVoiceConversation = threadVoice.toggle;
   const voicePresentation = resolveVoiceComposerPresentation(
     voiceInput.state,
     voiceInput.elapsedSeconds,
@@ -838,7 +862,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
           </Text>
         ) : null}
 
-        {voiceConversationLive ? <ComposerVoiceStrip /> : null}
+        {voiceConversationLive ? <ComposerVoiceStrip engine={threadVoice.engine} /> : null}
 
         {modelUnavailable ? (
           <Button

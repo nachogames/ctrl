@@ -71,6 +71,9 @@ a voice model that hands coding requests to Codex and reads its answers back to
 you. In a new thread, Ctrl first sends a one-line starter, or what you typed, so Codex has a
 session to talk in, then connects when that turn ends.
 
+On web and desktop, only Shift talks this way, when you pick **Codex voice** for it; other threads
+use [Direct voice](./composer.md#voice).
+
 Start or stop it with the waveform button in the composer. On web and desktop you
 can also send `/voice` or press `F8`. While it runs, the strip above the composer shows whether it is
 listening or speaking, with buttons to mute your microphone and stop. The command

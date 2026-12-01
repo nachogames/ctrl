@@ -4,9 +4,11 @@ import type {
   VoiceSessionTarget,
 } from "@t3tools/client-runtime/voice-mode";
 import { AudioLinesIcon, MicIcon, MicOffIcon, SquareIcon } from "lucide-react";
+import { msg, useGT } from "gt-react";
 import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { useMediaQuery } from "~/hooks/useMediaQuery";
+import { m } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
 import { isVoiceTargetFor } from "~/voice/voiceMode";
 import { Button } from "../ui/button";
@@ -41,7 +43,7 @@ function applyMeterLevel(meter: HTMLElement | null, level: number) {
   }
 }
 
-export function LevelMeter({
+function LevelMeter({
   meterRef,
   label,
   staticLevel,
@@ -79,21 +81,23 @@ export interface VoiceStripEngine {
 }
 
 /** What the conversation is doing; the assistant's voice outranks mute. */
-export function voiceStripStatus(input: {
+function voiceStripStatus(input: {
   readonly active: boolean;
   readonly speaking: boolean;
   readonly muted: boolean;
 }): string {
-  if (!input.active) return "Connecting…";
-  if (input.speaking) return "Speaking";
-  return input.muted ? "Muted" : "Listening";
+  if (!input.active) return m(msg("Connecting…"));
+  if (input.speaking) return m(msg("Speaking", { $context: "the assistant is talking" }));
+  return input.muted
+    ? m(msg("Muted", { $context: "microphone is muted" }))
+    : m(msg("Listening", { $context: "microphone is open" }));
 }
 
 /**
  * Mic and speaker meters for a live conversation, written straight to the DOM
  * from the engine's level samples so the caller never re-renders per sample.
  */
-export function useVoiceMeters(engine: VoiceStripEngine, active: boolean, muted: boolean) {
+function useVoiceMeters(engine: VoiceStripEngine, active: boolean, muted: boolean) {
   const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const microphoneMeterRef = useRef<HTMLSpanElement>(null);
   const speakerMeterRef = useRef<HTMLSpanElement>(null);
@@ -130,10 +134,14 @@ export function useVoiceMeters(engine: VoiceStripEngine, active: boolean, muted:
 export const VoiceModeStrip = memo(function VoiceModeStrip({
   target,
   engine,
+  elsewhere = null,
 }: {
   target: VoiceSessionTarget;
   engine: VoiceStripEngine;
+  /** The title of the thread the conversation talks to, when that is not the open one. */
+  elsewhere?: string | null;
 }) {
+  const gt = useGT();
   const state = useSyncExternalStore(engine.subscribe, engine.getState, engine.getState);
   const isOnThread = isVoiceTargetFor(state, target) && state.phase !== "idle";
   const isActive = isOnThread && state.phase === "active";
@@ -156,9 +164,14 @@ export const VoiceModeStrip = memo(function VoiceModeStrip({
         <ComposerBanner.Icon>{isActive ? <AudioLinesIcon /> : <Spinner />}</ComposerBanner.Icon>
         <ComposerBanner.Content className="gap-2">
           <span className="sr-only" role="status">
-            {isActive ? "Voice connected" : "Connecting voice…"}
+            {isActive ? gt("Voice connected") : gt("Connecting voice…")}
           </span>
           <span className="shrink-0 whitespace-nowrap text-muted-foreground">{status}</span>
+          {elsewhere !== null ? (
+            <span className="min-w-0 truncate text-muted-foreground">
+              {gt("in {thread}", { thread: elsewhere })}
+            </span>
+          ) : null}
           {isActive ? (
             <span className="flex items-center gap-2 text-muted-foreground">
               <span className="flex items-center gap-1">
@@ -169,7 +182,7 @@ export const VoiceModeStrip = memo(function VoiceModeStrip({
                 )}
                 <LevelMeter
                   meterRef={microphoneMeterRef}
-                  label="Microphone level"
+                  label={gt("Microphone level")}
                   staticLevel={staticMicrophoneLevel}
                 />
               </span>
@@ -177,7 +190,7 @@ export const VoiceModeStrip = memo(function VoiceModeStrip({
                 <AudioLinesIcon className="size-3" aria-hidden />
                 <LevelMeter
                   meterRef={speakerMeterRef}
-                  label="Speaker level"
+                  label={gt("Speaker level")}
                   staticLevel={staticSpeakerLevel}
                 />
               </span>
@@ -186,11 +199,11 @@ export const VoiceModeStrip = memo(function VoiceModeStrip({
         </ComposerBanner.Content>
         <ComposerBanner.Actions>
           <Button size="xs" variant="ghost" onClick={() => engine.toggleMuted()}>
-            {state.muted ? "Unmute" : "Mute"}
+            {state.muted ? gt("Unmute") : gt("Mute", { $context: "verb, mute the microphone" })}
           </Button>
           <Button size="xs" variant="ghost" onClick={() => engine.stop()}>
             <SquareIcon className="size-3" aria-hidden />
-            Stop
+            {gt("Stop", { $context: "verb, end the voice conversation" })}
           </Button>
         </ComposerBanner.Actions>
       </ComposerBanner.Row>

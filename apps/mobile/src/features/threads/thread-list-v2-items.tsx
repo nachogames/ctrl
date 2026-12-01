@@ -1,4 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
+import { ThreadRowVoiceSlot } from "../direct-voice/VoiceWave";
+import type { VoiceSessionTarget } from "@t3tools/client-runtime/voice-mode";
 import * as Dialog from "../../components/ui/Dialog";
 import type { ThreadRowProviderInstance } from "./thread-provider-instance";
 import {
@@ -1011,6 +1013,10 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   const isRegeneratingTitle = thread.titleRegeneration != null;
   // List items keep marked text so they stay the same objects across a language switch.
   const timeLabel = pendingSync ? gt("Waiting to sync") : props.timeLabel && m(props.timeLabel);
+  const voiceTarget = useMemo(
+    () => ({ environmentId: thread.environmentId, threadId: thread.id }),
+    [thread.environmentId, thread.id],
+  );
   const snoozeWakeLabelText =
     props.snoozeWakeLabelText === undefined ? undefined : m(props.snoozeWakeLabelText);
   const hostPressure = useThreadHostPressureNote(thread.environmentId, thread.id);
@@ -1555,6 +1561,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
       : null,
     subagents: thread.pendingBackgroundTasks.filter((task) => task.kind === "subagent").length,
     timeLabel,
+    voiceTarget,
     metrics,
     tone: {
       text: selected
@@ -1760,20 +1767,22 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
             ) : null}
           </View>
           {props.hasQueuedMessages ? <QueuedMessageIcon selected={selected} /> : null}
-          <Text
-            className={cn(
-              "font-mono text-sm tabular-nums",
-              selected
-                ? selectedThreadRowColors.mutedForegroundClassName
-                : snoozedRow
-                  ? rowAppearance.mutedForegroundClassName
-                  : rowAppearance.tertiaryForegroundClassName,
-            )}
-          >
-            {!pendingSync && snoozedRow && snoozeWakeLabelText !== undefined
-              ? snoozeWakeLabelText
-              : timeLabel}
-          </Text>
+          <ThreadRowVoiceSlot target={voiceTarget}>
+            <Text
+              className={cn(
+                "font-mono text-sm tabular-nums",
+                selected
+                  ? selectedThreadRowColors.mutedForegroundClassName
+                  : snoozedRow
+                    ? rowAppearance.mutedForegroundClassName
+                    : rowAppearance.tertiaryForegroundClassName,
+              )}
+            >
+              {!pendingSync && snoozedRow && snoozeWakeLabelText !== undefined
+                ? snoozeWakeLabelText
+                : timeLabel}
+            </Text>
+          </ThreadRowVoiceSlot>
         </View>
       </RowPressable>
     );
@@ -1883,6 +1892,8 @@ export interface ThreadRowItemContent {
   /** Subagents the thread is running. */
   readonly subagents: number;
   readonly timeLabel: string;
+  /** A live voice conversation on this thread shows its wave in place of the time. */
+  readonly voiceTarget?: VoiceSessionTarget;
   readonly metrics: ThreadRowMetrics;
   readonly tone: {
     readonly text: string;
@@ -2065,9 +2076,14 @@ export function threadRowItemNode(
         </View>
       ) : null;
     case "time":
-      return content.timeLabel ? (
+      if (!content.timeLabel) return null;
+      return content.voiceTarget ? (
+        <ThreadRowVoiceSlot target={content.voiceTarget}>
+          <Text className={cn("text-xs tabular-nums", tone.time)}>{content.timeLabel}</Text>
+        </ThreadRowVoiceSlot>
+      ) : (
         <Text className={cn("text-xs tabular-nums", tone.time)}>{content.timeLabel}</Text>
-      ) : null;
+      );
     case "spacer":
       return <View className="flex-1" />;
     case "terminals":

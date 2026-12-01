@@ -285,7 +285,7 @@ import {
   type SidebarV2TopStatusKind,
 } from "./Sidebar.logic";
 import { ShiftKeyIcon } from "./home/ShiftKeyIcon";
-import { ShiftVoiceButton, ShiftVoiceStrip, useShiftVoice } from "./home/ShiftVoiceButton";
+import { ShiftVoiceButton, useShiftVoice } from "./home/ShiftVoiceButton";
 import {
   createSidebarCollisionDetection,
   createSidebarSortingStrategy,
@@ -488,19 +488,51 @@ const HOME_ROW_STATUS: Record<
   SidebarV2TopStatusKind,
   { label: string; Icon: LucideIcon | null; className: string }
 > = {
-  working: { label: "Working", Icon: CircleDashedIcon, className: "text-info" },
-  waiting: { label: "Waiting", Icon: null, className: "text-muted-foreground" },
-  approval: { label: "Approval", Icon: ShieldQuestionIcon, className: "text-warning-foreground" },
+  working: {
+    label: msg("Working", { $context: "thread status" }),
+    Icon: CircleDashedIcon,
+    className: "text-info",
+  },
+  waiting: {
+    label: msg("Waiting", { $context: "thread status" }),
+    Icon: null,
+    className: "text-muted-foreground",
+  },
+  approval: {
+    label: msg("Approval", { $context: "thread status" }),
+    Icon: ShieldQuestionIcon,
+    className: "text-warning-foreground",
+  },
   input: {
-    label: "Input",
+    label: msg("Input", { $context: "thread status: waiting for the user's answer" }),
     Icon: MessageCircleQuestionIcon,
     className: "text-indigo-600 dark:text-indigo-300",
   },
-  request: { label: "Request", Icon: UserRoundIcon, className: "text-info" },
-  limited: { label: "Limited", Icon: CircleAlertIcon, className: "text-warning" },
-  failed: { label: "Failed", Icon: CircleAlertIcon, className: "text-error" },
-  woke: { label: "Woke", Icon: AlarmClockIcon, className: "text-warning" },
-  done: { label: "Done", Icon: CircleCheckIcon, className: "text-success" },
+  request: {
+    label: msg("Request", { $context: "thread status" }),
+    Icon: UserRoundIcon,
+    className: "text-info",
+  },
+  limited: {
+    label: msg("Limited", { $context: "thread status" }),
+    Icon: CircleAlertIcon,
+    className: "text-warning",
+  },
+  failed: {
+    label: msg("Failed", { $context: "thread status" }),
+    Icon: CircleAlertIcon,
+    className: "text-error",
+  },
+  woke: {
+    label: msg("Woke", { $context: "thread status" }),
+    Icon: AlarmClockIcon,
+    className: "text-warning",
+  },
+  done: {
+    label: msg("Done", { $context: "thread status" }),
+    Icon: CircleCheckIcon,
+    className: "text-success",
+  },
 };
 
 /**
@@ -542,7 +574,10 @@ const SidebarHomeRow = memo(function SidebarHomeRow(props: {
               })
             ? "done"
             : null;
-  const topStatus = topStatusKind === null ? null : HOME_ROW_STATUS[topStatusKind];
+  const messages = useMessages();
+  const topStatusEntry = topStatusKind === null ? null : HOME_ROW_STATUS[topStatusKind];
+  const topStatus =
+    topStatusEntry === null ? null : { ...topStatusEntry, label: messages(topStatusEntry.label) };
   const voice = useShiftVoice(threadRef);
   const activate = () => onActivate(threadRef);
   return (
@@ -586,7 +621,6 @@ const SidebarHomeRow = memo(function SidebarHomeRow(props: {
         ) : null}
         <ShiftVoiceButton voice={voice} />
       </div>
-      <ShiftVoiceStrip voice={voice} />
     </li>
   );
 });
@@ -3112,8 +3146,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             toastManager.add(
               stackedThreadToast({
                 type: "error",
-                title: "Failed to reorder chats",
-                description: error instanceof Error ? error.message : "An error occurred.",
+                title: m(msg("Failed to reorder chats")),
+                description: error instanceof Error ? error.message : m(msg("An error occurred.")),
               }),
             );
           }
@@ -3408,8 +3442,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                     id: "group",
                     label:
                       groupTargetTitle === null
-                        ? `Group chats (${count})`
-                        : `Move to “${groupTargetTitle}” (${groupTarget.moving})`,
+                        ? m(msg("Group chats ({count})"), { count })
+                        : m(msg("Move to “{group}” ({count})"), {
+                            group: groupTargetTitle,
+                            count: groupTarget.moving,
+                          }),
                     disabled: !canOperateThreads(selectedThreads),
                   },
                 ]
@@ -4211,7 +4248,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             [
               {
                 id: "filter-by-project" as const,
-                label: isScoped ? "Show all projects" : `Filter by ${project.displayName}`,
+                label: isScoped
+                  ? m(msg("Show all projects"))
+                  : m(msg("Filter by {project}"), { project: project.displayName }),
                 icon: "folder-tree",
               },
             ],
@@ -4389,7 +4428,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       >
                         <MenuRadioItem value="">
                           <span className="flex min-w-0 items-center justify-between gap-4">
-                            <span>All machines</span>
+                            <span>{m(msg("All machines"))}</span>
                             <MenuShortcut>{environmentJumpLabel(0)}</MenuShortcut>
                           </span>
                         </MenuRadioItem>
@@ -4766,14 +4805,17 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               {projects.length === 0 && environmentScopeId !== null ? (
                 <>
                   <span>
-                    No projects on {environmentLabelById.get(environmentScopeId) ?? "this machine"}
+                    {m(msg("No projects on {machine}"), {
+                      machine:
+                        environmentLabelById.get(environmentScopeId) ?? m(msg("this machine")),
+                    })}
                   </span>
                   <button
                     type="button"
                     onClick={() => setEnvironmentScopeId(null)}
                     className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-sidebar-border px-2.5 py-1 text-2xs font-medium text-sidebar-muted-foreground transition-colors hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
                   >
-                    Show all machines
+                    <T>Show all machines</T>
                   </button>
                 </>
               ) : projects.length === 0 ? (

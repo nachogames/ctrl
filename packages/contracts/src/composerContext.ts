@@ -31,6 +31,7 @@ export const COMPOSER_CONTEXT_KINDS = [
   "handoff",
   "environment",
   "response",
+  "voice",
 ] as const;
 export type KnownComposerContextKind = (typeof COMPOSER_CONTEXT_KINDS)[number];
 
@@ -271,6 +272,16 @@ export const ResponseContextRecord = Schema.Struct({
 });
 export type ResponseContextRecord = typeof ResponseContextRecord.Type;
 
+/**
+ * Marks a message sent during a voice conversation, whose reply is read aloud. Never referenced
+ * from the text and never shown as a chip: the provider always receives spoken-reply guidance with it.
+ */
+export const VoiceContextRecord = Schema.Struct({
+  ...recordBase,
+  kind: Schema.Literal("voice"),
+});
+export type VoiceContextRecord = typeof VoiceContextRecord.Type;
+
 const isJson = Schema.is(Schema.Json);
 
 /** Excludes known discriminators so malformed known records fail their own schema. */
@@ -304,6 +315,7 @@ export const KnownComposerContextRecord = Schema.Union([
   HandoffContextRecord,
   EnvironmentContextRecord,
   ResponseContextRecord,
+  VoiceContextRecord,
 ]);
 export type KnownComposerContextRecord = typeof KnownComposerContextRecord.Type;
 

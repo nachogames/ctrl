@@ -413,18 +413,12 @@ import {
 } from "./dictation.ts";
 import {
   SpeechError,
+  SpeechCloudVoiceAccess,
+  SpeechSetCloudKeyInput,
   SpeechSynthesizeInput,
   SpeechSynthesizeResult,
   SpeechState,
 } from "./speech.ts";
-import {
-  VoiceFrontEndInput,
-  VoiceFrontError,
-  VoiceFrontReply,
-  VoiceFrontRespondInput,
-  VoiceFrontSetGeminiKeyInput,
-  VoiceFrontStatus,
-} from "./voiceFront.ts";
 import {
   HomeEnableInput,
   HomeThreadResult,
@@ -730,10 +724,8 @@ export const WS_METHODS = {
   speechInstall: "speech.install",
   speechRemove: "speech.remove",
   speechSynthesize: "speech.synthesize",
-  voiceFrontStatus: "voiceFront.status",
-  voiceFrontRespond: "voiceFront.respond",
-  voiceFrontEnd: "voiceFront.end",
-  voiceFrontSetGeminiKey: "voiceFront.setGeminiKey",
+  speechSetCloudKey: "speech.setCloudKey",
+  speechCloudVoiceAccess: "speech.cloudVoiceAccess",
 
   serverProbe: "server.probe",
   serverGetConfig: "server.getConfig",
@@ -2561,40 +2553,24 @@ const WsSpeechSynthesizeRpc = Rpc.make(WS_METHODS.speechSynthesize, {
   error: SpeechRpcError,
 });
 
+/** Stores or removes a cloud voice provider's API key. */
+const WsSpeechSetCloudKeyRpc = Rpc.make(WS_METHODS.speechSetCloudKey, {
+  payload: SpeechSetCloudKeyInput,
+  error: SpeechRpcError,
+});
+
+/** The chosen cloud voice and its key, so a client can call the provider directly. */
+const WsSpeechCloudVoiceAccessRpc = Rpc.make(WS_METHODS.speechCloudVoiceAccess, {
+  payload: Schema.Struct({}),
+  success: SpeechCloudVoiceAccess,
+  error: SpeechRpcError,
+});
+
 const WsSubscribeSpeechStateRpc = Rpc.make(WS_METHODS.subscribeSpeechState, {
   payload: Schema.Struct({}),
   success: SpeechState,
   error: EnvironmentAuthorizationError,
   stream: true,
-});
-
-const VoiceFrontRpcError = Schema.Union([VoiceFrontError, EnvironmentAuthorizationError]);
-
-/** Whether the front voice can answer here, and why not. Starts nothing. */
-const WsVoiceFrontStatusRpc = Rpc.make(WS_METHODS.voiceFrontStatus, {
-  payload: Schema.Struct({}),
-  success: VoiceFrontStatus,
-  error: VoiceFrontRpcError,
-});
-
-/** A short spoken reply to one voice turn, streamed as it is generated. */
-const WsVoiceFrontRespondRpc = Rpc.make(WS_METHODS.voiceFrontRespond, {
-  payload: VoiceFrontRespondInput,
-  success: VoiceFrontReply,
-  error: VoiceFrontRpcError,
-  stream: true,
-});
-
-/** Hands-free voice ended in a thread; closes its Gemini session. */
-const WsVoiceFrontEndRpc = Rpc.make(WS_METHODS.voiceFrontEnd, {
-  payload: VoiceFrontEndInput,
-  error: VoiceFrontRpcError,
-});
-
-/** Stores or removes the Gemini API key on the environment. */
-const WsVoiceFrontSetGeminiKeyRpc = Rpc.make(WS_METHODS.voiceFrontSetGeminiKey, {
-  payload: VoiceFrontSetGeminiKeyInput,
-  error: VoiceFrontRpcError,
 });
 
 const WsOrchestrationV2DispatchCommandRpc = Rpc.make(ORCHESTRATION_V2_WS_METHODS.dispatchCommand, {
@@ -3234,10 +3210,8 @@ export const WsSpeechRpcGroup = RpcGroup.make(
   WsSpeechRemoveRpc,
   WsSpeechSynthesizeRpc,
   WsSubscribeSpeechStateRpc,
-  WsVoiceFrontStatusRpc,
-  WsVoiceFrontRespondRpc,
-  WsVoiceFrontEndRpc,
-  WsVoiceFrontSetGeminiKeyRpc,
+  WsSpeechSetCloudKeyRpc,
+  WsSpeechCloudVoiceAccessRpc,
 ).middleware(RpcScopeAuthorization);
 
 /** Everything but the review, Ctrl, Home, dictation, and speech RPCs, so the server builds their handlers apart; clients use `WsRpcGroup`. */

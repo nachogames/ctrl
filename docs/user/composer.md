@@ -157,52 +157,21 @@ Click the waveform button in the composer, press `F8`, or send `/voice` to talk 
 It works the same in every thread, including a new one: a strip above the composer shows whether
 it is listening or speaking, the last things you and it said, and buttons to mute or stop.
 
-- In a Codex thread you talk with Codex's own voice, which hands work to Codex and reads its
-  answers back. See [Codex voice conversations](providers-codex.md#voice-conversations).
-- In any other thread, Ctrl listens with dictation and reads each new reply aloud: its prose and
-  list items, up to about a dozen sentences, skipping code and tables. It needs **Dictation** and
-  **Spoken replies** both on in **Settings → Devices**; until then the button says what is
-  missing. Your words go out when you stop speaking for a moment, and the microphone listens
-  again once a reply starts being read, so you can answer or talk over it.
-  The arrow next to the waveform picks the quick voice that answers first: **Gemini Live**,
-  **Local** (LM Studio), or **Off** for only the agent's reply. It is the machine's
-  **Front voice** setting below.
+Ctrl listens with dictation, sends your words to the thread's own model, and reads each new reply
+aloud: its prose and list items, up to about a dozen sentences, skipping code and tables. It needs
+**Dictation** and **Spoken replies** both on in **Settings → Devices**; until then the button says
+what is missing. Your words go out when you stop speaking for a moment, and the microphone listens
+again once a reply starts being read, so you can answer or talk over it. The conversation stays
+with its thread while you open others, and starting voice in another thread moves it there.
+**Voice provider** under **Spoken replies** picks who reads replies: your Mac's voice, a local
+voice, or a cloud voice with its own API key. With linked environments on, the provider, voice
+and keys you save are copied to every computer this one links to (except read-only links), so
+you enter a key once. When two computers change the same thing, the later change wins.
 
 A pause mid-sentence keeps the microphone listening for up to about two seconds; a finished
 sentence goes out in about half a second. That judgement comes from a small turn model (about
 23 MB) Ctrl downloads with the voice files, or on the first conversation after an update. Until it
 is there, your words go out after a fixed short pause.
-
-For instant answers, turn on **Fast front voice** under **Spoken replies** and download its model
-into [LM Studio](https://lmstudio.ai) once:
-`lms get https://huggingface.co/lmstudio-community/Qwen3-4B-Instruct-2507-MLX-4bit` (about
-2.3 GB). A small local model then answers each voice turn within a second while the agent works
-on it, and its words show under the composer. When it fully answers, the agent's reply is not
-read aloud. Ctrl starts LM Studio's server when it is not running, uses only the model you name
-(up to 6 GB), and LM Studio unloads it after 10 idle minutes.
-
-The front voice runs on the machine that owns the thread, with that machine's settings and model.
-In a thread on another machine where it isn't set up, Ctrl tells you once and the agent's reply is
-read as usual.
-
-#### Gemini front voice
-
-To talk with Gemini Live instead, set **Front voice engine** to **Gemini Live** and paste an API
-key from [Google AI Studio](https://aistudio.google.com/apikey) into **Gemini API key**. The key
-stays on the machine running Ctrl and is never shown again; settings only say whether one is set.
-Gemini then hears each turn as you speak and answers in its own voice, so replies start sooner.
-It hands work to Shift (or the thread's agent) the same way the local voice does, and Shift's
-reply is still read aloud. Voice mode on the phone app isn't available yet.
-
-Ctrl sends Gemini only your speech, not the silence around it, and closes the session when the
-conversation ends. It meters what Gemini reports using and shows this month's cost next to the
-key. When the cost reaches **Gemini monthly limit** ($10 unless you change it), or Gemini has no
-key or stops answering, the local voice answers instead and tells you why once. Keep the LM Studio
-model downloaded for that fallback. The meter follows Google's published prices, so check your
-Google bill for the exact amount.
-
-A free-tier key also works, but Google may use free-tier audio to improve its products. Use a key
-from a paid project to keep it out.
 
 ## Queued messages
 

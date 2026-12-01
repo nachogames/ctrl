@@ -114,9 +114,9 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.speechInstall]: AuthOrchestrationOperateScope,
   [WS_METHODS.speechRemove]: AuthOrchestrationOperateScope,
   [WS_METHODS.speechSynthesize]: AuthOrchestrationOperateScope,
-  [WS_METHODS.voiceFrontRespond]: AuthOrchestrationOperateScope,
-  [WS_METHODS.voiceFrontEnd]: AuthOrchestrationOperateScope,
-  [WS_METHODS.voiceFrontSetGeminiKey]: AuthSettingsWriteScope,
+  [WS_METHODS.speechSetCloudKey]: AuthSettingsWriteScope,
+  // Hands out the voice API key, so it needs the same grant as setting one.
+  [WS_METHODS.speechCloudVoiceAccess]: AuthSettingsWriteScope,
   // Turning a plugin on runs its code on the host, like changing a setting would.
   [WS_METHODS.pluginsSetEnabled]: AuthSettingsWriteScope,
   [WS_METHODS.pluginsReload]: AuthSettingsWriteScope,

@@ -1,5 +1,5 @@
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, SpeechVoiceId } from "@t3tools/contracts";
+import type { EnvironmentId, SpeechProvider, SpeechVoiceId } from "@t3tools/contracts";
 import type { AtomRegistry } from "effect/reactivity";
 import { useSyncExternalStore } from "react";
 
@@ -51,9 +51,11 @@ class VoicePreview {
     readonly registry: AtomRegistry.AtomRegistry;
     readonly environmentId: EnvironmentId;
     readonly voice: SpeechVoiceId;
+    /** A cloud voice to preview instead of `voice`. */
+    readonly cloud?: { readonly provider: SpeechProvider; readonly voice: string };
   }): Promise<boolean> {
     this.stop();
-    const key = `${input.environmentId}:${input.voice}`;
+    const key = previewKey(input.environmentId, input.voice, input.cloud);
     const generation = this.#generation;
     this.#set(key);
     // Created inside the click, so the browser lets it play once the sample arrives.
@@ -65,7 +67,12 @@ class VoicePreview {
       const result = await runAtomCommand(
         input.registry,
         speechEnvironment.synthesize,
-        { environmentId: input.environmentId, input: { text: SAMPLE, voice: input.voice } },
+        {
+          environmentId: input.environmentId,
+          input: input.cloud
+            ? { text: SAMPLE, cloud: input.cloud }
+            : { text: SAMPLE, voice: input.voice },
+        },
         { reportFailure: false },
       );
       if (result._tag === "Success")
@@ -94,6 +101,15 @@ class VoicePreview {
 }
 
 export const voicePreview = new VoicePreview();
+
+/** What `useVoicePreviewPlaying` reports while this voice's preview plays. */
+export function previewKey(
+  environmentId: EnvironmentId | null,
+  voice: SpeechVoiceId,
+  cloud?: { readonly provider: SpeechProvider; readonly voice: string },
+) {
+  return cloud ? `${environmentId}:${cloud.provider}:${cloud.voice}` : `${environmentId}:${voice}`;
+}
 
 /** The `${environmentId}:${voice}` preview loading or playing now, if any. */
 export function useVoicePreviewPlaying() {

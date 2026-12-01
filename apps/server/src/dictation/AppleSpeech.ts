@@ -299,11 +299,11 @@ export const makeWithBinary = Effect.fnUntraced(function* (
 });
 
 /**
- * Resolves the helper binary once per server. In a checkout it is rebuilt when
- * `main.swift` is newer than the last build, so editing the helper needs no
- * extra step.
+ * Resolves the helper binary. In a checkout it is rebuilt when `main.swift` is
+ * newer than the last build, so editing the helper needs no extra step. Spoken
+ * replies in the Mac voice use the same helper.
  */
-const resolveBinary = Effect.gen(function* () {
+export const resolveHelperBinary = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const environment = yield* HostProcess.Environment;
@@ -373,7 +373,7 @@ export const layer = Layer.effect(
     const context = yield* Effect.context<
       FileSystem.FileSystem | Path.Path | ChildProcessSpawner.ChildProcessSpawner
     >();
-    const binary = yield* Effect.cached(resolveBinary.pipe(Effect.provide(context)));
+    const binary = yield* Effect.cached(resolveHelperBinary.pipe(Effect.provide(context)));
     return yield* makeWithBinary(binary);
   }),
 );

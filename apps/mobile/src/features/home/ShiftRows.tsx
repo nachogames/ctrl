@@ -8,6 +8,14 @@ import { ListSection } from "../../components/ui/ListSection";
 import { useEnvironmentServerConfig, useThreadShell } from "../../state/entities";
 import { serverEnvironment } from "../../state/server";
 import { ComposerVoiceModeButton, ComposerVoiceStrip } from "../voice-mode/ComposerVoiceMode";
+import {
+  chooseThreadVoice,
+  toggleDirectVoice,
+  useDirectVoiceOffered,
+  useDirectVoicePhase,
+  useShiftPrefersCodexVoice,
+} from "../direct-voice/threadVoice";
+import { VoiceEndButton } from "../direct-voice/VoiceWave";
 import { useOneClickVoice } from "../voice-mode/useOneClickVoice";
 import { voiceModeSupported } from "../voice-mode/voiceMode";
 
@@ -79,8 +87,20 @@ function ShiftThreadRow(props: {
     useEnvironmentServerConfig(environmentId)?.providers.find(
       (provider) => provider.instanceId === thread?.providerInstanceId,
     )?.supportsVoice === true;
-  const voice = useOneClickVoice({ environmentId, threadId });
-  const offersVoice = voiceModeSupported && (supportsVoice || voice.phase !== "idle");
+  const codex = useOneClickVoice({ environmentId, threadId });
+  const target = { environmentId, threadId };
+  const directPhase = useDirectVoicePhase(target);
+  const directOffered = useDirectVoiceOffered(environmentId);
+  const voice = chooseThreadVoice({
+    isShift: true,
+    prefersCodex: useShiftPrefersCodexVoice(environmentId),
+    codex: {
+      offered: voiceModeSupported && supportsVoice,
+      phase: codex.phase,
+      toggle: codex.toggle,
+    },
+    direct: { offered: directOffered, phase: directPhase, toggle: () => toggleDirectVoice(target) },
+  });
   return (
     <View className="gap-2 pb-3">
       <ListSection>
@@ -90,7 +110,7 @@ function ShiftThreadRow(props: {
           description={props.description}
           onPress={() => props.onOpen(environmentId, threadId)}
           trailing={
-            offersVoice ? (
+            !voice.offered ? undefined : voice.phase === "idle" ? (
               <View className="-my-2">
                 <ComposerVoiceModeButton
                   phase={voice.phase}
@@ -98,11 +118,15 @@ function ShiftThreadRow(props: {
                   onPress={voice.toggle}
                 />
               </View>
-            ) : undefined
+            ) : (
+              <VoiceEndButton engine={voice.engine} onEnd={voice.toggle} />
+            )
           }
         />
       </ListSection>
-      {voice.phase === "idle" ? null : <ComposerVoiceStrip onEnd={voice.toggle} />}
+      {voice.phase === "idle" ? null : (
+        <ComposerVoiceStrip engine={voice.engine} onEnd={voice.toggle} />
+      )}
     </View>
   );
 }

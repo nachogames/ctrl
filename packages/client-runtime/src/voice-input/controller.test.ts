@@ -882,6 +882,22 @@ describe("VoiceInputController", () => {
     await next.controller.interruptRecording();
   });
 
+  it("restarts from its own commit while that recording is still being released", async () => {
+    // A hands-free conversation listens again as soon as a committed turn renders idle.
+    let restart: Promise<void> | null = null;
+    const harness: ReturnType<typeof createHarness> = createHarness({
+      commitDraft: () => {
+        restart = Promise.resolve().then(() => harness.controller.start());
+      },
+    });
+    await harness.controller.start();
+    await harness.controller.stop();
+    await restart;
+    expect(harness.controller.currentState.error).toBeNull();
+    expect(harness.controller.currentState.phase).toBe("recording");
+    await harness.controller.interruptRecording();
+  });
+
   it("still rejects a second start while the first recording is active", async () => {
     const first = createHarness();
     await first.controller.start();

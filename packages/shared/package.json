@@ -3,6 +3,22 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./endOfTurn": {
+      "types": "./src/endOfTurn.ts",
+      "import": "./src/endOfTurn.ts"
+    },
+    "./smartTurnFeatures": {
+      "types": "./src/smartTurnFeatures.ts",
+      "import": "./src/smartTurnFeatures.ts"
+    },
+    "./cloudVoiceRequest": {
+      "types": "./src/cloudVoiceRequest.ts",
+      "import": "./src/cloudVoiceRequest.ts"
+    },
+    "./voiceModels": {
+      "types": "./src/voiceModels.ts",
+      "import": "./src/voiceModels.ts"
+    },
     "./groupOrder": {
       "types": "./src/groupOrder.ts",
       "import": "./src/groupOrder.ts"

@@ -53,19 +53,15 @@ import {
   EnvironmentRequestInvalidError,
   AuthOrchestrationOperateScope,
   clampManagedRuntimeMode,
+  isHomeThreadId,
   ProviderDriverKind,
   ProviderInstanceId,
   PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
   PRIMARY_LOCAL_ENVIRONMENT_ID,
-  VOICE_FRONT_MAX_TRANSCRIPT_LENGTH,
 } from "@t3tools/contracts";
 import type { EnvironmentConnectionPresentation } from "@t3tools/client-runtime/connection";
-import {
-  runAtomCommand,
-  settlePromise,
-  squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
+import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { formatComposerModelMention } from "@t3tools/client-runtime/composer-model-mentions";
@@ -90,7 +86,6 @@ import {
 } from "react";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { flushSync } from "react-dom";
-import { RegistryContext } from "@effect/atom-react";
 import {
   clampCollapsedComposerCursor,
   type ComposerTrigger,
@@ -240,7 +235,7 @@ import {
 import { rememberCopiedComposerAttachments } from "~/lib/copiedComposerAttachments";
 import { useThreadContextDrop, threadContextDropTargetProps } from "./threadContextDrag";
 import { droppedThreadContextRecord } from "./threadContextDrop.logic";
-import { readThreadShell } from "~/state/entities";
+import { readThreadShell, useThreadShell } from "~/state/entities";
 import { useLinkedEnvironments } from "~/state/peerLinks";
 import { encodeComposerContextFragment } from "@t3tools/shared/composerContextClipboard";
 import type {
@@ -266,17 +261,12 @@ import {
 import { CollapsedComposerStopAction, ComposerPrimaryActions } from "./ComposerPrimaryActions";
 import { ComposerFooterPrimaryActions } from "./ComposerFooterControls";
 import { replySpeaker } from "../../speech/replySpeaker";
-import {
-  useReplySpeaking,
-  useSpokenCaption,
-  useVoiceMode,
-  voiceUnavailableReason,
-} from "../../speech/voiceMode";
-import { CONVERSATION_LISTEN_TIMEOUT_MS, VoiceConversation } from "../../speech/voiceConversation";
-import { askVoiceFront, useFrontCaption } from "../../speech/voiceFront";
-import { NO_SPEECH_DETECTED_MESSAGE } from "@t3tools/client-runtime/voice-input";
+import { voiceUnavailableReason } from "../../speech/voiceMode";
+import { isThreadVoiceOn, threadVoice } from "../../speech/threadVoice";
 import { useDictationEnvironmentId } from "../../state/dictation";
-import { speechEnvironment, useSpeechState } from "../../state/speech";
+import { useAtomValue } from "@effect/atom-react";
+import { serverEnvironment } from "../../state/server";
+import { useSpeechState } from "../../state/speech";
 import { useComposerDictation } from "../../dictation/useComposerDictation";
 import { useDictationHoldShortcut } from "../../dictation/useDictationHoldShortcut";
 import { isCommandPaletteOpen } from "../../commandPaletteBus";
@@ -1126,55 +1116,20 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     selectedModel,
     m,
   );
-  // Voice mode sends each dictation as soon as it is transcribed, and reads replies aloud.
-  const [voiceModeSetting, setVoiceMode] = useVoiceMode();
-  // Voice mode needs both halves on this environment; a saved "on" reads as off until they are.
+  // Ctrl's own voice is one conversation per window, which ThreadVoiceHost runs on one thread.
   const voiceDictationEnvironmentId = useDictationEnvironmentId(environmentId);
   const { state: voiceSpeechState } = useSpeechState(environmentId);
   const voiceUnavailable = voiceUnavailableReason({
     dictationReady: voiceDictationEnvironmentId !== null,
     spokenRepliesReady: voiceSpeechState?.ready === true,
   });
-  const voiceMode = voiceModeSetting && voiceUnavailable === null;
-  // Hands-free conversation: Talk starts it, each turn ends when the user stops speaking.
-  const [conversation] = useState(() => new VoiceConversation());
-  const atomRegistry = use(RegistryContext);
-  /** When the environment heard the end of the current turn, for the latency log. */
-  const endOfTurnAtRef = useRef<number | null>(null);
-  const frontCaption = useFrontCaption();
-  const conversationState = useSyncExternalStore(conversation.subscribe, conversation.getSnapshot);
-  const conversationHeardSpeechRef = useRef(false);
-  // Muted keeps the conversation but leaves the microphone closed until unmuted.
-  const [localVoiceMuted, setLocalVoiceMuted] = useState(false);
-  /** What the conversation last heard, for the voice strip's caption. */
-  const [localVoiceHeard, setLocalVoiceHeard] = useState("");
+  const threadVoiceTarget = useSyncExternalStore(threadVoice.subscribe, threadVoice.getTarget);
+  const threadVoiceHere = isThreadVoiceOn(threadVoiceTarget, routeThreadRef);
+  const threadVoiceTitle =
+    useThreadShell(threadVoiceHere ? null : threadVoiceTarget)?.title ?? null;
   // These callbacks run after recording, once the handlers declared below exist.
   const dictationInsertedRangeRef = useRef<{ start: number; end: number } | null>(null);
-  /** Closes this thread's live voice session (Gemini) on the environment, if it has one. */
-  const endVoiceSession = useStableCallback(() => {
-    if (activeThreadId === null) return;
-    void runAtomCommand(
-      atomRegistry,
-      speechEnvironment.frontEnd,
-      { environmentId, input: { threadId: activeThreadId } },
-      { reportFailure: false },
-    );
-  });
   const dictation = useComposerDictation({
-    handsFree: () => conversation.active,
-    voiceThreadId: () => (conversation.active ? activeThreadId : null),
-    onSpeechStart: () => {
-      conversationHeardSpeechRef.current = true;
-      // Barge-in: speaking over a reply that is being read stops it.
-      if (conversation.active) replySpeaker.stop();
-    },
-    playback: () => conversation.active && replySpeaker.isSpeaking(),
-    onEndOfTurn: (at) => {
-      if (!conversation.active) return;
-      endOfTurnAtRef.current = at;
-      dictation.stop();
-    },
-    quietError: (error) => conversation.active && error === NO_SPEECH_DETECTED_MESSAGE,
     ownerKey: `${composerDraftTargetKey}:${activePendingProgress?.activeQuestion?.id ?? "prompt"}`,
     draftEnvironmentId: environmentId,
     // Spoken "review skill" becomes a $review chip, matching what typing would insert.
@@ -1209,77 +1164,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     },
     showLiveText: (text) => {
       composerEditorRef.current?.showLiveText(text);
-      if (conversation.active) setLocalVoiceHeard(text);
     },
     onCommitted: () => {
-      if (voiceMode) {
-        dictationInsertedRangeRef.current = null;
-        const transcript = promptRef.current.trim();
-        setLocalVoiceHeard(transcript);
-        replySpeaker.clearCaption();
-        conversation.turnSent();
-        submitComposerStable();
-        // The thread gets the message either way; the front voice answers at once alongside it.
-        // A draft's first sentence uses the id the thread is created with.
-        if (transcript.length > 0)
-          askVoiceFront({
-            registry: atomRegistry,
-            environmentId,
-            threadId: activeThreadId ?? routeThreadRef.threadId,
-            transcript: transcript.slice(0, VOICE_FRONT_MAX_TRANSCRIPT_LENGTH),
-            endOfSpeechAt: endOfTurnAtRef.current,
-          });
-        endOfTurnAtRef.current = null;
-        return;
-      }
       composerEditorRef.current?.focusAt(composerCursor);
       const inserted = dictationInsertedRangeRef.current;
       dictationInsertedRangeRef.current = null;
       if (inserted) composerEditorRef.current?.flashRange(inserted);
     },
-  });
-  // In voice mode the mic and the hold shortcut start a conversation: it sends
-  // when you stop, and the reply is read aloud.
-  const voiceTalk = voiceMode
-    ? {
-        label: gt("Talk", { $context: "voice mode: hold to speak" }),
-        start: () => {
-          // The press is the gesture that lets the reply's audio start later.
-          replySpeaker.prime();
-          replySpeaker.stop();
-          conversation.begin();
-          dictation.start();
-        },
-      }
-    : null;
-  const endConversation = () => {
-    conversation.end();
-    dictation.cancel();
-  };
-  /** Voice in a thread without Codex voice: a hands-free conversation through Ctrl's own voice. */
-  const startLocalVoice = () => {
-    setVoiceMode(true);
-    setLocalVoiceMuted(false);
-    setLocalVoiceHeard("");
-    // The press is the gesture that lets the reply's audio start later.
-    replySpeaker.prime();
-    replySpeaker.stop();
-    conversation.begin();
-    dictation.start();
-  };
-  const stopLocalVoice = useStableCallback(() => {
-    endConversation();
-    setVoiceMode(false);
-  });
-  const setLocalVoiceMutedStable = useStableCallback((muted: boolean) => {
-    setLocalVoiceMuted(muted);
-    if (muted) {
-      conversation.pause();
-      dictation.cancel();
-    } else {
-      // Listening again is the conversation's next step once it stops waiting.
-      conversation.begin();
-    }
   });
   const sendDisabledReason =
     (dictation.active ? "Finish dictation first." : null) ??
@@ -1307,16 +1198,26 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const sendVoiceStarterRef = useRef<(() => void) | null>(null);
   const voicePhase = useVoicePhaseFor(routeThreadRef);
   const codexVoiceEngaged = voicePhase !== "idle";
-  // Codex threads talk through Codex voice; every other thread through Ctrl's own.
+  // Threads talk through Ctrl's own Direct voice; Shift on Codex may use Codex voice instead.
+  const isShift = isHomeThreadId(routeThreadRef.threadId);
+  const shiftCodexVoice = useAtomValue(
+    serverEnvironment.settingsValueAtom(environmentId),
+    (settings) => settings?.voiceFront.codexVoice ?? true,
+  );
+  const shiftCodexCapable = isShift && voiceAvailability.kind !== "unsupported";
   const voiceEngine =
-    voiceAvailability.kind !== "unsupported" || codexVoiceEngaged ? "codex" : "local";
-  const voiceEngaged = voiceEngine === "codex" ? codexVoiceEngaged : conversationState.active;
-  const voiceDisabledReason = voiceEngine === "local" && !voiceEngaged ? voiceUnavailable : null;
+    (shiftCodexCapable && shiftCodexVoice) || codexVoiceEngaged ? "codex" : "local";
+  const voiceEngaged = voiceEngine === "codex" ? codexVoiceEngaged : threadVoiceHere;
+  // Ctrl's voice sends to a thread on the server, which a draft becomes on its first send.
+  const voiceDisabledReason =
+    voiceEngine === "local" && !voiceEngaged
+      ? (voiceUnavailable ?? (routeKind === "draft" ? "Send a first message to talk here" : null))
+      : null;
   const voiceSupported = voiceDisabledReason === null;
   const toggleVoice = useStableCallback(() => {
     if (voiceEngine === "local") {
-      if (conversationState.active) stopLocalVoice();
-      else if (voiceUnavailable === null) startLocalVoice();
+      if (threadVoiceHere) threadVoice.stop();
+      else if (voiceDisabledReason === null) threadVoice.start(routeThreadRef);
       return;
     }
     if (codexVoiceEngaged || voiceAvailability.kind === "ready") {
@@ -1407,114 +1308,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const isMobileViewport = useMediaQuery("max-sm");
   const isSoftwareKeyboardOpen = useSoftwareKeyboardOpen();
   const [isComposerFocused, setIsComposerFocused] = useState(false);
-  // Starting to dictate stops a reply that is being read aloud mid-sentence. A
-  // conversation listens through replies instead, and stops them when the user speaks.
+  // Starting to dictate stops a reply that is being read aloud mid-sentence.
   const dictationPhase = dictation.state.phase;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- stops the reply speaker's audio when dictation starts from any entry point
   useEffect(() => {
-    if (conversation.active) return;
     if (dictationPhase === "preparing" || dictationPhase === "recording") replySpeaker.stop();
-  }, [conversation, dictationPhase]);
-  // Drives the conversation: listen again once a reply starts being read, and
-  // end it when voice mode turns off.
-  const replySpeaking = useReplySpeaking();
-  const dictationState = dictation.state;
-  const startDictation = dictation.start;
-  const cancelDictation = dictation.cancel;
-  const threadRunning = phase === "running";
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- drives the VoiceConversation machine and the microphone from dictation and reply playback
-  useEffect(() => {
-    if (!voiceMode) {
-      if (conversation.active) {
-        conversation.end();
-        cancelDictation();
-      }
-      return;
-    }
-    const action = conversation.sync({
-      phase: dictationState.phase,
-      speaking: replySpeaking,
-      running: threadRunning,
-      error: dictationState.error,
-      quietError: (error) => error === NO_SPEECH_DETECTED_MESSAGE,
-    });
-    if (action === "listen" && !localVoiceMuted) startDictation();
-  }, [
-    cancelDictation,
-    conversation,
-    dictationState,
-    localVoiceMuted,
-    replySpeaking,
-    startDictation,
-    threadRunning,
-    voiceMode,
-  ]);
-  // However the conversation ends, its live voice session on the environment closes with it.
-  const conversationActive = conversationState.active;
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- ends this composer's conversation and window-wide voice mode when the composer goes away
-  useEffect(
-    () => () => {
-      if (!conversation.active) return;
-      conversation.end();
-      setVoiceMode(false);
-    },
-    [conversation, setVoiceMode],
-  );
-  const dictationLevel = dictation.level;
-  // The reply being read replaces the quick voice's words once it starts.
-  const spokenCaption = useSpokenCaption();
-  const localVoiceReply = spokenCaption || frontCaption;
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- registers this composer's conversation with localVoice, which the shared voice strip reads, until it ends
-  useEffect(() => {
-    if (!conversationActive) return;
-    localVoice.attach(
-      { environmentId: routeThreadRef.environmentId, threadId: routeThreadRef.threadId },
-      { stop: stopLocalVoice, setMuted: setLocalVoiceMutedStable },
-      dictationLevel,
-    );
-    return () => localVoice.detach();
-  }, [
-    conversationActive,
-    dictationLevel,
-    routeThreadRef.environmentId,
-    routeThreadRef.threadId,
-    setLocalVoiceMutedStable,
-    stopLocalVoice,
-  ]);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- mirrors the conversation's captions and mute into localVoice for the voice strip
-  useEffect(() => {
-    if (!conversationActive) return;
-    localVoice.update({
-      phase: "active",
-      muted: localVoiceMuted,
-      captions: [
-        ...(localVoiceHeard
-          ? [{ role: "user" as const, text: localVoiceHeard, final: false }]
-          : []),
-        ...(localVoiceReply
-          ? [{ role: "assistant" as const, text: localVoiceReply, final: true }]
-          : []),
-      ],
-    });
-  }, [conversationActive, localVoiceHeard, localVoiceMuted, localVoiceReply]);
-  const wasConversationActive = useRef(false);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- closes the environment's live voice session however the conversation ended
-  useEffect(() => {
-    if (wasConversationActive.current && !conversationActive) endVoiceSession();
-    wasConversationActive.current = conversationActive;
-  }, [conversationActive, endVoiceSession]);
-  // Listening that hears nothing for a minute closes the microphone until the next reply.
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- runs the listen timer that closes a silent microphone
-  useEffect(() => {
-    if (dictationPhase === "preparing") conversationHeardSpeechRef.current = false;
-    if (!conversationState.active || dictationPhase !== "recording") return;
-    const timeout = setTimeout(() => {
-      if (conversationHeardSpeechRef.current) return;
-      conversation.pause();
-      cancelDictation();
-    }, CONVERSATION_LISTEN_TIMEOUT_MS);
-    return () => clearTimeout(timeout);
-  }, [cancelDictation, conversation, conversationState.active, dictationPhase]);
+  }, [dictationPhase]);
   // Focusing the composer usually comes right before dictating; load the speech model early.
   const warmDictation = dictation.warm;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- warms the environment's speech model on focus, which upstream's focus paths set in several places
@@ -1625,10 +1424,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       });
       if (command === "voice.toggleMute") {
         // Muting is global: the microphone belongs to the one conversation.
-        if (codexVoiceMode.getState().phase === "idle") return;
+        const engine = codexVoiceMode.getState().phase !== "idle" ? codexVoiceMode : localVoice;
+        if (engine.getState().phase === "idle") return;
         event.preventDefault();
         event.stopPropagation();
-        if (!event.repeat) codexVoiceMode.toggleMuted();
+        if (!event.repeat) engine.toggleMuted();
         return;
       }
       if (command !== "voice.toggle" || !voiceSupported) return;
@@ -2956,7 +2756,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     if (!submission.didDispatch) return false;
     // Sending talks over whatever the last reply was still saying.
     replySpeaker.stop();
-    replySpeaker.clearFront();
     onTypingGuardSend();
     if (shouldBlurMobileComposerOnSubmit()) {
       blurMobileComposerAfterSend();
@@ -3201,10 +3000,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     dictation,
     // A side chat's composer leaves the window-wide hold shortcut to the main one.
     enabled: !composerTextUnavailable && !backgroundThread,
-    ...(voiceTalk ? { start: voiceTalk.start } : {}),
     escape: () => {
-      if (!conversation.active) return false;
-      endConversation();
+      if (!threadVoiceHere) return false;
+      threadVoice.stop();
       return true;
     },
     isDictateShortcut: (event) =>
@@ -4345,11 +4143,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       <ComposerBanner.Dock>
         <ComposerBanner.Column>
           <ComposerBannerStack items={shelfItems} />
-          {voiceEngaged ? (
+          {voiceEngine === "codex" && codexVoiceEngaged ? (
+            <ComposerBanner.Attachment>
+              <VoiceModeStrip target={routeThreadRef} engine={codexVoiceMode} />
+            </ComposerBanner.Attachment>
+          ) : threadVoiceTarget !== null ? (
             <ComposerBanner.Attachment>
               <VoiceModeStrip
-                target={routeThreadRef}
-                engine={voiceEngine === "codex" ? codexVoiceMode : localVoice}
+                target={threadVoiceTarget}
+                engine={localVoice}
+                elsewhere={threadVoiceHere ? null : (threadVoiceTitle ?? "another thread")}
               />
             </ComposerBanner.Attachment>
           ) : null}
@@ -4744,9 +4547,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     disabledReason={voiceDisabledReason}
                     onToggle={toggleVoice}
                   />
-                  {voiceEngine === "local" ? (
-                    <VoiceEnginePicker environmentId={environmentId} />
-                  ) : null}
+                  {shiftCodexCapable ? <VoiceEnginePicker environmentId={environmentId} /> : null}
                   <ComposerFooterPrimaryActions
                     // Stop state belongs to one thread; the composer stays mounted across threads.
                     key={`${environmentId}:${activeThreadId ?? "new"}`}
