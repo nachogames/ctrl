@@ -5,18 +5,19 @@ import {
   ORCHESTRATION_V2_WS_METHODS,
 } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
-import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";
 import type * as Fiber from "effect/Fiber";
+import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
 import { EnvironmentRegistry } from "../connection/registry.ts";
 import { request, runStream } from "../rpc/client.ts";
 import type { VoiceModePlatform } from "./controller.ts";
 
-class VoiceSessionUnavailable extends Data.TaggedError("VoiceSessionUnavailable")<{
-  readonly message: string;
-}> {}
+class VoiceSessionUnavailable extends Schema.TaggedError<VoiceSessionUnavailable>()(
+  "VoiceSessionUnavailable",
+  { message: Schema.String },
+) {}
 
 function failureMessage(cause: Cause.Cause<unknown>): string {
   const error = Cause.squash(cause);
@@ -81,10 +82,8 @@ export function makeVoiceSessionValidator(
           const providerThread = projection.providerThreads.find(
             (thread) => thread.id === projection.thread.activeProviderThreadId,
           );
-          const session = projection.providerSessions.find(
-            (session) => session.id === providerThread?.providerSessionId,
-          );
-          if (!session || !["ready", "running", "waiting"].includes(session.status)) {
+          // The server reopens an idled-out session for voice; it needs a native thread to resume.
+          if (!providerThread?.providerSessionId || !providerThread.nativeThreadRef) {
             return yield* new VoiceSessionUnavailable({
               message: "The provider session is no longer running. Send a message first.",
             });

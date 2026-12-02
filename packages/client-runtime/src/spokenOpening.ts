@@ -119,6 +119,37 @@ function splitSentences(text: string): { sentences: string[]; rest: string } {
   return { sentences, rest: text.slice(start).trim() };
 }
 
+const EM_DASH = String.fromCharCode(0x2014);
+
+/** Words a reply's first clause needs before it is spoken on its own. */
+const OPENING_CLAUSE_MIN_WORDS = 4;
+
+/**
+ * Where the reply's first clause ends, when its first sentence has a comma,
+ * semicolon, colon or dash after a few words: speaking that clause on its own
+ * starts the voice before the whole sentence has streamed in. The position
+ * depends only on the text before it, so it never moves as more text arrives.
+ */
+function openingClauseEnd(text: string): number | null {
+  let words = 0;
+  let inWord = false;
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index]!;
+    const next = text[index + 1];
+    if (/\s/.test(char)) {
+      inWord = false;
+      continue;
+    }
+    if (!inWord) words++;
+    inWord = true;
+    if (next === undefined || !/\s/.test(next)) continue;
+    if (".!?".includes(char)) return null;
+    if ((",;:".includes(char) || char === EM_DASH) && words >= OPENING_CLAUSE_MIN_WORDS)
+      return index + 1;
+  }
+  return null;
+}
+
 /** A sentence over the cap ends at its last whole word within it. */
 function truncate(sentence: string): string {
   const cut = sentence.slice(0, SPOKEN_REPLY_MAX_CHARS + 1);
@@ -141,9 +172,15 @@ export function spokenOpening(markdown: string, streaming: boolean): SpokenOpeni
   const text = `${plainSpokenText(prose.settled)} ${plainSpokenText(tail)}${
     tail.length < prose.tail.length || /\s$/.test(tail) ? " " : ""
   }`.replace(/^\s+/, "");
-  const split = splitSentences(prose.tail === "" ? `${text.trimEnd()} ` : text);
+  const full = prose.tail === "" ? `${text.trimEnd()} ` : text;
+  const clauseEnd = openingClauseEnd(full);
+  const split = splitSentences(clauseEnd === null ? full : full.slice(clauseEnd));
   const ended = !streaming;
-  const candidates = ended && split.rest ? [...split.sentences, split.rest] : split.sentences;
+  const candidates = [
+    ...(clauseEnd === null ? [] : [full.slice(0, clauseEnd).trim()]),
+    ...split.sentences,
+    ...(ended && split.rest ? [split.rest] : []),
+  ];
   const sentences: string[] = [];
   let length = 0;
   for (const candidate of candidates) {

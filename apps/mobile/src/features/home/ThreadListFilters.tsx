@@ -1,13 +1,27 @@
+import { useGT } from "gt-react-native";
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { SymbolView } from "../../components/ui/AppSymbol";
-import { ListFilterChip, ListFilterMenu } from "../workspace/ListFilterMenu";
-import type { HomeHeaderProps } from "./HomeHeader.types";
+import type { EnvironmentId } from "@t3tools/contracts";
+import { ListFilterChip, ListFilterMenu } from "../layout/workspace/ListFilterMenu";
+import type {
+  HomeListFilterMenuEnvironment,
+  HomeListFilterMenuProject,
+} from "./home-list-filter-menu";
+
+interface ThreadListFilterProps {
+  readonly environments: ReadonlyArray<HomeListFilterMenuEnvironment>;
+  readonly projects: ReadonlyArray<HomeListFilterMenuProject>;
+  readonly selectedEnvironmentId: EnvironmentId | null;
+  readonly selectedProjectKey: string | null;
+  readonly onEnvironmentChange: (environmentId: EnvironmentId | null) => void;
+  readonly onProjectChange: (projectKey: string | null) => void;
+}
 
 export type ProjectChipIndicator = "attention" | "working";
 
 type ProjectChipProps = Pick<
-  HomeHeaderProps,
+  ThreadListFilterProps,
   "projects" | "selectedProjectKey" | "onProjectChange"
 > & {
   readonly indicatorByProjectKey?: ReadonlyMap<string, ProjectChipIndicator>;
@@ -18,11 +32,12 @@ type ProjectChipProps = Pick<
 };
 
 function ProjectChips(props: ProjectChipProps) {
+  const gt = useGT();
   return (
     <>
       <ListFilterChip
-        label="All"
-        accessibilityLabel="Show threads from every project"
+        label={gt("All", { $context: "project filter chip" })}
+        accessibilityLabel={gt("Show threads from every project")}
         active={props.selectedProjectKey === null}
         onPress={() => props.onProjectChange(null)}
       />
@@ -54,6 +69,7 @@ function ChipRow(props: {
         horizontal
         showsHorizontalScrollIndicator={false}
         className="flex-1"
+        style={{ overflow: "visible" }}
         contentContainerStyle={ROW_STYLE}
       >
         {props.children}
@@ -74,30 +90,23 @@ export function ProjectFilterChips(props: ProjectChipProps) {
 }
 
 export function ThreadListFilters(
-  props: Pick<
-    HomeHeaderProps,
-    | "environments"
-    | "projects"
-    | "selectedEnvironmentId"
-    | "selectedProjectKey"
-    | "onEnvironmentChange"
-    | "onProjectChange"
-  > &
+  props: ThreadListFilterProps &
     Pick<ProjectChipProps, "indicatorByProjectKey" | "trailing" | "gutter">,
 ) {
+  const gt = useGT();
   const selectedEnvironment = props.environments.find(
     (environment) => environment.environmentId === props.selectedEnvironmentId,
   );
   return (
     <ChipRow trailing={props.trailing} gutter={props.gutter}>
       <ListFilterMenu
-        label={selectedEnvironment?.label ?? "All environments"}
-        accessibilityLabel="Filter threads by environment"
+        label={selectedEnvironment?.label ?? gt("All environments")}
+        accessibilityLabel={gt("Filter threads by environment")}
         active={selectedEnvironment !== undefined}
         actions={[
           {
             id: "all",
-            title: "All environments",
+            title: gt("All environments"),
             state: props.selectedEnvironmentId === null ? "on" : "off",
           },
           ...props.environments.map((environment) => ({
@@ -123,7 +132,7 @@ export function ThreadListFilters(
       {props.selectedEnvironmentId !== null || props.selectedProjectKey !== null ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Reset thread filters"
+          accessibilityLabel={gt("Reset thread filters")}
           className="h-8 w-8 items-center justify-center"
           onPress={() => {
             props.onEnvironmentChange(null);

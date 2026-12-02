@@ -4,18 +4,23 @@ import {
   type ConnectionDiagnosis,
   connectionDiagnosisText,
   connectionRoutes,
+  environmentTailscaleNotice,
+  everyTailnetRouteFailed,
   hasRelayRoute,
   presentConnectionDiagnosis,
 } from "@t3tools/client-runtime/connection";
 import * as Option from "effect/Option";
 import { AsyncResult } from "effect/reactivity";
+import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { ChevronRightIcon } from "lucide-react";
 
 import { APP_VERSION } from "~/branding";
 import { environmentCatalog } from "~/connection/catalog";
+import { desktopTailscaleStatusAtom, noDesktopTailscaleStatusAtom } from "~/state/desktopTailscale";
 import { type EnvironmentPresentation, useRelayEnvironmentDiscovery } from "~/state/environments";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { useDeadlinePassed } from "../../hooks/useDeadline";
+import { useNowMinute } from "../../hooks/useNowMinute";
 import { useNowSecond } from "../../hooks/useNowSecond";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
@@ -27,6 +32,7 @@ import { stackedThreadToast, toastManager } from "../ui/toast";
  * the headline do not re-render on every attempt.
  */
 export function useConnectionDiagnosis(environment: EnvironmentPresentation) {
+  const m = useMessages();
   const environmentId = environment.environmentId;
   const state = AsyncResult.getOrElse(
     useAtomValue(environmentCatalog.stateAtom(environmentId)),
@@ -36,19 +42,67 @@ export function useConnectionDiagnosis(environment: EnvironmentPresentation) {
   const routes = connectionRoutes(environment.entry);
   const relayOnly = routes.length === 1 && hasRelayRoute(environment.entry);
   const phase = environment.connection.phase;
-  const diagnosis =
-    environment.entry.enabled && phase !== "connected" && phase !== "unsupported"
-      ? presentConnectionDiagnosis({
+  const failing = environment.entry.enabled && phase !== "connected" && phase !== "unsupported";
+  // Spawning Tailscale can prompt on macOS, so read it only when every Tailscale route failed.
+  const localTailscale = AsyncResult.getOrElse(
+    useAtomValue(
+      failing && everyTailnetRouteFailed(state)
+        ? desktopTailscaleStatusAtom(state.attempt)
+        : noDesktopTailscaleStatusAtom,
+    ),
+    () => null,
+  );
+  const diagnosis = failing
+    ? presentConnectionDiagnosis(
+        {
           hostLabel: environment.label,
           state,
           via: relayOnly ? "relay" : "direct",
-          // With a direct route as well, the relay's health says nothing about the route in use.
-          relayStatus: relayOnly ? Option.getOrNull(relayStatus ?? Option.none()) : null,
+          relayStatus: hasRelayRoute(environment.entry)
+            ? Option.getOrNull(relayStatus ?? Option.none())
+            : null,
           clientVersion: APP_VERSION,
           serverVersion: environment.serverConfig?.environment.serverVersion,
-        })
-      : null;
+          localTailscale,
+          hostTailscale: environment.serverConfig?.tailscale,
+        },
+        m,
+      )
+    : null;
   return { diagnosis, state, relayOnly };
+}
+
+/** The host's last reported Tailscale problem, for its row while no connection has failed. */
+export function HostTailscaleNotice({
+  environment,
+}: {
+  readonly environment: EnvironmentPresentation;
+}) {
+  return environment.serverConfig?.tailscale?.issues.length ? (
+    <HostTailscaleNoticeLines environment={environment} />
+  ) : null;
+}
+
+// Ticks once a minute, and only for hosts with a Tailscale issue, so ages and expiry stay current.
+function HostTailscaleNoticeLines({
+  environment,
+}: {
+  readonly environment: EnvironmentPresentation;
+}) {
+  const nowMinute = useNowMinute();
+  const notice = environmentTailscaleNotice({
+    hostLabel: environment.label,
+    entry: environment.entry,
+    serverConfig: environment.serverConfig,
+    now: Date.parse(`${nowMinute}:00.000Z`),
+  });
+  if (notice === null) return null;
+  return (
+    <div className="text-xs">
+      <p className="text-warning-foreground">{notice.headline}</p>
+      <p className="text-muted-foreground">{notice.fix}</p>
+    </div>
+  );
 }
 
 /** The failure headline alone, for banners outside Settings. */
@@ -61,16 +115,22 @@ export function ConnectionDiagnosisHeadline({
 }
 
 const HOP_MARK = { ok: "✓", failed: "✕", unchecked: "–" } as const;
-const HOP_NOTE = { ok: "", failed: "Failed", unchecked: "Not checked" } as const;
+const HOP_NOTE = {
+  ok: "",
+  failed: msg("Failed", { $context: "connection hop status" }),
+  unchecked: msg("Not checked"),
+} as const;
 
 /** Ticks once per second, and only while a retry is scheduled, so the list around it does not re-render. */
 function RetryCountdown({ retryAt }: { readonly retryAt: number }) {
-  return useDeadlinePassed(retryAt) ? "retrying" : <RetryCountdownTicker retryAt={retryAt} />;
+  const gt = useGT();
+  return useDeadlinePassed(retryAt) ? gt("retrying") : <RetryCountdownTicker retryAt={retryAt} />;
 }
 
 function RetryCountdownTicker({ retryAt }: { readonly retryAt: number }) {
+  const gt = useGT();
   const seconds = Math.ceil((retryAt - useNowSecond()) / 1_000);
-  return <>{seconds > 0 ? `retrying in ${seconds}s` : "retrying"}</>;
+  return <>{seconds > 0 ? gt("retrying in {seconds}s", { seconds }) : gt("retrying")}</>;
 }
 
 /** The collapsed failure: the full headline, then the retry state and a Details toggle. */
@@ -93,7 +153,13 @@ export function ConnectionDiagnosisSummary({
       <p className="flex flex-wrap items-center gap-1 text-muted-foreground">
         {retryAt !== null ? <RetryCountdown retryAt={retryAt} /> : null}
         {retryAt !== null && attempt > 0 ? <span aria-hidden>·</span> : null}
-        {attempt > 0 ? <span>attempt {attempt}</span> : null}
+        {attempt > 0 ? (
+          <span>
+            <T>
+              attempt <Var>{attempt}</Var>
+            </T>
+          </span>
+        ) : null}
         {retryAt !== null || attempt > 0 ? <span aria-hidden>·</span> : null}
         <button
           type="button"
@@ -101,7 +167,7 @@ export function ConnectionDiagnosisSummary({
           onClick={onToggle}
           className="inline-flex items-center gap-0.5 rounded-sm outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
         >
-          Details
+          <T>Details</T>
           <ChevronRightIcon
             aria-hidden
             className={cn(
@@ -127,14 +193,19 @@ export function ConnectionDiagnosisPanel({
   readonly onRetry: () => void;
   readonly onAddRoute: (() => void) | null;
 }) {
+  const gt = useGT();
+  const m = useMessages();
   const { copyToClipboard } = useCopyToClipboard({
-    target: "connection diagnostics",
-    onCopy: () => toastManager.add({ type: "success", title: "Diagnostics copied" }),
+    target: {
+      target: "connection diagnostics",
+      unavailableMessage: msg("Clipboard API is unavailable while copying connection diagnostics."),
+      failureMessage: msg("Failed to copy connection diagnostics to the clipboard."),
+    },
     onError: (error) =>
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: "Could not copy diagnostics",
+          title: gt("Could not copy diagnostics"),
           description: error.message,
         }),
       ),
@@ -154,17 +225,24 @@ export function ConnectionDiagnosisPanel({
               {HOP_MARK[hop.result]}
             </span>
             <span className={cn(hop.result === "ok" && "text-foreground")}>{hop.label}</span>
-            <span>{HOP_NOTE[hop.result]}</span>
+            <span>{m(HOP_NOTE[hop.result])}</span>
           </li>
         ))}
       </ol>
       <div>
-        <p className="font-medium text-foreground">What to try</p>
+        <p className="font-medium text-foreground">
+          <T>What to try</T>
+        </p>
         <ol className="list-decimal pl-4 text-muted-foreground">
           {diagnosis.steps.map((step) => (
             <li key={step}>{step}</li>
           ))}
         </ol>
+        {diagnosis.policySnippet ? (
+          <pre className="mt-1 overflow-x-auto rounded-md bg-muted/50 p-2 font-mono text-foreground select-text">
+            {diagnosis.policySnippet}
+          </pre>
+        ) : null}
         {diagnosis.moreInfoUrl ? (
           <a
             href={diagnosis.moreInfoUrl}
@@ -172,7 +250,7 @@ export function ConnectionDiagnosisPanel({
             rel="noreferrer"
             className="text-muted-foreground underline underline-offset-2 hover:text-foreground"
           >
-            More info
+            <T>More info</T>
           </a>
         ) : null}
       </div>
@@ -186,7 +264,7 @@ export function ConnectionDiagnosisPanel({
       </dl>
       <div className="flex flex-wrap gap-2">
         <Button type="button" size="xs" variant="outline" onClick={onRetry}>
-          Retry now
+          <T>Retry now</T>
         </Button>
         <Button
           type="button"
@@ -197,11 +275,11 @@ export function ConnectionDiagnosisPanel({
             copyToClipboard(text, undefined);
           }}
         >
-          Copy diagnostics
+          <T>Copy diagnostics</T>
         </Button>
         {onAddRoute ? (
           <Button type="button" size="xs" variant="outline" onClick={onAddRoute}>
-            Add direct route
+            <T>Add direct route</T>
           </Button>
         ) : null}
       </div>

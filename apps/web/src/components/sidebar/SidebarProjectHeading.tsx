@@ -23,6 +23,8 @@ export const SidebarProjectHeading = memo(function SidebarProjectHeading(props: 
   project: ProjectFaviconProject | null;
   displayName: string;
   collapsed: boolean;
+  /** A dragged chat or group would move to this project on drop. */
+  moveTarget?: boolean;
   draggable: boolean;
   onToggleCollapsed: (projectKey: string, collapsed: boolean) => void;
   onNewChat: (projectKey: string) => void;
@@ -72,6 +74,7 @@ export const SidebarProjectHeading = memo(function SidebarProjectHeading(props: 
         className={cn(
           "group/project-heading flex h-7 cursor-pointer items-end gap-2 rounded-md px-2.5 pb-1 text-xs text-sidebar-muted-foreground outline-none select-none hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           isDragging && SIDEBAR_LIFTED_ROW_CLASS,
+          props.moveTarget && "bg-accent text-sidebar-foreground ring-2 ring-inset ring-ring",
         )}
         onClick={toggle}
         onKeyDown={handleKeyDown}

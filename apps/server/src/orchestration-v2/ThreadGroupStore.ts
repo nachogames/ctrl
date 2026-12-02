@@ -271,6 +271,7 @@ export const make = Effect.gen(function* () {
       const patch = event.payload;
       yield* upsertRow({
         ...row,
+        ...(patch.projectId === undefined ? {} : { projectId: patch.projectId }),
         ...(patch.title === undefined ? {} : { title: patch.title }),
         ...(patch.goal === undefined ? {} : { goal: patch.goal }),
         ...(patch.branch === undefined ? {} : { branch: patch.branch }),

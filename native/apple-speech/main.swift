@@ -16,6 +16,13 @@
 //   ctrl-apple-speech probe [--locale <code|auto>]
 //   ctrl-apple-speech install --locale <code|auto>
 //   ctrl-apple-speech transcribe --locale <code|auto>
+//   ctrl-apple-speech speak
+//
+// speak stays running and reads one JSON object per stdin line, {"text": String},
+// speaking each with the Mac's system voice (System Settings → Accessibility →
+// Spoken Content, where a Siri voice can be chosen; AVSpeechSynthesizer cannot
+// reach Siri voices). Each line answers with spoken {sampleRate, pcm} (base64
+// 16-bit mono little-endian) or error. It works on any macOS version.
 //
 // stdin (transcribe only) is a sequence of frames:
 //   1 byte kind, 4 byte little-endian payload length, payload
@@ -34,6 +41,7 @@
 //   error {code, message}         code: unavailable | unsupported-locale | assets | failed
 
 import AVFoundation
+import AppKit
 import Foundation
 import Speech
 
@@ -292,7 +300,53 @@ func run(_ command: String) async {
   }
 }
 
+/// One synthesizer for the whole process: creating it per line costs most of a second.
+func speak() -> Never {
+  let synthesizer = NSSpeechSynthesizer()
+  let file = FileManager.default.temporaryDirectory
+    .appendingPathComponent("ctrl-speak-\(ProcessInfo.processInfo.processIdentifier).aiff")
+  while let line = readLine() {
+    guard let data = line.data(using: .utf8),
+      let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+      let text = object["text"] as? String, !text.isEmpty
+    else {
+      emit(["type": "error", "code": "failed", "message": "Expected {\"text\": String}."])
+      continue
+    }
+    try? FileManager.default.removeItem(at: file)
+    guard synthesizer.startSpeaking(text, to: file) else {
+      emit(["type": "error", "code": "failed", "message": "The system voice did not start."])
+      continue
+    }
+    // Synthesis to a file reports through the run loop, so pump it until done.
+    while synthesizer.isSpeaking { RunLoop.current.run(until: Date().addingTimeInterval(0.005)) }
+    guard let audio = try? AVAudioFile(forReading: file),
+      let buffer = AVAudioPCMBuffer(
+        pcmFormat: audio.processingFormat, frameCapacity: AVAudioFrameCount(audio.length)),
+      (try? audio.read(into: buffer)) != nil, let channel = buffer.floatChannelData?[0]
+    else {
+      emit(["type": "error", "code": "failed", "message": "Could not read the spoken audio."])
+      continue
+    }
+    var pcm = Data(count: Int(buffer.frameLength) * 2)
+    pcm.withUnsafeMutableBytes { raw in
+      let samples = raw.bindMemory(to: Int16.self)
+      for index in 0..<Int(buffer.frameLength) {
+        let clamped = max(-1, min(1, channel[index]))
+        samples[index] = Int16(clamped * 32767).littleEndian
+      }
+    }
+    emit([
+      "type": "spoken", "sampleRate": Int(audio.processingFormat.sampleRate),
+      "pcm": pcm.base64EncodedString(),
+    ])
+  }
+  try? FileManager.default.removeItem(at: file)
+  exit(0)
+}
+
 let command = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : ""
+if command == "speak" { speak() }
 if #available(macOS 26, *) {
   await run(command)
 } else if command == "probe" {

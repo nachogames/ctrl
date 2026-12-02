@@ -3,7 +3,12 @@ import {
   createAtomCommandScheduler,
   createRuntimeCommand,
 } from "@t3tools/client-runtime/state/runtime";
-import type { DesktopSshEnvironmentTarget } from "@t3tools/contracts";
+import { discoverTailnetMachines as discoverTailnetMachinesEffect } from "@t3tools/client-runtime/state/tailnet";
+import type {
+  DesktopSshEnvironmentTarget,
+  EnvironmentId,
+  TailnetPeerEnvironment,
+} from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 
 import { connectionAtomRuntime } from "./runtime";
@@ -23,6 +28,27 @@ export const connectPairing = createRuntimeCommand(connectionAtomRuntime, {
     ),
 });
 
+/** Signs in through Tailscale with no code; None when the machine needs a pairing code. */
+export const connectTailnet = createRuntimeCommand(connectionAtomRuntime, {
+  label: "web:connection:connect-tailnet",
+  scheduler: onboardingScheduler,
+  concurrency: {
+    mode: "singleFlight",
+    key: (input: ConnectionOnboarding.TailnetConnectionInput) => JSON.stringify(input),
+  },
+  execute: (input: ConnectionOnboarding.TailnetConnectionInput) =>
+    ConnectionOnboarding.ConnectionOnboarding.pipe(
+      Effect.flatMap((onboarding) => onboarding.registerTailnet(input)),
+    ),
+});
+
+export const discoverTailnetMachines = createRuntimeCommand(connectionAtomRuntime, {
+  label: "web:connection:discover-tailnet",
+  scheduler: onboardingScheduler,
+  concurrency: { mode: "singleFlight", key: () => "discover-tailnet" },
+  execute: (found: ReadonlyArray<TailnetPeerEnvironment>) => discoverTailnetMachinesEffect(found),
+});
+
 export const connectSshEnvironment = createRuntimeCommand(connectionAtomRuntime, {
   label: "web:connection:connect-ssh",
   scheduler: onboardingScheduler,
@@ -33,5 +59,26 @@ export const connectSshEnvironment = createRuntimeCommand(connectionAtomRuntime,
   execute: (input: ConnectionOnboarding.SshConnectionInput) =>
     ConnectionOnboarding.ConnectionOnboarding.pipe(
       Effect.flatMap((onboarding) => onboarding.registerSsh(input)),
+    ),
+});
+
+export const pairEnvironmentAgain = createRuntimeCommand(connectionAtomRuntime, {
+  label: "web:connection:pair-again",
+  scheduler: onboardingScheduler,
+  concurrency: {
+    mode: "singleFlight",
+    key: (input: ConnectionOnboarding.PairAgainInput) => input.environmentId,
+  },
+  execute: (input: ConnectionOnboarding.PairAgainInput) =>
+    ConnectionOnboarding.ConnectionOnboarding.pipe(
+      Effect.flatMap((onboarding) => onboarding.pairAgain(input)),
+    ),
+});
+
+export const reachesEnvironment = createRuntimeCommand(connectionAtomRuntime, {
+  label: "web:connection:reaches-environment",
+  execute: (input: { readonly host: string; readonly environmentId: EnvironmentId }) =>
+    ConnectionOnboarding.ConnectionOnboarding.pipe(
+      Effect.flatMap((onboarding) => onboarding.reaches(input)),
     ),
 });

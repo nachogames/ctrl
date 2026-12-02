@@ -1,12 +1,19 @@
 import type { ProjectId } from "@t3tools/contracts";
 import type { SidebarProjectSortOrder, SidebarThreadSortOrder } from "@t3tools/contracts/settings";
+import {
+  generateSpreadPinOrderKeys,
+  LEADING_ORDER_TIER,
+  pinOrderKeyBetween,
+} from "@t3tools/shared/pinOrderKey";
 import type { EnvironmentThreadShell } from "./models.ts";
-import { generateSpreadPinOrderKeys, pinOrderKeyBetween } from "@t3tools/shared/orderKeys";
+
+export { generateSpreadPinOrderKeys, pinOrderKeyBetween } from "@t3tools/shared/pinOrderKey";
 
 export interface ThreadSortInput {
   readonly createdAt: string;
   readonly updatedAt: string;
   readonly latestUserMessageAt?: string | null;
+  readonly latestUserAuthoredMessageAt?: string | null;
   readonly messages?: ReadonlyArray<{
     readonly createdAt: string;
     readonly role: string;
@@ -28,7 +35,12 @@ export function resolveSettledThreadTimestamp(thread: SettledThreadTimestampInpu
   if (thread.settledAt != null && toSortableTimestamp(thread.settledAt) !== null) {
     return thread.settledAt;
   }
+  return resolveThreadActivityTimestamp(thread);
+}
 
+export function resolveThreadActivityTimestamp(
+  thread: Pick<EnvironmentThreadShell, "latestUserMessageAt" | "latestRun" | "updatedAt">,
+): string | null {
   let latest: string | null = null;
   let latestMs = Number.NEGATIVE_INFINITY;
   for (const candidate of [
@@ -76,6 +88,18 @@ function getFirstSortableTimestamp(...values: Array<string | null | undefined>):
 }
 
 function getLatestUserMessageTimestamp(thread: ThreadSortInput): number {
+  // Agents also post in the user role; only what the user wrote counts. A thread
+  // the user never wrote in counts from its creation; older servers omit the field.
+  if (thread.latestUserAuthoredMessageAt !== undefined) {
+    return (
+      getFirstSortableTimestamp(
+        thread.latestUserAuthoredMessageAt,
+        thread.createdAt,
+        thread.updatedAt,
+      ) ?? Number.NEGATIVE_INFINITY
+    );
+  }
+
   if (thread.latestUserMessageAt) {
     const latestUserMessageTimestamp = toSortableTimestamp(thread.latestUserMessageAt);
     if (latestUserMessageTimestamp !== null) {
@@ -163,8 +187,6 @@ export function getLatestThreadForProject<
   return latest;
 }
 
-export { generateSpreadPinOrderKeys, pinOrderKeyBetween } from "@t3tools/shared/orderKeys";
-
 export function planPinnedReorder(input: {
   readonly orderedIds: readonly string[];
   /** Include retained keys from hidden rows; only orderedIds receive writes. */
@@ -233,6 +255,32 @@ export function sortPinnedThreadsByOrderKey<
   return [...keyed, ...keyless];
 }
 
+const IMPLIED_KEY_WIDTH = 10;
+const IMPLIED_KEY_MAX_MS = 26 ** IMPLIED_KEY_WIDTH - 1;
+
+/**
+ * Sort key for the Active section. A thread nobody arranged takes an implied key from its
+ * anchor time, newest first, in a tier ahead of every arranged key. A move then only writes
+ * the moved thread, even beside threads whose server is offline.
+ */
+export function activeThreadSortKey(thread: {
+  readonly createdAt: string;
+  readonly unsettledAt?: string | null | undefined;
+  readonly activeOrderKey?: string | null | undefined;
+}): string {
+  if (thread.activeOrderKey != null) return thread.activeOrderKey;
+  let value =
+    IMPLIED_KEY_MAX_MS -
+    Math.min(Math.max(activeThreadAnchorTimestampMs(thread), 0), IMPLIED_KEY_MAX_MS);
+  let digits = "";
+  for (let index = 0; index < IMPLIED_KEY_WIDTH; index += 1) {
+    digits = String.fromCharCode(97 + (value % 26)) + digits;
+    value = Math.floor(value / 26);
+  }
+  // A trailing "a" leaves no room to place a thread directly above this one.
+  return `${LEADING_ORDER_TIER}${digits}n`;
+}
+
 export function sortActiveThreadsByOrderKey<
   T extends {
     readonly id: string;
@@ -243,25 +291,12 @@ export function sortActiveThreadsByOrderKey<
   },
 >(threads: readonly T[]): T[] {
   if (threads.length < 2) return [...threads];
-  const timestamps = new Map<T, number>();
-  for (const thread of threads) {
-    if (thread.activeOrderKey == null) {
-      timestamps.set(thread, activeThreadAnchorTimestampMs(thread));
-    }
-  }
+  const keys = new Map(threads.map((thread) => [thread, activeThreadSortKey(thread)]));
   return [...threads].sort((left, right) => {
-    const leftKey = left.activeOrderKey;
-    const rightKey = right.activeOrderKey;
-    if (leftKey == null && rightKey != null) return -1;
-    if (leftKey != null && rightKey == null) return 1;
-    let order = 0;
-    if (leftKey != null && rightKey != null) {
-      order = leftKey < rightKey ? -1 : leftKey > rightKey ? 1 : 0;
-    } else {
-      order = timestamps.get(right)! - timestamps.get(left)!;
-    }
+    const leftKey = keys.get(left)!;
+    const rightKey = keys.get(right)!;
     return (
-      order ||
+      (leftKey < rightKey ? -1 : leftKey > rightKey ? 1 : 0) ||
       left.id.localeCompare(right.id) ||
       (left.environmentId ?? "").localeCompare(right.environmentId ?? "")
     );

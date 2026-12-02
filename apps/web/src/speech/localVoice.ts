@@ -9,8 +9,8 @@ import {
 import type { DictationLevel } from "../dictation/dictationLevel";
 import { replySpeaker } from "./replySpeaker";
 
-/** The level the speaker meter shows while a reply is read; replies are not metered. */
-const REPLY_SPEAKER_LEVEL = 0.35;
+/** How often the reply's level is sampled while it plays, matching the microphone's 25 a second. */
+const REPLY_LEVEL_INTERVAL_MS = 40;
 
 // The composer rebuilds captions on each render; only a changed one is news.
 function sameCaptions(left: ReadonlyArray<VoiceCaption>, right: ReadonlyArray<VoiceCaption>) {
@@ -31,7 +31,7 @@ interface LocalVoiceControls {
 }
 
 /**
- * Ctrl's own voice conversation (dictation, the quick voice, replies read aloud)
+ * Ctrl's own voice conversation (dictation, replies read aloud)
  * in the shape the voice strip reads from Codex voice, so every thread shows
  * the same voice UI. The composer running the conversation drives it.
  */
@@ -49,15 +49,32 @@ class LocalVoice {
   readonly getState = () => this.#state;
 
   readonly subscribeLevels = (listener: (levels: VoiceLevels) => void): (() => void) => {
+    let speaker = 0;
     const emit = () =>
       listener({
         microphone: this.#state.muted ? 0 : (this.#microphone?.read() ?? 0),
-        speaker: replySpeaker.isSpeaking() ? REPLY_SPEAKER_LEVEL : 0,
+        speaker,
       });
+    // Replies have no level stream of their own, so it is sampled only while one plays.
+    let sampling: ReturnType<typeof setInterval> | null = null;
+    const sampleReply = () => {
+      speaker = replySpeaker.level();
+      emit();
+    };
+    const followReply = () => {
+      if (replySpeaker.isSpeaking() && sampling === null)
+        sampling = setInterval(sampleReply, REPLY_LEVEL_INTERVAL_MS);
+      if (!replySpeaker.isSpeaking() && sampling !== null) {
+        clearInterval(sampling);
+        sampling = null;
+      }
+      sampleReply();
+    };
     const stopMicrophone = this.#microphone?.subscribe(emit);
-    const stopSpeaker = replySpeaker.subscribe(emit);
-    emit();
+    const stopSpeaker = replySpeaker.subscribe(followReply);
+    followReply();
     return () => {
+      if (sampling !== null) clearInterval(sampling);
       stopMicrophone?.();
       stopSpeaker();
       listener({ microphone: 0, speaker: 0 });

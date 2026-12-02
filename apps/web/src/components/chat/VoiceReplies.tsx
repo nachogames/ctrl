@@ -2,7 +2,7 @@ import { RegistryContext } from "@effect/atom-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
-import { use, useEffect, useRef, useSyncExternalStore } from "react";
+import { use, useEffect, useRef } from "react";
 
 import { replySpeaker } from "~/speech/replySpeaker";
 import { useVoiceMode } from "~/speech/voiceMode";
@@ -29,8 +29,6 @@ export function VoiceReplies(props: {
   const dictationReady = useDictationEnvironmentId(props.environmentId) !== null;
   const active = voiceMode && dictationReady && state?.ready === true;
   const activeKey = useRef<string | null>(null);
-  // Replies held while the front voice answers are fed again once it decides.
-  const frontMode = useSyncExternalStore(replySpeaker.subscribe, replySpeaker.frontMode);
   const items = useThreadVisibleTurnItems(scopeThreadRef(props.environmentId, props.threadId));
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- silences the reply speaker's audio when voice replies turn off
@@ -66,8 +64,6 @@ export function VoiceReplies(props: {
       replySpeaker.markHeard(assistant.map((message) => message.id));
       return;
     }
-    // The speaker holds new replies while the front voice decides; feed them once it has.
-    if (frontMode === "pending") return;
     // Only the newest few can be arriving; older history that loads late is not a reply.
     for (const message of assistant.slice(-3)) {
       if (
@@ -86,7 +82,7 @@ export function VoiceReplies(props: {
         streaming: message.streaming,
       });
     }
-  }, [active, frontMode, items, props.environmentId, props.threadId, registry]);
+  }, [active, items, props.environmentId, props.threadId, registry]);
 
   return null;
 }

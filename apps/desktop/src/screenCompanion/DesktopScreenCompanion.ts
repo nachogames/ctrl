@@ -55,9 +55,6 @@ export class DesktopScreenCompanion extends Context.Service<
     readonly clear: Effect.Effect<void>;
     readonly setIsland: (state: DesktopScreenCompanionIsland) => Effect.Effect<void>;
     readonly cue: (indexes: ReadonlyArray<number>) => Effect.Effect<void>;
-    readonly voice: Effect.Effect<string | null>;
-    readonly speak: (key: string, text: string) => Effect.Effect<void>;
-    readonly hush: Effect.Effect<void>;
   }
 >()("@t3tools/desktop/screenCompanion/DesktopScreenCompanion") {}
 
@@ -532,7 +529,6 @@ const make = Effect.gen(function* () {
           clearOverlay();
           dispatch({ type: "cleared" });
         },
-        onSpeech: (speech) => dispatch({ type: "speech", ...speech }),
         onExit: () => {
           island = null;
         },
@@ -656,15 +652,6 @@ const make = Effect.gen(function* () {
     setIsland: Effect.fn("DesktopScreenCompanion.setIsland")(function* (state) {
       yield* Effect.sync(() => island?.show(state));
     }),
-    voice: Effect.promise(() => island?.voice() ?? Promise.resolve(null)),
-    speak: Effect.fn("DesktopScreenCompanion.speak")(function* (key, text) {
-      yield* Effect.sync(() => {
-        // Without the helper nothing can speak; ending at once lets the web fall back.
-        if (island) island.speak(key, text);
-        else dispatch({ type: "speech", key, phase: "end" });
-      });
-    }),
-    hush: Effect.sync(() => island?.hush()),
     cue: Effect.fn("DesktopScreenCompanion.cue")(function* (indexes) {
       yield* Effect.sync(() => command({ type: "cue", indexes: indexes.slice(0, 16) }));
     }),

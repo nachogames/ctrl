@@ -31,11 +31,6 @@ export interface CompanionIsland {
   readonly snap: (boxes: ReadonlyArray<IslandBox>) => Promise<ReadonlyArray<IslandBox | null>>;
   /** The control at a global screen point, or null. */
   readonly describe: (x: number, y: number) => Promise<IslandElement | null>;
-  /** The downloaded Premium or Enhanced English voice the helper speaks with, or null. */
-  readonly voice: () => Promise<string | null>;
-  /** Queues a sentence; `onSpeech` reports its start, each word, and its end under `key`. */
-  readonly speak: (key: string, text: string) => void;
-  readonly hush: () => void;
   readonly stop: () => void;
 }
 
@@ -101,11 +96,6 @@ export function startCompanionIsland(input: {
   readonly onStop: () => void;
   /** The user pressed Clear on the island. */
   readonly onClear: () => void;
-  readonly onSpeech: (speech: {
-    readonly key: string;
-    readonly phase: "start" | "word" | "end";
-    readonly end?: number;
-  }) => void;
   readonly onExit: () => void;
 }): Promise<CompanionIsland | null> {
   const helper = NodeChildProcess.spawn(input.binary, [], { stdio: ["pipe", "pipe", "ignore"] });
@@ -154,16 +144,6 @@ export function startCompanionIsland(input: {
           resolve(island);
         } else if (message.type === "stop") input.onStop();
         else if (message.type === "clear") input.onClear();
-        else if (
-          message.type === "speech" &&
-          typeof message.id === "string" &&
-          (message.phase === "start" || message.phase === "word" || message.phase === "end")
-        )
-          input.onSpeech({
-            key: message.id,
-            phase: message.phase,
-            ...(typeof message.end === "number" ? { end: message.end } : {}),
-          });
         else if (typeof message.id === "number") {
           const reply = waiting.get(message.id);
           waiting.delete(message.id);
@@ -210,14 +190,6 @@ export function startCompanionIsland(input: {
           },
           null,
         ),
-      voice: () =>
-        request(
-          { type: "voice" },
-          (reply) => (typeof reply.name === "string" ? reply.name : null),
-          null,
-        ),
-      speak: (key, text) => send({ type: "speak", key, text }),
-      hush: () => send({ type: "hush" }),
       stop: () => {
         exited = true;
         helper.kill();

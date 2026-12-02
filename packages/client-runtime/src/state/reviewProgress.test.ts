@@ -104,6 +104,14 @@ describe("review progress", () => {
     expect(reviewProgress({ ...reviewing, sources: [...reviewing.sources, local] }).headline).toBe(
       "Triage 3 findings from your review",
     );
+    // Everything it raised is already resolved on GitHub: nothing waits for triage.
+    expect(
+      reviewProgress({
+        ...reviewing,
+        sources: [...reviewing.sources, local],
+        items: [...reviewing.items, issue(90, "local:1")],
+      }).headline,
+    ).not.toBe("Triage 3 findings from your review");
     const running = { ...local, state: "reviewing", commitSha: null } as ReviewSource;
     expect(
       reviewProgress({ ...reviewing, sources: [...reviewing.sources, running] }).headline,
@@ -133,6 +141,29 @@ describe("review progress", () => {
       "Not yet",
       "1 failing",
       "1 across 1 round",
+    ]);
+    const gate = (headSha: string) =>
+      reviewProgress({
+        role: "author",
+        viewerLogin: "neil",
+        authorLogin: "neil",
+        sources: [review("dan", 19, "fff", { author: "dan" })],
+        items: [],
+        headSha,
+      }).gates.find((candidate) => candidate.label === "Since review")?.value;
+    expect([gate("fff"), gate("abc")]).toEqual(["No new code", "New commits"]);
+    // An approval not known yet is never read as "not approved", nor as approved.
+    const unknown = reviewProgress({
+      role: "author",
+      viewerLogin: "neil",
+      authorLogin: "neil",
+      sources: [],
+      items: [],
+      approvalUnknown: true,
+    });
+    expect([unknown.headline, unknown.gates.find((g) => g.label === "Approval")?.value]).toEqual([
+      "Every comment is resolved",
+      "Unknown",
     ]);
   });
 

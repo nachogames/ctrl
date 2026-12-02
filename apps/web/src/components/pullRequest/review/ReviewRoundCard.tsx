@@ -27,10 +27,9 @@ import {
   type ReviewRoundView,
   triageButton,
 } from "./pullRequestReview.logic";
+import { ReviewWritingStyleCard } from "./ReviewRestyle";
 import { ReviewLocalOfferRow, ReviewSourceRow } from "./ReviewSourceRow";
 import { useReviewCommand } from "./useReviewCommand";
-
-const NO_SOURCE_IDS: ReadonlyArray<string> = [];
 
 const SECTION_LABEL =
   "px-1 pt-1 text-2xs font-medium tracking-wider text-muted-foreground uppercase";
@@ -70,12 +69,8 @@ export function ReviewRoundCard({
   openRounds?: ReadonlyArray<ReviewHistoryRound> | undefined;
 }) {
   const [collapsed, setCollapsed] = useState(!view.current);
-  // The reviews a Triage click covered. The request only queues the agent's turn; the triage
-  // runs until the agent marks each of them triaged. Keyed so a new round or session drops it.
-  const [triage, setTriage] = useState<{
-    readonly key: string;
-    readonly ids: ReadonlyArray<string>;
-  } | null>(null);
+  // Only while the click's request is on its way; the server's pending request takes over.
+  const [sendingTriage, setSendingTriage] = useState(false);
   const [startingLocal, setStartingLocal] = useState(false);
   const canRequest = useAtomValue(reviewSessionEnvironment.request.permissionAtom(environmentId));
   const canRunLocal = useAtomValue(
@@ -86,10 +81,10 @@ export function ReviewRoundCard({
     reviewSessionEnvironment.runLocalReview,
     "Could not start your review",
   );
-  const triageKey = `${sessionId}:${view.round.round}`;
   const triageButtonState = triageButton(
     view,
-    triage?.key === triageKey ? triage.ids : NO_SOURCE_IDS,
+    view.sessionItems ?? view.items,
+    view.pendingRequest,
   );
   const offerLocal = offersLocalReview(view);
   // Open points from an earlier commit wait here with the rest until a recheck brings them back.
@@ -109,20 +104,12 @@ export function ReviewRoundCard({
   const viewed = view.items.filter((item) => item.viewed).length;
 
   const startTriage = async () => {
-    const record = {
-      key: triageKey,
-      ids: view.sources
-        .filter((source) => source.state === "done" && !source.triaged)
-        .map((source) => source.id),
-    };
-    setTriage(record);
-    const result = await request({
+    setSendingTriage(true);
+    await request({
       environmentId,
       input: { sessionId, targetThreadId, request: { _tag: "triage" } },
     });
-    if (result._tag === "Failure") {
-      setTriage((current) => (current === record ? null : current));
-    }
+    setSendingTriage(false);
   };
   const startLocal = async () => {
     setStartingLocal(true);
@@ -131,155 +118,165 @@ export function ReviewRoundCard({
   };
 
   return (
-    <section
-      aria-label="Review workspace"
-      className="flex flex-col gap-2 rounded-xl border border-border/70 bg-background p-2.5 shadow-sm"
-    >
-      <header className="flex items-center gap-2.5 px-1">
-        <h3 className="text-sm font-semibold">
-          {view.current ? "Review workspace" : "Applied work"}
-        </h3>
-        <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-          {triageButtonState?.busy
-            ? "Triaging the reviews…"
-            : reviewRoundStatusLine({
-                round: view.round,
-                sources: view.sources,
-                items: view.items,
-                reviewer,
-              })}
-        </p>
-        {triageButtonState === null ? null : (
-          <Button
-            size="xs"
-            disabled={!canRequest || !triageButtonState.ready}
-            onClick={() => void startTriage()}
-          >
-            <SparklesIcon aria-hidden="true" />
-            {triageButtonState.label}
-          </Button>
-        )}
-        {view.current ? null : (
-          <Button
-            size="xs"
-            variant="outline"
-            aria-expanded={!collapsed}
-            onClick={() => setCollapsed((value) => !value)}
-          >
-            {collapsed ? "Show" : "Hide"}
-          </Button>
-        )}
-      </header>
-      {collapsed ? null : (
-        <>
-          {view.current
-            ? (openRounds ?? []).map((group) => (
-                <section
-                  key={group.number}
-                  aria-label={`Review round ${group.number}`}
-                  className="flex flex-col gap-0.5 border-t border-border/60 pt-2 first:border-t-0 first:pt-0"
-                >
-                  <h4 className="flex items-center gap-2 px-1 text-xs">
-                    <span className="font-semibold">Round {group.number}</span>
-                    {group.commitSha === null ? null : (
-                      <span className="font-mono text-muted-foreground">
-                        {group.commitSha.slice(0, 7)}
-                      </span>
-                    )}
-                    <span className="ml-auto text-muted-foreground">
-                      {reviewResolutionLabel(group.items, group.sources)}
-                    </span>
-                  </h4>
-                  <ul className="flex flex-col gap-0.5">
-                    {group.sources
-                      .filter(
-                        (source) =>
-                          !folded.hidden.has(source.id) &&
-                          !(offerLocal && source.kind === "local" && source.state === "not-run"),
-                      )
-                      .map((source) => (
-                        <ReviewSourceRow
-                          key={source.id}
-                          source={source}
-                          environmentId={environmentId}
-                          sessionId={sessionId}
-                          ranOn={ranOnLabel(source.ranOn, providers)}
-                          viewerLogin={viewerLogin}
-                          posted={folded.postedFor.get(source.id)}
-                          resolution={
-                            source.state === "done"
-                              ? reviewResolutionLabel(
-                                  group.items.filter((item) => item.sourceIds.includes(source.id)),
-                                  [source],
-                                )
-                              : undefined
-                          }
-                        />
-                      ))}
-                  </ul>
-                </section>
-              ))
-            : view.reviewHistory?.map((group) => (
-                <ReviewHistoryGroup key={group.number} group={group}>
-                  <ul className="flex flex-col gap-0.5">
-                    {group.sources
-                      .filter(
-                        (source) =>
-                          source.round === view.round.round &&
-                          !folded.hidden.has(source.id) &&
-                          !(offerLocal && source.kind === "local" && source.state === "not-run"),
-                      )
-                      .map((source) => (
-                        <ReviewSourceRow
-                          key={source.id}
-                          source={source}
-                          environmentId={environmentId}
-                          sessionId={sessionId}
-                          ranOn={ranOnLabel(source.ranOn, providers)}
-                          viewerLogin={viewerLogin}
-                          posted={folded.postedFor.get(source.id)}
-                          resolution={
-                            source.state === "done"
-                              ? reviewResolutionLabel(
-                                  group.items.filter((item) => item.sourceIds.includes(source.id)),
-                                  [source],
-                                )
-                              : undefined
-                          }
-                        />
-                      ))}
-                  </ul>
-                </ReviewHistoryGroup>
-              ))}
-          <ul>
-            {offerLocal ? (
-              <ReviewLocalOfferRow
-                disabled={!canRunLocal || startingLocal}
-                onRun={() => void startLocal()}
-              />
-            ) : null}
-          </ul>
-          {view.items.length === 0 && recheck.length === 0 ? null : (
-            <>
-              <div className="flex items-center gap-2.5 border-t border-border/60 px-1 pt-2">
-                <p className={SECTION_LABEL}>Open points</p>
-                <span className="flex-1" />
-                <span className="text-xs text-muted-foreground">
-                  {recheck.length > 0 ? `${recheck.length} from an earlier commit · ` : ""}
-                  {reviewPointCounts({ total: view.items.length, viewed, discussed })}
-                </span>
-              </div>
-              <ul className="flex flex-col gap-1.5">
-                {recheck.map((item) => renderPoint(item, view))}
-                {view.items.map((item) => renderPoint(item, view))}
-              </ul>
-              {footer}
-            </>
+    <>
+      {view.current ? (
+        <ReviewWritingStyleCard environmentId={environmentId} sessionId={sessionId} view={view} />
+      ) : null}
+      <section
+        aria-label="Review workspace"
+        className="flex flex-col gap-2 rounded-xl border border-border/70 bg-background p-2.5 shadow-sm"
+      >
+        <header className="flex items-center gap-2.5 px-1">
+          <h3 className="text-sm font-semibold">
+            {view.current ? "Review workspace" : "Applied work"}
+          </h3>
+          <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+            {triageButtonState?.busy
+              ? "Triaging the reviews…"
+              : reviewRoundStatusLine({
+                  round: view.round,
+                  sources: view.sources,
+                  items: view.items,
+                  allItems: view.sessionItems,
+                  reviewer,
+                })}
+          </p>
+          {triageButtonState === null ? null : (
+            <Button
+              size="xs"
+              disabled={!canRequest || !triageButtonState.ready || sendingTriage}
+              onClick={() => void startTriage()}
+            >
+              <SparklesIcon aria-hidden="true" />
+              {triageButtonState.label}
+            </Button>
           )}
-          {actions}
-        </>
-      )}
-    </section>
+          {view.current ? null : (
+            <Button
+              size="xs"
+              variant="outline"
+              aria-expanded={!collapsed}
+              onClick={() => setCollapsed((value) => !value)}
+            >
+              {collapsed ? "Show" : "Hide"}
+            </Button>
+          )}
+        </header>
+        {collapsed ? null : (
+          <>
+            {view.current
+              ? (openRounds ?? []).map((group) => (
+                  <section
+                    key={group.number}
+                    aria-label={`Review round ${group.number}`}
+                    className="flex flex-col gap-0.5 border-t border-border/60 pt-2 first:border-t-0 first:pt-0"
+                  >
+                    <h4 className="flex items-center gap-2 px-1 text-xs">
+                      <span className="font-semibold">Round {group.number}</span>
+                      {group.commitSha === null ? null : (
+                        <span className="font-mono text-muted-foreground">
+                          {group.commitSha.slice(0, 7)}
+                        </span>
+                      )}
+                      <span className="ml-auto text-muted-foreground">
+                        {reviewResolutionLabel(group.items, group.sources)}
+                      </span>
+                    </h4>
+                    <ul className="flex flex-col gap-0.5">
+                      {group.sources
+                        .filter(
+                          (source) =>
+                            !folded.hidden.has(source.id) &&
+                            !(offerLocal && source.kind === "local" && source.state === "not-run"),
+                        )
+                        .map((source) => (
+                          <ReviewSourceRow
+                            key={source.id}
+                            source={source}
+                            environmentId={environmentId}
+                            sessionId={sessionId}
+                            ranOn={ranOnLabel(source.ranOn, providers)}
+                            viewerLogin={viewerLogin}
+                            posted={folded.postedFor.get(source.id)}
+                            resolution={
+                              source.state === "done"
+                                ? reviewResolutionLabel(
+                                    group.items.filter((item) =>
+                                      item.sourceIds.includes(source.id),
+                                    ),
+                                    [source],
+                                  )
+                                : undefined
+                            }
+                          />
+                        ))}
+                    </ul>
+                  </section>
+                ))
+              : view.reviewHistory?.map((group) => (
+                  <ReviewHistoryGroup key={group.number} group={group}>
+                    <ul className="flex flex-col gap-0.5">
+                      {group.sources
+                        .filter(
+                          (source) =>
+                            source.round === view.round.round &&
+                            !folded.hidden.has(source.id) &&
+                            !(offerLocal && source.kind === "local" && source.state === "not-run"),
+                        )
+                        .map((source) => (
+                          <ReviewSourceRow
+                            key={source.id}
+                            source={source}
+                            environmentId={environmentId}
+                            sessionId={sessionId}
+                            ranOn={ranOnLabel(source.ranOn, providers)}
+                            viewerLogin={viewerLogin}
+                            posted={folded.postedFor.get(source.id)}
+                            resolution={
+                              source.state === "done"
+                                ? reviewResolutionLabel(
+                                    group.items.filter((item) =>
+                                      item.sourceIds.includes(source.id),
+                                    ),
+                                    [source],
+                                  )
+                                : undefined
+                            }
+                          />
+                        ))}
+                    </ul>
+                  </ReviewHistoryGroup>
+                ))}
+            <ul>
+              {offerLocal ? (
+                <ReviewLocalOfferRow
+                  disabled={!canRunLocal || startingLocal}
+                  onRun={() => void startLocal()}
+                />
+              ) : null}
+            </ul>
+            {view.items.length === 0 && recheck.length === 0 ? null : (
+              <>
+                <div className="flex items-center gap-2.5 border-t border-border/60 px-1 pt-2">
+                  <p className={SECTION_LABEL}>Open points</p>
+                  <span className="flex-1" />
+                  <span className="text-xs text-muted-foreground">
+                    {recheck.length > 0 ? `${recheck.length} from an earlier commit · ` : ""}
+                    {reviewPointCounts({ total: view.items.length, viewed, discussed })}
+                  </span>
+                </div>
+                <ul className="flex flex-col gap-1.5">
+                  {recheck.map((item) => renderPoint(item, view))}
+                  {view.items.map((item) => renderPoint(item, view))}
+                </ul>
+                {footer}
+              </>
+            )}
+            {actions}
+          </>
+        )}
+      </section>
+    </>
   );
 }
 

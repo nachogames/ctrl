@@ -58,6 +58,15 @@ const DEFINITIONS = [
     kind: "environment",
     capabilities: { details: "tooltip", expanded: "none", defaultDraftView: "compact" },
   },
+  {
+    kind: "response",
+    capabilities: { details: "none", expanded: "inline-block", defaultDraftView: "compact" },
+  },
+  // Added to messages sent during a voice conversation; never shown.
+  {
+    kind: "voice",
+    capabilities: { details: "none", expanded: "none", defaultDraftView: "compact" },
+  },
 ] as const satisfies ReadonlyArray<ContextPresentationDefinition>;
 
 function buildDefinitionRegistry(

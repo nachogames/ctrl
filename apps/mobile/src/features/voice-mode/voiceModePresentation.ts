@@ -1,16 +1,20 @@
+import { msg } from "gt-react-native";
+
+import { m } from "../../i18n/messages";
 import {
   describeVoiceEnd,
   type VoiceModePhase,
   type VoiceModeState,
 } from "@t3tools/client-runtime/voice-mode";
 
-export type VoiceStripStatus = "connecting" | "listening" | "speaking" | "muted";
+export type VoiceStripStatus = "preparing" | "connecting" | "listening" | "speaking" | "muted";
 
 export const VOICE_STRIP_STATUS_LABEL: Record<VoiceStripStatus, string> = {
-  connecting: "Connecting…",
-  listening: "Listening",
-  speaking: "Speaking",
-  muted: "Muted",
+  preparing: msg("Preparing voice…"),
+  connecting: msg("Connecting…"),
+  listening: msg("Listening", { $context: "microphone is open" }),
+  speaking: msg("Speaking", { $context: "the assistant is talking" }),
+  muted: msg("Muted", { $context: "microphone is muted" }),
 };
 
 /** The assistant's voice outranks mute: while it talks, that is what the user hears. */
@@ -18,8 +22,10 @@ export function resolveVoiceStripStatus(input: {
   readonly phase: VoiceModePhase;
   readonly muted: boolean;
   readonly speaking: boolean;
+  /** Direct voice is downloading its on-device models. */
+  readonly preparing?: boolean;
 }): VoiceStripStatus {
-  if (input.phase !== "active") return "connecting";
+  if (input.phase !== "active") return input.preparing ? "preparing" : "connecting";
   if (input.speaking) return "speaking";
   return input.muted ? "muted" : "listening";
 }
@@ -58,11 +64,14 @@ export interface VoiceModeNotice {
 /** What to tell the user about a finished conversation. Null when they ended it themselves. */
 export function resolveVoiceModeNotice(state: VoiceModeState): VoiceModeNotice | null {
   if (state.phase !== "idle") return null;
-  if (state.error) return { title: "Voice conversation failed", message: state.error };
+  if (state.error) return { title: m(msg("Voice conversation failed")), message: state.error };
   if (state.endedReason) {
     return state.endedReason === "ended"
-      ? { title: "Voice conversation ended" }
-      : { title: "Voice conversation ended", message: describeVoiceEnd(state.endedReason) };
+      ? { title: m(msg("Voice conversation ended")) }
+      : {
+          title: m(msg("Voice conversation ended")),
+          message: describeVoiceEnd(state.endedReason),
+        };
   }
   return null;
 }

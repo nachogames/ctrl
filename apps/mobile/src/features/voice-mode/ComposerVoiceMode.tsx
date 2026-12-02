@@ -1,5 +1,6 @@
 import type { VoiceModePhase } from "@t3tools/client-runtime/voice-mode";
-import { memo, useEffect, useState } from "react";
+import { useGT, useMessages } from "gt-react-native";
+import { memo, useEffect, useState, useSyncExternalStore } from "react";
 import { Pressable, View } from "react-native";
 import Animated, {
   ReduceMotion,
@@ -12,14 +13,12 @@ import Animated, {
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
 import { cn } from "../../lib/cn";
-import { useVoiceModeState } from "./useVoiceMode";
-import { voiceMode } from "./voiceMode";
+import { codexVoiceEngine, type VoiceEngine } from "../direct-voice/threadVoice";
 import {
   createSpeakingDetector,
   resolveVoiceStripStatus,
   VOICE_STRIP_STATUS_LABEL,
   voiceCaptionTail,
-  voiceMeterLevel,
 } from "./voiceModePresentation";
 
 const LEVEL_TIMING = { duration: 100, reduceMotion: ReduceMotion.System } as const;
@@ -33,10 +32,11 @@ export function ComposerVoiceModeButton(props: {
   readonly disabled: boolean;
   readonly onPress: () => void;
 }) {
+  const gt = useGT();
   const live = props.phase !== "idle";
   return (
     <Pressable
-      accessibilityLabel={live ? "End voice conversation" : "Start voice conversation"}
+      accessibilityLabel={live ? gt("End voice conversation") : gt("Start voice conversation")}
       accessibilityRole="button"
       accessibilityState={{ disabled: props.disabled, selected: live }}
       className="size-[44px] shrink-0 items-center justify-center active:opacity-70"
@@ -103,8 +103,13 @@ function StripButton(props: {
 export function ComposerVoiceStrip(props: {
   /** Ends the conversation, or the wait for it; defaults to ending the conversation. */
   readonly onEnd?: () => void;
+  /** Codex voice, or Direct; defaults to Codex voice. */
+  readonly engine?: VoiceEngine;
 }) {
-  const state = useVoiceModeState();
+  const engine = props.engine ?? codexVoiceEngine;
+  const gt = useGT();
+  const m = useMessages();
+  const state = useSyncExternalStore(engine.subscribe, engine.getState);
   const microphoneLevel = useSharedValue(0);
   const speakerLevel = useSharedValue(0);
   const [speaking, setSpeaking] = useState(false);
@@ -114,17 +119,22 @@ export function ComposerVoiceStrip(props: {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Subscribe native meter animations to the audio level stream.
   useEffect(() => {
     const isSpeaking = createSpeakingDetector();
-    const unsubscribe = voiceMode.subscribeLevels((levels) => {
-      microphoneLevel.value = withTiming(voiceMeterLevel(levels.microphone), LEVEL_TIMING);
-      speakerLevel.value = withTiming(voiceMeterLevel(levels.speaker), LEVEL_TIMING);
+    const unsubscribe = engine.subscribeLevels((levels) => {
+      microphoneLevel.value = withTiming(engine.meterLevel(levels.microphone), LEVEL_TIMING);
+      speakerLevel.value = withTiming(engine.meterLevel(levels.speaker), LEVEL_TIMING);
       setSpeaking(isSpeaking(levels.speaker, Date.now()));
     });
     return () => {
       unsubscribe();
     };
-  }, [microphoneLevel, speakerLevel]);
+  }, [engine, microphoneLevel, speakerLevel]);
 
-  const status = resolveVoiceStripStatus({ phase: state.phase, muted: state.muted, speaking });
+  const status = resolveVoiceStripStatus({
+    phase: state.phase,
+    muted: state.muted,
+    speaking,
+    preparing: state.preparing === true,
+  });
   const captions = state.captions.slice(-VISIBLE_CAPTIONS);
 
   return (
@@ -144,17 +154,17 @@ export function ComposerVoiceStrip(props: {
           className="min-w-0 flex-1 text-sm font-t3-medium text-foreground"
           numberOfLines={1}
         >
-          {VOICE_STRIP_STATUS_LABEL[status]}
+          {m(VOICE_STRIP_STATUS_LABEL[status])}
         </Text>
         <StripButton
-          accessibilityLabel={state.muted ? "Unmute microphone" : "Mute microphone"}
+          accessibilityLabel={state.muted ? gt("Unmute microphone") : gt("Mute microphone")}
           icon={state.muted ? "mic.slash" : "mic"}
-          onPress={() => voiceMode.toggleMuted()}
+          onPress={engine.toggleMuted}
         />
         <StripButton
-          accessibilityLabel="End voice conversation"
+          accessibilityLabel={gt("End voice conversation")}
           icon="stop.fill"
-          onPress={props.onEnd ?? (() => voiceMode.stop())}
+          onPress={props.onEnd ?? engine.stop}
         />
       </View>
       {captions.map((caption, index) => (

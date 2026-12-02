@@ -45,8 +45,8 @@ import {
   createTurnDetector,
   type BargeInGate,
   type TurnDetector,
-} from "./endOfTurn.ts";
-import { createRecentAudio, type RecentAudio } from "./smartTurnFeatures.ts";
+} from "@t3tools/shared/endOfTurn";
+import { createRecentAudio, type RecentAudio } from "@t3tools/shared/smartTurnFeatures";
 import { concatenate, decodePcm, findSplit, joinTexts, takeOrderedChunks } from "./audio.ts";
 import { models, resolveLanguage } from "./models.ts";
 

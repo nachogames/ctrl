@@ -3,6 +3,7 @@ import {
   OrchestrationThreadGroupShell,
   OrchestrationV2ShellThreadStatus,
   OrchestratorMcpFailure,
+  ProjectId,
   ProviderInteractionMode,
   RuntimeMode,
   ThreadGroupId,
@@ -14,13 +15,14 @@ import {
 } from "@t3tools/contracts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Schema from "effect/Schema";
-import { Tool, Toolkit } from "effect/ai";
+import { McpSchema, Tool, Toolkit } from "effect/ai";
 
 import * as ThreadGroupLaunchService from "../../../orchestration-v2/ThreadGroupLaunchService.ts";
 import * as ThreadGroupService from "../../../orchestration-v2/ThreadGroupService.ts";
 import * as ThreadGroupStore from "../../../orchestration-v2/ThreadGroupStore.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as ProjectService from "../../../project/ProjectService.ts";
+import * as ThreadProjectMove from "../../../project/ThreadProjectMove.ts";
 import * as GroupResourceScanner from "../../../threadGroups/GroupResourceScanner.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 
@@ -204,7 +206,8 @@ const GroupHandoffTool = Tool.make("t3_group_handoff", {
 })
   .annotate(Tool.Title, "Hand off to a new chat")
   .annotate(Tool.Destructive, false)
-  .annotate(Tool.OpenWorld, false);
+  .annotate(Tool.OpenWorld, false)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 const GroupMoveThreadTool = Tool.make("t3_group_move_thread", {
   ...groupTool,
@@ -224,6 +227,21 @@ const GroupMoveThreadTool = Tool.make("t3_group_move_thread", {
   }),
 })
   .annotate(Tool.Title, "Move a chat to a group")
+  .annotate(Tool.Destructive, false);
+
+const GroupMoveProjectTool = Tool.make("t3_group_move_project", {
+  ...groupTool,
+  description:
+    "Move a chat (omit threadId and groupId for yours) out of its group, or a whole group with groupId, to another project on this machine. The chats then work in that project's folder; worktrees stay on disk. Moving your own chat or group waits for your turn to end (movesWhenTurnEnds), so finish your reply. Refused while another moved chat is running.",
+  parameters: Schema.Struct({
+    projectId: ProjectId,
+    threadId: Schema.optional(ThreadId),
+    groupId: Schema.optional(ThreadGroupId),
+  }),
+  success: Schema.Struct({ projectId: ProjectId, movesWhenTurnEnds: Schema.Boolean }),
+  dependencies: [...groupTool.dependencies, ThreadProjectMove.ThreadProjectMove],
+})
+  .annotate(Tool.Title, "Move chats to another project")
   .annotate(Tool.Destructive, false);
 
 const GroupResourceTool = Tool.make("t3_group_resource", {
@@ -257,5 +275,6 @@ export const GroupToolkit = Toolkit.make(
   GroupNewThreadTool,
   GroupHandoffTool,
   GroupMoveThreadTool,
+  GroupMoveProjectTool,
   GroupResourceTool,
 );

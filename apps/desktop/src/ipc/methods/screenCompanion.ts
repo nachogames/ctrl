@@ -76,33 +76,3 @@ export const cueScreenCompanionStrokes = DesktopIpc.makeIpcMethod({
     yield* (yield* DesktopScreenCompanion.DesktopScreenCompanion).cue(indexes);
   }),
 });
-
-export const getScreenCompanionVoice = DesktopIpc.makeIpcMethod({
-  channel: IpcChannels.GET_SCREEN_COMPANION_VOICE_CHANNEL,
-  payload: Schema.Void,
-  result: Schema.NullOr(Schema.String),
-  handler: Effect.fn("desktop.ipc.screenCompanion.voice")(function* (_, event) {
-    yield* ensureMainSender(event);
-    return yield* (yield* DesktopScreenCompanion.DesktopScreenCompanion).voice;
-  }),
-});
-
-export const speakScreenCompanion = DesktopIpc.makeIpcMethod({
-  channel: IpcChannels.SPEAK_SCREEN_COMPANION_CHANNEL,
-  payload: Schema.Struct({ key: Schema.String, text: Schema.String }),
-  result: Schema.Void,
-  handler: Effect.fn("desktop.ipc.screenCompanion.speak")(function* (input, event) {
-    yield* ensureMainSender(event);
-    yield* (yield* DesktopScreenCompanion.DesktopScreenCompanion).speak(input.key, input.text);
-  }),
-});
-
-export const hushScreenCompanion = DesktopIpc.makeIpcMethod({
-  channel: IpcChannels.HUSH_SCREEN_COMPANION_CHANNEL,
-  payload: Schema.Void,
-  result: Schema.Void,
-  handler: Effect.fn("desktop.ipc.screenCompanion.hush")(function* (_, event) {
-    yield* ensureMainSender(event);
-    yield* (yield* DesktopScreenCompanion.DesktopScreenCompanion).hush;
-  }),
-});

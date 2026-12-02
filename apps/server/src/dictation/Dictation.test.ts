@@ -23,7 +23,11 @@ import * as AppleSpeech from "./AppleSpeech.ts";
 import * as DictationVocabulary from "./DictationVocabulary.ts";
 import * as SmartTurn from "./SmartTurn.ts";
 import * as VoiceActivity from "./VoiceActivity.ts";
-import { END_OF_TURN_SILENCE_MS, TURN_MAX_SILENCE_MS, VAD_REPORT_LAG_MS } from "./endOfTurn.ts";
+import {
+  END_OF_TURN_SILENCE_MS,
+  TURN_MAX_SILENCE_MS,
+  VAD_REPORT_LAG_MS,
+} from "@t3tools/shared/endOfTurn";
 
 const testLayer = (
   options: {

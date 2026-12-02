@@ -72,12 +72,15 @@ export function PullRequestReviewTab({
   reference,
   fallback,
   status,
+  onSubmitReview,
 }: {
   environmentId: EnvironmentId;
   threadRef: ScopedThreadRef | null;
   reference: PullRequestRef;
   fallback: ReactNode;
   status?: PullRequestReviewStatus | undefined;
+  /** Opens the review composer, which lists the pending comments and submits the verdict. */
+  onSubmitReview?: (() => void) | null | undefined;
 }) {
   const query = useEnvironmentQuery(
     reviewSessionEnvironment.session({
@@ -100,6 +103,7 @@ export function PullRequestReviewTab({
       reference={reference}
       snapshot={snapshot}
       status={status}
+      onSubmitReview={onSubmitReview ?? null}
     />
   );
 }
@@ -114,12 +118,14 @@ function GroupPullRequestReview({
   reference,
   snapshot,
   status,
+  onSubmitReview,
 }: {
   environmentId: EnvironmentId;
   threadRef: ScopedThreadRef;
   reference: PullRequestRef;
   snapshot: ReviewSessionSnapshot;
   status?: PullRequestReviewStatus | undefined;
+  onSubmitReview: (() => void) | null;
 }) {
   const sessionId = snapshot.session.id;
   // The open point belongs to the chat beside the panel, whichever chat in the group it is: the
@@ -376,6 +382,7 @@ function GroupPullRequestReview({
               roundState={view.round.state}
               disabled={!canRequest}
               onOpenLink={onOpenLink}
+              onSubmitReview={onSubmitReview}
               onRequest={(tag) =>
                 void continueReview({
                   environmentId,
@@ -561,12 +568,14 @@ function ReviewerSubmitRow({
   roundState,
   disabled,
   onOpenLink,
+  onSubmitReview,
   onRequest,
 }: {
   snapshot: ReviewSessionSnapshot;
   roundState: "applying" | "applied";
   disabled: boolean;
   onOpenLink: (url: string) => void;
+  onSubmitReview: (() => void) | null;
   onRequest: (tag: "re-review") => void;
 }) {
   const { session, sources } = snapshot;
@@ -591,7 +600,7 @@ function ReviewerSubmitRow({
                 : `Waiting for ${author} to push fixes and ask again.`
         }`
       : pending !== undefined
-        ? `Your pending review is on GitHub. Read it there and submit: ${verdict} suggested.${
+        ? `Your pending review is ready: ${verdict} suggested.${
             pending.commitSha !== null &&
             session.headSha !== null &&
             pending.commitSha !== session.headSha
@@ -599,16 +608,22 @@ function ReviewerSubmitRow({
               : ""
           }`
         : roundState === "applying"
-          ? `Preparing your pending review… then submit it on GitHub: ${verdict} suggested.`
-          : `Nothing was posted this round. Submit your verdict on GitHub: ${verdict} suggested.`;
+          ? `Preparing your pending review… then submit it: ${verdict} suggested.`
+          : `Nothing was posted this round. Submit your verdict: ${verdict} suggested.`;
   return (
     <div className="flex flex-wrap items-center gap-2 border-t border-border/60 px-1 pt-2">
       <span className="min-w-0 flex-1 text-xs text-muted-foreground">{line}</span>
       <Button size="sm" variant="outline" onClick={() => onOpenLink(pending?.url ?? session.url)}>
         Open on GitHub
       </Button>
+      {onSubmitReview !== null && submitted === null && roundState === "applied" ? (
+        <Button size="sm" onClick={onSubmitReview}>
+          Submit review…
+        </Button>
+      ) : null}
       <Button
         size="sm"
+        variant={submitted === null ? "outline" : "default"}
         disabled={disabled || roundState !== "applied" || reason === null}
         onClick={() => onRequest("re-review")}
       >

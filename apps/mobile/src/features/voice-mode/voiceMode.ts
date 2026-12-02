@@ -1,3 +1,6 @@
+import { msg } from "gt-react-native";
+
+import { m } from "../../i18n/messages";
 import type { EnvironmentRegistry } from "@t3tools/client-runtime/connection";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
@@ -85,12 +88,14 @@ function voiceCaller(target: VoiceSessionTarget): string {
   const thread = appAtomRegistry.get(
     environmentThreadShells.threadShellAtom(scopeThreadRef(environmentId, threadId)),
   );
-  return thread?.title || "Voice conversation";
+  return thread?.title || m(msg("Voice conversation"));
 }
 
 function voiceCallStatus(state: VoiceModeState): string {
-  if (state.phase !== "active") return "Connecting…";
-  return state.muted ? "Muted" : "Listening";
+  if (state.phase !== "active") return m(msg("Connecting…"));
+  return state.muted
+    ? m(msg("Muted", { $context: "microphone is muted" }))
+    : m(msg("Listening", { $context: "microphone is open" }));
 }
 
 const KEEP_AWAKE_TAG = "voice-mode";
@@ -150,6 +155,8 @@ voiceMode.subscribe((state) => {
 });
 
 onVoiceCallAction((action) => {
+  // Direct voice shares the call notification and handles its own actions.
+  if (voiceMode.getState().phase === "idle") return;
   if (action === "end") voiceMode.stop();
   else voiceMode.toggleMuted();
 });

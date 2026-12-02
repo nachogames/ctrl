@@ -2,6 +2,7 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { EnvironmentId } from "@t3tools/contracts";
 import { expect, it } from "@effect/vitest";
+import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
@@ -19,7 +20,8 @@ import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as SessionStore from "./SessionStore.ts";
 import * as ServerSecretStore from "./ServerSecretStore.ts";
-import { base64UrlDecodeUtf8, base64UrlEncode, signPayload } from "./utils.ts";
+import { base64UrlDecodeUtf8, base64UrlEncode } from "./utils.ts";
+import * as PayloadSigner from "./PayloadSigner.ts";
 
 const layerServerConfig = (overrides?: Partial<ServerConfig.ServerConfig["Service"]>) =>
   Layer.effect(
@@ -57,6 +59,18 @@ const relaySessionInput = {
   client: { label: "Relay desktop", deviceType: "desktop" },
 } as const;
 
+// Verified link-paired sessions always carry their stored expiry.
+const renewal = (session: SessionStore.VerifiedSession) => ({
+  sessionId: session.sessionId,
+  expiresAt: Option.getOrThrow(Option.fromUndefinedOr(session.expiresAt)),
+});
+
+const linkPairedSessionInput = {
+  subject: SessionStore.PAIRING_LINK_SESSION_SUBJECT,
+  method: "bearer-access-token",
+  client: { label: "Work laptop", deviceType: "desktop" },
+} as const;
+
 const makeDiskSessionStoreLayer = Effect.fn("makeDiskSessionStoreLayer")(function* (
   baseDir: string,
   token?: string,
@@ -84,7 +98,7 @@ const makeDiskSessionStoreLayer = Effect.fn("makeDiskSessionStoreLayer")(functio
 });
 
 it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("SessionStore.layer", (it) => {
-  it.effect.each(["revoke", "revokeAllExcept", "replace"] as const)(
+  it.effect.each(["revoke", "revokeAllExcept", "revokeBySubject", "replace"] as const)(
     "invalidates every connection for a session on %s and leaves other sessions active",
     (operation) =>
       Effect.gen(function* () {
@@ -106,7 +120,13 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("SessionStore.lay
           .pipe(Effect.forkScoped({ startImmediately: true }));
         if (operation === "revoke") yield* sessions.revoke(client.sessionId);
         else if (operation === "revokeAllExcept") yield* sessions.revokeAllExcept(owner.sessionId);
-        else yield* sessions.issue({ ...relaySessionInput, replaceSessionId: client.sessionId });
+        else if (operation === "revokeBySubject") {
+          const sibling = yield* sessions.issue(relaySessionInput);
+          expect(yield* sessions.revokeBySubject(relaySessionInput.subject)).toBe(2);
+          expect((yield* Effect.flip(sessions.verify(sibling.token)))._tag).toBe(
+            "SessionTokenRevokedError",
+          );
+        } else yield* sessions.issue({ ...relaySessionInput, replaceSessionId: client.sessionId });
         yield* Fiber.join(first);
         yield* Fiber.join(second);
         expect(yield* Deferred.isDone(ownerInvalidated)).toBe(false);
@@ -134,8 +154,118 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("SessionStore.lay
     }).pipe(Effect.scoped, Effect.provide(Layer.merge(layerSessionStore(), TestClock.layer()))),
   );
 
+  it.effect("slides a link-paired session past its signed expiry while it is used", () =>
+    Effect.gen(function* () {
+      const sessions = yield* SessionStore.SessionStore;
+      const issued = yield* sessions.issue({ ...linkPairedSessionInput, ttl: Duration.days(30) });
+
+      yield* TestClock.adjust(Duration.days(20));
+      const beforeRenewal = yield* sessions.verify(issued.token);
+      const renewed = yield* sessions.slideExpiry(renewal(beforeRenewal), Duration.days(30));
+      expect(Option.map(renewed, (at) => at.epochMilliseconds)).toEqual(
+        Option.some(Duration.toMillis(Duration.days(50))),
+      );
+      // A renewal inside the granularity window does not write again.
+      expect(
+        Option.isNone(
+          yield* sessions.slideExpiry(
+            renewal(yield* sessions.verify(issued.token)),
+            Duration.days(30),
+          ),
+        ),
+      ).toBe(true);
+
+      // Past the token's own `exp` claim, the stored expiry still admits it.
+      yield* TestClock.adjust(Duration.days(29));
+      const afterClaim = yield* sessions.verify(issued.token);
+      expect(afterClaim.expiresAt?.epochMilliseconds).toBe(Duration.toMillis(Duration.days(50)));
+
+      yield* TestClock.adjust(Duration.days(1));
+      const lapsed = yield* sessions.verify(issued.token).pipe(Effect.flip);
+      expect(lapsed._tag).toBe("SessionTokenExpiredError");
+      // A lapsed session cannot be revived by a late renewal.
+      expect(
+        Option.isNone(yield* sessions.slideExpiry(renewal(afterClaim), Duration.days(30))),
+      ).toBe(true);
+      expect((yield* sessions.verify(issued.token).pipe(Effect.flip))._tag).toBe(
+        "SessionTokenExpiredError",
+      );
+    }).pipe(Effect.provide(Layer.merge(layerSessionStore(), TestClock.layer()))),
+  );
+
+  it.effect("never renews a revoked session", () =>
+    Effect.gen(function* () {
+      const sessions = yield* SessionStore.SessionStore;
+      const issued = yield* sessions.issue(linkPairedSessionInput);
+      const verified = yield* sessions.verify(issued.token);
+      yield* sessions.revoke(issued.sessionId);
+      yield* TestClock.adjust(Duration.days(10));
+      expect(Option.isNone(yield* sessions.slideExpiry(renewal(verified), Duration.days(90)))).toBe(
+        true,
+      );
+      expect((yield* sessions.verify(issued.token).pipe(Effect.flip))._tag).toBe(
+        "SessionTokenRevokedError",
+      );
+    }).pipe(Effect.provide(Layer.merge(layerSessionStore(), TestClock.layer()))),
+  );
+
+  it.effect.each([
+    {
+      name: "a CLI bearer session",
+      input: { subject: "cli-issued-session", method: "bearer-access-token" },
+    },
+    {
+      name: "a desktop bootstrap session",
+      input: { subject: "desktop-bootstrap", method: "bearer-access-token" },
+    },
+    {
+      name: "a link-paired DPoP session",
+      input: { subject: "one-time-token", method: "dpop-access-token", proofKeyThumbprint: "key" },
+    },
+  ] as const)("keeps the signed expiry of $name", ({ input }) =>
+    Effect.gen(function* () {
+      const sessions = yield* SessionStore.SessionStore;
+      expect(SessionStore.isRenewableSession(input)).toBe(false);
+      const issued = yield* sessions.issue({ ...input, ttl: Duration.days(30) });
+      yield* TestClock.adjust(Duration.days(20));
+      // Even a stored expiry moved by hand does not outlive the token's own claim.
+      yield* sessions.slideExpiry(renewal(yield* sessions.verify(issued.token)), Duration.days(30));
+      yield* TestClock.adjust(Duration.days(10));
+      expect((yield* sessions.verify(issued.token).pipe(Effect.flip))._tag).toBe(
+        "SessionTokenExpiredError",
+      );
+    }).pipe(Effect.provide(Layer.merge(layerSessionStore(), TestClock.layer()))),
+  );
+
+  it.effect("keeps a link-paired socket open across a renewal", () =>
+    Effect.gen(function* () {
+      const sessions = yield* SessionStore.SessionStore;
+      const issued = yield* sessions.issue({ ...linkPairedSessionInput, ttl: Duration.hours(1) });
+      yield* sessions.markConnected(issued.sessionId);
+      const invalidated = yield* Deferred.make<void>();
+      const watcher = yield* sessions
+        .awaitInvalidation(issued.sessionId)
+        .pipe(
+          Effect.andThen(Deferred.succeed(invalidated, undefined)),
+          Effect.forkScoped({ startImmediately: true }),
+        );
+      yield* TestClock.adjust(Duration.minutes(50));
+      yield* sessions.slideExpiry(renewal(yield* sessions.verify(issued.token)), Duration.hours(1));
+      yield* TestClock.adjust(Duration.minutes(20));
+      expect(yield* Deferred.isDone(invalidated)).toBe(false);
+      yield* TestClock.adjust(Duration.minutes(40));
+      yield* Fiber.join(watcher);
+    }).pipe(Effect.scoped, Effect.provide(Layer.merge(layerSessionStore(), TestClock.layer()))),
+  );
+
   it.effect.each([
     { name: "a renewal for the same key", renewal: {}, closesAtMinute: 119 },
+    {
+      name: "a renewal for the same key, on a media ticket",
+      renewal: {},
+      closesAtMinute: 119,
+      ticket: "media",
+    },
     {
       name: "a renewal for another key",
       renewal: { proofKeyThumbprint: "other-proof-key" },
@@ -163,8 +293,18 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("SessionStore.lay
       const sessions = yield* SessionStore.SessionStore;
       const client = yield* sessions.issue(relaySessionInput);
       const invalidated = yield* Deferred.make<void>();
+      // Media tickets carry no proof key, so their routes wait without one.
+      const watched =
+        "ticket" in testCase
+          ? yield* sessions.verifyWebSocketToken(
+              (yield* sessions.issueWebSocketToken(client.sessionId, { audience: "media" })).token,
+            )
+          : {
+              sessionId: client.sessionId,
+              proofKeyThumbprint: relaySessionInput.proofKeyThumbprint,
+            };
       const watcher = yield* sessions
-        .awaitInvalidation(client.sessionId, relaySessionInput.proofKeyThumbprint)
+        .awaitInvalidation(watched.sessionId, watched.proofKeyThumbprint)
         .pipe(
           Effect.andThen(Deferred.succeed(invalidated, undefined)),
           Effect.forkScoped({ startImmediately: true }),
@@ -179,6 +319,31 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("SessionStore.lay
           testCase.revoke === "original" ? client.sessionId : renewal.sessionId,
         );
       }
+      yield* Fiber.join(watcher);
+    }).pipe(Effect.scoped, Effect.provide(Layer.merge(layerSessionStore(), TestClock.layer()))),
+  );
+
+  it.effect("keeps a socket on a session renewed in place until its moved deadline", () =>
+    Effect.gen(function* () {
+      const sessions = yield* SessionStore.SessionStore;
+      const renewable = { ttl: Duration.hours(1), renewalWindow: Duration.hours(2) };
+      const client = yield* sessions.issue({ ...relaySessionInput, ...renewable });
+      const invalidated = yield* Deferred.make<void>();
+      const watcher = yield* sessions
+        .awaitInvalidation(client.sessionId, relaySessionInput.proofKeyThumbprint)
+        .pipe(
+          Effect.andThen(Deferred.succeed(invalidated, undefined)),
+          Effect.forkScoped({ startImmediately: true }),
+        );
+      yield* TestClock.adjust(Duration.minutes(90));
+      yield* sessions.renew(client.token, {
+        proofKeyThumbprint: relaySessionInput.proofKeyThumbprint,
+        consumeProof: Effect.void,
+        ...renewable,
+      });
+      yield* TestClock.adjust(Duration.millis(120 * 60_000 - 1));
+      expect(yield* Deferred.isDone(invalidated)).toBe(false);
+      yield* TestClock.adjust(Duration.millis(1));
       yield* Fiber.join(watcher);
     }).pipe(Effect.scoped, Effect.provide(Layer.merge(layerSessionStore(), TestClock.layer()))),
   );
@@ -367,13 +532,15 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("SessionStore.lay
       const [encodedPayload] = issued.token.split(".");
       const currentClaims = base64UrlDecodeUtf8(encodedPayload!);
       expect(currentClaims).toContain('"v":1');
-      const secret = yield* secrets.getOrCreateRandom("server-signing-key", 32);
+      const signer = yield* PayloadSigner.fromSecret(
+        yield* secrets.getOrCreateRandom("server-signing-key", 32),
+      );
       const resign = (claims: string) => {
         const payload = base64UrlEncode(claims);
-        return `${payload}.${signPayload(payload, secret)}`;
+        return signer.sign(payload).pipe(Effect.map((signature) => `${payload}.${signature}`));
       };
-      const legacyToken = resign(currentClaims.replace('"v":1', '"v":2'));
-      const editedToken = resign(
+      const legacyToken = yield* resign(currentClaims.replace('"v":1', '"v":2'));
+      const editedToken = yield* resign(
         currentClaims.replace(/"scopes":\[[^\]]*\]/, '"scopes":["access:write"]'),
       );
 
@@ -526,6 +693,51 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("SessionStore.lay
           error.expiresAt.epochMilliseconds,
         );
       }
+    }).pipe(Effect.provide(Layer.merge(layerSessionStore(), TestClock.layer()))),
+  );
+
+  it.effect("extends a session once per step and refuses one that has ended", () =>
+    Effect.gen(function* () {
+      const sessions = yield* SessionStore.SessionStore;
+      const step = Duration.days(1);
+      const issued = yield* sessions.issue({ subject: "owner" });
+      const idle = yield* sessions.issue({ subject: "owner" });
+      const millis = (expiresAt: Option.Option<DateTime.Utc>) =>
+        Option.getOrNull(Option.map(expiresAt, (value) => value.epochMilliseconds));
+      const stored = sessions
+        .listActive()
+        .pipe(
+          Effect.map(
+            (active) =>
+              active.find((entry) => entry.sessionId === issued.sessionId)?.expiresAt
+                .epochMilliseconds,
+          ),
+        );
+
+      // Less than a step short: the row keeps its expiry.
+      const near = DateTime.toUtc(DateTime.add(issued.expiresAt, { hours: 12 }));
+      expect(millis(yield* sessions.extend(issued.sessionId, near, step))).toBe(
+        issued.expiresAt.epochMilliseconds,
+      );
+      expect(yield* stored).toBe(issued.expiresAt.epochMilliseconds);
+
+      const renewed = DateTime.toUtc(DateTime.add(issued.expiresAt, { days: 20 }));
+      expect(millis(yield* sessions.extend(issued.sessionId, renewed, step))).toBe(
+        renewed.epochMilliseconds,
+      );
+      // A second use that read the old expiry finds the row renewed and takes its deadline.
+      const overlapping = DateTime.add(renewed, { minutes: 1 });
+      expect(millis(yield* sessions.extend(issued.sessionId, overlapping, step))).toBe(
+        renewed.epochMilliseconds,
+      );
+      expect(yield* stored).toBe(renewed.epochMilliseconds);
+
+      yield* sessions.revoke(issued.sessionId);
+      expect(millis(yield* sessions.extend(issued.sessionId, overlapping, step))).toBeNull();
+
+      yield* TestClock.setTime(idle.expiresAt.epochMilliseconds);
+      const afterExpiry = DateTime.toUtc(DateTime.add(idle.expiresAt, { days: 30 }));
+      expect(millis(yield* sessions.extend(idle.sessionId, afterExpiry, step))).toBeNull();
     }).pipe(Effect.provide(Layer.merge(layerSessionStore(), TestClock.layer()))),
   );
 

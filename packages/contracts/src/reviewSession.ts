@@ -99,6 +99,18 @@ export type ReviewVerdict = typeof ReviewVerdict.Type;
 export const ReviewReplyStyle = Schema.Literals(["shorter", "friendlier", "mention-commit"]);
 export type ReviewReplyStyle = typeof ReviewReplyStyle.Type;
 
+/**
+ * A review action sent to a chat and not finished yet: its run is queued or running. Cleared when
+ * that run ends, so every client shows the same busy state.
+ */
+export const ReviewPendingRequest = Schema.Struct({
+  tag: Schema.Literals(["triage", "apply", "re-review", "finish", "rewrite-reply", "restyle"]),
+  threadId: ThreadId,
+  messageId: TrimmedNonEmptyString,
+  requestedAt: IsoDateTime,
+});
+export type ReviewPendingRequest = typeof ReviewPendingRequest.Type;
+
 /** One live review per pull request per group; its review chat owns the list. */
 export const ReviewSession = Schema.Struct({
   id: ReviewSessionId,
@@ -116,6 +128,8 @@ export const ReviewSession = Schema.Struct({
   viewerLogin: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
   /** The viewer is asked to review again (a re-request after their review). */
   viewerRequested: Schema.optional(Schema.Boolean),
+  /** Absent from servers that predate it. */
+  pendingRequest: Schema.optional(Schema.NullOr(ReviewPendingRequest)),
   createdAt: IsoDateTime,
   updatedAt: IsoDateTime,
 });
@@ -260,6 +274,13 @@ export const ReviewItem = Schema.Struct({
   draftReplyRevision: NonNegativeInt,
   draftReplyBy: Schema.NullOr(ReviewEditor),
   applyState: ReviewApplyState,
+  /**
+   * The point as the Review tab shows it and GitHub receives it, in the user's writing style.
+   * Absent or null on points from before writing styles: they show problem, impact and solution.
+   */
+  writeup: Schema.optional(Schema.NullOr(Schema.String)),
+  /** The writing style `writeup` was saved in, so the Review tab can offer to rewrite it. */
+  writeupStyle: Schema.optional(Schema.NullOr(Schema.String)),
   /** For a point someone else already raised: post it as a +1 reply (default) or your own comment. */
   postAs: Schema.optional(Schema.NullOr(ReviewPostAs)),
   /** Not raised again since the round moved on. */
@@ -337,6 +358,10 @@ export const ReviewTurnRequest = Schema.Union([
   /** Reviewer flow: you approved; finish the review. */
   Schema.TaggedStruct("finish", {}),
   Schema.TaggedStruct("rewrite-reply", { number: PositiveInt, style: ReviewReplyStyle }),
+  /** Rewrite every live point of the round in writing style `style`, the newly selected one. */
+  Schema.TaggedStruct("restyle", {
+    style: TrimmedNonEmptyString.check(Schema.isMaxLength(40)),
+  }),
 ]);
 export type ReviewTurnRequest = typeof ReviewTurnRequest.Type;
 
@@ -390,11 +415,9 @@ export const isMinePoint = (item: Pick<ReviewItem, "sources">): boolean =>
   item.sources.some((source) => source === "local-review" || source === "you");
 
 /**
- * What a point is to the viewer reviewing someone else's pull request:
- * - `context`: only others raised it; it needs nothing from you.
- * - `overlap`: you and someone else raised it; Post means a +1 on their thread.
- * - `follow-up`: yours from an earlier round with a thread; Post means resolve it.
- * - `finding`: yours alone; Post means a new comment.
+ * A point to the viewer on someone else's pull request: `context` (only others raised it),
+ * `overlap` (you and others; Post is a +1 on their thread), `follow-up` (yours from an earlier
+ * round with a thread; Post resolves it), `finding` (yours alone; Post is a new comment).
  */
 export type ReviewerPointKind = "context" | "overlap" | "follow-up" | "finding";
 
@@ -478,6 +501,72 @@ export const reReviewReason = (
     ? "head-moved"
     : null;
 };
+
+/**
+ * Whether a review point still needs something. A point with a GitHub thread is open until the
+ * thread is resolved. One without a thread (an unposted finding) is open while undecided or
+ * decided to fix or post and not yet applied; a skipped or declined one never gets a thread
+ * and needs nothing more.
+ */
+export const isOpenReviewPoint = (
+  item: Pick<ReviewItem, "githubState" | "decision" | "applyState">,
+): boolean => {
+  if (item.githubState !== null) return item.githubState !== "resolved";
+  if (item.decision === "decline") return false;
+  return item.applyState === "pending" || item.applyState === "working";
+};
+
+/**
+ * Whether a finished review still waits for triage: untriaged, and something it raised is still
+ * open. Feedback all resolved on GitHub needs nothing; a review with no linked point yet (a
+ * review body) still does.
+ */
+export const sourceNeedsTriage = (
+  source: Pick<ReviewSource, "id" | "state" | "triaged" | "failed">,
+  items: ReadonlyArray<Pick<ReviewItem, "sourceIds" | "githubState" | "decision" | "applyState">>,
+): boolean => {
+  if (source.state !== "done" || source.triaged || source.failed === true) return false;
+  const raised = items.filter((item) => item.sourceIds.includes(source.id));
+  return raised.length === 0 || raised.some(isOpenReviewPoint);
+};
+
+/** The round being worked waits on the user: a review to triage or a point to decide. */
+export const reviewWaitsOnUser = (
+  snapshot: Pick<ReviewSessionSnapshot, "session" | "rounds" | "sources" | "items">,
+): boolean => {
+  const { session } = snapshot;
+  if (session.phase === "done") return false;
+  const round = snapshot.rounds.find((candidate) => candidate.round === session.round);
+  if (round?.state !== "collecting") return false;
+  // On someone else's pull request only your own reviews and points count; the rest is context.
+  const reviewer = reviewRole(session) === "reviewer";
+  return (
+    snapshot.sources.some(
+      (source) =>
+        source.round === session.round &&
+        sourceNeedsTriage(source, snapshot.items) &&
+        (!reviewer || source.kind === "local" || isViewerSource(source, session.viewerLogin)),
+    ) ||
+    snapshot.items.some(
+      (item) =>
+        item.lastSeenRound === session.round &&
+        isActiveReviewItem(item) &&
+        (!reviewer || isMinePoint(item)),
+    )
+  );
+};
+
+/** Every pull request with a live review, and whether its round waits on the user. */
+export const ReviewLivePullRequest = Schema.Struct({
+  repository: TrimmedNonEmptyString,
+  number: PositiveInt,
+  waiting: Schema.Boolean,
+});
+export type ReviewLivePullRequest = typeof ReviewLivePullRequest.Type;
+export const ReviewSessionsListLiveResult = Schema.Struct({
+  pullRequests: Schema.Array(ReviewLivePullRequest),
+});
+export type ReviewSessionsListLiveResult = typeof ReviewSessionsListLiveResult.Type;
 
 /** Review history before the user has created a review chat. */
 export const ReviewHostInput = PullRequestRef;

@@ -1,3 +1,6 @@
+import { msg } from "gt-react";
+
+import { m } from "~/i18n/messages";
 import { useSyncExternalStore } from "react";
 
 import { replySpeaker } from "./replySpeaker";
@@ -17,14 +20,12 @@ const setVoiceModeOn = (on: boolean) => {
   for (const listener of voiceModeListeners) listener();
 };
 
+/** True while voice mode is on in this window, so replies sent now are read aloud. */
+export const isVoiceModeOn = () => voiceModeOn;
+
 /** Voice mode in this window: dictation sends, and replies are read aloud. */
 export function useVoiceMode(): readonly [boolean, (on: boolean) => void] {
   return [useSyncExternalStore(subscribeVoiceMode, readVoiceMode), setVoiceModeOn];
-}
-
-/** True while a reply is being read aloud. */
-export function useReplySpeaking() {
-  return useSyncExternalStore(replySpeaker.subscribe, replySpeaker.isSpeaking);
 }
 
 /** The agent reply read aloud so far, for the voice strip's caption. */
@@ -41,8 +42,8 @@ export function voiceUnavailableReason(input: {
   readonly spokenRepliesReady: boolean;
 }): string | null {
   if (!input.dictationReady && !input.spokenRepliesReady)
-    return "Turn on Dictation and Spoken replies in Settings → Devices";
-  if (!input.dictationReady) return "Turn on Dictation in Settings → Devices";
-  if (!input.spokenRepliesReady) return "Turn on Spoken replies in Settings → Devices";
+    return m(msg("Turn on Dictation and Spoken replies in Settings → Devices"));
+  if (!input.dictationReady) return m(msg("Turn on Dictation in Settings → Devices"));
+  if (!input.spokenRepliesReady) return m(msg("Turn on Spoken replies in Settings → Devices"));
   return null;
 }

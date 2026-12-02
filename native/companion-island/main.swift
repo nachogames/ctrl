@@ -455,66 +455,6 @@ func trusted(prompt: Bool) -> Bool {
     return AXIsProcessTrustedWithOptions(options)
 }
 
-// MARK: - Voice
-
-/**
- * Speaks with the Mac's system voice (Accessibility → Spoken Content), which can be a
- * Siri voice that apps cannot pick by name. Sentences play in order; each reports its
- * start, every word as it is said, and its end.
- */
-final class Speaker: NSObject, NSSpeechSynthesizerDelegate {
-    private let synthesizer = NSSpeechSynthesizer(voice: nil)
-    private var queue: [(key: String, text: String)] = []
-    private var current: String?
-
-    override init() {
-        super.init()
-        synthesizer?.delegate = self
-    }
-
-    var available: Bool { synthesizer != nil }
-
-    func speak(key: String, text: String) -> Bool {
-        guard synthesizer != nil else { return false }
-        queue.append((key, text))
-        if current == nil { next() }
-        return true
-    }
-
-    func hush() {
-        let pending = queue
-        queue = []
-        for item in pending { emit(["type": "speech", "id": item.key, "phase": "end"]) }
-        synthesizer?.stopSpeaking()
-    }
-
-    private func next() {
-        guard let synthesizer, !queue.isEmpty else {
-            current = nil
-            return
-        }
-        let item = queue.removeFirst()
-        current = item.key
-        emit(["type": "speech", "id": item.key, "phase": "start"])
-        if !synthesizer.startSpeaking(item.text) { finishCurrent() }
-    }
-
-    private func finishCurrent() {
-        if let key = current { emit(["type": "speech", "id": key, "phase": "end"]) }
-        current = nil
-        next()
-    }
-
-    func speechSynthesizer(_ sender: NSSpeechSynthesizer, willSpeakWord characterRange: NSRange, of string: String) {
-        guard let key = current else { return }
-        emit(["type": "speech", "id": key, "phase": "word", "end": characterRange.location + characterRange.length])
-    }
-
-    func speechSynthesizer(_ sender: NSSpeechSynthesizer, didFinishSpeaking finishedSpeaking: Bool) {
-        finishCurrent()
-    }
-}
-
 // MARK: - Input
 
 func number(_ value: Any?) -> CGFloat? {
@@ -530,19 +470,9 @@ func rect(_ value: Any?) -> CGRect? {
 }
 
 @MainActor
-func handle(_ message: [String: Any], island: Island, speaker: Speaker) {
+func handle(_ message: [String: Any], island: Island) {
     let id = message["id"] ?? NSNull()
     switch message["type"] as? String {
-    case "voice":
-        emit(["type": "voice", "id": id, "name": speaker.available ? "System voice" : NSNull()])
-    case "speak":
-        let key = message["key"] as? String ?? ""
-        let text = message["text"] as? String ?? ""
-        if !speaker.speak(key: key, text: text) {
-            emit(["type": "speech", "id": key, "phase": "end"])
-        }
-    case "hush":
-        speaker.hush()
     case "island":
         island.apply(message)
     case "prepare":
@@ -579,7 +509,6 @@ AXUIElementSetMessagingTimeout(systemWide, 0.3)
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
 let island = MainActor.assumeIsolated { Island() }
-let speaker = Speaker()
 var buffered = Data()
 
 FileHandle.standardInput.readabilityHandler = { input in
@@ -593,7 +522,7 @@ FileHandle.standardInput.readabilityHandler = { input in
         buffered.removeSubrange(buffered.startIndex...newline)
         guard let message = (try? JSONSerialization.jsonObject(with: line)) as? [String: Any] else { continue }
         DispatchQueue.main.async {
-            MainActor.assumeIsolated { handle(message, island: island, speaker: speaker) }
+            MainActor.assumeIsolated { handle(message, island: island) }
         }
     }
 }

@@ -1,5 +1,5 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, RunId, ThreadId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import { makeThreadShellFixture } from "../../test-fixtures";
@@ -8,6 +8,7 @@ import {
   buildHomeProjectSections,
   mergeArrangedKeys,
   moveKey,
+  projectDragSlot,
   type HomeListItem,
   type HomeProjectSectionsInput,
 } from "./homeProjectSections";
@@ -37,7 +38,10 @@ function thread(
 function sections(
   threads: ReadonlyArray<EnvironmentThreadShell>,
   options: Partial<
-    Pick<HomeProjectSectionsInput, "showProjectHeaders" | "projectOrder" | "rowOrder" | "liveOrder">
+    Pick<
+      HomeProjectSectionsInput,
+      "showProjectHeaders" | "projectOrder" | "rowOrder" | "liveOrder" | "newestReturnFirst"
+    >
   > & {
     readonly expanded?: ReadonlyArray<string>;
     readonly collapsed?: ReadonlyArray<string>;
@@ -87,6 +91,7 @@ function sections(
     ...(options.projectOrder ? { projectOrder: options.projectOrder } : {}),
     ...(options.rowOrder ? { rowOrder: options.rowOrder } : {}),
     ...(options.liveOrder ? { liveOrder: options.liveOrder } : {}),
+    ...(options.newestReturnFirst ? { newestReturnFirst: true } : {}),
   });
 }
 
@@ -182,6 +187,38 @@ describe("buildHomeProjectSections", () => {
     ]);
   });
 
+  it("lifts a finished thread to the top of its project without moving projects", () => {
+    const finished = (at: string) => ({
+      latestRun: {
+        runId: RunId.make(`run-${at}`),
+        status: "completed" as const,
+        requestedAt: at,
+        startedAt: at,
+        completedAt: at,
+        assistantMessageId: null,
+      },
+    });
+    const threads = [
+      thread("e", "ember", { createdAt: "2026-10-03T00:00:00.000Z" }),
+      thread("a", "ctrl", { createdAt: "2026-10-02T00:00:00.000Z" }),
+      thread("done", "ctrl", finished("2026-10-05T00:00:00.000Z")),
+    ];
+    expect(describeItems(sections(threads).items)).toEqual([
+      "# Project ember",
+      "e",
+      "# Project ctrl",
+      "a",
+      "done",
+    ]);
+    expect(describeItems(sections(threads, { newestReturnFirst: true }).items)).toEqual([
+      "# Project ember",
+      "e",
+      "# Project ctrl",
+      "done",
+      "a",
+    ]);
+  });
+
   it("keeps an unarranged new thread in its natural slot", () => {
     const key = (id: string) => `v2-thread:${environmentId}:${id}`;
     const { items } = sections(
@@ -265,5 +302,15 @@ describe("arranging keys", () => {
       "h2",
     ]);
     expect(mergeArrangedKeys([], ["a", "b"], ["b", "a"])).toEqual(["b", "a"]);
+  });
+
+  it("moves a dragged project by finger travel, however far the fold lifted its header", () => {
+    // On a Pixel the fold lifted "No project" 274 points above the finger; that gap is not travel.
+    const drag = { key: "c", order: ["a", "b", "c", "d", "e"], from: 2, headerHeight: 40 };
+    expect(projectDragSlot({ ...drag, translation: -41 })).toEqual({
+      order: ["a", "c", "b", "d", "e"],
+      liftOffset: -1,
+    });
+    expect(projectDragSlot({ ...drag, translation: 0 }).order).toEqual(drag.order);
   });
 });

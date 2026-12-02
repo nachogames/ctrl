@@ -23,7 +23,6 @@ import { use, useEffect, useRef, useState } from "react";
 import { useLongLivedAssetUrl } from "~/assets/longLivedAssetUrls";
 import { useComposerDraftStore } from "~/composerDraftStore";
 import { newMessageId } from "~/lib/utils";
-import { spokenOpening } from "@t3tools/client-runtime/spoken-opening";
 import { replySpeaker } from "~/speech/replySpeaker";
 import { useReplySpeaking } from "~/speech/voiceMode";
 import { useStableCallback } from "../hooks/useStableCallback";
@@ -152,43 +151,13 @@ function ScreenCompanion(props: {
   const startThreadTurn = useOrchestrationCommand(threadEnvironment.startTurn);
   const interruptThreadTurn = useOrchestrationCommand(threadEnvironment.interruptTurn);
   const providers = useEnvironmentProviders().get(environmentId) ?? [];
-  /** True when the Mac's system voice can speak (it can be a Siri voice); Kokoro is the fallback. */
-  const [macVoice, setMacVoice] = useState(false);
-  const checkMacVoice = useStableCallback(
-    () => void bridge.getScreenCompanionVoice?.().then((voice) => setMacVoice(voice !== null)),
-  );
-  /** Sentences queued on the Mac voice, by key, until they finish. */
-  const macLines = useRef(
-    new Map<
-      string,
-      {
-        readonly sentence: string;
-        readonly messageId: string;
-        readonly asked: number;
-        readonly marks?: ScriptLine["marks"];
-      }
-    >(),
-  );
   /** Script marks the voice has reached; their strokes are drawn. */
   const [reached, setReached] = useState<ReadonlySet<string>>(new Set());
-  const reach = (names: ReadonlyArray<string>) => {
-    if (names.length > 0) setReached((current) => new Set([...current, ...names]));
-  };
-  /** The drawing whose script went to the voice, and its sentences for Kokoro to report against. */
+  /** The drawing whose script went to the voice. */
   const scriptSpoken = useRef<string | null>(null);
-  const kokoroScript = useRef<ReadonlyArray<ScriptLine>>([]);
-  /** Per reply, how many of its sentences were queued on the Mac voice. */
-  const macSent = useRef(new Map<string, number>());
-  const [macBusy, setMacBusy] = useState(false);
-  /** The words of the sentence being said, up to the latest one. */
-  const [speakingNow, setSpeakingNow] = useState("");
-  const hushMac = () => {
-    macLines.current.clear();
-    void bridge.hushScreenCompanion?.();
-    setSpeakingNow("");
-    setMacBusy(false);
-  };
-  const speaking = useReplySpeaking() || macBusy;
+  /** Per script being read, its sentences and how many have started playing. */
+  const scripts = useRef(new Map<string, { lines: ReadonlyArray<ScriptLine>; played: number }>());
+  const speaking = useReplySpeaking();
   const [listening, setListening] = useState(false);
   /** A question went out (or is being transcribed) and the island follows its answer. */
   const [asking, setAsking] = useState(false);
@@ -235,19 +204,42 @@ function ScreenCompanion(props: {
   const earlierReplies = useRef<ReadonlySet<string>>(new Set());
   /** Sentences of the current answer that have started playing, in order. */
   const [spoken, setSpoken] = useState<ReadonlyArray<string>>([]);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- follows the speaker, outside React, as each sentence starts playing
-  useEffect(
-    () =>
-      replySpeaker.onSentence((messageId, text) => {
-        if (earlierReplies.current.has(messageId)) return;
-        setSpoken((current) => [...current, text]);
-        // Kokoro reports whole sentences, so a script's marks are reached as their sentence starts.
-        const line = kokoroScript.current.find((candidate) => candidate.text === text.trim());
-        if (line !== undefined)
-          setReached((current) => new Set([...current, ...line.marks.map((mark) => mark.name)]));
-      }),
-    [],
-  );
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- follows the speaker, outside React, as each sentence is scheduled to play
+  useEffect(() => {
+    const timers = new Set<ReturnType<typeof setTimeout>>();
+    const stopListening = replySpeaker.onPlay((sentence) => {
+      if (earlierReplies.current.has(sentence.messageId)) return;
+      const asked = askedAt.current;
+      const later = (at: number, run: () => void) => {
+        const timer = setTimeout(
+          () => {
+            timers.delete(timer);
+            if (askedAt.current === asked) run();
+          },
+          Math.max(0, at - performance.now()),
+        );
+        timers.add(timer);
+      };
+      later(sentence.startsAt, () => {
+        markTiming("voice", performance.now(), asked);
+        setSpoken((current) => [...current, sentence.text]);
+      });
+      const script = scripts.current.get(sentence.messageId);
+      const line = script?.lines[script.played];
+      if (script === undefined || line === undefined) return;
+      script.played++;
+      // A mark lands where its words fall in the sentence's audio, by their share of its letters.
+      for (const mark of line.marks)
+        later(
+          sentence.startsAt + (sentence.durationMs * mark.at) / Math.max(1, line.text.length),
+          () => setReached((current) => new Set([...current, mark.name])),
+        );
+    });
+    return () => {
+      stopListening();
+      for (const timer of timers) clearTimeout(timer);
+    };
+  }, [markTiming]);
 
   /** The last screen question's switch onto the fast model, undone once Shift is idle. */
   const swap = useRef<ModelSwap | null>(null);
@@ -324,10 +316,8 @@ function ScreenCompanion(props: {
   const onEvent = useStableCallback((event: DesktopScreenCompanionEvent) => {
     switch (event.type) {
       case "hold-start":
-        checkMacVoice();
-        if (!macVoice) turnOnVoice();
+        turnOnVoice();
         replySpeaker.stop();
-        hushMac();
         setAnswering(null);
         setAsking(false);
         setListening(true);
@@ -371,40 +361,16 @@ function ScreenCompanion(props: {
         return;
       case "chip":
         replySpeaker.stop();
-        hushMac();
         beginAsk();
         setHeard(event.text);
         // No new capture: the drawing being answered was made on the last one.
         send(`[Screen] ${event.text}`, null);
         return;
-      case "speech": {
-        const line = macLines.current.get(event.key);
-        if (line === undefined) return;
-        const marks = line.marks ?? [];
-        if (event.phase === "start") {
-          setMacBusy(true);
-          markTiming("voice", performance.now(), line.asked);
-          reach(marks.filter((mark) => mark.at === 0).map((mark) => mark.name));
-        } else if (event.phase === "word" && event.end !== undefined) {
-          const end = event.end;
-          setSpeakingNow(line.sentence.slice(0, end));
-          reach(marks.filter((mark) => mark.at < end).map((mark) => mark.name));
-        } else if (event.phase === "end") {
-          reach(marks.map((mark) => mark.name));
-          macLines.current.delete(event.key);
-          setSpeakingNow("");
-          if (macLines.current.size === 0) setMacBusy(false);
-          if (!earlierReplies.current.has(line.messageId))
-            setSpoken((current) => [...current, line.sentence]);
-        }
-        return;
-      }
       case "cleared":
         setClearedId(drawing?.id ?? null);
         return;
       case "stop":
         replySpeaker.stop();
-        hushMac();
         setAnswering(null);
         setAsking(false);
         if (working)
@@ -416,14 +382,14 @@ function ScreenCompanion(props: {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- turns the desktop's Control+Option listener on while Shift is available and receives its events
   useEffect(() => {
     const unsubscribe = bridge.onScreenCompanionEvent?.(onEvent);
-    void bridge.setScreenCompanionEnabled?.(true).then(checkMacVoice);
+    void bridge.setScreenCompanionEnabled?.(true);
     return () => {
       unsubscribe?.();
       void bridge.setScreenCompanionEnabled?.(false);
       dictation.current?.cancel();
       dictation.current = null;
     };
-  }, [bridge, checkMacVoice, onEvent]);
+  }, [bridge, onEvent]);
 
   const drew = drawing !== null;
   const drawingItemId = drawing?.id ?? null;
@@ -471,31 +437,16 @@ function ScreenCompanion(props: {
       scriptSpoken.current !== drawingItemId
     ) {
       scriptSpoken.current = drawingItemId;
+      const key = `script:${drawingItemId}`;
       const lines = scriptLines(drawingScript);
-      if (macVoice)
-        lines.forEach((line, index) => {
-          const key = `${asked}:${drawingItemId}:${index}`;
-          macLines.current.set(key, {
-            sentence: line.text,
-            messageId: drawingItemId,
-            asked,
-            marks: line.marks,
-          });
-          void bridge.speakScreenCompanion?.({ key, text: line.text });
-        });
-      else if (speakReplies) {
-        kokoroScript.current = lines;
-        void replySpeaker
-          .whenPlaying(`script:${drawingItemId}`)
-          .then((at) => markTiming("voice", at, asked));
-        replySpeaker.feed({
+      scripts.current.set(key, { lines, played: 0 });
+      if (speakReplies)
+        replySpeaker.say({
           registry,
           environmentId,
-          messageId: `script:${drawingItemId}`,
-          text: lines.map((line) => line.text).join("\n"),
-          streaming: false,
+          key,
+          sentences: lines.map((line) => line.text),
         });
-      }
     }
     for (let index = 0; index < items.length; index++) {
       const { item } = items[index]!;
@@ -505,19 +456,9 @@ function ScreenCompanion(props: {
       if (item.text.trim() !== "" && !timed.current.has(item.messageId)) {
         timed.current.add(item.messageId);
         markTiming("text", performance.now(), asked);
-        void replySpeaker.whenPlaying(item.messageId).then((at) => markTiming("voice", at, asked));
       }
       if (holdSpeech || drawingScript !== null) continue;
-      if (macVoice) {
-        const sent = macSent.current.get(item.messageId) ?? 0;
-        const { sentences } = spokenOpening(item.text, item.streaming);
-        sentences.slice(sent).forEach((sentence, offset) => {
-          const key = `${asked}:${item.messageId}:${sent + offset}`;
-          macLines.current.set(key, { sentence, messageId: item.messageId, asked });
-          void bridge.speakScreenCompanion?.({ key, text: sentence });
-        });
-        macSent.current.set(item.messageId, Math.max(sent, sentences.length));
-      } else if (speakReplies)
+      if (speakReplies)
         replySpeaker.feed({
           registry,
           environmentId,
@@ -539,7 +480,6 @@ function ScreenCompanion(props: {
     environmentId,
     holdSpeech,
     items,
-    macVoice,
     markTiming,
     registry,
     speakReplies,
@@ -601,10 +541,9 @@ function ScreenCompanion(props: {
     const timer = setTimeout(() => setVoiceWaitOver(drawingId), DRAWING_VOICE_WAIT_MS);
     return () => clearTimeout(timer);
   }, [drawingId]);
-  // With the Mac voice, the sentence being said counts word by word, so a mark lands on its words.
-  const heardSoFar = speakingNow === "" ? spoken : [...spoken, speakingNow];
+  const heardSoFar = spoken;
   const readAll =
-    (!speakReplies && !macVoice) ||
+    !speakReplies ||
     // Shift draws before it speaks, so no text yet only means "draw it all" once the turn is over.
     (reply === "" && !working) ||
     (heardSoFar.length === 0 && voiceWaitOver === drawingId) ||
@@ -619,7 +558,7 @@ function ScreenCompanion(props: {
           if (stroke.mark !== undefined) return reached.has(stroke.mark) ? [index] : [];
           if (index < spoken.length) return [index];
           const say = stroke.say;
-          if (say === undefined) return heardSoFar.length > 0 || macBusy ? [index] : [];
+          if (say === undefined) return heardSoFar.length > 0 ? [index] : [];
           return heardSoFar.some((sentence) => sentenceSays(sentence, say)) ? [index] : [];
         });
   const cuedKey =

@@ -1,14 +1,21 @@
+import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import * as DateTime from "effect/DateTime";
+import type { TimestampFormat } from "@t3tools/contracts/settings";
+import { msg } from "gt-react";
 
 import { resolveDesktopPairingUrl, resolveHostedPairingUrl } from "./pairingUrls";
 import { getPairingTokenFromUrl, setPairingTokenOnUrl } from "@t3tools/shared/remote";
 import { readHostedPairingRequest } from "../../hostedPairing";
+import { m, type MessageResolver } from "../../i18n/messages";
+import { formatDateTimeTimestamp } from "../../timestampFormat";
 import {
+  isLoopbackHostname,
   type ServerClientSessionRecord,
   type ServerPairingLinkRecord,
 } from "~/environments/primary";
 import {
   type AdvertisedEndpoint,
+  type AuthClientMetadata,
   type AuthClientSession,
   type AuthGrantScope,
   type AuthPairingLink,
@@ -19,6 +26,9 @@ import {
   type DesktopSshEnvironmentTarget,
   type DesktopUpdateState,
   type DesktopWslState,
+  type EnvironmentId,
+  type ServerAuthPolicy,
+  type ServerDirectEndpoint,
 } from "@t3tools/contracts";
 import {
   getDesktopUpdateDownloadedVersion,
@@ -57,14 +67,58 @@ export function isQrShareableEndpoint(endpoint: AdvertisedEndpoint): boolean {
   return endpoint.status !== "unavailable" && endpoint.reachability !== "loopback";
 }
 
-/** Desktop skips Tailscale probing until network/Serve is enabled to avoid macOS prompts; absence then
- * means unchecked. */
-export function missingTailscaleEndpointDescription(
-  state: Pick<DesktopServerExposureState, "mode" | "tailscaleServeEnabled"> | null,
-): string {
-  return state && state.mode !== "network-accessible" && !state.tailscaleServeEnabled
-    ? "Turn on Network access to detect Tailscale."
-    : "Start Tailscale to set up HTTPS access through MagicDNS.";
+/**
+ * The switch shows the saved Serve setting, so unreachable Serve can still be turned off; Serve
+ * that answers is working however it was set up. Detection is skipped while Network access and
+ * Serve are off (macOS prompts), so a missing endpoint still offers the switch.
+ */
+export function resolveTailscaleHttpsRow(
+  input: {
+    readonly state: Pick<DesktopServerExposureState, "mode" | "tailscaleServeEnabled"> | null;
+    readonly endpoints: ReadonlyArray<AdvertisedEndpoint>;
+  },
+  resolve: MessageResolver = m,
+): {
+  readonly description: string;
+  readonly status: string | null;
+  readonly switchChecked: boolean | null;
+  readonly working: boolean;
+} {
+  const { state, endpoints } = input;
+  const endpoint = endpoints.find(isTailscaleHttpsEndpoint) ?? null;
+  const working = endpoint?.status === "available";
+  const missingDescription = endpoints.some((candidate) => candidate.id.startsWith("tailscale-ip:"))
+    ? resolve(
+        msg(
+          "Tailscale is running, but its MagicDNS name could not be read. Make sure the tailscale command is installed and MagicDNS is on.",
+        ),
+      )
+    : resolve(msg("Start Tailscale to set up HTTPS access through MagicDNS."));
+  if (state?.tailscaleServeEnabled) {
+    return {
+      description: endpoint?.httpBaseUrl ?? missingDescription,
+      status:
+        endpoint !== null && !working
+          ? resolve(msg("This URL does not reach this backend yet, so pairing links leave it out."))
+          : null,
+      switchChecked: true,
+      working,
+    };
+  }
+  if (working) {
+    return { description: endpoint.httpBaseUrl, status: null, switchChecked: false, working };
+  }
+  if (endpoint !== null || (state !== null && state.mode !== "network-accessible")) {
+    return {
+      description: resolve(
+        msg("Off. Turn it on to reach this machine from your other devices on Tailscale."),
+      ),
+      status: null,
+      switchChecked: false,
+      working,
+    };
+  }
+  return { description: missingDescription, status: null, switchChecked: null, working };
 }
 
 export function resolveTailscaleServeBaseUrl(
@@ -95,12 +149,15 @@ export function isWslSettingsRowVisible(input: {
  * Once client/server versions match, this passive Version label follows the sidebar update action,
  * including retryable failures. Rechecks retain downloaded-update labels; `state` is null outside desktop.
  */
-export function resolveLocalVersionStatusLabel(state: DesktopUpdateState | null): string {
-  if (!state) return "Up to date";
+export function resolveLocalVersionStatusLabel(
+  state: DesktopUpdateState | null,
+  resolve: MessageResolver = m,
+): string {
+  if (!state) return resolve(msg("Up to date"));
   if (state.status === "downloading") {
     return state.availableVersion
-      ? `Downloading update ${state.availableVersion}`
-      : "Downloading update";
+      ? resolve(msg("Downloading update {version}", { version: state.availableVersion }))
+      : resolve(msg("Downloading update"));
   }
   const action = resolveDesktopUpdateButtonAction(state);
   if (
@@ -109,19 +166,21 @@ export function resolveLocalVersionStatusLabel(state: DesktopUpdateState | null)
     (state.status === "checking" && state.downloadedVersion !== null)
   ) {
     const version = getDesktopUpdateDownloadedVersion(state);
-    return version ? `Update ${version} downloaded` : "Update downloaded";
+    return version
+      ? resolve(msg("Update {version} downloaded", { version }))
+      : resolve(msg("Update downloaded"));
   }
   if (action === "download") {
     return state.availableVersion
-      ? `Update ${state.availableVersion} available`
-      : "Update available";
+      ? resolve(msg("Update {version} available", { version: state.availableVersion }))
+      : resolve(msg("Update available"));
   }
-  return "Up to date";
+  return resolve(msg("Up to date"));
 }
 
 export type QrEndpointOption = {
   readonly id: string;
-  /** Stable per endpoint type, not unique; used only to match the saved default. */
+  /** Unique for VPN addresses, shared by type otherwise; used only to match the saved default. */
   readonly preferenceKey: string;
   readonly qrShareable: boolean;
 };
@@ -158,27 +217,55 @@ export async function applyWslEnableSelection(input: {
   return await bridge.setWslBackendEnabled(true);
 }
 
-const accessTimestampFormatter = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
+const SIGN_OUT_NOTICE_MS = 7 * 24 * 60 * 60 * 1000;
+const signOutDayFormatter = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+const signOutTimeFormatter = new Intl.DateTimeFormat(undefined, { timeStyle: "short" });
 
-export function formatAccessTimestamp(value: string): string {
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) {
-    return value;
-  }
-  return accessTimestampFormatter.format(parsed);
+/**
+ * "Signs out Nov 18" for a device within a week of being signed out for going unused. A
+ * connected device renews while it stays connected, so it gets none.
+ */
+export function clientSignOutNotice(
+  session: {
+    readonly subject: string;
+    readonly method: string;
+    readonly expiresAt: string;
+    readonly connected: boolean;
+    readonly current: boolean;
+  },
+  nowMs: number,
+  resolve: MessageResolver = m,
+): string | null {
+  // Only link-paired devices lapse for going unused; others renew their own short tokens.
+  const renewable =
+    session.subject === "one-time-token" &&
+    (session.method === "bearer-access-token" ||
+      session.method === "dpop-access-token" ||
+      session.method === "browser-session-cookie");
+  if (!renewable || session.connected || session.current) return null;
+  const expiresAtMs = new Date(session.expiresAt).getTime();
+  if (Number.isNaN(expiresAtMs) || expiresAtMs - nowMs > SIGN_OUT_NOTICE_MS) return null;
+  const expires = new Date(expiresAtMs);
+  return expiresAtMs - nowMs < 24 * 60 * 60 * 1000
+    ? resolve(msg("Signs out at {time}", { time: signOutTimeFormatter.format(expires) }))
+    : resolve(msg("Signs out {day}", { day: signOutDayFormatter.format(expires) }));
 }
 
-export function parseManualDesktopSshTarget(input: {
-  readonly host: string;
-  readonly username: string;
-  readonly port: string;
-}): DesktopSshEnvironmentTarget {
+export function formatAccessTimestamp(value: string, timestampFormat: TimestampFormat): string {
+  return formatDateTimeTimestamp(value, timestampFormat) || value;
+}
+
+export function parseManualDesktopSshTarget(
+  input: {
+    readonly host: string;
+    readonly username: string;
+    readonly port: string;
+  },
+  resolve: MessageResolver = m,
+): DesktopSshEnvironmentTarget {
   const rawHost = input.host.trim();
   if (rawHost.length === 0) {
-    throw new Error("SSH host or alias is required.");
+    throw new Error(resolve(msg("SSH host or alias is required.")));
   }
 
   let hostname = rawHost;
@@ -210,15 +297,15 @@ export function parseManualDesktopSshTarget(input: {
 
   const rawPort = input.port.trim();
   if (rawPort.length > 0) {
-    port = Number.parseInt(rawPort, 10);
+    port = /^\d+$/u.test(rawPort) ? Number.parseInt(rawPort, 10) : Number.NaN;
   }
 
   if (hostname.length === 0) {
-    throw new Error("SSH host or alias is required.");
+    throw new Error(resolve(msg("SSH host or alias is required.")));
   }
 
   if (port !== null && (!Number.isInteger(port) || port <= 0 || port > 65_535)) {
-    throw new Error("SSH port must be between 1 and 65535.");
+    throw new Error(resolve(msg("SSH port must be between 1 and 65535.")));
   }
 
   return {
@@ -260,10 +347,13 @@ export function parsePairingUrlFields(
   }
 }
 
-export function parseRemotePairingFields(input: {
-  readonly host: string;
-  readonly pairingCode: string;
-}): {
+export function parseRemotePairingFields(
+  input: {
+    readonly host: string;
+    readonly pairingCode: string;
+  },
+  resolve: MessageResolver = m,
+): {
   readonly host: string;
   readonly pairingCode: string;
 } {
@@ -273,17 +363,21 @@ export function parseRemotePairingFields(input: {
   const host = input.host.trim();
   const pairingCode = input.pairingCode.trim();
   if (!host) {
-    throw new Error("Enter a backend host.");
+    throw new Error(resolve(msg("Enter a backend host.")));
   }
   if (!pairingCode) {
-    throw new Error("Enter a pairing code.");
+    throw new Error(resolve(msg("Enter a pairing code.")));
   }
   return { host, pairingCode };
 }
 
-export function formatDesktopSshConnectionError(error: unknown): string {
-  const fallback = "Failed to connect SSH host.";
-  const rawMessage = error instanceof Error ? error.message : fallback;
+export function formatDesktopSshConnectionError(
+  error: unknown,
+  resolve: MessageResolver = m,
+): string {
+  const fallback = resolve(msg("Failed to connect SSH host."));
+  const rawMessage =
+    error instanceof Error ? (thrownErrorMessage(error, m) ?? error.message) : fallback;
   const withoutIpcPrefix = rawMessage.replace(
     /^Error invoking remote method 'desktop:ensure-ssh-environment':\s*/u,
     "",
@@ -301,11 +395,20 @@ export function sortDesktopPairingLinks(links: ReadonlyArray<ServerPairingLinkRe
 export function summarizeAuthorizedClients(
   sessions: ReadonlyArray<ServerClientSessionRecord>,
   links: ReadonlyArray<ServerPairingLinkRecord>,
+  resolve: MessageResolver = m,
 ): string {
   const parts = [
-    `${sessions.length} ${sessions.length === 1 ? "client" : "clients"}`,
+    resolve(
+      msg("{count, plural, one {{count} device} other {{count} devices}}", {
+        count: sessions.length,
+      }),
+    ),
     links.length > 0
-      ? `${links.length} ${links.length === 1 ? "pairing link" : "pairing links"}`
+      ? resolve(
+          msg("{count, plural, one {{count} unused code} other {{count} unused codes}}", {
+            count: links.length,
+          }),
+        )
       : null,
   ];
   return parts.filter((part): part is string => part !== null).join(" · ");
@@ -368,6 +471,15 @@ export function selectPairingEndpoint(
   );
 }
 
+/** A loopback server advertises a direct endpoint only once its Tailscale Serve URL answers. */
+export function isServerNetworkAccessible(input: {
+  readonly authPolicy: ServerAuthPolicy | null;
+  readonly directEndpoints: ReadonlyArray<ServerDirectEndpoint> | undefined;
+}): boolean {
+  if (input.authPolicy === "remote-reachable") return true;
+  return input.authPolicy === "loopback-browser" && (input.directEndpoints?.length ?? 0) > 0;
+}
+
 export function isTailscaleHttpsEndpoint(endpoint: AdvertisedEndpoint): boolean {
   return endpoint.id.startsWith("tailscale-magicdns:");
 }
@@ -381,6 +493,9 @@ export function endpointDefaultPreferenceKey(endpoint: AdvertisedEndpoint): stri
   }
   if (endpoint.id.startsWith("tailscale-ip:")) {
     return "tailscale:ip:http";
+  }
+  if (endpoint.id.startsWith("vpn-ip:")) {
+    return endpoint.id;
   }
   if (isTailscaleHttpsEndpoint(endpoint)) {
     return "tailscale:magicdns:https";
@@ -407,8 +522,15 @@ export function resolveAdvertisedEndpointPairingUrl(
   return resolveDesktopPairingUrl(endpoint.httpBaseUrl, credential);
 }
 
-export function resolveCurrentOriginPairingUrl(credential: string): string {
-  const url = new URL("/pair", window.location.href);
+export function resolveCurrentOriginPairingUrl(
+  credential: string,
+  currentHref: string = window.location.href,
+): string | null {
+  const url = new URL("/pair", currentHref);
+  // The packaged desktop window loads from t3code://app, which no other device can open.
+  if ((url.protocol !== "http:" && url.protocol !== "https:") || isLoopbackHostname(url.hostname)) {
+    return null;
+  }
   return setPairingTokenOnUrl(url, credential).toString();
 }
 
@@ -421,18 +543,128 @@ export function isHostedAppPairingUrl(value: string): boolean {
   }
 }
 
-export function endpointShareHint(endpoint: AdvertisedEndpoint, url: string): string {
+export function endpointShareHint(
+  endpoint: AdvertisedEndpoint,
+  url: string,
+  resolve: MessageResolver = m,
+): string {
   if (isHostedAppPairingUrl(url)) {
-    return "Opens the hosted app, no install needed";
+    return resolve(msg("Opens the hosted app, no install needed"));
   }
   switch (endpoint.reachability) {
     case "lan":
-      return "Devices on the same network";
+      return resolve(msg("Devices on the same network"));
     case "private-network":
-      return "Devices on your private network";
+      return resolve(msg("Devices on your private network"));
     case "public":
-      return "Reachable from anywhere";
+      return resolve(msg("Reachable from anywhere"));
     case "loopback":
-      return "Clients on this machine";
+      return resolve(msg("Clients on this machine"));
   }
+}
+
+/** An explicit choice while it is listed, else the primary, else a connected environment. */
+export function resolveAccessEnvironmentId(input: {
+  readonly primaryEnvironmentId: EnvironmentId | null;
+  readonly environments: ReadonlyArray<{
+    readonly environmentId: EnvironmentId;
+    readonly connected: boolean;
+  }>;
+  readonly selected: EnvironmentId | null;
+}): EnvironmentId | null {
+  const isListed = (environmentId: EnvironmentId | null) =>
+    input.environments.some((environment) => environment.environmentId === environmentId);
+  if (isListed(input.selected)) return input.selected;
+  if (isListed(input.primaryEnvironmentId)) return input.primaryEnvironmentId;
+  return (
+    (input.environments.find((environment) => environment.connected) ?? input.environments[0])
+      ?.environmentId ?? null
+  );
+}
+
+/**
+ * The pairing URL another device can open or scan, or null when this machine has no address
+ * another device can reach. The URL carries the address, so the other side types nothing else.
+ */
+export function resolveShareablePairingUrl(input: {
+  readonly credential: string;
+  readonly endpointUrl: string | null | undefined;
+  readonly endpoints: ReadonlyArray<AdvertisedEndpoint>;
+  readonly defaultEndpointKey: string | null;
+  readonly servedByEnvironment: boolean;
+  readonly currentHostname: string;
+}): string | null {
+  const endpoint = selectPairingEndpoint(input.endpoints, input.defaultEndpointKey);
+  if (endpoint) return resolveAdvertisedEndpointPairingUrl(endpoint, input.credential);
+  if (input.endpointUrl != null && input.endpointUrl !== "") {
+    return (
+      resolveHostedPairingUrl(input.endpointUrl, input.credential) ??
+      resolveDesktopPairingUrl(input.endpointUrl, input.credential)
+    );
+  }
+  if (!input.servedByEnvironment || isLoopbackHostname(input.currentHostname)) return null;
+  return resolveCurrentOriginPairingUrl(input.credential);
+}
+
+export interface PairingIntent {
+  /** The machine shows up in the other device's sidebar. */
+  readonly chats: boolean;
+  /** Agents on the other device may run work on this machine. */
+  readonly agents: boolean;
+}
+
+const PAIRING_INTENT_PARAMS = { chats: "chats", agents: "agents" } as const;
+
+/** Records the Add a device switches in the link's fragment; both default on, so only "off" is written. */
+export function withPairingIntent(pairingUrl: string, intent: PairingIntent): string {
+  const url = new URL(pairingUrl);
+  const hash = new URLSearchParams(url.hash.startsWith("#") ? url.hash.slice(1) : url.hash);
+  for (const key of Object.keys(PAIRING_INTENT_PARAMS) as Array<keyof PairingIntent>) {
+    if (intent[key]) hash.delete(PAIRING_INTENT_PARAMS[key]);
+    else hash.set(PAIRING_INTENT_PARAMS[key], "0");
+  }
+  url.hash = hash.toString();
+  return url.toString();
+}
+
+/** The switches a pasted link asks for; a bare code, or a link without them, asks for both. */
+export function readPairingIntent(value: string): PairingIntent {
+  let url: URL;
+  try {
+    url = new URL(value.trim());
+  } catch {
+    return { chats: true, agents: true };
+  }
+  const hash = new URLSearchParams(url.hash.startsWith("#") ? url.hash.slice(1) : url.hash);
+  return {
+    chats: hash.get(PAIRING_INTENT_PARAMS.chats) !== "0",
+    agents: hash.get(PAIRING_INTENT_PARAMS.agents) !== "0",
+  };
+}
+
+/** A short name for a T3 Connect device: its label, or what it runs on. */
+export function connectDeviceName(
+  {
+    client,
+  }: {
+    readonly client?: AuthClientMetadata | undefined;
+  },
+  resolve: MessageResolver = m,
+): string {
+  return client?.label ?? client?.os ?? client?.browser ?? resolve(msg("this device"));
+}
+
+/** How a T3 Connect device describes itself. It can say anything, so the code is what to trust. */
+export function describeConnectDeviceClient(
+  {
+    client,
+  }: {
+    readonly client?: AuthClientMetadata | undefined;
+  },
+  resolve: MessageResolver = m,
+): string {
+  const bits = [client?.label, client?.os, client?.browser, client?.ipAddress].filter(
+    (value): value is string => typeof value === "string" && value.length > 0,
+  );
+  return bits.length > 0 ? [...new Set(bits)].join(" · ") : resolve(msg("Unknown device"));
 }

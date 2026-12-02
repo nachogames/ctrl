@@ -5,6 +5,7 @@ import {
   isTailscaleIpv4Address,
   parseTailscaleStatus,
   probeTailscaleHttpsEndpoint,
+  readT3EnvironmentId,
   readTailscaleStatus,
   type TailscaleStatus,
 } from "@t3tools/tailscale";
@@ -22,6 +23,29 @@ const TAILSCALE_ENDPOINT_PROVIDER: AdvertisedEndpointProvider = {
   isAddon: true,
 };
 
+const VPN_ENDPOINT_PROVIDER: AdvertisedEndpointProvider = {
+  id: "vpn",
+  label: "VPN",
+  kind: "private-network",
+  isAddon: true,
+};
+
+// CGNAT is shared with other VPNs; adapter identity works without current CLI status. A stopped
+// Tailscale on Linux keeps tailscale0 with only a link-local address, so the name alone is not enough.
+function isTailscaleInterface(
+  interfaceName: string,
+  interfaceAddresses: NonNullable<NetworkInterfaces[string]>,
+): boolean {
+  return interfaceAddresses.some(
+    (address) =>
+      !address.internal &&
+      (address.family === "IPv6"
+        ? /^fd7a:115c:a1e0:/iu.test(address.address)
+        : /^tailscale(?:\d+|ipv[46])?$/iu.test(interfaceName) &&
+          isTailscaleIpv4Address(address.address)),
+  );
+}
+
 function resolveTailscaleIpAdvertisedEndpoints(input: {
   readonly port: number;
   readonly networkInterfaces: NetworkInterfaces;
@@ -29,40 +53,53 @@ function resolveTailscaleIpAdvertisedEndpoints(input: {
 }): readonly AdvertisedEndpoint[] {
   const seen = new Set<string>();
   const endpoints: AdvertisedEndpoint[] = [];
+  const interfaces = Object.entries(input.networkInterfaces);
 
-  for (const [interfaceName, interfaceAddresses] of Object.entries(input.networkInterfaces)) {
+  // A stopped Tailscale still reports the netmap it had, so its addresses prove nothing.
+  const tailnetIpv4Addresses =
+    input.status?.running === false ? [] : (input.status?.tailnetIpv4Addresses ?? []);
+  // An unclaimed CGNAT address is offered as a VPN route only when the host shows no Tailscale
+  // identity; the address alone does not show which network it came from.
+  const hostRunsTailscale =
+    tailnetIpv4Addresses.length > 0 ||
+    interfaces.some(
+      ([name, addresses]) => addresses !== undefined && isTailscaleInterface(name, addresses),
+    );
+
+  for (const [interfaceName, interfaceAddresses] of interfaces) {
     if (!interfaceAddresses) continue;
-
-    // CGNAT is shared with other VPNs; adapter identity works without current CLI status.
-    const isTailscaleInterface =
-      /^tailscale(?:\d+|ipv[46])?$/iu.test(interfaceName) ||
-      interfaceAddresses.some(
-        (address) =>
-          !address.internal &&
-          address.family === "IPv6" &&
-          /^fd7a:115c:a1e0:/iu.test(address.address),
-      );
+    const onTailscaleInterface = isTailscaleInterface(interfaceName, interfaceAddresses);
 
     for (const address of interfaceAddresses) {
       if (address.internal) continue;
       if (address.family !== "IPv4") continue;
       if (!isTailscaleIpv4Address(address.address)) continue;
-      if (!isTailscaleInterface && !input.status?.tailnetIpv4Addresses.includes(address.address)) {
-        continue;
-      }
       if (seen.has(address.address)) continue;
+      const isTailscaleAddress =
+        onTailscaleInterface || tailnetIpv4Addresses.includes(address.address);
+      if (!isTailscaleAddress && hostRunsTailscale) continue;
       seen.add(address.address);
 
+      const httpBaseUrl = `http://${address.address}:${input.port}`;
       endpoints.push(
         createAdvertisedEndpoint({
-          provider: TAILSCALE_ENDPOINT_PROVIDER,
           source: "desktop-addon",
-          id: `tailscale-ip:http://${address.address}:${input.port}`,
-          label: "Tailscale IP",
-          httpBaseUrl: `http://${address.address}:${input.port}`,
+          httpBaseUrl,
           reachability: "private-network",
           status: "available",
-          description: "Reachable from devices on the same Tailnet.",
+          ...(isTailscaleAddress
+            ? {
+                provider: TAILSCALE_ENDPOINT_PROVIDER,
+                id: `tailscale-ip:${httpBaseUrl}`,
+                label: "Tailscale IP",
+                description: "Reachable from devices on the same Tailnet.",
+              }
+            : {
+                provider: VPN_ENDPOINT_PROVIDER,
+                id: `vpn-ip:${httpBaseUrl}`,
+                label: "VPN IP",
+                description: "Reachable from devices on the same VPN.",
+              }),
         }),
       );
     }
@@ -77,6 +114,8 @@ const resolveTailscaleMagicDnsAdvertisedEndpoint = Effect.fn(
   readonly dnsName: string | null;
   readonly serveEnabled: boolean;
   readonly servePort?: number;
+  readonly localHttpUrl: string;
+  readonly localEnvironmentId?: Effect.Effect<Option.Option<string>, never, HttpClient.HttpClient>;
   readonly probe?: (baseUrl: string) => Effect.Effect<boolean, never, HttpClient.HttpClient>;
 }): Effect.fn.Return<Option.Option<AdvertisedEndpoint>, never, HttpClient.HttpClient> {
   if (!input.dnsName) {
@@ -87,11 +126,19 @@ const resolveTailscaleMagicDnsAdvertisedEndpoint = Effect.fn(
     magicDnsName: input.dnsName,
     ...(input.servePort === undefined ? {} : { servePort: input.servePort }),
   });
+  // The backend may run elsewhere (WSL), so ask it for its id instead of reading the state dir.
+  // Serve may front another server on this port, so the URL must answer as this backend.
   const probe =
     input.probe?.(httpBaseUrl) ??
-    probeTailscaleHttpsEndpoint({
-      baseUrl: httpBaseUrl,
-    });
+    (input.localEnvironmentId ?? readT3EnvironmentId({ baseUrl: input.localHttpUrl })).pipe(
+      Effect.flatMap(
+        Option.match({
+          onNone: () => Effect.succeed(false),
+          onSome: (environmentId) =>
+            probeTailscaleHttpsEndpoint({ baseUrl: httpBaseUrl, environmentId }),
+        }),
+      ),
+    );
   const isReachable = input.serveEnabled ? yield* probe : false;
 
   return Option.some(
@@ -116,6 +163,14 @@ export const resolveTailscaleAdvertisedEndpoints = Effect.fn("resolveTailscaleAd
     readonly port: number;
     readonly serveEnabled?: boolean;
     readonly servePort?: number;
+    /** This desktop's backend, which reports the environment ID the Serve URL must match. */
+    readonly localHttpUrl?: string;
+    /** That backend's environment ID, when the caller keeps it between calls. */
+    readonly localEnvironmentId?: Effect.Effect<
+      Option.Option<string>,
+      never,
+      HttpClient.HttpClient
+    >;
     readonly networkInterfaces: NetworkInterfaces;
     readonly statusJson?: string | null;
     readonly readStatus?: Effect.Effect<
@@ -130,7 +185,7 @@ export const resolveTailscaleAdvertisedEndpoints = Effect.fn("resolveTailscaleAd
     ChildProcessSpawner.ChildProcessSpawner | HttpClient.HttpClient
   > {
     const readStatus =
-      input.readStatus ?? readTailscaleStatus.pipe(Effect.orElseSucceed(() => null));
+      input.readStatus ?? readTailscaleStatus("passive").pipe(Effect.orElseSucceed(() => null));
     const status =
       input.statusJson === undefined
         ? yield* readStatus
@@ -141,6 +196,10 @@ export const resolveTailscaleAdvertisedEndpoints = Effect.fn("resolveTailscaleAd
     const magicDnsEndpoint = yield* resolveTailscaleMagicDnsAdvertisedEndpoint({
       dnsName: status?.magicDnsName ?? null,
       serveEnabled: input.serveEnabled === true,
+      localHttpUrl: input.localHttpUrl ?? `http://127.0.0.1:${input.port}`,
+      ...(input.localEnvironmentId === undefined
+        ? {}
+        : { localEnvironmentId: input.localEnvironmentId }),
       ...(input.servePort === undefined ? {} : { servePort: input.servePort }),
       ...(input.probe === undefined ? {} : { probe: input.probe }),
     });

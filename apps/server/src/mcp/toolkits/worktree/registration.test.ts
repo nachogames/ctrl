@@ -1,5 +1,7 @@
+import * as AssetSigner from "../../../assets/AssetSigner.ts";
 import * as Orchestrator from "../../../orchestration-v2/Orchestrator.ts";
 import * as ProjectionStore from "../../../orchestration-v2/ProjectionStore.ts";
+import * as ThreadViewers from "../../../orchestration-v2/ThreadViewers.ts";
 import * as DeviceService from "../../../device/DeviceService.ts";
 import * as ServerConfig from "../../../config.ts";
 import { expect, it } from "@effect/vitest";
@@ -14,7 +16,10 @@ import * as Stream from "effect/Stream";
 import { HttpBody, HttpClient, HttpRouter } from "effect/http";
 
 import * as ServerEnvironment from "../../../environment/ServerEnvironment.ts";
+import * as GitManager from "../../../git/GitManager.ts";
 import * as GitWorkflowService from "../../../git/GitWorkflowService.ts";
+import * as IssueService from "../../../issue/IssueService.ts";
+import * as ThreadIssueService from "../../../orchestration-v2/ThreadIssueService.ts";
 import * as ProviderAdapterRegistry from "../../../orchestration-v2/ProviderAdapterRegistry.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as ProjectService from "../../../project/ProjectService.ts";
@@ -53,10 +58,17 @@ import * as PeerLinks from "../../../peer/PeerLinks.ts";
 import * as RemoteDelegation from "../../../peer/RemoteDelegation.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as ProjectCloneTracker from "../../../project/ProjectCloneTracker.ts";
+import * as EnvironmentTheme from "../../../environmentTheme.ts";
+import * as PullRequestService from "../../../pullRequest/PullRequestService.ts";
+import * as FeedbackStore from "../../../feedback/FeedbackStore.ts";
+import * as MilestoneHub from "../../../milestones/MilestoneHub.ts";
+import * as TaskFolders from "../../../workspace/TaskFolders.ts";
+import * as Workflows from "../../../workflows/Workflows.ts";
 
 const layerStubServices = Layer.mergeAll(
+  ThreadViewers.layer,
   Layer.mock(Orchestrator.OrchestratorV2)({}),
-  Layer.mock(ProjectionStore.ProjectionStoreV2)({}),
+  Layer.mock(ProjectionStore.ProjectionStoreV2)({ getThreadShell: () => Effect.succeed(null) }),
   Layer.mock(DeviceService.DeviceService)({}),
   Layer.mock(ThreadManagementService.ThreadManagementService)({}),
   Layer.mock(ProviderRegistry.ProviderRegistry)({}),
@@ -67,6 +79,9 @@ const layerStubServices = Layer.mergeAll(
   Layer.mock(PullRequestReviewGuideService.PullRequestReviewGuideService)({}),
   ServerSettings.layerTest({}),
   Layer.mock(GitWorkflowService.GitWorkflowService)({}),
+  Layer.mock(GitManager.GitManager)({}),
+  Layer.mock(IssueService.IssueService)({}),
+  Layer.mock(ThreadIssueService.ThreadIssueService)({}),
   Layer.mock(ProjectSetupScriptRunner.ProjectSetupScriptRunner)({}),
   Layer.mock(VcsStatusBroadcaster.VcsStatusBroadcaster)({}),
   Layer.mock(GitVcsDriver.GitVcsDriver)({}),
@@ -86,6 +101,12 @@ const layerStubServices = Layer.mergeAll(
   Layer.mock(PeerLinkRequests.PeerLinkRequests)({}),
   Layer.mock(PeerLinks.PeerLinks)({}),
   Layer.mock(RemoteDelegation.RemoteDelegation)({}),
+  Layer.mock(EnvironmentTheme.EnvironmentThemeService)({}),
+  Layer.mock(PullRequestService.PullRequestService)({}),
+  Layer.mock(FeedbackStore.FeedbackStore)({}),
+  Layer.mock(TaskFolders.TaskFolders)({}),
+  Workflows.layerDisabled,
+  MilestoneHub.layer,
   notHomeLayer,
   Layer.mock(RemoteMcpServers.RemoteMcpServers)({
     tools: () => [
@@ -231,6 +252,7 @@ it.effect("production mcp layer lists worktree tools over http", () =>
         NodeServices.layer,
         NodeCrypto.layer,
         Layer.mock(ProjectCloneTracker.ProjectCloneTracker)({}),
+        Layer.mock(AssetSigner.AssetSigner)({}),
       ),
     ),
   ),
@@ -323,6 +345,7 @@ it.effect("proxies remote MCP tools to every agent", () =>
         NodeServices.layer,
         NodeCrypto.layer,
         Layer.mock(ProjectCloneTracker.ProjectCloneTracker)({}),
+        Layer.mock(AssetSigner.AssetSigner)({}),
       ),
     ),
   ),

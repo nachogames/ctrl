@@ -1,15 +1,7 @@
 /**
- * Ctrl's own schema migrations, kept apart from upstream T3 Code's.
- *
- * Upstream migrations keep upstream's ids in `effect_sql_migrations`, so a T3
- * sync takes them unchanged. Ctrl migrations number from 1 in
- * `ctrl_sql_migrations` and run after upstream's. Add new Ctrl migrations here,
- * never to Migrations.ts: the migrator skips every id at or below the highest
- * one a database recorded, so a fork id in upstream's ledger hides upstream
- * migrations that arrive later.
- *
- * A Ctrl migration runs against whatever upstream schema is current, which on a
- * new database is the latest one. Keep them additive.
+ * Ctrl's migrations: numbered from 1 in `ctrl_sql_migrations`, after upstream's. Never add them to
+ * Migrations.ts: a fork id in upstream's ledger hides upstream migrations that arrive later.
+ * They run against the latest upstream schema on a new database, so keep them additive.
  */
 import * as Effect from "effect/Effect";
 import * as Migrator from "effect/sql/Migrator";
@@ -22,6 +14,9 @@ import CtrlMigration0003 from "./CtrlMigrations/003_ReviewSessions.ts";
 import CtrlMigration0004 from "./CtrlMigrations/004_ReviewSourceHistory.ts";
 import CtrlMigration0005 from "./CtrlMigrations/005_ReviewViewer.ts";
 import CtrlMigration0006 from "./CtrlMigrations/006_ReviewPostAs.ts";
+import CtrlMigration0007 from "./CtrlMigrations/007_ReviewWriteup.ts";
+import CtrlMigration0008 from "./CtrlMigrations/008_ReviewPendingRequest.ts";
+import CtrlMigration0009 from "./CtrlMigrations/009_AuthTailnetDeviceBlocks.ts";
 
 export const CTRL_MIGRATIONS_TABLE = "ctrl_sql_migrations";
 
@@ -32,6 +27,9 @@ export const ctrlMigrationEntries = [
   [4, "ReviewSourceHistory", CtrlMigration0004],
   [5, "ReviewViewer", CtrlMigration0005],
   [6, "ReviewPostAs", CtrlMigration0006],
+  [7, "ReviewWriteup", CtrlMigration0007],
+  [8, "ReviewPendingRequest", CtrlMigration0008],
+  [9, "AuthTailnetDeviceBlocks", CtrlMigration0009],
 ] as const;
 
 /**
@@ -49,10 +47,30 @@ export interface RunCtrlMigrationsOptions {
   readonly toMigrationInclusive?: number | undefined;
 }
 
+const hasPendingCtrlMigrations = Effect.fn("hasPendingCtrlMigrations")(function* (
+  toMigrationInclusive: number | undefined,
+) {
+  const sql = yield* SqlClient.SqlClient;
+  const wanted = ctrlMigrationEntries.filter(
+    ([id]) => toMigrationInclusive === undefined || id <= toMigrationInclusive,
+  );
+  const ledger = yield* sql<{ readonly name: string }>`
+    SELECT name FROM sqlite_master WHERE type = 'table' AND name = ${CTRL_MIGRATIONS_TABLE}
+  `;
+  if (ledger.length === 0) return wanted.length > 0;
+  const recorded = yield* sql<{
+    readonly migration_id: number;
+  }>`SELECT migration_id FROM ${sql(CTRL_MIGRATIONS_TABLE)}`;
+  const recordedIds = new Set(recorded.map((row) => row.migration_id));
+  return wanted.some(([id]) => !recordedIds.has(id));
+});
+
 /** Runs pending Ctrl migrations; call after upstream's. */
 export const runCtrlMigrations = Effect.fn("runCtrlMigrations")(function* ({
   toMigrationInclusive,
 }: RunCtrlMigrationsOptions = {}) {
+  // Like upstream, a current database takes no write lock (CLI startup runs beside the server).
+  if (!(yield* hasPendingCtrlMigrations(toMigrationInclusive))) return [];
   const executed = yield* run({
     table: CTRL_MIGRATIONS_TABLE,
     loader: Migrator.fromRecord(
@@ -81,6 +99,20 @@ export const moveCtrlMigrationsOutOfUpstreamLedger = Effect.fn(
   "moveCtrlMigrationsOutOfUpstreamLedger",
 )(function* () {
   const sql = yield* SqlClient.SqlClient;
+  // Read first, so a database with nothing to move takes no write lock.
+  const upstreamLedger = yield* sql<{ readonly name: string }>`
+    SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'effect_sql_migrations'
+  `;
+  if (upstreamLedger.length === 0) return [];
+  const legacyRows = yield* sql<{ readonly migration_id: number; readonly name: string }>`
+    SELECT migration_id, name FROM effect_sql_migrations
+    WHERE migration_id IN ${sql.in(LEGACY_UPSTREAM_LEDGER_IDS.map(([upstreamId]) => upstreamId))}
+  `;
+  const hasLegacyRows = LEGACY_UPSTREAM_LEDGER_IDS.some(([upstreamId, ctrlId]) => {
+    const name = ctrlMigrationEntries.find(([id]) => id === ctrlId)?.[1];
+    return legacyRows.some((row) => row.migration_id === upstreamId && row.name === name);
+  });
+  if (!hasLegacyRows) return [];
   return yield* sql.withTransaction(
     Effect.gen(function* () {
       const tables = yield* sql<{ readonly name: string }>`

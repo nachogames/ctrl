@@ -29,7 +29,7 @@ export interface ThreadGroupMetaUpdateCommand {
   readonly type: "thread-group.meta.update";
   readonly commandId: CommandId;
   readonly groupId: ThreadGroupId;
-  readonly patch: ThreadGroupUpdatePayload;
+  readonly patch: ThreadGroupUpdatePayload & { readonly projectId?: ProjectId };
 }
 
 export interface ThreadGroupDeleteCommand {

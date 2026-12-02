@@ -17,7 +17,7 @@ import {
   TrimmedNonEmptyString,
 } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
-import { Tool, Toolkit } from "effect/ai";
+import { McpSchema, Tool, Toolkit } from "effect/ai";
 
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as ReviewSessionService from "../../../reviewSessions/ReviewSessionService.ts";
@@ -88,6 +88,10 @@ const ImportItem = Schema.Struct({
   suggestedDecision: Schema.optional(ReviewSuggestedDecision),
   alreadyFixedIn: Schema.optional(ReviewAlreadyFixedIn),
   draftReply: Schema.optional(LongText),
+  writeup: Schema.optional(LongText).annotate({
+    description:
+      "The point as the user reads it and GitHub receives it, in the brief's writing style.",
+  }),
 });
 
 const ReviewSessionOpenTool = Tool.make("review_session_open", {
@@ -104,7 +108,8 @@ const ReviewSessionOpenTool = Tool.make("review_session_open", {
   dependencies: [...reviewTool.dependencies, Settings.ServerSettingsService],
 })
   .annotate(Tool.Title, "Open a pull request review")
-  .annotate(Tool.Destructive, false);
+  .annotate(Tool.Destructive, false)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 const ReviewSessionReadTool = Tool.make("review_session_read", {
   ...reviewTool,
@@ -124,12 +129,13 @@ const ReviewSessionReadTool = Tool.make("review_session_read", {
 })
   .annotate(Tool.Title, "Read the review list")
   .annotate(Tool.Readonly, true)
-  .annotate(Tool.Destructive, false);
+  .annotate(Tool.Destructive, false)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 const ReviewSourceSubmitTool = Tool.make("review_source_submit", {
   ...reviewTool,
   description:
-    "Hand in your independent local review's findings, once, from the chat the review was started in. Only that chat may call it.",
+    "Hand in a local review's findings. The chat running your independent review hands in its run, once; any other chat of the review hands in its own review as a new run.",
   parameters: Schema.Struct({
     ...SessionTarget,
     headSha: TrimmedNonEmptyString.annotate({ description: "git rev-parse HEAD." }),
@@ -148,7 +154,8 @@ const ReviewSourceSubmitTool = Tool.make("review_source_submit", {
   success: Schema.Struct({ source: ReviewSource }),
 })
   .annotate(Tool.Title, "Submit your review's findings")
-  .annotate(Tool.Destructive, false);
+  .annotate(Tool.Destructive, false)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 const ReviewLocalReviewStartTool = Tool.make("review_local_review_start", {
   ...reviewTool,
@@ -158,7 +165,8 @@ const ReviewLocalReviewStartTool = Tool.make("review_local_review_start", {
   success: Schema.Struct({ threadId: ThreadId }),
 })
   .annotate(Tool.Title, "Run your review")
-  .annotate(Tool.Destructive, false);
+  .annotate(Tool.Destructive, false)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 const ReviewItemsImportTool = Tool.make("review_items_import", {
   ...reviewTool,
@@ -178,12 +186,13 @@ const ReviewItemsImportTool = Tool.make("review_items_import", {
   }),
 })
   .annotate(Tool.Title, "Import review points")
-  .annotate(Tool.Destructive, false);
+  .annotate(Tool.Destructive, false)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 const ReviewItemsAnnotateTool = Tool.make("review_items_annotate", {
   ...reviewTool,
   description:
-    "Rewrite a point's text, your call (suggestedDecision, recommendation), alreadyFixedIn, a conclusion or the reply draft. Never changes the decision. A changed suggestedDecision makes the user view the point again. null clears a field.",
+    "Rewrite a point's text (writeup and the fields behind it), your call (suggestedDecision, recommendation), alreadyFixedIn, a conclusion or the reply draft. Never changes the decision. A changed suggestedDecision makes the user view the point again. null clears a field.",
   parameters: Schema.Struct({
     ...SessionTarget,
     number: ItemNumber,
@@ -199,11 +208,13 @@ const ReviewItemsAnnotateTool = Tool.make("review_items_annotate", {
     alreadyFixedIn: Schema.optional(Schema.NullOr(ReviewAlreadyFixedIn)),
     conclusion: Schema.optional(Schema.NullOr(LongText)),
     draftReply: Schema.optional(Schema.NullOr(LongText)),
+    writeup: Schema.optional(Schema.NullOr(LongText)),
   }),
   success: ItemResult,
 })
   .annotate(Tool.Title, "Annotate a review point")
-  .annotate(Tool.Destructive, false);
+  .annotate(Tool.Destructive, false)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 const ReviewItemsDecideTool = Tool.make("review_items_decide", {
   ...reviewTool,
@@ -227,7 +238,8 @@ const ReviewItemsDecideTool = Tool.make("review_items_decide", {
   success: ItemResult,
 })
   .annotate(Tool.Title, "Record a review decision")
-  .annotate(Tool.Destructive, false);
+  .annotate(Tool.Destructive, false)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 const ReviewItemsRecordApplyTool = Tool.make("review_items_record_apply", {
   ...reviewTool,
@@ -246,7 +258,8 @@ const ReviewItemsRecordApplyTool = Tool.make("review_items_record_apply", {
   success: ItemResult,
 })
   .annotate(Tool.Title, "Record a review result")
-  .annotate(Tool.Destructive, false);
+  .annotate(Tool.Destructive, false)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 const ReviewRoundAdvanceTool = Tool.make("review_round_advance", {
   ...reviewTool,
@@ -262,7 +275,8 @@ const ReviewRoundAdvanceTool = Tool.make("review_round_advance", {
   success: Schema.Struct(Snapshot),
 })
   .annotate(Tool.Title, "Start the next review round")
-  .annotate(Tool.Destructive, false);
+  .annotate(Tool.Destructive, false)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 export const ReviewToolkit = Toolkit.make(
   ReviewSessionOpenTool,

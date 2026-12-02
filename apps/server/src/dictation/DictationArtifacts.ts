@@ -47,11 +47,13 @@ export class DictationArtifacts extends Context.Service<
       { runtime: DictationInstallState; model: DictationInstallState },
       DictationError
     >;
+    /** `runtimeOnly` skips the Kokoro voice, for the Mac voice, which still needs the VAD. */
     readonly installSpeech: (
       progress: (
         artifact: "runtime" | "speech",
         state: DictationInstallState,
       ) => Effect.Effect<void>,
+      options?: { readonly runtimeOnly?: boolean },
     ) => Effect.Effect<void, DictationError>;
     /** Deletes the voice model only; the runtime stays for dictation. */
     readonly removeSpeech: Effect.Effect<void, DictationError>;
@@ -399,9 +401,10 @@ const make = Effect.gen(function* () {
     mutations.withPermit,
   );
   const installSpeech: DictationArtifacts["Service"]["installSpeech"] = Effect.fnUntraced(
-    function* (progress) {
+    function* (progress, options) {
       if (!runtime) return yield* unsupported("voice");
       yield* installRuntime("voice", (state) => progress("runtime", state));
+      if (options?.runtimeOnly) return;
       yield* installFiles("voice", speechPaths.model, speechModel.files, (state) =>
         progress("speech", state),
       );

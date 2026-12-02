@@ -19,6 +19,7 @@ import type { ProviderChangeRequestReviewRound } from "@t3tools/source-control-c
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as ServerSettings from "../serverSettings.ts";
 import type * as SqlClient from "effect/sql/SqlClient";
 
 import * as ThreadGroupLaunchService from "../orchestration-v2/ThreadGroupLaunchService.ts";
@@ -326,6 +327,10 @@ export const chatShell = (
 
 export interface ReviewServiceHarness extends SyncHarness {
   readonly launched: Array<ThreadGroupLaunchService.ThreadGroupNewThreadInput>;
+  /** Pull requests linked to chats, as `thread#number`. */
+  readonly linked: Array<string>;
+  /** Each chat's runs, as the projections hold them. */
+  readonly runs: Map<ThreadId, Array<{ readonly status: string; readonly userMessageId: string }>>;
   readonly sent: Array<ThreadManagementService.ThreadManagementSendInput>;
   readonly shells: Map<ThreadId, OrchestrationV2ThreadShell>;
   readonly projectThreads: Array<OrchestrationV2ThreadShell>;
@@ -339,6 +344,8 @@ export interface ReviewServiceHarness extends SyncHarness {
 export const newHarness = (): ReviewServiceHarness => ({
   read: null,
   launched: [],
+  linked: [],
+  runs: new Map(),
   sent: [],
   shells: new Map([[reviewThreadId, chatShell(reviewThreadId)]]),
   projectThreads: [],
@@ -355,6 +362,7 @@ export const makeReviewServiceLayer = (harness: ReviewServiceHarness) =>
         ReviewSessions.layer,
         ReviewSessionChanges.layer,
         NodeCrypto.layer,
+        ServerSettings.layerTest(),
         Layer.mock(ThreadGroupService.ThreadGroupService)({
           create: (input) =>
             Effect.sync(() => {
@@ -372,7 +380,15 @@ export const makeReviewServiceLayer = (harness: ReviewServiceHarness) =>
         }),
         Layer.mock(ThreadManagementService.ThreadManagementService)({
           getThreadShell: (threadId) => Effect.sync(() => harness.shells.get(threadId) ?? null),
-          listProjectThreads: () => Effect.sync(() => harness.projectThreads),
+          listProjectThreadShells: () => Effect.sync(() => harness.projectThreads),
+          getThreadRecords: (threadId) =>
+            Effect.sync(() => ({ runs: harness.runs.get(threadId) ?? [] }) as never),
+          dispatch: (command) =>
+            Effect.sync(() => {
+              if (command.type === "thread.pull-request.link")
+                harness.linked.push(`${command.threadId}#${command.number}`);
+              return {} as never;
+            }),
           sendToThread: (input) =>
             harness.sendFails
               ? Effect.fail(

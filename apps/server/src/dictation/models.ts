@@ -1,4 +1,5 @@
-import type { DictationModelId, SpeechVoiceId } from "@t3tools/contracts";
+import type { DictationModelId, KokoroVoiceId } from "@t3tools/contracts";
+import { SILERO_VAD_MODEL, SMART_TURN_MODEL } from "@t3tools/shared/voiceModels";
 import { cleanWhisperText } from "./audio.ts";
 
 type ResolveFile = (name: string) => string;
@@ -333,7 +334,7 @@ export const speechModel = {
     am_michael: { label: "Michael", speaker: 16 },
     am_fenrir: { label: "Fenrir", speaker: 14 },
     am_puck: { label: "Puck", speaker: 18 },
-  } satisfies Record<SpeechVoiceId, { label: string; speaker: number }>,
+  } satisfies Record<KokoroVoiceId, { label: string; speaker: number }>,
   config: (resolve: ResolveFile) => ({
     kokoro: {
       model: resolve("model.int8.onnx"),
@@ -353,12 +354,7 @@ export const speechModel = {
  */
 export const vadModel = {
   directory: "silero-vad-v4",
-  file: {
-    name: "silero_vad.onnx",
-    bytes: 1807522,
-    sha256: "a35ebf52fd3ce5f1469b2a36158dba761bc47b973ea3382b3186ca15b1f5af28",
-    url: "https://huggingface.co/csukuangfj/vad/resolve/fba88cd2e921609e7675c3aaf51e0b9b295da4bc/silero_vad.onnx",
-  },
+  file: SILERO_VAD_MODEL,
 };
 
 /**
@@ -369,16 +365,11 @@ export const vadModel = {
  */
 export const turnModel = {
   directory: "smart-turn-v3.2",
-  model: "smart-turn-v3.2-cpu.onnx",
+  model: SMART_TURN_MODEL.name,
   ortModule: "ort.wasm.bundle.min.mjs",
   wasm: "ort-wasm-simd-threaded.wasm",
   files: [
-    {
-      name: "smart-turn-v3.2-cpu.onnx",
-      bytes: 8679182,
-      sha256: "2bb026316b14a660486a75b1733cd3fbab8c2fd0314dc9af7be49f8cca967e4f",
-      url: "https://huggingface.co/pipecat-ai/smart-turn-v3/resolve/f766f81d3cfdf7737ac64aad813d91bbfd56bf93/smart-turn-v3.2-cpu.onnx",
-    },
+    SMART_TURN_MODEL,
     {
       name: "ort.wasm.bundle.min.mjs",
       bytes: 73054,
