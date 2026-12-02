@@ -167,6 +167,10 @@
       "types": "./src/htmlRender.ts",
       "import": "./src/htmlRender.ts"
     },
+    "./screenDraw": {
+      "types": "./src/screenDraw.ts",
+      "import": "./src/screenDraw.ts"
+    },
     "./pluginView": {
       "types": "./src/pluginView.ts",
       "import": "./src/pluginView.ts"

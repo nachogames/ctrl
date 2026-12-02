@@ -2,10 +2,12 @@ import { OrchestratorMcpFailure } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 
 import * as HomeService from "../../../home/HomeService.ts";
+import * as HtmlRender from "../../../htmlRender/HtmlRender.ts";
+import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import { callerIsHome, readHomeChangeCaller } from "../../homeRouting.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import { unavailable } from "../../threadAccess.ts";
-import { HomeToolkit } from "./tools.ts";
+import { HomeToolkit, ScreenDrawToolkit } from "./tools.ts";
 
 export const layer = McpToolAccess.toLayer(HomeToolkit, {
   t3_thread_watch: McpToolAccess.writes((input) =>
@@ -49,6 +51,46 @@ export const layer = McpToolAccess.toLayer(HomeToolkit, {
         })
         .pipe(Effect.mapError(unavailable));
       return { watchAll: next.watchAll, watches: next.watches };
+    }),
+  ),
+});
+
+export const layerScreenDraw = McpToolAccess.toLayer(ScreenDrawToolkit, {
+  screen_draw: McpToolAccess.actsAsCaller((input) =>
+    Effect.gen(function* () {
+      if (!(yield* callerIsHome()))
+        return yield* new OrchestratorMcpFailure({
+          code: "capability_denied",
+          message: "Only Shift can draw on the user's screen.",
+        });
+      const scope = yield* McpInvocationContext.McpInvocationContext;
+      const { thread } = yield* McpInvocationContext.requireThreadScope(scope, "screen_draw");
+      const card =
+        input.card === undefined
+          ? undefined
+          : yield* (yield* HtmlRender.HtmlRender)
+              .publish({ threadId: thread.threadId, ...input.card })
+              .pipe(
+                Effect.map(({ attachmentId, title, height }) => ({ attachmentId, title, height })),
+                Effect.mapError(
+                  (error) =>
+                    new OrchestratorMcpFailure({ code: "invalid_request", message: error.message }),
+                ),
+              );
+      return {
+        screenDraw: {
+          strokes: input.strokes ?? [],
+          ...(input.note === undefined ? {} : { note: input.note }),
+          ...(card === undefined ? {} : { card }),
+          chips: input.chips ?? [],
+          ...(input.waitForClick === true ? { waitForClick: true as const } : {}),
+          script: input.script,
+        },
+        message:
+          input.waitForClick === true
+            ? "Shown and read aloud. End your turn now without repeating it; their click brings you the next screen."
+            : "Shown and read aloud. End your turn now without repeating it.",
+      };
     }),
   ),
 });

@@ -64,6 +64,13 @@ class ReplySpeaker {
   #openStreams = new Set<string>();
   /** The agent reply being read so far, for a caption; the front voice captions its own words. */
   #caption = { messageId: "", text: "" };
+  #sentenceListeners = new Set<(messageId: string, text: string) => void>();
+
+  /** Calls `listener` as each sentence of an agent reply starts playing. */
+  readonly onSentence = (listener: (messageId: string, text: string) => void) => {
+    this.#sentenceListeners.add(listener);
+    return () => void this.#sentenceListeners.delete(listener);
+  };
 
   readonly subscribe = (listener: () => void) => {
     this.#listeners.add(listener);
@@ -292,6 +299,16 @@ class ReplySpeaker {
         };
         this.#sources.add(source);
         source.start(start);
+        if (this.#sentenceListeners.size > 0) {
+          const { messageId, text } = next;
+          setTimeout(
+            () => {
+              if (generation !== this.#generation) return;
+              for (const listener of this.#sentenceListeners) listener(messageId, text);
+            },
+            Math.max(0, (start - context.currentTime) * 1000),
+          );
+        }
         if (!next.front) {
           this.#caption =
             this.#caption.messageId === next.messageId

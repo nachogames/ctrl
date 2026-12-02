@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   compactDynamicToolOutput,
   MAX_TOOL_OUTPUT_IMAGES,
+  screenDrawFromToolItem,
   toolOutputImages,
   toolOutputIndicatesFailure,
 } from "./toolOutput.ts";
@@ -136,6 +137,82 @@ describe("compactDynamicToolOutput", () => {
     expect(compactDynamicToolOutput({ threadId: "known", body: "x".repeat(1_000_000) })).toEqual({
       threadId: "known",
     });
+  });
+});
+
+describe("screenDrawFromToolItem", () => {
+  it("keeps valid strokes, note, card and chips, and drops what could misplace or flood the overlay", () => {
+    const output = [
+      {
+        type: "text",
+        text: JSON.stringify({
+          screenDraw: {
+            strokes: [
+              {
+                kind: "highlight",
+                x: 10,
+                y: 20,
+                x2: 300,
+                y2: 44,
+                label: "this line",
+                mark: "1",
+                say: "this line here",
+              },
+              { kind: "scribble", x: 0, y: 0, x2: 1, y2: 1 },
+              { kind: "arrow", x: 5, y: 5, x2: -1, y2: 9 },
+            ],
+            note: {
+              title: "Plan",
+              text: "  First save, then reload.  ",
+              sketch: [
+                { kind: "box", x: 10, y: 10, x2: 120, y2: 60 },
+                { kind: "text", x: 20, y: 40, text: "save" },
+                { kind: "text", x: 20, y: 40 },
+                { kind: "line", x: 10, y: 10, x2: 900, y2: 60 },
+              ],
+            },
+            card: { attachmentId: "thread-html-1", title: "Why it failed", height: 240 },
+            chips: ["Fix it?", "  ", "Show me", "Why?", "One too many"],
+            waitForClick: true,
+            script: 'Read <mark name="1"/>this line here.',
+          },
+          message: "Shown on the user's screen.",
+        }),
+      },
+    ];
+    expect(screenDrawFromToolItem({ toolName: "t3-code.screen_draw", output })).toEqual({
+      strokes: [
+        {
+          kind: "highlight",
+          x: 10,
+          y: 20,
+          x2: 300,
+          y2: 44,
+          label: "this line",
+          mark: "1",
+          say: "this line here",
+        },
+      ],
+      note: {
+        title: "Plan",
+        text: "First save, then reload.",
+        sketch: [
+          { kind: "box", x: 10, y: 10, x2: 120, y2: 60 },
+          { kind: "text", x: 20, y: 40, text: "save" },
+        ],
+      },
+      card: { attachmentId: "thread-html-1", title: "Why it failed", height: 240 },
+      chips: ["Fix it?", "Show me"],
+      waitForClick: true,
+      script: 'Read <mark name="1"/>this line here.',
+    });
+    expect(screenDrawFromToolItem({ toolName: "other.screen_draw", output })).toBeUndefined();
+    expect(
+      screenDrawFromToolItem({
+        toolName: "t3-code.screen_draw",
+        output: { isError: true, content: output },
+      }),
+    ).toBeUndefined();
   });
 });
 
