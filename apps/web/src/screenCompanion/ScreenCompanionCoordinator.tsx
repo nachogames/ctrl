@@ -19,13 +19,12 @@ import {
 import { T3_CODE_LIGHT_THEME_COLORS } from "@t3tools/shared/themePalettes";
 import { screenDrawFromToolItem } from "@t3tools/shared/toolOutput";
 import { useMessages } from "gt-react";
-import { use, useEffect, useRef, useState } from "react";
+import { use, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { useLongLivedAssetUrl } from "~/assets/longLivedAssetUrls";
 import { useComposerDraftStore } from "~/composerDraftStore";
 import { newMessageId } from "~/lib/utils";
 import { replySpeaker } from "~/speech/replySpeaker";
-import { useReplySpeaking } from "~/speech/voiceMode";
 import { useStableCallback } from "../hooks/useStableCallback";
 import { useDictationEnvironmentId } from "../state/dictation";
 import { useThreadShell, useThreadVisibleTurnItems } from "../state/entities";
@@ -166,7 +165,7 @@ function ScreenCompanion(props: {
   const scriptSpoken = useRef<string | null>(null);
   /** Per script being read, its sentences and how many have started playing. */
   const scripts = useRef(new Map<string, { lines: ReadonlyArray<ScriptLine>; played: number }>());
-  const speaking = useReplySpeaking();
+  const speaking = useSyncExternalStore(replySpeaker.subscribe, replySpeaker.isSpeaking);
   const [listening, setListening] = useState(false);
   /** A question went out (or is being transcribed) and the island follows its answer. */
   const [asking, setAsking] = useState(false);
