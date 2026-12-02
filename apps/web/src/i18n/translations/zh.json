@@ -283,6 +283,8 @@
   "4b45ac8cb8df04a4": "{count, plural, other {尝试预览 {count} 个 HTML 页面}}",
   "a6f62fca5dd25455": "{count, plural, other {已渲染 {count} 个 HTML 页面}}",
   "3280d45703154eb4": "{count, plural, other {尝试渲染 {count} 个 HTML 页面}}",
+  "ffcee32fe71d70b2": "{count, plural, one {Drew on your screen {count} time} other {Drew on your screen {count} times}}",
+  "938e987a7a9c236c": "{count, plural, one {Tried to draw on your screen {count} time} other {Tried to draw on your screen {count} times}}",
   "898770cae17df8d2": "{count, plural, other {已发送 {count} 条消息}}",
   "e63f6b002f96e1e0": "{count, plural, other {尝试发送 {count} 条消息}}",
   "fad31ec7ecac436d": "{count, plural, other {已列出会话 {count} 次}}",
@@ -3326,6 +3328,9 @@
     },
     " 以更改其设置。"
   ],
+  "5db813f167b519d0": "Shift's voice could not be set up",
+  "b379fa6ef7221da3": "Setting up Shift's voice ({percent}%)",
+  "f6405ce362cfa172": "Setting up Shift's voice",
   "247e01cc01583645": "预览仅在桌面应用中可用",
   "075aa3cad9e5bf40": "请在桌面应用中打开 T3 Code 以使用内置预览。",
   "25b9aae7f44e4030": "{mode, select, system {外观：系统} light {外观：浅色} other {外观：深色}}",

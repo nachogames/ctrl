@@ -283,6 +283,8 @@
   "4b45ac8cb8df04a4": "{count, plural, other {{count} 件の HTML ページをプレビューしようとしました}}",
   "a6f62fca5dd25455": "{count, plural, other {{count} 件の HTML ページをレンダリングしました}}",
   "3280d45703154eb4": "{count, plural, other {{count} 件の HTML ページをレンダリングしようとしました}}",
+  "ffcee32fe71d70b2": "{count, plural, one {Drew on your screen {count} time} other {Drew on your screen {count} times}}",
+  "938e987a7a9c236c": "{count, plural, one {Tried to draw on your screen {count} time} other {Tried to draw on your screen {count} times}}",
   "898770cae17df8d2": "{count, plural, other {{count} 件のメッセージを送信しました}}",
   "e63f6b002f96e1e0": "{count, plural, other {{count} 件のメッセージを送信しようとしました}}",
   "fad31ec7ecac436d": "{count, plural, other {スレッドを {count} 回一覧表示しました}}",
@@ -3320,6 +3322,9 @@
     },
     " に再接続してください。"
   ],
+  "5db813f167b519d0": "Shift's voice could not be set up",
+  "b379fa6ef7221da3": "Setting up Shift's voice ({percent}%)",
+  "f6405ce362cfa172": "Setting up Shift's voice",
   "247e01cc01583645": "プレビューはデスクトップ専用です",
   "075aa3cad9e5bf40": "アプリ内プレビューを使うには、デスクトップアプリで T3 Code を開いてください。",
   "25b9aae7f44e4030": "{mode, select, system {外観: システム} light {外観: ライト} other {外観: ダーク}}",

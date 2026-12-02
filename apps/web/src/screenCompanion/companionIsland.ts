@@ -6,6 +6,9 @@ import {
   type ServerProvider,
 } from "@t3tools/contracts";
 import { resolveT3McpToolDefinition } from "@t3tools/shared/t3McpToolPresentation";
+import { msg } from "gt-react";
+
+import { m, type MessageResolver } from "~/i18n/messages";
 
 /**
  * Screen questions run on the provider's fast model at its lowest reasoning effort, so answers start sooner;
@@ -70,8 +73,12 @@ export function shiftHomeModel(input: {
 }
 
 /** A tool call as one short line, such as "Drawing on your screen" or "Ember: create task". */
-export function toolActivityText(toolName: string | null, running: boolean): string {
-  if (toolName === null) return running ? "Working" : "Done";
+export function toolActivityText(
+  toolName: string | null,
+  running: boolean,
+  resolve: MessageResolver = m,
+): string {
+  if (toolName === null) return running ? resolve(msg("Working")) : resolve(msg("Done"));
   const t3 = resolveT3McpToolDefinition(toolName);
   if (t3 !== null) return `${running ? t3.labels[1] : t3.labels[2]} ${t3.labels[3]}`;
   const parts = toolName.split("__").filter((part) => part !== "");
@@ -129,10 +136,11 @@ export function islandPhase(input: {
 }
 
 /** A line for the island while Shift's voice is still being set up, or null once it can talk. */
-export function voiceSetupText(speech: SpeechState): string | null {
+export function voiceSetupText(speech: SpeechState, resolve: MessageResolver = m): string | null {
   if (!speech.supported || !speech.settings.enabled || speech.ready) return null;
   const steps = [speech.runtime, speech.model.install];
-  if (steps.some((step) => step._tag === "failed")) return "Shift's voice could not be set up";
+  if (steps.some((step) => step._tag === "failed"))
+    return resolve(msg("Shift's voice could not be set up"));
   let received = 0;
   let total = 0;
   for (const step of steps)
@@ -141,8 +149,12 @@ export function voiceSetupText(speech: SpeechState): string | null {
       total += step.totalBytes;
     }
   return total > 0
-    ? `Setting up Shift's voice (${Math.floor((received / total) * 100)}%)`
-    : "Setting up Shift's voice";
+    ? resolve(
+        msg("Setting up Shift's voice ({percent}%)", {
+          percent: Math.floor((received / total) * 100),
+        }),
+      )
+    : resolve(msg("Setting up Shift's voice"));
 }
 
 function words(text: string): string[] {

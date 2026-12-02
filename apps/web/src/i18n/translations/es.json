@@ -283,6 +283,8 @@
   "4b45ac8cb8df04a4": "{count, plural, one {Intentó previsualizar {count} página HTML} other {Intentó previsualizar {count} páginas HTML}}",
   "a6f62fca5dd25455": "{count, plural, one {Renderizó {count} página HTML} other {Renderizó {count} páginas HTML}}",
   "3280d45703154eb4": "{count, plural, one {Intentó renderizar {count} página HTML} other {Intentó renderizar {count} páginas HTML}}",
+  "ffcee32fe71d70b2": "{count, plural, one {Drew on your screen {count} time} other {Drew on your screen {count} times}}",
+  "938e987a7a9c236c": "{count, plural, one {Tried to draw on your screen {count} time} other {Tried to draw on your screen {count} times}}",
   "898770cae17df8d2": "{count, plural, one {Envió {count} mensaje} other {Envió {count} mensajes}}",
   "e63f6b002f96e1e0": "{count, plural, one {Intentó enviar {count} mensaje} other {Intentó enviar {count} mensajes}}",
   "fad31ec7ecac436d": "{count, plural, one {Listó hilos {count} vez} other {Listó hilos {count} veces}}",
@@ -3322,6 +3324,9 @@
     },
     " para cambiar sus ajustes."
   ],
+  "5db813f167b519d0": "Shift's voice could not be set up",
+  "b379fa6ef7221da3": "Setting up Shift's voice ({percent}%)",
+  "f6405ce362cfa172": "Setting up Shift's voice",
   "247e01cc01583645": "La vista previa solo está en el escritorio",
   "075aa3cad9e5bf40": "Abre T3 Code en la app de escritorio para usar la vista previa integrada.",
   "25b9aae7f44e4030": "{mode, select, system {Apariencia: sistema} light {Apariencia: clara} other {Apariencia: oscura}}",

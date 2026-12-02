@@ -101,7 +101,7 @@ export type T3McpToolSummaryAction =
   | "device"
   | "html-preview"
   | "html-render"
-  | "screen-draw";
+  | "screen-draw"
   | "send-to-user";
 
 export interface T3McpToolDefinition {

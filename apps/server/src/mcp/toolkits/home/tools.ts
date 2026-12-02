@@ -21,7 +21,7 @@ import {
   SCREEN_DRAW_MAX_SCRIPT_LENGTH,
 } from "@t3tools/shared/screenDraw";
 import * as Schema from "effect/Schema";
-import { Tool, Toolkit } from "effect/ai";
+import { McpSchema, Tool, Toolkit } from "effect/ai";
 
 import * as HtmlRender from "../../../htmlRender/HtmlRender.ts";
 
@@ -164,7 +164,8 @@ const ScreenDrawTool = Tool.make(SCREEN_DRAW_TOOL_NAME, {
   .annotate(Tool.Readonly, true)
   .annotate(Tool.Destructive, false)
   .annotate(Tool.Idempotent, false)
-  .annotate(Tool.OpenWorld, false);
+  .annotate(Tool.OpenWorld, false)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 export const HomeToolkit = Toolkit.make(ThreadWatchTool);
 

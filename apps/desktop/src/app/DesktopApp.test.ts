@@ -169,6 +169,10 @@ const runStubbedDesktop = (stub: StubbedDesktop) =>
         Effect.provideService(DesktopSnapShot.DesktopSnapShot, {
           initialize: Effect.void,
         } as DesktopSnapShot.DesktopSnapShot["Service"]),
+        Effect.provideService(
+          DesktopScreenCompanion.DesktopScreenCompanion,
+          {} as DesktopScreenCompanion.DesktopScreenCompanion["Service"],
+        ),
         Effect.provideService(DesktopState.DesktopState, {
           quitting,
         } as DesktopState.DesktopState["Service"]),

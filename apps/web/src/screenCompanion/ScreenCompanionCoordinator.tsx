@@ -18,6 +18,7 @@ import {
 } from "@t3tools/shared/htmlRender";
 import { T3_CODE_LIGHT_THEME_COLORS } from "@t3tools/shared/themePalettes";
 import { screenDrawFromToolItem } from "@t3tools/shared/toolOutput";
+import { useMessages } from "gt-react";
 import { use, useEffect, useRef, useState } from "react";
 
 import { useLongLivedAssetUrl } from "~/assets/longLivedAssetUrls";
@@ -81,9 +82,11 @@ type Drawing = ScreenDrawReference & { readonly id: string };
 
 function captureMessage(text: string, capture: DesktopScreenCompanionCapture | null) {
   const heard = text.length > 0 ? text : "(The user pointed without speaking.)";
-  return capture === null
-    ? `[Screen] ${heard}\n\n(The screen capture failed, so there is no picture.)`
-    : `[Screen] ${heard}\n\nThe capture is ${capture.width}×${capture.height} pixels. screen_draw strokes use these pixel coordinates. Answer in screen_draw's script, with a <mark name="…"/> before the words each stroke goes with.`;
+  if (capture === null)
+    return `[Screen] ${heard}\n\n(The screen capture failed, so there is no picture.)`;
+  const size = `${capture.width}×${capture.height}`;
+  // oxlint-disable-next-line t3code/no-untranslated-copy -- an agent prompt for Shift
+  return `[Screen] ${heard}\n\nThe capture is ${size} pixels. screen_draw strokes use these pixel coordinates. Answer in screen_draw's script, with a <mark name="…"/> before the words each stroke goes with.`;
 }
 
 function clickedText(clicked: DesktopScreenCompanionClicked | null) {
@@ -95,6 +98,7 @@ function clickedText(clicked: DesktopScreenCompanionClicked | null) {
       : clicked.onMark === false
         ? ", which is not what you marked"
         : "";
+  // oxlint-disable-next-line t3code/no-untranslated-copy -- an agent prompt for Shift
   return ` They clicked ${what}${where}.`;
 }
 
@@ -104,9 +108,13 @@ function stepMessage(
   y: number,
   clicked: DesktopScreenCompanionClicked | null,
 ) {
-  return capture === null
-    ? `[Screen] The user clicked, but the screen capture failed.${clickedText(clicked)} Ask them what they see now.`
-    : `[Screen] The user clicked at (${x}, ${y}) while you were guiding them.${clickedText(clicked)} This is the screen now, ${capture.width}×${capture.height} pixels. Your last words may still be playing, so open with a short bridge such as "Nice," then show the next step, or tell them they are done.`;
+  const clickedLine = clickedText(clicked);
+  if (capture === null)
+    // oxlint-disable-next-line t3code/no-untranslated-copy -- an agent prompt for Shift
+    return `[Screen] The user clicked, but the screen capture failed.${clickedLine} Ask them what they see now.`;
+  const size = `${capture.width}×${capture.height}`;
+  // oxlint-disable-next-line t3code/no-untranslated-copy -- an agent prompt for Shift
+  return `[Screen] The user clicked at (${x}, ${y}) while you were guiding them.${clickedLine} This is the screen now, ${size} pixels. Your last words may still be playing, so open with a short bridge such as "Nice," then show the next step, or tell them they are done.`;
 }
 
 /**
@@ -136,6 +144,7 @@ function ScreenCompanion(props: {
 }) {
   const { bridge, environmentId } = props;
   const registry = use(RegistryContext);
+  const resolveMessage = useMessages();
   const threadRef = scopeThreadRef(props.environmentId, props.threadId);
   const thread = useThreadShell(threadRef);
   const items = useThreadVisibleTurnItems(threadRef);
@@ -499,10 +508,13 @@ function ScreenCompanion(props: {
       else if (item.type === "dynamic_tool") {
         const running = item.status !== "completed" && item.status !== "failed";
         if (running) toolRunning = true;
-        activity.push({ text: toolActivityText(item.toolName, running), done: !running });
+        activity.push({
+          text: toolActivityText(item.toolName, running, resolveMessage),
+          done: !running,
+        });
       }
     }
-  const voiceSetup = speech === null ? null : voiceSetupText(speech);
+  const voiceSetup = speech === null ? null : voiceSetupText(speech, resolveMessage);
   if (voiceSetup !== null) activity.unshift({ text: voiceSetup, done: false });
   const island: DesktopScreenCompanionIsland = {
     phase: islandPhase({
