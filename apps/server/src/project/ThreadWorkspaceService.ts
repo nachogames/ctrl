@@ -1,7 +1,9 @@
 import {
   CommandId,
+  type OrchestrationThreadGroupShell,
   type OrchestrationV2ThreadShell,
   ProjectId,
+  type ThreadGroupId,
   type ThreadId,
   type ThreadWorkspaceDestination,
 } from "@t3tools/contracts";
@@ -22,7 +24,9 @@ import {
   threadHasUnfinishedWork,
 } from "../orchestration-v2/Orchestrator.ts";
 import { userFacingDispatchErrorMessage } from "../orchestration-v2/UserFacingErrors.ts";
+import * as ThreadGroupService from "../orchestration-v2/ThreadGroupService.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
+import * as ReviewSessions from "../persistence/ReviewSessions.ts";
 import * as ScheduledTaskService from "../scheduledTasks/ScheduledTaskService.ts";
 import * as ManagedProjectFolders from "./ManagedProjectFolders.ts";
 import * as ProjectService from "./ProjectService.ts";
@@ -64,6 +68,15 @@ export class ThreadWorkspaceService extends Context.Service<
       ThreadWorkspaceError
     >;
     /**
+     * Moves a group and every chat in it to another project, keeping them grouped. The chats then
+     * work in that project's folder; the group's worktree stays on disk.
+     */
+    readonly moveGroup: (input: {
+      readonly groupId: ThreadGroupId;
+      readonly projectId: ProjectId;
+      readonly commandId?: CommandId;
+    }) => Effect.Effect<OrchestrationThreadGroupShell, ThreadWorkspaceError>;
+    /**
      * Turns a No project thread's folder into a project, in place, and moves every
      * thread working in that folder into it. Running it again finishes a partial move.
      */
@@ -78,6 +91,8 @@ const make = Effect.gen(function* () {
   const projects = yield* ProjectService.ProjectService;
   const threads = yield* ThreadManagementService.ThreadManagementService;
   const scheduledTasks = yield* ScheduledTaskService.ScheduledTaskService;
+  const groups = yield* ThreadGroupService.ThreadGroupService;
+  const reviewSessions = yield* ReviewSessions.ReviewSessionRepository;
   const random = yield* SecureRandom.SecureRandom;
   const path = yield* Path.Path;
   const fileSystem = yield* FileSystem.FileSystem;
@@ -85,6 +100,24 @@ const make = Effect.gen(function* () {
     fileSystem.realPath(folder).pipe(Effect.orElseSucceed(() => folder));
 
   const fail = (reason: string) => (cause: unknown) => new ThreadWorkspaceError({ reason, cause });
+
+  // A review belongs to its project; moving its chats away would strand it.
+  const refuseLiveReview = <E>(
+    sessions: Effect.Effect<ReadonlyArray<unknown>, E>,
+    what: "This chat" | "This group",
+  ) =>
+    sessions.pipe(
+      Effect.mapError(fail("Could not check for an open pull request review.")),
+      Effect.flatMap((live) =>
+        live.length === 0
+          ? Effect.void
+          : Effect.fail(
+              new ThreadWorkspaceError({
+                reason: `${what} has an open pull request review. Finish the review first, then move it.`,
+              }),
+            ),
+      ),
+    );
 
   const promote: ThreadWorkspaceService["Service"]["promote"] = Effect.fn(
     "ThreadWorkspaceService.promote",
@@ -240,6 +273,9 @@ const make = Effect.gen(function* () {
           reason: "The destination project is unavailable.",
         });
       }
+      if (projectId !== thread.projectId) {
+        yield* refuseLiveReview(reviewSessions.listLiveSessionsForThread(threadId), "This chat");
+      }
       const isScratch = yield* managedFolders.isScratchProject(projectId);
       const directoryTarget =
         target.type === "directory" || target.type === "project-directory"
@@ -387,12 +423,52 @@ const make = Effect.gen(function* () {
             );
         }),
       );
+      // The move took the chat out of its group; a group left with no chats goes.
+      if (thread.groupId != null) {
+        yield* groups.pruneIfEmpty(thread.groupId).pipe(Effect.ignoreCause({ log: true }));
+      }
       return { projectId, cwd: worktreePath ?? project.workspaceRoot };
     },
     (effect, input) => moves.withLock(input.threadId, effect),
   );
 
-  return ThreadWorkspaceService.of({ promote, moveWorkspace });
+  const moveGroup: ThreadWorkspaceService["Service"]["moveGroup"] = Effect.fn(
+    "ThreadWorkspaceService.moveGroup",
+  )(function* ({ groupId, projectId, commandId }) {
+    const project = Option.getOrUndefined(
+      yield* projects.getById(projectId).pipe(Effect.mapError(fail("Could not read the project."))),
+    );
+    if (project === undefined || project.archivedAt != null) {
+      return yield* new ThreadWorkspaceError({
+        reason: "The destination project is unavailable.",
+      });
+    }
+    yield* refuseLiveReview(reviewSessions.listLiveSessionsForGroup(groupId), "This group");
+    const moved = yield* groups
+      .moveToProject({
+        commandId: commandId ?? CommandId.make(`group-project-move:${yield* randomId}`),
+        groupId,
+        projectId,
+      })
+      .pipe(
+        Effect.mapError((cause) =>
+          cause._tag === "ThreadGroupThreadBusyError"
+            ? new ThreadWorkspaceError({
+                reason: "A chat in this group is still working. Finish or stop it first.",
+                cause,
+              })
+            : workspaceFailure("Could not move the group.")(
+                cause._tag === "ThreadGroupOperationError" ? cause.cause : cause,
+              ),
+        ),
+      );
+    yield* scheduledTasks
+      .moveThreadTasks({ threadIds: moved.threadIds, projectId })
+      .pipe(Effect.mapError(fail("Moved the group, but not its scheduled tasks.")));
+    return moved.group;
+  });
+
+  return ThreadWorkspaceService.of({ promote, moveWorkspace, moveGroup });
 });
 
 export const layer = Layer.effect(ThreadWorkspaceService, make);

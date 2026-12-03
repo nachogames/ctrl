@@ -23,7 +23,8 @@ import * as ThreadGroup from "../../../orchestration-v2/ThreadGroupService.ts";
 import * as ThreadGroupStore from "../../../orchestration-v2/ThreadGroupStore.ts";
 import * as ThreadManagement from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as Project from "../../../project/ProjectService.ts";
-import * as ThreadProjectMove from "../../../project/ThreadProjectMove.ts";
+import * as ReviewSessions from "../../../persistence/ReviewSessions.ts";
+import * as ThreadWorkspace from "../../../project/ThreadWorkspaceService.ts";
 import * as GroupResourceScanner from "../../../threadGroups/GroupResourceScanner.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
@@ -87,12 +88,8 @@ interface Recorded {
   readonly handoffs: Array<ThreadGroupLaunch.ThreadGroupHandoffInput>;
   readonly updates: Array<ThreadGroup.ThreadGroupUpdateInput>;
   readonly settled: Array<{ threadId: ThreadId; commandId: string; byOwnAgent: boolean }>;
-  readonly projectMoves: Array<{
-    threadId?: ThreadId;
-    groupId?: ThreadGroupId;
-    projectId: string;
-    afterTurnOf?: ThreadId;
-  }>;
+  readonly projectMoves: Array<unknown>;
+  readonly waited: Array<ThreadId>;
 }
 
 /** The group toolkit for a caller in or out of the group, against mocked services. */
@@ -103,6 +100,7 @@ const makeHarness = (options: {
   readonly callerFields?: Partial<OrchestrationV2ThreadShell>;
   readonly manualResources?: ReadonlyArray<ThreadGroupManualResource>;
   readonly scan?: GroupResourceScanner.GroupResourceScanner["Service"]["scan"];
+  readonly liveReview?: boolean;
 }) =>
   Effect.gen(function* () {
     const caller = thread(callerId, { groupId: options.callerGroupId, ...options.callerFields });
@@ -120,6 +118,7 @@ const makeHarness = (options: {
       updates: [],
       settled: [],
       projectMoves: [],
+      waited: [],
     };
     const dependencies = Layer.mergeAll(
       NodeCrypto.layer,
@@ -140,6 +139,12 @@ const makeHarness = (options: {
           return Effect.succeed({ sequence: 1 });
         },
         getShellSnapshot: () => Effect.succeed({ archivedThreads: [] } as never),
+        // The caller's turn never ends here, so a deferred move stays pending.
+        waitForThread: (input) =>
+          Effect.sync(() => {
+            recorded.waited.push(input.threadId);
+            return { threadId: input.threadId, run: null, timedOut: true };
+          }),
       }),
       Layer.mock(ThreadGroupStore.ThreadGroupStoreV2)({
         getShell: (id) =>
@@ -197,17 +202,25 @@ const makeHarness = (options: {
           });
         },
       }),
-      Layer.mock(Project.ProjectService)({}),
-      Layer.mock(ThreadProjectMove.ThreadProjectMove)({
-        moveThread: (input) =>
+      Layer.mock(Project.ProjectService)({
+        getById: () => Effect.succeedSome({ archivedAt: null } as never),
+      }),
+      Layer.mock(ReviewSessions.ReviewSessionRepository)({
+        listLiveSessionsForThread: () =>
+          Effect.succeed(options.liveReview === true ? [{} as never] : []),
+        listLiveSessionsForGroup: () =>
+          Effect.succeed(options.liveReview === true ? [{} as never] : []),
+      }),
+      Layer.mock(ThreadWorkspace.ThreadWorkspaceService)({
+        moveWorkspace: (input) =>
           Effect.sync(() => {
             recorded.projectMoves.push(input);
-            return { deferred: input.threadId === input.afterTurnOf };
+            return { projectId: ProjectId.make("project-b"), cwd: "/work/b" };
           }),
         moveGroup: (input) =>
           Effect.sync(() => {
             recorded.projectMoves.push(input);
-            return { deferred: false };
+            return group;
           }),
       }),
       Layer.mock(GroupResourceScanner.GroupResourceScanner)({
@@ -603,19 +616,35 @@ it.effect("moves the caller's chat, or a named group, to another project", () =>
   Effect.gen(function* () {
     const { handle, recorded } = yield* makeHarness({ callerGroupId: groupId });
     const target = ProjectId.make("project-b");
-    // Moving your own chat waits for your turn to end.
+    // Moving your own chat, or your group, waits for your turn to end.
     expect(yield* handle("t3_group_move_project", { projectId: target })).toEqual({
       projectId: target,
       movesWhenTurnEnds: true,
     });
-    yield* handle("t3_group_move_project", { projectId: target, groupId });
+    expect(yield* handle("t3_group_move_project", { projectId: target, groupId })).toEqual({
+      projectId: target,
+      movesWhenTurnEnds: true,
+    });
+    // Another chat moves now, through the same workspace move the dialog uses.
+    expect(
+      yield* handle("t3_group_move_project", { projectId: target, threadId: buildId }),
+    ).toEqual({ projectId: target, movesWhenTurnEnds: false });
     expect(recorded.projectMoves).toEqual([
-      { threadId: callerId, projectId: target, afterTurnOf: callerId },
-      { groupId, projectId: target, afterTurnOf: callerId },
+      { threadId: buildId, target: { type: "project", projectId: target } },
     ]);
     expect(
       yield* handle("t3_group_move_project", { projectId: target, groupId, threadId: buildId }),
     ).toMatchObject({ code: "invalid_request" });
+  }),
+);
+
+it.effect("refuses to move a chat with an open pull request review, even after the turn", () =>
+  Effect.gen(function* () {
+    const { handle, recorded } = yield* makeHarness({ callerGroupId: groupId, liveReview: true });
+    const result = yield* handle("t3_group_move_project", { projectId: ProjectId.make("b") });
+    expect(result).toMatchObject({ code: "invalid_request" });
+    expect(recorded.waited).toEqual([]);
+    expect(recorded.projectMoves).toEqual([]);
   }),
 );
 

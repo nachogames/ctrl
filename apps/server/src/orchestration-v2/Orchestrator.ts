@@ -720,7 +720,6 @@ function commandThreadId(command: OrchestrationV2ServerCommand): ThreadId {
     case "thread.title.regeneration.complete":
     case "thread.workspace.move":
     case "thread.project.adopt-folder":
-    case "thread.project.move":
     case "thread.runtime-mode.set":
     case "thread.interaction-mode.set":
     case "thread.model-selection.set":
@@ -5031,7 +5030,11 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       ) {
         return yield* reject("The thread's workspace changed. Try again.");
       }
-      if (thread.archivedAt !== null || thread.lineage.relationshipToParent === "subagent") {
+      // A whole group moves its archived chats too, so they stay with it.
+      if (
+        (thread.archivedAt !== null && command.keepGroup !== true) ||
+        thread.lineage.relationshipToParent === "subagent"
+      ) {
         return yield* reject(
           "Only active threads outside a subagent session can change workspace.",
         );
@@ -5506,6 +5509,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             projectId: command.projectId,
             worktreePath: command.worktreePath,
             ...(workspaceChanged ? { branch: null, branchPullRequest: null, updatedAt: now } : {}),
+            ...(workspaceChanged && command.keepGroup !== true
+              ? { groupId: null, groupOrderKey: null }
+              : {}),
           };
         case "thread.metadata.update": {
           const previousRecovery =
@@ -6406,85 +6412,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       payload: { ...thread, projectId: command.projectId, worktreePath: null, updatedAt: now },
     });
   });
-
-  const dispatchThreadProjectMove = Effect.fn("orchestrationV2.dispatch.threadProjectMove")(
-    function* (
-      command: Extract<OrchestrationV2ServerCommand, { readonly type: "thread.project.move" }>,
-      events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
-      effects: Ref.Ref<Array<PendingOrchestrationEffectV2>>,
-    ) {
-      const reject = (cause: string) =>
-        new OrchestratorDispatchError({
-          commandId: command.commandId,
-          commandType: command.type,
-          cause: `Thread ${command.threadId} ${cause}`,
-        });
-      const projection = yield* projectionStore
-        .getThreadRecords(
-          command.threadId,
-          ["runs", "runtimeRequests", "providerSessions", "providerThreads"],
-          { turnItemTypes: [], omitSettledSubagentRecords: true },
-        )
-        .pipe(
-          Effect.mapError(
-            (cause) => new OrchestratorProjectionError({ threadId: command.threadId, cause }),
-          ),
-        );
-      const thread = projection.thread;
-      if (thread.deletedAt !== null) return yield* reject("is deleted.");
-      if (thread.projectId === command.projectId) return;
-      // A provider session keeps the folder it started in, so every live one is let go.
-      const liveSessions = projection.providerSessions.filter(
-        (session) => session.status !== "stopped" && session.status !== "error",
-      );
-      for (const session of liveSessions) {
-        if (yield* sessionHasBackgroundWork(session, projection.providerThreads)) {
-          return yield* reject(
-            "is still running background agents or commands. Wait for them to finish, or press Stop, then move it.",
-          );
-        }
-      }
-      if (threadHasUnfinishedWork(projection)) {
-        return yield* reject("still has work in progress. Finish or stop it first.");
-      }
-      const target = yield* projects.get(command.projectId).pipe(mapDispatchError(command));
-      if (Option.isNone(target) || target.value.deletedAt !== null) {
-        return yield* reject(`cannot move to missing project ${command.projectId}.`);
-      }
-      const now = yield* DateTime.now;
-      yield* emit(
-        events,
-        command,
-      )({
-        type: "thread.metadata-updated",
-        threadId: command.threadId,
-        providerInstanceId: thread.providerInstanceId,
-        occurredAt: now,
-        payload: {
-          ...thread,
-          projectId: command.projectId,
-          worktreePath: null,
-          branch: null,
-          ...(command.keepGroup ? {} : { groupId: null, groupOrderKey: null }),
-          updatedAt: now,
-        },
-      });
-      // The next turn starts a fresh session in the new folder and resumes the conversation.
-      for (const session of liveSessions) {
-        yield* dispatchProviderSessionDetach(
-          {
-            type: "provider-session.detach",
-            commandId: command.commandId,
-            threadId: command.threadId,
-            providerSessionId: session.id,
-            reason: "Project changed.",
-          },
-          events,
-          effects,
-        );
-      }
-    },
-  );
 
   // A turn keeps the modes it started with, so a thread lowered since can hold a broader one.
   // A turn that recorded none is taken as unrestricted.
@@ -17203,9 +17130,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         break;
       case "thread.project.adopt-folder":
         yield* dispatchThreadProjectAdoptFolder(command, events);
-        break;
-      case "thread.project.move":
-        yield* dispatchThreadProjectMove(command, events, effects);
         break;
       case "message.dispatch": {
         const thread = yield* refuseNativeSubagentMessage(command);

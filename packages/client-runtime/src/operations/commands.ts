@@ -128,6 +128,11 @@ export interface RecreateThreadGroupWorktreeInput extends CommandMetadata {
   readonly groupId: ThreadGroupId;
 }
 
+export interface MoveThreadGroupToProjectInput extends CommandMetadata {
+  readonly groupId: ThreadGroupId;
+  readonly projectId: ProjectId;
+}
+
 export interface RemoveThreadGroupResourceInput extends CommandMetadata {
   readonly groupId: ThreadGroupId;
   readonly resourceId: string;
@@ -647,6 +652,17 @@ export const recreateThreadGroupWorktree = Effect.fn(
     groupId: input.groupId,
   });
 });
+
+export const moveThreadGroupToProject = Effect.fn("EnvironmentCommands.moveThreadGroupToProject")(
+  function* (input: MoveThreadGroupToProjectInput) {
+    return yield* mutateThreadGroup({
+      type: "thread-group.move-project",
+      commandId: yield* allocateCommandId(input),
+      groupId: input.groupId,
+      projectId: input.projectId,
+    });
+  },
+);
 
 export const createThread = Effect.fn("EnvironmentCommands.createThread")(function* (
   input: CreateThreadInput,

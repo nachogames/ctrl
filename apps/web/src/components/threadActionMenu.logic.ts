@@ -9,11 +9,6 @@ import {
   type MoveToGroupCandidate,
   type MoveToGroupMenuId,
 } from "./moveToGroupMenu.logic";
-import {
-  buildMoveToProjectMenuItems,
-  type MoveToProjectCandidate,
-  type MoveToProjectMenuId,
-} from "./moveToProjectMenu.logic";
 import { groupSnoozeChildren } from "./threadGroupMenu.logic";
 
 /** Sent to the open chat by "Hand off to new chat"; its agent writes the summary. */
@@ -28,7 +23,6 @@ export type ThreadActionMenuId =
   | "new-thread-on-branch"
   | "handoff"
   | MoveToGroupMenuId
-  | MoveToProjectMenuId
   | "filter-by-project"
   | "turn-into-project"
   | "project-settings"
@@ -172,11 +166,6 @@ export interface ThreadActionMenuState {
   readonly moveToGroup?: {
     readonly groups: ReadonlyArray<MoveToGroupCandidate>;
     readonly currentGroupId: MoveToGroupCandidate["id"] | null;
-  } | null;
-  /** The other projects on the chat's machine for "Move to project…". Null hides it. */
-  readonly moveToProject?: {
-    readonly projects: ReadonlyArray<MoveToProjectCandidate>;
-    readonly currentProjectId: MoveToProjectCandidate["id"];
   } | null;
   /** Guest links need their own grant, so the caller checks it instead of `canOperate`. */
   readonly canShareWithGuest?: boolean;
@@ -325,9 +314,6 @@ export function buildThreadActionMenuItems(
       : []),
     ...(state.moveToGroup && state.supports.threadGroups
       ? buildMoveToGroupMenuItems(state.moveToGroup)
-      : []),
-    ...(state.moveToProject && !state.isSubagent
-      ? buildMoveToProjectMenuItems({ ...state.moveToProject, running: state.isRunning }, resolve)
       : []),
     {
       id: "rename",

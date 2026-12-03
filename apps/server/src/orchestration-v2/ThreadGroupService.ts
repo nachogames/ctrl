@@ -211,13 +211,18 @@ export class ThreadGroupService extends Context.Service<
     /**
      * Moves the group and every chat in it to another project. The chats then work in that
      * project's folder; the group's worktree stays on disk. Refuses while any chat is running.
-     * Returns the moved chats.
      */
     readonly moveToProject: (input: {
       readonly commandId: CommandId;
       readonly groupId: ThreadGroupId;
       readonly projectId: ProjectId;
-    }) => Effect.Effect<ReadonlyArray<ThreadId>, ThreadGroupServiceError>;
+    }) => Effect.Effect<
+      {
+        readonly group: OrchestrationThreadGroupShell;
+        readonly threadIds: ReadonlyArray<ThreadId>;
+      },
+      ThreadGroupServiceError
+    >;
     /** Returns the target group, or null when detaching. Empties the previous group's last seat. */
     readonly moveThread: (
       input: ThreadGroupMoveThreadInput,
@@ -1034,7 +1039,10 @@ const make = Effect.gen(function* () {
           return yield* new ThreadGroupNotFoundError({ groupId: input.groupId });
         }
         if (group.projectId === input.projectId) {
-          return (yield* members(group.projectId, input.groupId)).map((thread) => thread.id);
+          return {
+            group: yield* readShell(input.groupId),
+            threadIds: (yield* members(group.projectId, input.groupId)).map((thread) => thread.id),
+          };
         }
         // Chats an earlier, refused attempt already moved count too, so a retry finishes the move.
         const chats = [
@@ -1048,10 +1056,13 @@ const make = Effect.gen(function* () {
           (thread) =>
             threads
               .dispatch({
-                type: "thread.project.move",
+                type: "thread.workspace.move",
                 commandId: CommandId.make(`${input.commandId}:thread:${thread.id}`),
                 threadId: thread.id,
                 projectId: input.projectId,
+                worktreePath: null,
+                expectedProjectId: thread.projectId,
+                expectedWorktreePath: thread.worktreePath,
                 keepGroup: true,
               })
               .pipe(
@@ -1072,7 +1083,10 @@ const make = Effect.gen(function* () {
           groupId: input.groupId,
           patch: { projectId: input.projectId, branch: null, worktreePath: null },
         });
-        return chats.map((thread) => thread.id);
+        return {
+          group: yield* readShell(input.groupId),
+          threadIds: chats.map((thread) => thread.id),
+        };
       }),
     );
   });
@@ -1297,10 +1311,13 @@ function carriedGroupData(
 
 export const layer = Layer.effect(ThreadGroupService, make);
 
-/** Runs one client mutation. Delete and detaching moves report no group. */
+/**
+ * Runs one client mutation. Delete and detaching moves report no group. A project move goes
+ * through ThreadWorkspaceService, which also moves scheduled tasks and refuses open reviews.
+ */
 export const mutateThreadGroup = Effect.fn("mutateThreadGroup")(function* (
   service: ThreadGroupService["Service"],
-  mutation: ThreadGroupMutation,
+  mutation: Exclude<ThreadGroupMutation, { readonly type: "thread-group.move-project" }>,
 ) {
   switch (mutation.type) {
     case "thread-group.create":
@@ -1370,6 +1387,8 @@ const mutationVerb = (type: ThreadGroupMutation["type"]): string => {
       return "remove the resource";
     case "thread-group.recreate-worktree":
       return "recreate the group's worktree";
+    case "thread-group.move-project":
+      return "move the group to another project";
   }
 };
 

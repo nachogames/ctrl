@@ -281,7 +281,6 @@ import * as ProjectEnrichmentService from "./project/ProjectEnrichmentService.ts
 import * as ProjectService from "./project/ProjectService.ts";
 import { threadWorkspaceRoot } from "./project/threadWorkspaceRoot.ts";
 import * as ManagedProjectFolders from "./project/ManagedProjectFolders.ts";
-import * as ThreadProjectMove from "./project/ThreadProjectMove.ts";
 import * as ThreadWorkspaceService from "./project/ThreadWorkspaceService.ts";
 import { mutateProjectWithClone } from "./project/ProjectMutation.ts";
 import * as ProjectCloneTracker from "./project/ProjectCloneTracker.ts";
@@ -1640,31 +1639,44 @@ const layerCtrlRpc = ServerCtrlRpcGroup.toLayer(
     const directPush = yield* DirectPush.DirectPush;
     const startup = yield* ServerRuntimeStartup.ServerRuntimeStartup;
     const threadGroupService = yield* ThreadGroupService.ThreadGroupService;
+    const threadWorkspace = yield* ThreadWorkspaceService.ThreadWorkspaceService;
     const groupResources = yield* GroupResourceScanner.GroupResourceScanner;
     return ServerCtrlRpcGroup.of({
       [WS_METHODS.pushRegisterDevice]: (input) => directPush.registerDevice(input),
       [WS_METHODS.pushUnregisterDevice]: (input) => directPush.unregisterDevice(input.deviceId),
       [WS_METHODS.threadGroupsMutate]: (mutation) =>
-        startup
-          .enqueueCommand(ThreadGroupService.mutateThreadGroup(threadGroupService, mutation))
-          .pipe(
-            Effect.mapError((cause) => {
-              if (cause._tag === "ServerRuntimeStartupError") {
-                return new ThreadGroupMutationError({
-                  commandId: mutation.commandId,
-                  message: "Failed to change the thread group.",
-                  cause,
-                });
-              }
-              const reason = ThreadGroupService.threadGroupMutationFailureReason(cause);
-              return new ThreadGroupMutationError({
-                commandId: mutation.commandId,
-                message: ThreadGroupService.threadGroupMutationErrorMessage(mutation, cause),
-                ...(reason === undefined ? {} : { reason }),
-                cause,
-              });
-            }),
-          ),
+        mutation.type === "thread-group.move-project"
+          ? threadWorkspace.moveGroup(mutation).pipe(
+              Effect.map((group) => ({ group })),
+              Effect.mapError(
+                (cause) =>
+                  new ThreadGroupMutationError({
+                    commandId: mutation.commandId,
+                    message: cause.message,
+                    cause,
+                  }),
+              ),
+            )
+          : startup
+              .enqueueCommand(ThreadGroupService.mutateThreadGroup(threadGroupService, mutation))
+              .pipe(
+                Effect.mapError((cause) => {
+                  if (cause._tag === "ServerRuntimeStartupError") {
+                    return new ThreadGroupMutationError({
+                      commandId: mutation.commandId,
+                      message: "Failed to change the thread group.",
+                      cause,
+                    });
+                  }
+                  const reason = ThreadGroupService.threadGroupMutationFailureReason(cause);
+                  return new ThreadGroupMutationError({
+                    commandId: mutation.commandId,
+                    message: ThreadGroupService.threadGroupMutationErrorMessage(mutation, cause),
+                    ...(reason === undefined ? {} : { reason }),
+                    cause,
+                  });
+                }),
+              ),
       [WS_METHODS.threadGroupsSubscribeResources]: (input) =>
         groupResources.changes(input).pipe(Stream.map((resources) => ({ resources }))),
       [WS_METHODS.providerReadInventory]: (input) =>
@@ -1836,7 +1848,6 @@ export const layerWsRpc = (
       const threadGroupService = yield* ThreadGroupService.ThreadGroupService;
       const managedFolders = yield* ManagedProjectFolders.ManagedProjectFolders;
       const threadWorkspace = yield* ThreadWorkspaceService.ThreadWorkspaceService;
-      const threadProjectMove = yield* ThreadProjectMove.ThreadProjectMove;
       const eventLoopMonitor = yield* EventLoopMonitor.EventLoopMonitor;
       const threadSearch = yield* ThreadSearch.ThreadSearch;
       // Optional, so tests that build these handlers without Home still can.
@@ -3652,16 +3663,6 @@ export const layerWsRpc = (
                 (cause) => new OrchestrationDispatchCommandError({ message: cause.message, cause }),
               ),
             ),
-        [WS_METHODS.projectsMoveChats]: (input) =>
-          ("threadId" in input
-            ? threadProjectMove.moveThread(input)
-            : threadProjectMove.moveGroup(input)
-          ).pipe(
-            Effect.asVoid,
-            Effect.mapError(
-              (cause) => new OrchestrationDispatchCommandError({ message: cause.message, cause }),
-            ),
-          ),
         [WS_METHODS.projectCloneCancel]: (input) =>
           projectCloneTracker.cancel(input.projectId).pipe(Effect.map((applied) => ({ applied }))),
         [WS_METHODS.projectCloneRetry]: (input) =>

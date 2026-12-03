@@ -153,6 +153,13 @@ export const ThreadGroupMutation = Schema.Union([
     resourceId: TrimmedNonEmptyString,
   }),
   Schema.Struct({
+    /** Move the group and its chats to another project; they stay grouped. */
+    type: Schema.Literal("thread-group.move-project"),
+    commandId: CommandId,
+    groupId: ThreadGroupId,
+    projectId: ProjectId,
+  }),
+  Schema.Struct({
     /** Recreate the group's worktree on its branch when the directory is gone. */
     type: Schema.Literal("thread-group.recreate-worktree"),
     commandId: CommandId,

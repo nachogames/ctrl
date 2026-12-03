@@ -138,14 +138,15 @@ function makeLayer(
                 command.type === "thread.metadata.update" || command.type === "thread.group.reorder"
                   ? threads.get(command.threadId)
                   : undefined;
-              if (command.type === "thread.project.move") {
+              if (command.type === "thread.workspace.move") {
                 const moving = threads.get(command.threadId);
                 if (moving !== undefined) {
                   threads.set(command.threadId, {
                     ...moving,
                     projectId: command.projectId,
                     branch: null,
-                    worktreePath: null,
+                    worktreePath: command.worktreePath,
+                    ...(command.keepGroup === true ? {} : { groupId: null, groupOrderKey: null }),
                   });
                 }
               }
@@ -326,16 +327,20 @@ it.effect("moves a group and every chat in it to another project", () => {
       groupId,
       projectId: otherProjectId,
     });
-    assert.sameMembers([...moved], [a, b]);
+    assert.sameMembers([...moved.threadIds], [a, b]);
+    assert.equal(moved.group.projectId, otherProjectId);
     assert.deepStrictEqual(
       dispatched
-        .filter((command) => command.type === "thread.project.move")
+        .filter((command) => command.type === "thread.workspace.move")
         .map((command) => [command.threadId, command.projectId, command.keepGroup]),
       [
         [a, otherProjectId, true],
         [b, otherProjectId, true],
       ].sort(([left], [right]) => String(left).localeCompare(String(right))),
     );
+    // The chats keep their group membership.
+    assert.equal(threads.get(a)?.groupId, groupId);
+    assert.equal(threads.get(b)?.groupId, groupId);
     const groups = yield* ThreadGroupStore.ThreadGroupStoreV2;
     const group = Option.getOrThrow(yield* groups.get(groupId));
     assert.deepStrictEqual(
@@ -374,7 +379,7 @@ it.effect("a retried group move finishes the chats an earlier attempt left behin
       groupId,
       projectId: otherProjectId,
     });
-    assert.sameMembers([...moved], [a, b]);
+    assert.sameMembers([...moved.threadIds], [a, b]);
     assert.equal(threads.get(b)?.projectId, otherProjectId);
   }).pipe(Effect.provide(makeLayer(threads, dispatched)));
 });
@@ -402,7 +407,7 @@ it.effect("refuses to move a group while one of its chats is running", () => {
       })
       .pipe(Effect.flip);
     assert.equal(error._tag, "ThreadGroupThreadBusyError");
-    assert.isFalse(dispatched.some((command) => command.type === "thread.project.move"));
+    assert.isFalse(dispatched.some((command) => command.type === "thread.workspace.move"));
   }).pipe(Effect.provide(makeLayer(threads, dispatched)));
 });
 
