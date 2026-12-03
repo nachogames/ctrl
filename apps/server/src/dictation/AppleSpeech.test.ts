@@ -57,6 +57,7 @@ const fakeSpawner = (
       return ChildProcessSpawner.makeHandle({
         pid: ChildProcessSpawner.ProcessId(1),
         exitCode: Effect.succeed(ChildProcessSpawner.ExitCode(0)),
+        exitStatus: Effect.succeed({ _tag: "Exited", code: ChildProcessSpawner.ExitCode(0) }),
         isRunning: Effect.succeed(true),
         kill: () => Queue.end(stdout).pipe(Effect.asVoid),
         unref: Effect.succeed(Effect.void),

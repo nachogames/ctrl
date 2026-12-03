@@ -58,7 +58,7 @@ export function IssueFocusComposerChip({ threadRef }: { threadRef: ScopedThreadR
                 kind="review-comment"
                 state="unresolved"
                 render={<button type="button" />}
-                aria-label={gt("Talk about {issue} again", { issue: name })}
+                aria-label={gt`Talk about ${{ issue: name }} again`}
                 onPointerDown={keepComposerFocus}
                 onClick={() => useIssueFocusStore.getState().attach(threadKey)}
               >
@@ -68,7 +68,7 @@ export function IssueFocusComposerChip({ threadRef }: { threadRef: ScopedThreadR
               <ContextChip kind="review-comment">
                 <ContextChipLabel>{name}</ContextChipLabel>
                 <ContextChipAction
-                  aria-label={gt("Stop talking about {issue}", { issue: name })}
+                  aria-label={gt`Stop talking about ${{ issue: name }}`}
                   onPointerDown={keepComposerFocus}
                   onClick={() => useIssueFocusStore.getState().detach(threadKey, surface.id)}
                 >

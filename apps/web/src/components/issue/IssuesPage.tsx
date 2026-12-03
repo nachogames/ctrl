@@ -28,6 +28,10 @@ import { useIssueBrowserData } from "./useIssueBrowserData";
 import { useStartIssueChat } from "./useStartIssueChat";
 import { ISSUE_INVOLVEMENT_OPTIONS, ISSUE_STATE_OPTIONS } from "./issueFilterOptions";
 import {
+  issuePanelReference,
+  useIssueIntentPrefetch,
+} from "~/components/issue/useIssueIntentPrefetch";
+import {
   issueListPreferences,
   writeIssueListPreferences,
   type IssueListPreferences,
@@ -42,7 +46,7 @@ import {
   PullRequestSearchInput,
   type PullRequestFilterOption,
 } from "~/components/pullRequest/PullRequestListFilters";
-import { type MessageResolver } from "~/i18n/messages";
+import { type MessageResolver, type Unresolved } from "~/i18n/messages";
 import { resolveFilterOptions } from "../pullRequest/pullRequestListOptions";
 import { IssueFiltersMenu } from "./IssueListFilterPickers";
 import { issueFilterProjects, issueProjectKeys } from "./issuesSearch.logic";
@@ -69,7 +73,9 @@ import { SidebarInset } from "~/components/ui/sidebar";
 import { isCommandPaletteOpen } from "~/commandPaletteBus";
 import { isElectron } from "~/env";
 import { resolveShortcutCommand, shortcutLabelForCommand } from "~/keybindings";
+import { isRightPanelShortcutBlockedByContextMenu } from "~/shortcuts/rightPanelShortcuts";
 import { isTerminalFocused } from "~/lib/terminalFocus";
+import { workspaceAreaProps } from "~/lib/workspaceFocus";
 import { usePanelAnimationSettings, usePanelPresence } from "~/panelAnimations";
 import {
   ISSUES_PANEL_REF,
@@ -84,6 +90,7 @@ import { useProjects } from "~/state/entities";
 import { useEnvironments, useIssuesSupported } from "~/state/environments";
 import { useDebouncedValue } from "~/state/queries";
 import { primaryServerKeybindingsAtom } from "~/state/server";
+import { TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR } from "~/components/chat/composerFocusRedirect";
 
 export interface IssuesSearch extends IssueListPreferences {
   readonly selectedEnvironmentId?: EnvironmentId | undefined;
@@ -102,10 +109,10 @@ const SORT_OPTIONS = [
   { value: "updated", label: msg("Recently updated"), Icon: ClockIcon },
   {
     value: "created",
-    label: msg("Newest", { $context: "sort order" }),
+    label: msg({ context: "sort order" })`Newest`,
     Icon: CalendarArrowDownIcon,
   },
-] as const satisfies ReadonlyArray<PullRequestFilterOption<IssueListSort>>;
+] as const satisfies ReadonlyArray<Unresolved<PullRequestFilterOption<IssueListSort>>>;
 
 const EMPTY_SET: ReadonlySet<string> = new Set();
 const EMPTY_RECORD = {} as const;
@@ -138,7 +145,7 @@ function hostOptionsFor(
       hosts.set(tracker.host, tracker);
   }
   return [
-    { value: "", label: resolve(msg("All", { $context: "issue filter" })), Icon: Plug2Icon },
+    { value: "", label: resolve(msg({ context: "issue filter" })`All`), Icon: Plug2Icon },
     // A remembered host no project is on any more stays listed, so the filter can be taken off.
     ...(chosen !== undefined && !hosts.has(chosen)
       ? [{ value: chosen, label: chosen, Icon: Plug2Icon }]
@@ -297,6 +304,12 @@ export function IssuesPage() {
   const changeView = (next: IssuesView) =>
     updateSearch({ nest: next === "board" ? "board" : undefined });
 
+  const prefetchEntry = useIssueIntentPrefetch((target) =>
+    data.rows.some(
+      (row) =>
+        row.environmentId === target.environmentId && issueEntryKey(row) === issueEntryKey(target),
+    ),
+  );
   const selectEntry = (entry: Omit<IssueRowTarget, "host"> & { readonly host?: string }) => {
     if (rightPanelRef === null) return;
     useRightPanelStore.getState().openIssue(rightPanelRef, entry);
@@ -371,6 +384,8 @@ export function IssuesPage() {
     });
     if (command === "rightPanel.close" && !rightPanelState.isOpen) return;
     if (command !== "rightPanel.toggle" && command !== "rightPanel.close") return;
+    if (isRightPanelShortcutBlockedByContextMenu(command)) return;
+    if (document.querySelector(TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR) !== null) return;
     event.preventDefault();
     event.stopPropagation();
     if (event.repeat) return;
@@ -391,8 +406,8 @@ export function IssuesPage() {
 
   const listBody: ReactNode = !issuesSupported ? (
     <PullRequestsUnavailableState
-      title={gt("Issues unavailable")}
-      error={gt("Update this environment's T3 Code server to browse issues.")}
+      title={gt`Issues unavailable`}
+      error={gt`Update this environment's T3 Code server to browse issues.`}
     />
   ) : noneAnswered && list.isPending ? (
     <PullRequestListGhost />
@@ -463,24 +478,20 @@ export function IssuesPage() {
           onLoadMore={(environmentId, host) => void data.loadMore(environmentId, host)}
         />
       }
-      isSelected={(row) =>
-        renderedSurface?.kind === "issue" &&
-        renderedSurface.environmentId === row.environmentId &&
-        issueEntryKey({
-          ...renderedSurface,
-          host: renderedSurface.host ?? "",
-          projectId: renderedSurface.projectId as ProjectId,
-        }) === issueEntryKey(row)
-      }
+      isSelected={(row) => row === panelListEntry}
       environmentLabel={(row) =>
         capableEnvironments.length > 1 ? environmentLabels.get(row.environmentId) : undefined
       }
       onSelect={selectEntry}
+      onIntent={prefetchEntry}
     />
   );
 
   return (
-    <SidebarInset className="h-dvh min-h-0 overflow-hidden overscroll-y-none">
+    <SidebarInset
+      {...workspaceAreaProps("issues", 1)}
+      className="h-dvh min-h-0 overflow-hidden overscroll-y-none"
+    >
       <div className="relative flex min-h-0 flex-1">
         <div className="@container/issue-list flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden bg-background">
           <WorkspacePageHeader
@@ -488,7 +499,7 @@ export function IssuesPage() {
             reserveNativeControls={!rightPanelState.isOpen}
             className="relative bg-background"
           >
-            <WorkspaceBreadcrumb ariaLabel={gt("Issues breadcrumb")}>
+            <WorkspaceBreadcrumb ariaLabel={gt`Issues breadcrumb`}>
               <WorkspaceBreadcrumbItem current>
                 <h1 className="truncate">
                   <T context="page title, list of issues">Issues</T>
@@ -513,7 +524,7 @@ export function IssuesPage() {
                 rightPanelAvailable={panelSurface !== null}
                 rightPanelOpen={rightPanelState.isOpen}
                 rightPanelShortcutLabel={shortcutLabelForCommand(keybindings, "rightPanel.toggle")}
-                rightPanelUnavailableLabel={gt("Select an issue first")}
+                rightPanelUnavailableLabel={gt`Select an issue first`}
                 onToggleTerminal={() => undefined}
                 onToggleRightPanel={toggleRightPanel}
               />
@@ -526,8 +537,8 @@ export function IssuesPage() {
                 <div className="min-w-0 basis-full @lg/issue-list:min-w-48 @lg/issue-list:basis-0 @lg/issue-list:flex-1">
                   <PullRequestSearchInput
                     value={search.q ?? ""}
-                    label={gt("Search issues")}
-                    placeholder={gt("Search issues")}
+                    label={gt`Search issues`}
+                    placeholder={gt`Search issues`}
                     busy={
                       (search.q ?? "") !== debouncedQuery ||
                       (debouncedQuery.length > 0 && list.isPending)
@@ -537,9 +548,9 @@ export function IssuesPage() {
                   />
                 </div>
                 <PullRequestCompactFilterMenu
-                  label={gt("Sort issues")}
+                  label={gt`Sort issues`}
                   triggerIcon={<ArrowDownUpIcon aria-hidden className="size-4" />}
-                  triggerLabel={gt("Sort", { $context: "verb, button that sorts a list" })}
+                  triggerLabel={gt({ context: "verb, button that sorts a list" })`Sort`}
                   outlined
                   value={search.order ?? "updated"}
                   options={resolveFilterOptions(SORT_OPTIONS, resolve)}
@@ -584,7 +595,7 @@ export function IssuesPage() {
                 />
                 {hostOptions.length > 1 ? (
                   <FilterMenu
-                    label={gt("Filter by tracker")}
+                    label={gt`Filter by tracker`}
                     value={search.host ?? ""}
                     options={hostOptions}
                     onChange={(host) => updateSearch({ host: host || undefined })}
@@ -593,7 +604,7 @@ export function IssuesPage() {
                 <Button
                   size="icon"
                   variant="outline"
-                  aria-label={gt("Refresh issues")}
+                  aria-label={gt`Refresh issues`}
                   onClick={list.refresh}
                   disabled={list.isPending}
                 >
@@ -673,13 +684,13 @@ export function IssuesPage() {
                   key={`${panelEnvironmentId}:${renderedSurface.id}`}
                   environmentId={panelEnvironmentId}
                   listEntry={panelListEntry}
-                  reference={{
+                  reference={issuePanelReference({
                     projectId: renderedSurface.projectId as ProjectId,
                     tracker: renderedSurface.tracker as IssueTrackerKind,
-                    ...(renderedSurface.host ? { host: renderedSurface.host } : {}),
+                    host: renderedSurface.host,
                     scope: renderedSurface.scope,
                     key: renderedSurface.key,
-                  }}
+                  })}
                   onSelectPullRequest={(reference) => {
                     useRightPanelStore.getState().openPullRequest(rightPanelRef, {
                       projectId: reference.projectId,

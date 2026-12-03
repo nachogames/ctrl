@@ -1,7 +1,7 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import * as DateTime from "effect/DateTime";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
-import { msg } from "gt-react";
+import { msg, plural, part as gtPart } from "gt-react";
 
 import { resolveDesktopPairingUrl, resolveHostedPairingUrl } from "./pairingUrls";
 import { getPairingTokenFromUrl, setPairingTokenOnUrl } from "@t3tools/shared/remote";
@@ -156,7 +156,7 @@ export function resolveLocalVersionStatusLabel(
   if (!state) return resolve(msg("Up to date"));
   if (state.status === "downloading") {
     return state.availableVersion
-      ? resolve(msg("Downloading update {version}", { version: state.availableVersion }))
+      ? resolve(msg`Downloading update ${{ version: state.availableVersion }}`)
       : resolve(msg("Downloading update"));
   }
   const action = resolveDesktopUpdateButtonAction(state);
@@ -167,12 +167,12 @@ export function resolveLocalVersionStatusLabel(
   ) {
     const version = getDesktopUpdateDownloadedVersion(state);
     return version
-      ? resolve(msg("Update {version} downloaded", { version }))
+      ? resolve(msg`Update ${{ version }} downloaded`)
       : resolve(msg("Update downloaded"));
   }
   if (action === "download") {
     return state.availableVersion
-      ? resolve(msg("Update {version} available", { version: state.availableVersion }))
+      ? resolve(msg`Update ${{ version: state.availableVersion }} available`)
       : resolve(msg("Update available"));
   }
   return resolve(msg("Up to date"));
@@ -247,8 +247,8 @@ export function clientSignOutNotice(
   if (Number.isNaN(expiresAtMs) || expiresAtMs - nowMs > SIGN_OUT_NOTICE_MS) return null;
   const expires = new Date(expiresAtMs);
   return expiresAtMs - nowMs < 24 * 60 * 60 * 1000
-    ? resolve(msg("Signs out at {time}", { time: signOutTimeFormatter.format(expires) }))
-    : resolve(msg("Signs out {day}", { day: signOutDayFormatter.format(expires) }));
+    ? resolve(msg`Signs out at ${{ time: signOutTimeFormatter.format(expires) }}`)
+    : resolve(msg`Signs out ${{ day: signOutDayFormatter.format(expires) }}`);
 }
 
 export function formatAccessTimestamp(value: string, timestampFormat: TimestampFormat): string {
@@ -399,15 +399,23 @@ export function summarizeAuthorizedClients(
 ): string {
   const parts = [
     resolve(
-      msg("{count, plural, one {{count} device} other {{count} devices}}", {
-        count: sessions.length,
-      }),
+      msg`${plural(
+        { count: sessions.length },
+        {
+          one: gtPart`${{ count: sessions.length }} device`,
+          other: gtPart`${{ count: sessions.length }} devices`,
+        },
+      )}`,
     ),
     links.length > 0
       ? resolve(
-          msg("{count, plural, one {{count} unused code} other {{count} unused codes}}", {
-            count: links.length,
-          }),
+          msg`${plural(
+            { count: links.length },
+            {
+              one: gtPart`${{ count: links.length }} unused code`,
+              other: gtPart`${{ count: links.length }} unused codes`,
+            },
+          )}`,
         )
       : null,
   ];

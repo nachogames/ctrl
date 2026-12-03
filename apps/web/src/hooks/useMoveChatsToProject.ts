@@ -9,6 +9,7 @@ import type { MoveToProjectCandidate } from "../components/moveToProjectMenu.log
 import { toastManager } from "../components/ui/toast";
 import { m } from "../i18n/messages";
 import { projectEnvironment } from "../state/projects";
+import { threadGroupCommands } from "../state/threadGroups";
 import { useAtomCommand } from "../state/use-atom-command";
 
 /**
@@ -37,25 +38,37 @@ export type MoveChatsTarget =
   | { readonly threadId: ThreadId; readonly title: string }
   | { readonly groupId: ThreadGroupId; readonly title: string };
 
-/** Moves a chat or a group to another project, with a toast either way. */
+/**
+ * Moves a chat (out of its group, as the workspace dialog does) or a whole group to another
+ * project, with a toast either way.
+ */
 export function useMoveChatsToProject() {
-  const moveChats = useAtomCommand(projectEnvironment.moveChats, { reportFailure: false });
+  const moveThread = useAtomCommand(projectEnvironment.moveThreadWorkspace, {
+    reportFailure: false,
+  });
+  const moveGroup = useAtomCommand(threadGroupCommands.moveToProject, { reportFailure: false });
   return async (
     environmentId: EnvironmentId,
     target: MoveChatsTarget,
     project: { readonly id: ProjectId; readonly title: string },
   ): Promise<boolean> => {
-    const result = await moveChats({
-      environmentId,
-      input:
-        "threadId" in target
-          ? { threadId: target.threadId, projectId: project.id }
-          : { groupId: target.groupId, projectId: project.id },
-    });
+    const result =
+      "threadId" in target
+        ? await moveThread({
+            environmentId,
+            input: {
+              threadId: target.threadId,
+              target: { type: "project", projectId: project.id },
+            },
+          })
+        : await moveGroup({
+            environmentId,
+            input: { groupId: target.groupId, projectId: project.id },
+          });
     if (result._tag === "Failure") {
       toastManager.add({
         type: "error",
-        title: m(msg("Could not move to {project}", { project: project.title })),
+        title: m(msg`Could not move to ${{ project: project.title }}`),
         description: readableFailure(
           squashAtomCommandFailure(result),
           m(msg("The server refused the move. Try again.")),
@@ -65,9 +78,7 @@ export function useMoveChatsToProject() {
     }
     toastManager.add({
       type: "success",
-      title: m(
-        msg("Moved “{title}” to {project}", { title: target.title, project: project.title }),
-      ),
+      title: m(msg`Moved “${{ title: target.title }}” to ${{ project: project.title }}`),
     });
     return true;
   };

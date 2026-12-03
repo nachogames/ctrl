@@ -76,7 +76,7 @@ export function PullRequestStackGroup({
                   </T>
                 </span>
               ),
-              ariaLabel: gt("Show the {count} other layers of this stack", { count: hidden }),
+              ariaLabel: gt`Show the ${{ count: hidden }} other layers of this stack`,
             }}
           />
         ) : null}

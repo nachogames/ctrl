@@ -88,7 +88,7 @@ export function VoiceEndButton(props: {
   readonly onEnd: () => void;
 }) {
   const gt = useGT();
-  const label = gt("End voice");
+  const label = gt`End voice`;
   return (
     <Tooltip>
       <TooltipTrigger
@@ -154,7 +154,7 @@ function VoiceWave(props: { readonly engine: VoiceStripEngine }) {
     <span
       ref={waveRef}
       role="img"
-      aria-label={gt("Voice on")}
+      aria-label={gt`Voice on`}
       className="flex h-3.5 flex-none items-center gap-0.5 text-info"
     >
       {Array.from({ length: WAVE_BARS }, (_, index) => (
@@ -181,7 +181,7 @@ export function ShiftVoiceButton(props: { readonly voice: ShiftVoice }) {
           <Button
             size="icon-xs"
             variant="ghost-muted"
-            aria-label={gt("Talk to Shift")}
+            aria-label={gt`Talk to Shift`}
             // The row opens Shift on click and Enter; the button must not.
             onClick={(event) => {
               event.stopPropagation();
@@ -193,7 +193,7 @@ export function ShiftVoiceButton(props: { readonly voice: ShiftVoice }) {
       >
         <AudioLinesIcon aria-hidden />
       </TooltipTrigger>
-      <TooltipPopup>{gt("Talk to Shift")}</TooltipPopup>
+      <TooltipPopup>{gt`Talk to Shift`}</TooltipPopup>
     </Tooltip>
   );
 }

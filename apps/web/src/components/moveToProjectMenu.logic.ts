@@ -12,8 +12,8 @@ export interface MoveToProjectCandidate {
 }
 
 /**
- * "Move to project…" lists the other projects on the chat's machine, by title. Left out when there
- * are none; disabled while a moved chat is running, since the server refuses that move.
+ * A group's "Move to project…" lists the other projects on its machine, by title. Left out when
+ * there are none; disabled while a chat in it is running, since the server refuses that move.
  */
 export function buildMoveToProjectMenuItems(
   input: {

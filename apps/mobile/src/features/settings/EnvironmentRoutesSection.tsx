@@ -130,12 +130,12 @@ export function EnvironmentRoutesSection({
   };
   const confirmRemove = (route: ConnectionRoute) =>
     Dialog.alert(
-      gt("Remove {route}?", { route: connectionRouteLabelText(route, messages) }),
+      gt`Remove ${{ route: connectionRouteLabelText(route, messages) }}?`,
       connectionRouteAddress(route) ?? undefined,
       [
-        { text: gt("Cancel"), style: "cancel" },
+        { text: gt`Cancel`, style: "cancel" },
         {
-          text: gt("Remove"),
+          text: gt`Remove`,
           style: "destructive",
           onPress: () =>
             void removeRoute({ environmentId, routeId: connectionRouteId(route.target) }),
@@ -148,11 +148,11 @@ export function EnvironmentRoutesSection({
 
   return (
     <SettingsSection
-      title={gt("Routes")}
+      title={gt`Routes`}
       trailing={
         routes.length > 1 ? (
           <Button
-            label={editing ? gt("Done") : gt("Edit")}
+            label={editing ? gt`Done` : gt`Edit`}
             tone="text"
             onPress={() => setEditing((value) => !value)}
           />
@@ -161,7 +161,7 @@ export function EnvironmentRoutesSection({
     >
       <SettingsActionRow
         icon="checkmark.circle"
-        label={gt("Your permissions")}
+        label={gt`Your permissions`}
         onPress={() => setPermissionsOpen((open) => !open)}
       />
       {permissionsOpen ? (
@@ -180,8 +180,8 @@ export function EnvironmentRoutesSection({
               {AUTH_SCOPE_OPTIONS.map(({ scope, title }) => (
                 <Text key={scope} className="text-sm text-foreground">
                   {sessionGrantsScope(session, scope)
-                    ? gt("{scope}: Allowed", { scope: messages(title) })
-                    : gt("{scope}: Not granted", { scope: messages(title) })}
+                    ? gt`${{ scope: messages(title) }}: Allowed`
+                    : gt`${{ scope: messages(title) }}: Not granted`}
                 </Text>
               ))}
             </>
@@ -246,7 +246,7 @@ export function EnvironmentRoutesSection({
       {hint !== null ? (
         <Text className="px-4 py-2 text-sm text-foreground-muted">{hint}</Text>
       ) : null}
-      <SettingsActionRow icon="plus" label={gt("Add route")} onPress={onAddRoute} />
+      <SettingsActionRow icon="plus" label={gt`Add route`} onPress={onAddRoute} />
     </SettingsSection>
   );
 }
@@ -274,9 +274,9 @@ function RouteRow(props: {
   const { route, lifted, offset } = props;
   const label = connectionRouteLabelText(route, messages);
   const address = connectionRouteAddress(route);
-  const unusedText = gt("Not used with Tailscale sign-in");
+  const unusedText = gt`Not used with Tailscale sign-in`;
   const status = props.inUse
-    ? gt("In use")
+    ? gt`In use`
     : props.unused
       ? unusedText
       : props.outcome
@@ -284,7 +284,7 @@ function RouteRow(props: {
         : null;
   const refusedHint =
     props.refused && address !== null
-      ? gt("The host refused this device's sign-in. Pair this address again with Add route.")
+      ? gt`The host refused this device's sign-in. Pair this address again with Add route.`
       : null;
   const style = useAnimatedStyle(() => ({
     transform: [
@@ -305,7 +305,7 @@ function RouteRow(props: {
       {props.editing && props.onRemove ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={gt("Remove {route} route", { route: label })}
+          accessibilityLabel={gt`Remove ${{ route: label }} route`}
           hitSlop={8}
           onPress={props.onRemove}
           className="active:opacity-70"
@@ -325,10 +325,10 @@ function RouteRow(props: {
         accessibilityLabel={[
           label,
           address,
-          isLearned(route) ? gt("Found automatically") : null,
+          isLearned(route) ? gt`Found automatically` : null,
           status,
-          props.refused ? gt("Sign-in refused") : null,
-          gt("Route {position} of {count}", { position: props.position, count: props.count }),
+          props.refused ? gt`Sign-in refused` : null,
+          gt`Route ${{ position: props.position }} of ${{ count: props.count }}`,
           refusedHint,
         ]
           .filter((part) => part !== null)
@@ -352,7 +352,7 @@ function RouteRow(props: {
               {label}
             </Text>
             {props.inUse ? (
-              <StatusPill {...connectionTone("connected")} label={gt("In use")} size="compact" />
+              <StatusPill {...connectionTone("connected")} label={gt`In use`} size="compact" />
             ) : props.unused ? (
               <Text className="text-sm text-foreground-muted">{unusedText}</Text>
             ) : props.outcome ? (
@@ -368,16 +368,12 @@ function RouteRow(props: {
               </Text>
             ) : null}
             {props.refused ? (
-              <StatusPill
-                {...connectionTone("error")}
-                label={gt("Sign-in refused")}
-                size="compact"
-              />
+              <StatusPill {...connectionTone("error")} label={gt`Sign-in refused`} size="compact" />
             ) : null}
           </View>
           {address !== null ? (
             <Text numberOfLines={1} className="text-sm text-foreground-muted">
-              {isLearned(route) ? gt("{address} · found automatically", { address }) : address}
+              {isLearned(route) ? gt`${{ address }} · found automatically` : address}
             </Text>
           ) : null}
           {refusedHint !== null ? (
