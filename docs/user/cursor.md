@@ -28,7 +28,7 @@ Cursor saves MCP sign-ins per folder, so each project and worktree needs its own
 
 Sign-in finishes as soon as the browser hands Cursor the tokens, and threads already open in that folder pick it up on their next message. A turn that is running when you sign in finishes with the servers it started with.
 
-To sign in once for every Cursor thread, turn on **Share MCP sign-ins across folders** in **Settings → Providers → Cursor**. When a thread opens or checks a folder, T3 Code copies the newest sign-in for each server in `~/.cursor/mcp.json` from any folder you signed in from. Servers that a project's own `.cursor/mcp.json` defines still sign in per folder. A server that replaces its refresh token on every refresh can still sign one copy out; sign in again there.
+To sign in once for every Cursor thread, turn on **Share MCP sign-ins across folders** in **Settings → Providers → Cursor**. When a thread opens or checks a folder, T3 Code copies in a sign-in for each server in `~/.cursor/mcp.json` that the folder has none for, from any folder you signed in from. A folder's own sign-in is never replaced. Servers that a project's own `.cursor/mcp.json` defines still sign in per folder. A server that replaces its refresh token on every refresh can still sign a copied sign-in out; sign in again in that folder, and that sign-in stays its own.
 
 If a server shows **Restart to use**, Cursor could not reload that folder's sign-ins in place. Choose **Restart** in the MCP tab; the tab updates once T3 Code is back. Restart works when the desktop app or the background service runs the server, and interrupts any running turns.
 

@@ -25,6 +25,7 @@ import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 
 import * as CursorAgentSdk from "./CursorAgentSdk.ts";
+import { attachCursorSdkProcess } from "./CursorMcpServers.ts";
 import {
   type CursorWorkerMessage,
   type CursorWorkerRequest,
@@ -243,6 +244,7 @@ export const makeCursorAgentSdkProcessRunner = Effect.fn("makeCursorAgentSdkProc
         let closing = false;
         let terminated: { readonly exitCode: number | undefined } | undefined;
         let deadTeardownScheduled = false;
+        let detachSdkProcess: (() => void) | undefined;
 
         const pendingRequests = new Map<
           number,
@@ -291,6 +293,7 @@ export const makeCursorAgentSdkProcessRunner = Effect.fn("makeCursorAgentSdkProc
           if (!wasTerminated) {
             terminated = { exitCode };
           }
+          detachSdkProcess?.();
           yield* Deferred.succeed(endedDone, undefined);
           const pending = Array.from(pendingRequests.entries());
           pendingRequests.clear();
@@ -614,6 +617,14 @@ export const makeCursorAgentSdkProcessRunner = Effect.fn("makeCursorAgentSdkProc
             const id = nextId();
             return requestWithId(id, build(id), method);
           });
+
+        detachSdkProcess = attachCursorSdkProcess({
+          reloadMcpAuth: (mcpAuthPath, serverName) =>
+            request(
+              (id) => ({ id, type: "reloadMcpAuth", mcpAuthPath, serverName }),
+              "mcp.reloadAuth",
+            ).pipe(Effect.map((result) => result === true)),
+        });
 
         // Untraced: called from close/finalizer boundaries that already hold a span.
         const close: (graceful: boolean) => Effect.Effect<void> = Effect.fnUntraced(function* (

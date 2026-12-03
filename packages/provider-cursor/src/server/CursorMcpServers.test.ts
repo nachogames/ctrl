@@ -113,28 +113,22 @@ const run = <A, E>(
 // The fake CLI is a shell script.
 const describePosix = HostProcess.Platform.defaultValue() === "win32" ? describe.skip : describe;
 
-const RELOAD_MCP_AUTH = Symbol.for("@cursor/sdk/reloadMcpAuth");
-
-/** Stands in for the reload hook Ctrl's SDK patch registers, recording each call. */
-function installSdkReloadHook() {
+/** Stands in for the Cursor worker process, answering every reload with `reloads`. */
+function attachWorker(reloads: boolean) {
   const calls: Array<readonly [string, string]> = [];
-  Reflect.set(
-    globalThis,
-    RELOAD_MCP_AUTH,
-    new Set([
-      async (file: string, name: string) => {
+  const detach = CursorMcpServers.attachCursorSdkProcess({
+    reloadMcpAuth: (file, name) =>
+      Effect.sync(() => {
         calls.push([file, name]);
-        return true;
-      },
-    ]),
-  );
-  return calls;
+        return reloads;
+      }),
+  });
+  return { calls, detach };
 }
 
 describePosix("CursorMcpServers", () => {
   afterEach(() => {
     CursorMcpServers.resetCursorMcpFolderCacheForTest();
-    Reflect.deleteProperty(globalThis, RELOAD_MCP_AUTH);
   });
 
   it("merges both config files with the CLI's status, including servers no file declares", () =>
@@ -235,11 +229,11 @@ describePosix("CursorMcpServers", () => {
       }),
     ));
 
-  it("reloads a loaded folder's sign-in through the SDK hook instead of asking for a relaunch", () =>
+  it("reloads a loaded folder's sign-in in the Cursor worker instead of asking for a relaunch", () =>
     run(
       Effect.gen(function* () {
         const test = yield* setup({ cli: true });
-        const reloads = installSdkReloadHook();
+        const worker = attachWorker(true);
         const reopened: string[] = [];
         yield* CursorMcpServers.registerCursorFolderAgent({
           folder: () => test.folder,
@@ -259,7 +253,7 @@ describePosix("CursorMcpServers", () => {
         expect(status.servers).toMatchObject([
           { name: "figma", status: "ready", needsRelaunch: false },
         ]);
-        expect(reloads).toEqual([[test.authFile, "figma"]]);
+        expect(worker.calls).toEqual([[test.authFile, "figma"]]);
         expect(reopened).toEqual(["here"]);
       }),
     ));
@@ -268,7 +262,7 @@ describePosix("CursorMcpServers", () => {
     run(
       Effect.gen(function* () {
         const test = yield* setup({ cli: true });
-        const reloads = installSdkReloadHook();
+        const worker = attachWorker(true);
         yield* test.writeStatus("linear: requires_authentication\n");
         yield* test.service.status(test.folder);
         CursorMcpServers.markCursorFolderLoaded(test.folder);
@@ -277,14 +271,15 @@ describePosix("CursorMcpServers", () => {
         const status = yield* test.service.status(test.folder);
 
         expect(status.servers).toMatchObject([{ name: "linear", needsRelaunch: false }]);
-        expect(reloads).toEqual([[test.authFile, "linear"]]);
+        expect(worker.calls).toEqual([[test.authFile, "linear"]]);
       }),
     ));
 
-  it("asks for a relaunch when a loaded folder was signed out at load time", () =>
+  it("asks for a relaunch when the worker cannot reload a folder signed out at load time", () =>
     run(
       Effect.gen(function* () {
         const test = yield* setup({ cli: true });
+        attachWorker(false);
         yield* test.writeStatus("linear: requires_authentication\nfigma: ready\n");
         yield* test.service.status(test.folder);
         CursorMcpServers.markCursorFolderLoaded(test.folder);
@@ -301,10 +296,16 @@ describePosix("CursorMcpServers", () => {
       }),
     ));
 
-  it("asks for a relaunch after signing in to a folder that is already loaded", () =>
+  it("asks for a relaunch when the worker has no cache to reload for a loaded folder", () =>
     run(
       Effect.gen(function* () {
         const test = yield* setup({ cli: true });
+        const worker = attachWorker(false);
+        const reopened: string[] = [];
+        yield* CursorMcpServers.registerCursorFolderAgent({
+          folder: () => test.folder,
+          reopen: Effect.sync(() => reopened.push("here")),
+        });
         yield* test.writeStatus("figma: requires_authentication\n");
         CursorMcpServers.markCursorFolderLoaded(test.folder);
 
@@ -313,6 +314,62 @@ describePosix("CursorMcpServers", () => {
         expect(status.servers).toMatchObject([
           { name: "figma", status: "ready", needsRelaunch: true },
         ]);
+        expect(worker.calls).toEqual([[test.authFile, "figma"]]);
+        expect(reopened).toEqual([]);
+      }),
+    ));
+
+  it("needs no relaunch once the worker that loaded the folder has exited", () =>
+    run(
+      Effect.gen(function* () {
+        const test = yield* setup({ cli: true });
+        const worker = attachWorker(false);
+        yield* test.writeStatus("figma: requires_authentication\n");
+        CursorMcpServers.markCursorFolderLoaded(test.folder);
+        worker.detach();
+
+        const status = yield* test.service.signIn(test.folder, "figma");
+
+        expect(status.folderLoaded).toBe(false);
+        expect(status.servers).toMatchObject([
+          { name: "figma", status: "ready", needsRelaunch: false },
+        ]);
+        expect(worker.calls).toEqual([]);
+      }),
+    ));
+
+  it("forgets folders loaded in an earlier worker once a new one starts", () =>
+    run(
+      Effect.gen(function* () {
+        const test = yield* setup({ cli: true });
+        const first = attachWorker(false);
+        yield* test.writeStatus("figma: requires_authentication\n");
+        CursorMcpServers.markCursorFolderLoaded(test.folder);
+        const second = attachWorker(false);
+        expect((yield* test.service.status(test.folder)).folderLoaded).toBe(false);
+        CursorMcpServers.markCursorFolderLoaded(test.folder);
+        // The earlier worker ending late must not forget what the new one loaded.
+        first.detach();
+
+        const status = yield* test.service.signIn(test.folder, "figma");
+
+        expect(status.servers).toMatchObject([{ name: "figma", needsRelaunch: true }]);
+        expect(first.calls).toEqual([]);
+        expect(second.calls).toEqual([[test.authFile, "figma"]]);
+      }),
+    ));
+
+  it("loads no folder while no Cursor worker runs", () =>
+    run(
+      Effect.gen(function* () {
+        const test = yield* setup({ cli: true });
+        yield* test.writeStatus("figma: requires_authentication\n");
+        CursorMcpServers.markCursorFolderLoaded(test.folder);
+
+        const status = yield* test.service.signIn(test.folder, "figma");
+
+        expect(status.folderLoaded).toBe(false);
+        expect(status.servers).toMatchObject([{ name: "figma", needsRelaunch: false }]);
       }),
     ));
 
@@ -474,7 +531,6 @@ const signIn = (token: string) => ({
 describePosix("shareCursorMcpSignIns", () => {
   afterEach(() => {
     CursorMcpServers.resetCursorMcpFolderCacheForTest();
-    Reflect.deleteProperty(globalThis, RELOAD_MCP_AUTH);
   });
 
   it("gives a folder the newest sign-in for each user-level server from any folder", () =>
@@ -507,16 +563,92 @@ describePosix("shareCursorMcpSignIns", () => {
       }),
     ));
 
-  it("keeps a folder's own sign-in when it is the newest", () =>
+  it("never replaces a folder's own sign-in, but fills one that never got tokens", () =>
     run(
       Effect.gen(function* () {
-        const test = yield* setupFolders();
-        yield* test.writeAuth(test.first, { ember: signIn("first") }, 1_000);
-        yield* test.writeAuth(test.target, { ember: signIn("target") }, 2_000);
+        const folders = yield* setupFolders();
+        // A server that rotates refresh tokens gives each folder its own lineage; a copy could be dead.
+        // An abandoned sign-in leaves only the client registration, which has no lineage to protect.
+        yield* folders.writeAuth(
+          folders.target,
+          { ember: signIn("target"), linear: { clientInfo: { client_id: "abandoned" } } },
+          1_000,
+        );
+        yield* folders.writeAuth(
+          folders.first,
+          { ember: signIn("first"), linear: signIn("l") },
+          2_000,
+        );
 
-        yield* test.share(test.target);
+        yield* folders.share(folders.target);
 
-        expect(yield* test.readAuth(test.target)).toEqual({ ember: signIn("target") });
+        expect(yield* folders.readAuth(folders.target)).toEqual({
+          ember: signIn("target"),
+          linear: signIn("l"),
+        });
+      }),
+    ));
+
+  it("writes and reloads nothing when every server already has an entry", () =>
+    run(
+      Effect.gen(function* () {
+        const folders = yield* setupFolders();
+        const worker = attachWorker(true);
+        const reopened: string[] = [];
+        yield* CursorMcpServers.registerCursorFolderAgent({
+          folder: () => folders.target,
+          reopen: Effect.sync(() => reopened.push("target")),
+        });
+        yield* folders.writeAuth(
+          folders.first,
+          { ember: signIn("first"), linear: signIn("l1") },
+          1_000,
+        );
+        yield* folders.writeAuth(
+          folders.target,
+          { ember: signIn("target"), linear: signIn("l2") },
+          2_000,
+        );
+        CursorMcpServers.markCursorFolderLoaded(folders.first);
+        CursorMcpServers.markCursorFolderLoaded(folders.target);
+        const before = yield* folders.fileSystem.stat(folders.authFile(folders.target));
+
+        // Two loaded folders checked in turn used to copy back and forth forever.
+        yield* folders.share(folders.target);
+        yield* folders.share(folders.first);
+        yield* folders.share(folders.target);
+
+        const after = yield* folders.fileSystem.stat(folders.authFile(folders.target));
+        expect(after.mtime).toEqual(before.mtime);
+        expect(yield* folders.readAuth(folders.first)).toEqual({
+          ember: signIn("first"),
+          linear: signIn("l1"),
+        });
+        expect(worker.calls).toEqual([]);
+        expect(reopened).toEqual([]);
+      }),
+    ));
+
+  it("after a fresh sign-in, fills only folders that have no entry for the server", () =>
+    run(
+      Effect.gen(function* () {
+        const folders = yield* setupFolders();
+        yield* folders.writeAuth(folders.second, { ember: signIn("second") }, 1_000);
+        yield* folders.writeAuth(folders.target, { linear: signIn("l") }, 2_000);
+        // Signed in to ember just now in `first`.
+        yield* folders.writeAuth(folders.first, { ember: signIn("fresh") }, 3_000);
+
+        yield* folders.share(folders.target);
+        yield* folders.share(folders.second);
+
+        expect(yield* folders.readAuth(folders.target)).toEqual({
+          linear: signIn("l"),
+          ember: signIn("fresh"),
+        });
+        expect(yield* folders.readAuth(folders.second)).toEqual({
+          ember: signIn("second"),
+          linear: signIn("l"),
+        });
       }),
     ));
 
@@ -539,32 +671,24 @@ describePosix("shareCursorMcpSignIns", () => {
       }),
     ));
 
-  it("leaves a loaded folder alone when the SDK cannot reload what it would copy", () =>
+  it("shares into a loaded folder and reloads the copy in the Cursor worker", () =>
     run(
       Effect.gen(function* () {
         const test = yield* setupFolders();
+        const worker = attachWorker(true);
+        const reopened: string[] = [];
+        yield* CursorMcpServers.registerCursorFolderAgent({
+          folder: () => test.target,
+          reopen: Effect.sync(() => reopened.push("target")),
+        });
         yield* test.writeAuth(test.first, { ember: signIn("first") }, 1_000);
         CursorMcpServers.markCursorFolderLoaded(test.target);
 
         yield* test.share(test.target);
 
-        expect(yield* test.fileSystem.exists(test.authFile(test.target))).toBe(false);
-      }),
-    ));
-
-  it("shares into a loaded folder when the SDK can reload what it copied", () =>
-    run(
-      Effect.gen(function* () {
-        const test = yield* setupFolders();
-        const reloads = installSdkReloadHook();
-        const signedInAt = 1_000;
-        yield* test.writeAuth(test.first, { ember: signIn("first") }, signedInAt);
-        CursorMcpServers.markCursorFolderLoaded(test.target);
-
-        yield* test.share(test.target);
-
         expect(yield* test.readAuth(test.target)).toEqual({ ember: signIn("first") });
-        expect(reloads).toEqual([[test.authFile(test.target), "ember"]]);
+        expect(worker.calls).toEqual([[test.authFile(test.target), "ember"]]);
+        expect(reopened).toEqual(["target"]);
       }),
     ));
 });

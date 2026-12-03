@@ -13,7 +13,7 @@ import * as Path from "effect/Path";
 
 import * as CursorAgentSdk from "./CursorAgentSdk.ts";
 import * as CursorAgentSdkProcessRunner from "./CursorAgentSdkProcessRunner.ts";
-import { scrubCursorWorkerEnvironment } from "./CursorAgentSdkWorker.ts";
+import { reloadCursorSdkMcpAuth, scrubCursorWorkerEnvironment } from "./CursorAgentSdkWorker.ts";
 import {
   type CursorWorkerMessage,
   deserializeRunResult,
@@ -22,6 +22,7 @@ import {
   serializeRunResult,
   serializeWorkerError,
 } from "./CursorAgentSdkWorkerProtocol.ts";
+import * as CursorMcpServers from "./CursorMcpServers.ts";
 import { isCursorSdkError, tagCursorSdkError } from "./sdk.ts";
 
 // Minimal fake worker script implementing the NDJSON worker protocol in a real child Node process.
@@ -218,6 +219,10 @@ rl.on("line", (line) => {
     });
     return;
   }
+  if (req.type === "reloadMcpAuth") {
+    send({ type: "response", id: req.id, ok: true, result: mode !== "no-mcp-cache" && req.mcpAuthPath.endsWith("mcp-auth.json") });
+    return;
+  }
   if (req.type === "closeSession") {
     send({ type: "response", id: req.id, ok: true, result: null });
     return;
@@ -370,6 +375,27 @@ describe("scrubCursorWorkerEnvironment", () => {
     };
     scrubCursorWorkerEnvironment(env);
     assert.deepStrictEqual(env, { PATH: "/usr/bin", CURSOR_API_KEY: "key" });
+  });
+
+  it.effect("reloads MCP sign-ins only through hooks the SDK registered in this process", () => {
+    const key = Symbol.for("@cursor/sdk/reloadMcpAuth");
+    const calls: Array<string> = [];
+    return Effect.gen(function* () {
+      assert.isFalse(yield* reloadCursorSdkMcpAuth("/data/mcp-auth.json", "linear"));
+      Reflect.set(
+        globalThis,
+        key,
+        new Set([
+          async (file: string, name: string) => {
+            calls.push(`${file}:${name}`);
+            return false;
+          },
+          async () => true,
+        ]),
+      );
+      assert.isTrue(yield* reloadCursorSdkMcpAuth("/data/mcp-auth.json", "linear"));
+      assert.deepEqual(calls, ["/data/mcp-auth.json:linear"]);
+    }).pipe(Effect.ensuring(Effect.sync(() => Reflect.deleteProperty(globalThis, key))));
   });
 });
 
@@ -928,5 +954,66 @@ describe("CursorAgentSdkProcessRunner", () => {
           yield* session.close;
         }),
       ).pipe(Effect.provide(NodeServices.layer)),
+  );
+
+  const shareIntoLoadedFolder = (mode: string) =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const scriptPath = yield* writeFakeWorker;
+        const executable = yield* HostProcess.ExecutablePath;
+        const home = yield* fs.makeTempDirectoryScoped({ prefix: "t3-cursor-worker-home-" });
+        const folder = path.join(home, "repo");
+        const source = path.join(home, ".cursor", "projects", "other-repo");
+        yield* fs.makeDirectory(source, { recursive: true });
+        yield* fs.writeFileString(
+          path.join(home, ".cursor", "mcp.json"),
+          JSON.stringify({ mcpServers: { ember: { url: "https://ember.example/mcp" } } }),
+        );
+        yield* fs.writeFileString(
+          path.join(source, "mcp-auth.json"),
+          JSON.stringify({ ember: { tokens: { access_token: "a" } } }),
+        );
+        const reopened: Array<string> = [];
+        yield* CursorMcpServers.registerCursorFolderAgent({
+          folder: () => folder,
+          reopen: Effect.sync(() => reopened.push(folder)),
+        });
+
+        const runner = yield* CursorAgentSdkProcessRunner.makeCursorAgentSdkProcessRunner({
+          resolveLaunch: Effect.succeed({
+            command: executable,
+            args: [scriptPath],
+            env: { FAKE_WORKER_MODE: mode },
+          }),
+          protocolLoggerFor: () => undefined,
+        });
+        const session = yield* runner.open(openInput);
+        CursorMcpServers.markCursorFolderLoaded(folder);
+        yield* CursorMcpServers.shareCursorMcpSignIns(folder).pipe(
+          Effect.provideService(HostProcess.HomeDirectory, home),
+          Effect.provideService(HostProcess.Environment, { HOME: home }),
+        );
+        yield* session.close;
+        return reopened.length;
+      }),
+    ).pipe(
+      Effect.ensuring(Effect.sync(CursorMcpServers.resetCursorMcpFolderCacheForTest)),
+      Effect.provide(NodeServices.layer),
+    );
+
+  it.live(
+    "reloads a sign-in copied into a loaded folder in the worker, then reopens its agents",
+    () =>
+      Effect.gen(function* () {
+        assert.equal(yield* shareIntoLoadedFolder("ok"), 1);
+      }),
+  );
+
+  it.live("leaves a loaded folder's agents alone when the worker has nothing to reload", () =>
+    Effect.gen(function* () {
+      assert.equal(yield* shareIntoLoadedFolder("no-mcp-cache"), 0);
+    }),
   );
 });

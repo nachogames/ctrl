@@ -21,7 +21,7 @@ export const CursorSettings = makeProviderSettingsSchema(
       Schema.annotateKey({
         title: "Share MCP sign-ins across folders",
         description:
-          "Sign in to a server from ~/.cursor/mcp.json once, and every Cursor thread uses it: before a thread first runs in a folder, the newest sign-in is copied there. Servers a project's own .cursor/mcp.json defines still sign in per folder. Sign-ins stay in your Cursor data folder on this machine.",
+          "Sign in to a server from ~/.cursor/mcp.json once, and every Cursor thread uses it: a folder that has no sign-in for that server gets a copy before a thread first runs there. A folder's own sign-in is never replaced. Servers a project's own .cursor/mcp.json defines still sign in per folder. Sign-ins stay in your Cursor data folder on this machine.",
         providerSettingsForm: { control: "switch" },
       }),
     ),

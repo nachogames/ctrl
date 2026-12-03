@@ -35,6 +35,7 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as HttpClient from "effect/http/HttpClient";
 
 import { CursorSettings } from "../settings.ts";
+import type { CursorAgentSdkRunnerError } from "./CursorAgentSdk.ts";
 
 export const CURSOR_CLI_INSTALL_COMMAND = "curl https://cursor.com/install -fsS | bash";
 
@@ -199,15 +200,14 @@ const normalizedAuthEntry = (entry: JsonObject): JsonObject =>
   "tokens" in entry || "clientInfo" in entry ? entry : { tokens: entry };
 
 /**
- * Copies into `folder` the newest sign-in for each `~/.cursor/mcp.json` server from any folder.
- * Servers the folder's own `.cursor/mcp.json` defines are skipped so a project cannot claim their
- * tokens. A loaded folder changes only when the SDK can reload it, or Cursor could overwrite the copy.
+ * Copies a sign-in into `folder` for each `~/.cursor/mcp.json` server it has no entry for, never
+ * over one: with rotating refresh tokens each folder's entry is its own lineage. Servers the folder's
+ * `.cursor/mcp.json` defines are skipped. A loaded folder's Cursor process reloads the copies, or
+ * the folder asks for a restart.
  */
 export const shareCursorMcpSignIns = Effect.fn("CursorMcpServers.shareSignIns")(function* (
   folder: string,
 ) {
-  const loaded = cursorFolders.get(folder)?.loaded === true;
-  if (loaded && cursorSdkMcpAuthReloaders().length === 0) return;
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const environment = yield* HostProcess.Environment;
@@ -252,14 +252,17 @@ export const shareCursorMcpSignIns = Effect.fn("CursorMcpServers.shareSignIns")(
     files.push({ entries, modifiedAt, isTarget: file === targetFile });
   }
   const target = files.find((file) => file.isTarget);
-  // The most recently written file holds the freshest tokens for its servers.
-  const ranked = files.toSorted((left, right) => right.modifiedAt - left.modifiedAt);
+  // Entries carry no issue time, so a recently written file is the best guess at fresh tokens.
+  const ranked = files
+    .filter((file) => !file.isTarget)
+    .toSorted((left, right) => right.modifiedAt - left.modifiedAt);
   const next: JsonObject = { ...target?.entries };
   const changed: string[] = [];
   for (const server of shared) {
-    const newest = ranked.find((file) => hasTokens(file.entries[server]));
-    if (newest === undefined || newest.isTarget) continue;
-    next[server] = normalizedAuthEntry(newest.entries[server] as JsonObject);
+    if (hasTokens(next[server])) continue;
+    const source = ranked.find((file) => hasTokens(file.entries[server]));
+    if (source === undefined) continue;
+    next[server] = normalizedAuthEntry(source.entries[server] as JsonObject);
     changed.push(server);
   }
   if (changed.length === 0) return;
@@ -268,7 +271,10 @@ export const shareCursorMcpSignIns = Effect.fn("CursorMcpServers.shareSignIns")(
   // @effect-diagnostics-next-line globalJsonInEffect:off - Cursor's own file format.
   yield* fileSystem.writeFileString(temporaryFile, JSON.stringify(next), { mode: 0o600 });
   yield* fileSystem.rename(temporaryFile, targetFile);
-  if (loaded) yield* reloadLoadedSignIns(folder, targetFile, changed);
+  const state = cursorFolders.get(folder);
+  if (state?.loaded !== true) return;
+  for (const name of changed) state.signedInAfterLoad.add(name);
+  yield* reloadLoadedSignIns(folder, targetFile, changed);
 });
 
 const ICON_TIMEOUT = Duration.seconds(4);
@@ -333,22 +339,41 @@ interface CursorFolderState {
 }
 
 /**
- * Mirrors the Cursor SDK's process-wide cache of each folder's MCP sign-ins, read once when an
- * agent first opens there. Ctrl's SDK patch adds a hook to reload one server; without it a
- * sign-in finished after the folder loaded reaches Cursor threads only after Ctrl restarts.
+ * Mirrors the Cursor SDK's per-process cache of each folder's MCP sign-ins, read once when an
+ * agent first opens there. Cursor agents run in a worker process, so a folder counts as loaded
+ * only while the worker it loaded in lives; a fresh worker reads every sign-in again.
  */
 const cursorFolders = new Map<string, CursorFolderState>();
 
-// Registered by patches/@cursor__sdk@*.patch when the SDK's MCP token store loads.
-const CURSOR_SDK_RELOAD_MCP_AUTH = Symbol.for("@cursor/sdk/reloadMcpAuth");
-type CursorSdkMcpAuthReloader = (mcpAuthPath: string, serverName: string) => Promise<boolean>;
+/** The worker process hosting Cursor agents, whose SDK caches each loaded folder's sign-ins. */
+export interface CursorSdkProcess {
+  /** Reloads one server's tokens into the process's cache; false when it never cached that file. */
+  readonly reloadMcpAuth: (
+    mcpAuthPath: string,
+    serverName: string,
+  ) => Effect.Effect<boolean, CursorAgentSdkRunnerError>;
+}
 
-const cursorSdkMcpAuthReloaders = (): ReadonlyArray<CursorSdkMcpAuthReloader> => {
-  const hooks: unknown = Reflect.get(globalThis, CURSOR_SDK_RELOAD_MCP_AUTH);
-  return hooks instanceof Set
-    ? [...hooks].filter((hook): hook is CursorSdkMcpAuthReloader => typeof hook === "function")
-    : [];
+let cursorSdkProcess: CursorSdkProcess | undefined;
+
+const forgetLoadedFolders = () => {
+  for (const state of cursorFolders.values()) {
+    state.loaded = false;
+    state.needsSignInAtLoad = null;
+    state.signedInAfterLoad.clear();
+  }
 };
+
+/** Records the live Cursor worker; the returned function forgets it once the worker ends. */
+export function attachCursorSdkProcess(process: CursorSdkProcess): () => void {
+  cursorSdkProcess = process;
+  forgetLoadedFolders();
+  return () => {
+    if (cursorSdkProcess !== process) return;
+    cursorSdkProcess = undefined;
+    forgetLoadedFolders();
+  };
+}
 
 /** A Cursor session's live agent, which must reopen to drop MCP clients made before a sign-in. */
 export interface CursorFolderAgent {
@@ -376,45 +401,38 @@ export const reopenCursorFolderAgents = (folder: string) =>
   );
 
 /**
- * Makes a loaded folder use sign-ins saved after it loaded: reloads each server's
- * tokens into the SDK's cache and reopens the folder's agents. False when the SDK
- * has no reload hook or it failed, so only a restart helps.
+ * Makes a loaded folder use sign-ins saved after it loaded: the Cursor worker reloads each
+ * server's tokens into its cache, then the folder's agents reopen. A server the worker could
+ * not reload keeps asking for a restart.
  */
 const reloadLoadedSignIns = Effect.fn("CursorMcpServers.reloadLoadedSignIns")(function* (
   folder: string,
   mcpAuthPath: string,
   names: ReadonlyArray<string>,
 ) {
-  const reloaders = cursorSdkMcpAuthReloaders();
-  if (reloaders.length === 0) return false;
-  const reloaded = yield* Effect.forEach(
-    names,
-    (name) =>
-      Effect.forEach(reloaders, (reload) =>
-        Effect.tryPromise({
-          try: () => reload(mcpAuthPath, name),
-          catch: (cause) => new CursorMcpOperationError({ reason: "command_failed", cause }),
-        }),
+  const process = cursorSdkProcess;
+  // With no worker, nothing caches the folder, so the next agent reads the new sign-ins.
+  if (process === undefined) return;
+  const reloaded = yield* Effect.filter(names, (name) =>
+    process
+      .reloadMcpAuth(mcpAuthPath, name)
+      .pipe(
+        Effect.catch((cause) =>
+          Effect.logWarning("Could not reload a Cursor MCP sign-in.", { name, cause }).pipe(
+            Effect.as(false),
+          ),
+        ),
       ),
-    { discard: true },
-  ).pipe(
-    Effect.as(true),
-    Effect.catch((cause) =>
-      Effect.logWarning("Could not reload Cursor MCP sign-ins.", { cause }).pipe(Effect.as(false)),
-    ),
   );
-  if (!reloaded) return false;
   const state = cursorFolders.get(folder);
-  if (state !== undefined) {
-    for (const name of names) state.signedInAfterLoad.delete(name);
-    if (state.needsSignInAtLoad !== null) {
-      state.needsSignInAtLoad = new Set(
-        [...state.needsSignInAtLoad].filter((name) => !names.includes(name)),
-      );
-    }
+  if (reloaded.length === 0 || cursorSdkProcess !== process || state?.loaded !== true) return;
+  for (const name of reloaded) state.signedInAfterLoad.delete(name);
+  if (state.needsSignInAtLoad !== null) {
+    state.needsSignInAtLoad = new Set(
+      [...state.needsSignInAtLoad].filter((name) => !reloaded.includes(name)),
+    );
   }
   yield* reopenCursorFolderAgents(folder);
-  return true;
 });
 
 const folderState = (folder: string): CursorFolderState => {
@@ -431,8 +449,9 @@ const folderState = (folder: string): CursorFolderState => {
   return state;
 };
 
-/** Called when a Cursor agent opens in a folder. */
+/** Called once a Cursor agent has opened in a folder, so the live worker has read its sign-ins. */
 export function markCursorFolderLoaded(folder: string): void {
+  if (cursorSdkProcess === undefined) return;
   const state = folderState(folder);
   if (state.loaded) return;
   state.loaded = true;
@@ -460,6 +479,7 @@ const cursorServerNeedsRelaunch = (folder: string, name: string): boolean => {
 export function resetCursorMcpFolderCacheForTest(): void {
   cursorFolders.clear();
   cursorFolderAgents.clear();
+  cursorSdkProcess = undefined;
   lastListedEntries.clear();
 }
 
@@ -598,8 +618,10 @@ const make = Effect.gen(function* () {
     const parsed = Option.isSome(text) ? decodeJson(text.value) : Option.none();
     if (Option.isNone(parsed) || !isJsonObject(parsed.value)) return null;
     const entry = parsed.value[name];
+    if (!hasTokens(entry)) return null;
+    // Only tokens count: a client registration or scope note alone is not a sign-in.
     // @effect-diagnostics-next-line globalJsonInEffect:off - only compared with an earlier read.
-    return hasTokens(entry) ? JSON.stringify(entry) : null;
+    return JSON.stringify(isJsonObject(entry.tokens) ? entry.tokens : entry);
   });
 
   /** Answers from `mcp list` entries without running the CLI. */

@@ -148,6 +148,13 @@ export type CursorWorkerRequest =
       | { readonly ok: false; readonly error: SerializedWorkerError }
     ))
   | {
+      /** Reloads one MCP server's saved sign-in into the worker's SDK cache; answers a boolean. */
+      readonly id: number;
+      readonly type: "reloadMcpAuth";
+      readonly mcpAuthPath: string;
+      readonly serverName: string;
+    }
+  | {
       /** Closes every session and exits the worker. */
       readonly id: number;
       readonly type: "close";

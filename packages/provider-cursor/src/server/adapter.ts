@@ -3004,19 +3004,16 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
             yield* existing.session.close.pipe(Effect.ignore);
             yield* Ref.set(liveAgent, null);
           }
-          if (openInput.runtimePolicy.cwd !== null) {
-            if (cursorSettings.shareMcpSignIns) {
-              yield* shareCursorMcpSignIns(openInput.runtimePolicy.cwd).pipe(
-                Effect.provideService(FileSystem.FileSystem, fileSystem),
-                Effect.provideService(Path.Path, path),
-                Effect.catch((cause) =>
-                  Effect.logWarning("Could not share Cursor MCP sign-ins with this folder.", {
-                    cause,
-                  }),
-                ),
-              );
-            }
-            markCursorFolderLoaded(openInput.runtimePolicy.cwd);
+          if (openInput.runtimePolicy.cwd !== null && cursorSettings.shareMcpSignIns) {
+            yield* shareCursorMcpSignIns(openInput.runtimePolicy.cwd).pipe(
+              Effect.provideService(FileSystem.FileSystem, fileSystem),
+              Effect.provideService(Path.Path, path),
+              Effect.catch((cause) =>
+                Effect.logWarning("Could not share Cursor MCP sign-ins with this folder.", {
+                  cause,
+                }),
+              ),
+            );
           }
           // Cleared after sharing, which can itself mark this session's sign-ins changed.
           mcpSignInsChanged = false;
@@ -3056,6 +3053,9 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
               Effect.mapError(classifyCursorModelRejection(openInput.modelSelection)),
               Effect.onError(() => emitStartupPhase(undefined)),
             );
+          if (openInput.runtimePolicy.cwd !== null) {
+            markCursorFolderLoaded(openInput.runtimePolicy.cwd);
+          }
           const next = {
             nativeThreadId: sdkSession.agentId,
             storeCwd,
@@ -3463,20 +3463,9 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
         });
         yield* registerCursorFolderAgent({
           folder: () => Ref.getUnsafe(liveAgent)?.folder ?? null,
-          // A turn in flight or a background shell keeps its agent; the next turn opens a fresh one.
-          reopen: Effect.gen(function* () {
+          // Only flagged: the next openAgent swaps the agent, so one a turn is starting on stays open.
+          reopen: Effect.sync(() => {
             mcpSignInsChanged = true;
-            if (
-              Ref.getUnsafe(activeTurn) !== null ||
-              Ref.getUnsafe(startingTurn) !== null ||
-              backgroundShells.size > 0
-            ) {
-              return;
-            }
-            const existing = yield* Ref.get(liveAgent);
-            if (existing === null) return;
-            yield* existing.session.close.pipe(Effect.ignore);
-            yield* Ref.update(liveAgent, (current) => (current === existing ? null : current));
           }),
         });
         yield* registerCursorApprovalSession({

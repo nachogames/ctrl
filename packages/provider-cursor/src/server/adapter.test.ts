@@ -3954,7 +3954,7 @@ describe("CursorAdapterV2", () => {
   );
 
   it.effect(
-    "reopens an idle agent after an MCP sign-in so its next turn loads the new tokens",
+    "swaps the agent after an MCP sign-in when its next turn opens, so it loads the new tokens",
     () =>
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
@@ -4026,8 +4026,9 @@ describe("CursorAdapterV2", () => {
         yield* reopenCursorFolderAgents("/some/other/folder");
         assert.deepEqual(closed, []);
 
+        // Flagged only: closing now could pull the agent out from under a turn that is starting.
         yield* reopenCursorFolderAgents(workspace);
-        assert.deepEqual(closed, [1]);
+        assert.deepEqual(closed, []);
 
         const now = yield* DateTime.now;
         yield* runtime.startTurn({
@@ -4080,6 +4081,7 @@ describe("CursorAdapterV2", () => {
           { operation: "create" },
           { operation: "resume", agentId: "native-cursor-mcp-reopen" },
         ]);
+        assert.deepEqual(closed, [1]);
         assert.deepEqual(sends, [2]);
       }).pipe(
         Effect.scoped,

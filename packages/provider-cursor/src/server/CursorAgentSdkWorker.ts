@@ -29,6 +29,30 @@ import { runCursorTextGenerationInProcess } from "./textGeneration.ts";
 
 const CLOSE_GRACE = Duration.seconds(3);
 
+// Registered by patches/@cursor__sdk@*.patch when the SDK's MCP token store loads.
+const CURSOR_SDK_RELOAD_MCP_AUTH = Symbol.for("@cursor/sdk/reloadMcpAuth");
+
+/**
+ * Reloads one server's tokens into this process's SDK cache. False when no hook is registered,
+ * since the token store, and so any cache of that file, never loaded here.
+ */
+export const reloadCursorSdkMcpAuth = (mcpAuthPath: string, serverName: string) =>
+  Effect.tryPromise({
+    try: async () => {
+      const hooks: unknown = Reflect.get(globalThis, CURSOR_SDK_RELOAD_MCP_AUTH);
+      if (!(hooks instanceof Set)) return false;
+      let reloaded = false;
+      for (const hook of hooks) {
+        if (typeof hook === "function" && (await hook(mcpAuthPath, serverName)) === true) {
+          reloaded = true;
+        }
+      }
+      return reloaded;
+    },
+    catch: (cause) =>
+      new CursorAgentSdk.CursorAgentSdkRunnerError({ method: "mcp.reloadAuth", cause }),
+  });
+
 function toRunnerFailure(method: string, cause: unknown): SerializedRunnerFailure {
   if (CursorAgentSdk.isCursorAgentSdkRunnerError(cause)) {
     return {
@@ -522,6 +546,21 @@ const runCursorSdkWorkerWithStdio = Effect.fn("CursorAgentSdkWorker.run")(functi
           yield* Effect.forkIn(Fiber.interrupt(fiber), workerScope);
         }
         writeMessage({ type: "response", id: req.id, ok: true, result: null });
+        return;
+      }
+
+      case "reloadMcpAuth": {
+        const exit = yield* Effect.exit(reloadCursorSdkMcpAuth(req.mcpAuthPath, req.serverName));
+        writeMessage(
+          Exit.isFailure(exit)
+            ? {
+                type: "response",
+                id: req.id,
+                ok: false,
+                error: exitFailure("mcp.reloadAuth", exit),
+              }
+            : { type: "response", id: req.id, ok: true, result: exit.value },
+        );
         return;
       }
 
