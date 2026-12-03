@@ -20,7 +20,6 @@ import * as AgentSessionScanner from "../project/AgentSessionScanner.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
-import * as ThreadProjectMove from "../project/ThreadProjectMove.ts";
 import * as ThreadWorkspaceService from "../project/ThreadWorkspaceService.ts";
 import * as ReviewSessions from "../persistence/ReviewSessions.ts";
 import * as CheckpointCaptureService from "./CheckpointCaptureService.ts";
@@ -391,22 +390,14 @@ const layerScheduledTaskProvided = ScheduledTaskService.layer.pipe(
     ),
   ),
 );
-const layerThreadProjectMoveProvided = ThreadProjectMove.layer.pipe(
-  Layer.provide(
-    Layer.mergeAll(
-      layerThreadManagementProvided,
-      layerThreadGroupService,
-      layerScheduledTaskProvided,
-      ReviewSessions.layer,
-    ).pipe(Layer.provideMerge(layerProjectService)),
-  ),
-);
 const layerThreadWorkspaceServiceProvided = ThreadWorkspaceService.layer.pipe(
   Layer.provide(
     Layer.mergeAll(
       layerManagedProjectFoldersProvided,
       layerThreadManagementProvided,
       layerScheduledTaskProvided,
+      layerThreadGroupService,
+      ReviewSessions.layer,
     ).pipe(Layer.provideMerge(layerProjectService)),
   ),
 );
@@ -505,7 +496,6 @@ export const layerProduction = Layer.mergeAll(
   layerScheduledTaskProvided,
   layerWorkflowsProvided,
   layerThreadWorkspaceServiceProvided,
-  layerThreadProjectMoveProvided,
   layerSecretRequestsProvided,
   layerFeedbackStoreProvided,
   GuestShareService.layer.pipe(

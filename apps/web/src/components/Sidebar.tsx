@@ -2940,6 +2940,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     const thread = groupEntry === undefined ? threadByKey.get(activeId) : undefined;
     const source = groupEntry?.group ?? thread;
     if (heading === undefined || source === undefined) return null;
+    if (thread !== undefined && !readCanMoveThreadWorkspace(thread.environmentId)) return null;
     const onMachine = (ref: { readonly environmentId: EnvironmentId }) =>
       ref.environmentId === source.environmentId;
     if (
@@ -3865,10 +3866,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   }
                 : null,
               moveToGroup: readMoveToGroupState(thread),
-              moveToProject: {
-                projects: projectMoveTargets(thread.environmentId),
-                currentProjectId: thread.projectId,
-              },
             }),
             position,
             source,
@@ -3904,19 +3901,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         const moveTarget = parseMoveToGroupTarget(clicked.value);
         if (moveTarget !== null) {
           await groupActions.moveThreadToGroupId(thread, moveTarget);
-          return;
-        }
-        const projectTarget = parseMoveToProjectTarget(clicked.value);
-        if (projectTarget !== null) {
-          const target = projectMoveTargets(thread.environmentId).find(
-            (project) => project.id === projectTarget,
-          );
-          if (target)
-            await moveChatsToProject(
-              thread.environmentId,
-              { threadId: thread.id, title: thread.title },
-              target,
-            );
           return;
         }
         switch (clicked.value) {

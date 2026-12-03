@@ -6,12 +6,14 @@ import type { EnvironmentRegistry } from "../connection/registry.ts";
 import {
   type CreateThreadGroupInput,
   type DeleteThreadGroupInput,
+  type MoveThreadGroupToProjectInput,
   type MoveThreadToGroupInput,
   type RecreateThreadGroupWorktreeInput,
   type RemoveThreadGroupResourceInput,
   type UpdateThreadGroupInput,
   createThreadGroup,
   deleteThreadGroup,
+  moveThreadGroupToProject,
   moveThreadToGroup,
   recreateThreadGroupWorktree,
   removeThreadGroupResource,
@@ -26,6 +28,7 @@ import {
 export type {
   CreateThreadGroupInput,
   DeleteThreadGroupInput,
+  MoveThreadGroupToProjectInput,
   MoveThreadToGroupInput,
   RecreateThreadGroupWorktreeInput,
   RemoveThreadGroupResourceInput,
@@ -76,6 +79,12 @@ export function createThreadGroupEnvironmentAtoms<R, E>(
     recreateWorktree: createEnvironmentCommand(runtime, {
       label: "environment-data:commands:thread-group:recreate-worktree",
       execute: (input: RecreateThreadGroupWorktreeInput) => recreateThreadGroupWorktree(input),
+      scheduler,
+      concurrency: groupConcurrency,
+    }),
+    moveToProject: createEnvironmentCommand(runtime, {
+      label: "environment-data:commands:thread-group:move-to-project",
+      execute: (input: MoveThreadGroupToProjectInput) => moveThreadGroupToProject(input),
       scheduler,
       concurrency: groupConcurrency,
     }),

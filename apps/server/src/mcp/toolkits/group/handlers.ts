@@ -7,21 +7,26 @@ import {
   type ThreadGroupLink,
   type ThreadGroupManualResource,
   type ThreadGroupUpdatePayload,
+  type ProjectId,
   type ThreadId,
 } from "@t3tools/contracts";
 import { groupLinkLabel } from "@t3tools/shared/threadGroups";
 import { resolveNewestCurrentPullRequestLink } from "../../../sourceControl/threadPullRequests.ts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
+import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
+import * as Schedule from "effect/Schedule";
 
 import type { OrchestratorV2Error } from "../../../orchestration-v2/Orchestrator.ts";
 import * as ThreadGroupLaunch from "../../../orchestration-v2/ThreadGroupLaunchService.ts";
 import * as ThreadGroup from "../../../orchestration-v2/ThreadGroupService.ts";
 import * as ThreadGroupStore from "../../../orchestration-v2/ThreadGroupStore.ts";
 import * as Project from "../../../project/ProjectService.ts";
-import * as ThreadProjectMove from "../../../project/ThreadProjectMove.ts";
+import * as ThreadManagement from "../../../orchestration-v2/ThreadManagementService.ts";
+import * as ReviewSessions from "../../../persistence/ReviewSessions.ts";
+import * as ThreadWorkspace from "../../../project/ThreadWorkspaceService.ts";
 import * as GroupResourceScanner from "../../../threadGroups/GroupResourceScanner.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
@@ -68,6 +73,85 @@ function groupFailure(error: ThreadGroupLaunch.ThreadGroupLaunchServiceError) {
       return invalid(error.message);
   }
 }
+
+const TURN_END_WAIT_MS = 24 * 60 * 60 * 1_000;
+const DEFERRED_MOVE_RETRY = Duration.minutes(1);
+const DEFERRED_MOVE_ATTEMPTS = 24 * 60;
+
+// Same set as ThreadGroupService's and the client's threadRuntimeIsActive.
+const isBusy = (thread: OrchestrationV2ThreadShell) =>
+  thread.status === "preparing" ||
+  thread.status === "queued" ||
+  thread.status === "starting" ||
+  thread.status === "running" ||
+  thread.status === "waiting";
+
+/**
+ * Runs `move` now, or, when it includes the asking agent's chat mid-turn, once that turn ends:
+ * a move refuses a working chat. `check` runs first either way, so a deferred move is refused now
+ * for every reason except the caller's own turn. Returns whether the move was deferred.
+ */
+const moveOrDefer = Effect.fn("mcp.group.moveOrDefer")(function* (
+  callerId: ThreadId | undefined,
+  includesCaller: (caller: OrchestrationV2ThreadShell) => boolean,
+  check: (caller: OrchestrationV2ThreadShell | null) => Effect.Effect<void, OrchestratorMcpFailure>,
+  move: Effect.Effect<unknown, ThreadWorkspace.ThreadWorkspaceError>,
+) {
+  const threads = yield* ThreadManagement.ThreadManagementService;
+  const shell =
+    callerId === undefined
+      ? null
+      : yield* threads.getThreadShell(callerId).pipe(Effect.mapError(() => unavailable()));
+  const caller =
+    shell !== null && shell.activeRunId !== null && includesCaller(shell) ? shell : null;
+  yield* check(caller);
+  if (caller === null || caller.activeRunId === null) {
+    yield* move.pipe(Effect.mapError((error) => invalid(error.message)));
+    return false;
+  }
+  // A follow-up the user queued, or background work, can still hold the chat when the turn
+  // ends; the move keeps trying until it lands, unless the chat was moved elsewhere meanwhile.
+  const askedFrom = caller.projectId;
+  const moveWhileStillAsked = Effect.gen(function* () {
+    const now = yield* threads.getThreadShell(caller.id);
+    if (now === null || now.projectId !== askedFrom) return;
+    yield* move;
+  }).pipe(
+    Effect.retry({ schedule: Schedule.spaced(DEFERRED_MOVE_RETRY), times: DEFERRED_MOVE_ATTEMPTS }),
+  );
+  yield* threads
+    .waitForThread({
+      projectId: caller.projectId,
+      threadId: caller.id,
+      runId: caller.activeRunId,
+      timeoutMs: TURN_END_WAIT_MS,
+    })
+    .pipe(
+      Effect.flatMap(({ timedOut }) => (timedOut ? Effect.void : moveWhileStillAsked)),
+      Effect.ignoreCause({ log: true }),
+      Effect.forkDetach,
+    );
+  return true;
+});
+
+const refuseMoveCheck = Effect.fn("mcp.group.refuseMoveCheck")(function* (input: {
+  readonly projects: Project.ProjectService["Service"];
+  readonly projectId: ProjectId;
+  readonly liveReviews: Effect.Effect<ReadonlyArray<unknown>, OrchestratorMcpFailure>;
+  readonly what: "This chat" | "This group";
+}) {
+  const project = yield* input.projects
+    .getById(input.projectId)
+    .pipe(Effect.mapError(() => unavailable()));
+  if (Option.isNone(project) || project.value.archivedAt != null) {
+    return yield* invalid("The destination project is unavailable.");
+  }
+  if ((yield* input.liveReviews).length > 0) {
+    return yield* invalid(
+      `${input.what} has an open pull request review. Finish the review first, then move it.`,
+    );
+  }
+});
 
 /** Fresh per call, or derived from `clientRequestId` so a retry replays. */
 const commandIdFor = (operation: string, clientRequestId: string | undefined) =>
@@ -533,20 +617,54 @@ export const layer = McpToolAccess.toLayer(GroupToolkit, {
     (input) => [input.threadId],
     (input) =>
       Effect.gen(function* () {
-        const moves = yield* ThreadProjectMove.ThreadProjectMove;
-        const failure = (error: ThreadProjectMove.ThreadProjectMoveError) => invalid(error.message);
+        const workspaces = yield* ThreadWorkspace.ThreadWorkspaceService;
+        const reviews = yield* ReviewSessions.ReviewSessionRepository;
+        const projects = yield* Project.ProjectService;
+        const threads = yield* ThreadManagement.ThreadManagementService;
+        const liveReviews = (
+          sessions: Effect.Effect<
+            ReadonlyArray<unknown>,
+            ReviewSessions.ReviewSessionRepositoryError
+          >,
+        ) => sessions.pipe(Effect.mapError(() => unavailable()));
         const context = yield* readCaller();
         const callerId = context.caller?.id;
-        const afterTurnOf = callerId === undefined ? {} : { afterTurnOf: callerId };
+        const { projectId } = input;
         if (input.groupId !== undefined) {
           if (input.threadId !== undefined)
             return yield* invalid("Pass threadId or groupId, not both.");
+          const groupId = input.groupId;
           // A group belongs to this environment; a linked caller moves only chats its link started.
           yield* assertNotLinked(context, "move this environment's groups to another project");
-          const { deferred } = yield* moves
-            .moveGroup({ groupId: input.groupId, projectId: input.projectId, ...afterTurnOf })
-            .pipe(Effect.mapError(failure));
-          return { projectId: input.projectId, movesWhenTurnEnds: deferred };
+          const deferred = yield* moveOrDefer(
+            callerId,
+            (caller) => caller.groupId === groupId,
+            (caller) =>
+              Effect.gen(function* () {
+                yield* refuseMoveCheck({
+                  projects,
+                  projectId,
+                  liveReviews: liveReviews(reviews.listLiveSessionsForGroup(groupId)),
+                  what: "This group",
+                });
+                if (caller === null) return;
+                // Every other chat of the group must be idle now; only the caller's turn may wait.
+                const others = yield* threads
+                  .listProjectThreadShells(caller.projectId)
+                  .pipe(Effect.mapError(() => unavailable()));
+                const busy = others.find(
+                  (thread) =>
+                    thread.groupId === groupId && thread.id !== caller.id && isBusy(thread),
+                );
+                if (busy !== undefined) {
+                  return yield* invalid(
+                    `"${busy.title}" in this group is still working. Finish or stop it first.`,
+                  );
+                }
+              }),
+            workspaces.moveGroup({ groupId, projectId }),
+          );
+          return { projectId, movesWhenTurnEnds: deferred };
         }
         const threadId = input.threadId ?? callerId;
         if (threadId === undefined)
@@ -554,10 +672,30 @@ export const layer = McpToolAccess.toLayer(GroupToolkit, {
             code: "target_required",
             message: "Pass threadId or groupId: this MCP client is not running inside a T3 thread.",
           });
-        const { deferred } = yield* moves
-          .moveThread({ threadId, projectId: input.projectId, ...afterTurnOf })
-          .pipe(Effect.mapError(failure));
-        return { projectId: input.projectId, movesWhenTurnEnds: deferred };
+        const shell = yield* threads
+          .getThreadShell(threadId)
+          .pipe(Effect.mapError(() => unavailable()));
+        if (shell?.projectId === projectId) return { projectId, movesWhenTurnEnds: false };
+        // Checked now: a deferred move that the service refuses later would only reach the logs.
+        if (
+          shell?.lineage.relationshipToParent === "subagent" ||
+          (shell?.handoff !== undefined && shell.handoff.state !== "failed")
+        ) {
+          return yield* invalid("This chat can't change project.");
+        }
+        const deferred = yield* moveOrDefer(
+          callerId,
+          (caller) => caller.id === threadId,
+          () =>
+            refuseMoveCheck({
+              projects,
+              projectId,
+              liveReviews: liveReviews(reviews.listLiveSessionsForThread(threadId)),
+              what: "This chat",
+            }),
+          workspaces.moveWorkspace({ threadId, target: { type: "project", projectId } }),
+        );
+        return { projectId, movesWhenTurnEnds: deferred };
       }),
   ),
   t3_group_resource: McpToolAccess.writes((input) =>

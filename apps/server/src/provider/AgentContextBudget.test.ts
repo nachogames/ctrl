@@ -34,6 +34,8 @@ import { ProviderAdapterRegistryV2 } from "../orchestration-v2/ProviderAdapterRe
 import { ThreadIssueService } from "../orchestration-v2/ThreadIssueService.ts";
 import { ThreadLaunchService } from "../orchestration-v2/ThreadLaunchService.ts";
 import { ThreadImportService } from "../orchestration-v2/ThreadImportService.ts";
+import { ReviewSessionRepository } from "../persistence/ReviewSessions.ts";
+import { ThreadWorkspaceService } from "../project/ThreadWorkspaceService.ts";
 import { ThreadManagementService } from "../orchestration-v2/ThreadManagementService.ts";
 import { ThreadGroupLaunchService } from "../orchestration-v2/ThreadGroupLaunchService.ts";
 import { ThreadGroupService } from "../orchestration-v2/ThreadGroupService.ts";
@@ -50,7 +52,6 @@ import { ManagedProjectFolders } from "../project/ManagedProjectFolders.ts";
 import { ProjectCloneTracker } from "../project/ProjectCloneTracker.ts";
 import { ProjectService } from "../project/ProjectService.ts";
 import { ProjectSetupScriptRunner } from "../project/ProjectSetupScriptRunner.ts";
-import { ThreadProjectMove } from "../project/ThreadProjectMove.ts";
 import { IssueService } from "../issue/IssueService.ts";
 import { PullRequestReviewGuideService } from "../pullRequest/PullRequestReviewGuideService.ts";
 import { ReviewSessionService } from "../reviewSessions/ReviewSessionService.ts";
@@ -123,7 +124,8 @@ const toolHandlerServices = Layer.mergeAll(
   Layer.mock(ThreadIssueService)({}),
   Layer.mock(ThreadLaunchService)({}),
   Layer.mock(ThreadImportService)({}),
-  Layer.mock(ThreadProjectMove)({}),
+  Layer.mock(ThreadWorkspaceService)({}),
+  Layer.mock(ReviewSessionRepository)({}),
   HandoffTestkit.layerUnused,
   Layer.mock(ThreadManagementService)({}),
   Layer.mock(ThreadSearch)({}),

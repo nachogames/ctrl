@@ -4076,17 +4076,7 @@ const OrchestrationV2InternalCommand = Schema.Union([
     text: Schema.String,
     attachments: Schema.optional(Schema.Array(ChatAttachment)),
   }),
-  /**
-   * Moves a thread to another project. It then works in that project's folder; a worktree it had
-   * stays on disk. `keepGroup` holds its group, for a whole group moving together.
-   */
-  Schema.Struct({
-    type: Schema.Literal("thread.project.move"),
-    commandId: CommandId,
-    threadId: ThreadId,
-    projectId: ProjectId,
-    keepGroup: Schema.Boolean,
-  }),
+  /** A thread whose workspace changes leaves its group, unless `keepGroup` (a whole group moving). */
   Schema.Struct({
     type: Schema.Literal("thread.workspace.move"),
     commandId: CommandId,
@@ -4095,6 +4085,7 @@ const OrchestrationV2InternalCommand = Schema.Union([
     worktreePath: Schema.NullOr(TrimmedNonEmptyString),
     expectedProjectId: ProjectId,
     expectedWorktreePath: Schema.NullOr(TrimmedNonEmptyString),
+    keepGroup: Schema.optional(Schema.Boolean),
   }),
   /** Moves a thread to a project rooted at the folder it already works in, so its cwd never changes. */
   Schema.Struct({

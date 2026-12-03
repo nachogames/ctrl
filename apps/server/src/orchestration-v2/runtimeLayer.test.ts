@@ -106,6 +106,8 @@ import { CodexProviderCapabilitiesV2 } from "./Adapters/CodexAdapterV2.ts";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
 import * as ThreadWorkspaceService from "../project/ThreadWorkspaceService.ts";
+import * as ReviewSessions from "../persistence/ReviewSessions.ts";
+import * as ThreadGroupService from "./ThreadGroupService.ts";
 import * as ScheduledTaskService from "../scheduledTasks/ScheduledTaskService.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
 import * as Scheduler from "../scheduling/Scheduler.ts";
@@ -1460,64 +1462,103 @@ it.layer(layerTest)("OrchestrationV2LayerLive", (it) => {
     }),
   );
 
-  it.effect("moves an idle chat to another project, out of its group and worktree", () =>
+  it.effect("a workspace move takes a chat out of its group unless the whole group moves", () =>
     Effect.gen(function* () {
       const orchestrator = yield* Orchestrator.OrchestratorV2;
-      const threadId = ThreadId.make("runtime-layer-project-move");
+      const fileSystem = yield* FileSystem.FileSystem;
+      const sourceProjectId = ProjectId.make("runtime-layer-project-move-source");
       const targetProjectId = ProjectId.make("runtime-layer-project-move-target");
+      const groupId = ThreadGroupId.make("group:runtime-layer-project-move");
       yield* seedProject({
         projectId: targetProjectId,
         title: "Target",
-        workspaceRoot: "/tmp/runtime-layer-project-move-target",
+        workspaceRoot: yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "t3-project-move-target-",
+        }),
         defaultModelSelection: null,
         createdAt: "2026-11-30T00:00:00.000Z",
       });
-      yield* orchestrator.dispatch({
-        type: "thread.create",
-        createdBy: "user",
-        creationSource: "web",
-        commandId: CommandId.make("runtime-layer-project-move-create"),
-        threadId,
-        projectId: ProjectId.make("runtime-layer-project-move-source"),
-        title: "Wrong project",
-        modelSelection,
-        runtimeMode: "full-access",
-        interactionMode: "default",
-        branch: "feat/wrong",
-        worktreePath: "/tmp/runtime-layer-project-move-worktree",
-        groupId: ThreadGroupId.make("group:runtime-layer-project-move"),
-      });
-
-      yield* orchestrator.dispatch({
-        type: "thread.project.move",
-        commandId: CommandId.make("runtime-layer-project-move-move"),
-        threadId,
-        projectId: targetProjectId,
-        keepGroup: false,
-      });
-      const moved = yield* orchestrator.getThreadShell(threadId);
-      assert.deepStrictEqual(
-        {
-          projectId: moved?.projectId,
-          branch: moved?.branch,
-          worktreePath: moved?.worktreePath,
-          groupId: moved?.groupId,
-        },
-        { projectId: targetProjectId, branch: null, worktreePath: null, groupId: null },
-      );
-
-      const missing = yield* orchestrator
-        .dispatch({
-          type: "thread.project.move",
-          commandId: CommandId.make("runtime-layer-project-move-missing"),
+      const create = (threadId: ThreadId) =>
+        orchestrator.dispatch({
+          type: "thread.create",
+          createdBy: "user",
+          creationSource: "web",
+          commandId: CommandId.make(`${threadId}-create`),
           threadId,
-          projectId: ProjectId.make("runtime-layer-project-move-nowhere"),
-          keepGroup: false,
-        })
-        .pipe(Effect.flip);
-      assert.equal(missing._tag, "OrchestratorDispatchError");
-      assert.equal((yield* orchestrator.getThreadShell(threadId))?.projectId, targetProjectId);
-    }),
+          projectId: sourceProjectId,
+          title: "Wrong project",
+          modelSelection,
+          runtimeMode: "full-access",
+          interactionMode: "default",
+          branch: "feat/wrong",
+          worktreePath: "/tmp/runtime-layer-project-move-worktree",
+          groupId,
+        });
+      const move = (threadId: ThreadId, keepGroup: boolean) =>
+        orchestrator.dispatch({
+          type: "thread.workspace.move",
+          commandId: CommandId.make(`${threadId}-move`),
+          threadId,
+          projectId: targetProjectId,
+          worktreePath: null,
+          expectedProjectId: sourceProjectId,
+          expectedWorktreePath: "/tmp/runtime-layer-project-move-worktree",
+          keepGroup,
+        });
+      const summary = (threadId: ThreadId) =>
+        orchestrator.getThreadShell(threadId).pipe(
+          Effect.map((moved) => ({
+            projectId: moved?.projectId,
+            branch: moved?.branch,
+            worktreePath: moved?.worktreePath,
+            groupId: moved?.groupId,
+          })),
+        );
+
+      const alone = ThreadId.make("runtime-layer-project-move-alone");
+      yield* create(alone);
+      yield* move(alone, false);
+      assert.deepStrictEqual(yield* summary(alone), {
+        projectId: targetProjectId,
+        branch: null,
+        worktreePath: null,
+        groupId: null,
+      });
+
+      const withGroup = ThreadId.make("runtime-layer-project-move-with-group");
+      yield* create(withGroup);
+      yield* move(withGroup, true);
+      assert.deepStrictEqual(yield* summary(withGroup), {
+        projectId: targetProjectId,
+        branch: null,
+        worktreePath: null,
+        groupId,
+      });
+
+      const folderOnly = ThreadId.make("runtime-layer-project-move-folder-only");
+      yield* seedProject({
+        projectId: sourceProjectId,
+        title: "Source",
+        workspaceRoot: yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "t3-project-move-source-",
+        }),
+        defaultModelSelection: null,
+        createdAt: "2026-11-30T00:00:00.000Z",
+      });
+      yield* create(folderOnly);
+      yield* orchestrator.dispatch({
+        type: "thread.workspace.move",
+        commandId: CommandId.make(`${folderOnly}-move`),
+        threadId: folderOnly,
+        projectId: sourceProjectId,
+        worktreePath: yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "t3-project-move-other-folder-",
+        }),
+        expectedProjectId: sourceProjectId,
+        expectedWorktreePath: "/tmp/runtime-layer-project-move-worktree",
+      });
+      assert.strictEqual((yield* summary(folderOnly)).groupId, groupId);
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );
 
   it.effect("orders a chat inside its group and drops the slot when it changes groups", () =>
@@ -14037,12 +14078,24 @@ it.layer(layerTest)("snooze queued runs", (it) => {
 
 const SCRATCH_ROOT = "/tmp/runtime-layer-promotion-scratch";
 const SCRATCH_PROJECT_ID = ProjectId.make("runtime-layer-promotion-scratch");
+const prunedGroups: Array<ThreadGroupId> = [];
 const layerScratchPromotionTest = ThreadWorkspaceService.layer.pipe(
   Layer.provide(
     Layer.mock(ManagedProjectFolders.ManagedProjectFolders)({
       scratchRoot: Effect.succeedSome(SCRATCH_ROOT),
       isScratchProject: (projectId) => Effect.succeed(projectId === SCRATCH_PROJECT_ID),
       namedProjectsRoot: "/projects",
+    }),
+  ),
+  Layer.provide(
+    Layer.mock(ReviewSessions.ReviewSessionRepository)({
+      listLiveSessionsForThread: () => Effect.succeed([]),
+      listLiveSessionsForGroup: () => Effect.succeed([]),
+    }),
+  ),
+  Layer.provide(
+    Layer.mock(ThreadGroupService.ThreadGroupService)({
+      pruneIfEmpty: (groupId) => Effect.sync(() => void prunedGroups.push(groupId)),
     }),
   ),
   Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
@@ -14194,6 +14247,58 @@ it.layer(layerScratchPromotionTest)("turning a No project thread into a project"
 
       const error = yield* workspace.moveWorkspace({ threadId, target }).pipe(Effect.flip);
       assert.match(error.message, /Finish or stop/);
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("a grouped thread moved to another project leaves its group, which is pruned", () =>
+    Effect.gen(function* () {
+      const workspace = yield* ThreadWorkspaceService.ThreadWorkspaceService;
+      const projects = yield* ProjectService.ProjectService;
+      const orchestrator = yield* Orchestrator.OrchestratorV2;
+      const fileSystem = yield* FileSystem.FileSystem;
+      const source = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-group-move-from-" });
+      const destination = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "t3-group-move-to-",
+      });
+      const sourceProjectId = ProjectId.make("grouped-move-source");
+      const targetProjectId = ProjectId.make("grouped-move-target");
+      for (const [projectId, workspaceRoot] of [
+        [sourceProjectId, source],
+        [targetProjectId, destination],
+      ] as const) {
+        yield* projects.create({
+          commandId: CommandId.make(`${projectId}-create`),
+          projectId,
+          title: projectId,
+          workspaceRoot,
+        });
+      }
+      const threadId = ThreadId.make("grouped-move-thread");
+      const groupId = ThreadGroupId.make("group:grouped-move");
+      yield* orchestrator.dispatch({
+        type: "thread.create",
+        createdBy: "user",
+        creationSource: "web",
+        commandId: CommandId.make("grouped-move-thread-create"),
+        threadId,
+        projectId: sourceProjectId,
+        title: "Grouped",
+        modelSelection,
+        runtimeMode: "full-access",
+        interactionMode: "default",
+        branch: null,
+        worktreePath: null,
+        groupId,
+      });
+      prunedGroups.length = 0;
+      yield* workspace.moveWorkspace({
+        threadId,
+        target: { type: "project", projectId: targetProjectId },
+      });
+      const shell = yield* shellOf(threadId);
+      assert.equal(shell?.projectId, targetProjectId);
+      assert.isNull(shell?.groupId);
+      assert.deepEqual(prunedGroups, [groupId]);
     }).pipe(Effect.scoped),
   );
 
