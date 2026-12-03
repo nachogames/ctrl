@@ -153,8 +153,8 @@ const make = Effect.gen(function* () {
   });
 
   // A review belongs to its project; moving its chats away would strand it.
-  const refuseLiveReview = (
-    sessions: Effect.Effect<ReadonlyArray<unknown>, unknown>,
+  const refuseLiveReview = <E>(
+    sessions: Effect.Effect<ReadonlyArray<unknown>, E>,
     what: "This chat" | "This group",
   ) =>
     sessions.pipe(

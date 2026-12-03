@@ -36,8 +36,8 @@ function ProjectChips(props: ProjectChipProps) {
   return (
     <>
       <ListFilterChip
-        label={gt("All", { $context: "project filter chip" })}
-        accessibilityLabel={gt("Show threads from every project")}
+        label={gt({ context: "project filter chip" })`All`}
+        accessibilityLabel={gt`Show threads from every project`}
         active={props.selectedProjectKey === null}
         onPress={() => props.onProjectChange(null)}
       />
@@ -100,13 +100,13 @@ export function ThreadListFilters(
   return (
     <ChipRow trailing={props.trailing} gutter={props.gutter}>
       <ListFilterMenu
-        label={selectedEnvironment?.label ?? gt("All environments")}
-        accessibilityLabel={gt("Filter threads by environment")}
+        label={selectedEnvironment?.label ?? gt`All environments`}
+        accessibilityLabel={gt`Filter threads by environment`}
         active={selectedEnvironment !== undefined}
         actions={[
           {
             id: "all",
-            title: gt("All environments"),
+            title: gt`All environments`,
             state: props.selectedEnvironmentId === null ? "on" : "off",
           },
           ...props.environments.map((environment) => ({
@@ -132,7 +132,7 @@ export function ThreadListFilters(
       {props.selectedEnvironmentId !== null || props.selectedProjectKey !== null ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={gt("Reset thread filters")}
+          accessibilityLabel={gt`Reset thread filters`}
           className="h-8 w-8 items-center justify-center"
           onPress={() => {
             props.onEnvironmentChange(null);

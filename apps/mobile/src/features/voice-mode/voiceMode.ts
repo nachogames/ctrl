@@ -94,8 +94,8 @@ function voiceCaller(target: VoiceSessionTarget): string {
 function voiceCallStatus(state: VoiceModeState): string {
   if (state.phase !== "active") return m(msg("Connecting…"));
   return state.muted
-    ? m(msg("Muted", { $context: "microphone is muted" }))
-    : m(msg("Listening", { $context: "microphone is open" }));
+    ? m(msg({ context: "microphone is muted" })`Muted`)
+    : m(msg({ context: "microphone is open" })`Listening`);
 }
 
 const KEEP_AWAKE_TAG = "voice-mode";

@@ -64,6 +64,10 @@ import * as FeedbackStore from "../../../feedback/FeedbackStore.ts";
 import * as MilestoneHub from "../../../milestones/MilestoneHub.ts";
 import * as TaskFolders from "../../../workspace/TaskFolders.ts";
 import * as Workflows from "../../../workflows/Workflows.ts";
+import * as HostResources from "../../../resourceTelemetry/HostResources.ts";
+import * as ThreadImportService from "../../../orchestration-v2/ThreadImportService.ts";
+import * as ThreadProjectMove from "../../../project/ThreadProjectMove.ts";
+import * as HandoffTestkit from "../../../peer/handoff/ThreadHandoff.testkit.ts";
 
 const layerStubServices = Layer.mergeAll(
   ThreadViewers.layer,
@@ -105,6 +109,10 @@ const layerStubServices = Layer.mergeAll(
   Layer.mock(PullRequestService.PullRequestService)({}),
   Layer.mock(FeedbackStore.FeedbackStore)({}),
   Layer.mock(TaskFolders.TaskFolders)({}),
+  Layer.mock(HostResources.HostResources)({}),
+  Layer.mock(ThreadImportService.ThreadImportService)({}),
+  Layer.mock(ThreadProjectMove.ThreadProjectMove)({}),
+  HandoffTestkit.layerUnused,
   Workflows.layerDisabled,
   MilestoneHub.layer,
   notHomeLayer,

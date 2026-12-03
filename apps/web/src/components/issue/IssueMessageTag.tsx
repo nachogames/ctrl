@@ -36,7 +36,7 @@ export function IssueMessageTag({
       <p className="me-1 text-2xs">
         <InlineButton
           tone="muted"
-          aria-label={gt("Open {issue} beside the chat", { issue: tag.key })}
+          aria-label={gt`Open ${{ issue: tag.key }} beside the chat`}
           onClick={() => useRightPanelStore.getState().openIssue(threadRef, surface)}
         >
           {label}
@@ -49,7 +49,7 @@ export function IssueMessageTag({
       <p className="me-1 text-2xs">
         <InlineButton
           tone="muted"
-          aria-label={gt("Open {issue} on its tracker", { issue: tag.key })}
+          aria-label={gt`Open ${{ issue: tag.key }} on its tracker`}
           render={<a href={tag.url} target="_blank" rel="noopener noreferrer" />}
         >
           {label}

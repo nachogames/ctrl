@@ -44,9 +44,7 @@ function StackBody({
       <PullRequestStackHeader number={stackNumber} />
       <MenuGroupLabel>
         {query.error ??
-          (query.isPending
-            ? gt("Loading stack…")
-            : gt("This pull request is no longer in a stack."))}
+          (query.isPending ? gt`Loading stack…` : gt`This pull request is no longer in a stack.`)}
       </MenuGroupLabel>
     </>
   );
@@ -83,11 +81,7 @@ export function PullRequestStackPopover({
             }
             aria-label={
               trigger?.ariaLabel ??
-              gt("Stack {number}, layer {position} of {size}", {
-                number: membership.number,
-                position: membership.position,
-                size: membership.size,
-              })
+              gt`Stack ${{ number: membership.number }}, layer ${{ position: membership.position }} of ${{ size: membership.size }}`
             }
             onClick={(event) => event.stopPropagation()}
             onKeyDown={(event) => event.stopPropagation()}

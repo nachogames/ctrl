@@ -55,7 +55,7 @@ export function useMoveChatsToProject() {
     if (result._tag === "Failure") {
       toastManager.add({
         type: "error",
-        title: m(msg("Could not move to {project}", { project: project.title })),
+        title: m(msg`Could not move to ${{ project: project.title }}`),
         description: readableFailure(
           squashAtomCommandFailure(result),
           m(msg("The server refused the move. Try again.")),
@@ -65,9 +65,7 @@ export function useMoveChatsToProject() {
     }
     toastManager.add({
       type: "success",
-      title: m(
-        msg("Moved “{title}” to {project}", { title: target.title, project: project.title }),
-      ),
+      title: m(msg`Moved “${{ title: target.title }}” to ${{ project: project.title }}`),
     });
     return true;
   };

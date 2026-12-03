@@ -30,7 +30,7 @@ Free T3 Connect accounts can link up to **3 host machines** (phones and browsers
 
 ### Reach one machine several ways
 
-A host can have multiple routes (LAN, Tailscale, VPN, public URL, SSH, T3 Connect). T3 Code automatically learns LAN and Tailscale routes when network access is enabled, and connects over the first route that answers. A working connection stays on its route, even when an earlier route comes back; the route order applies the next time T3 Code has to reconnect. Each route shows whether it answered on the last try. Reorder or add routes in **Settings → Connections** (**Add route**); on mobile, open the machine under **Settings → Environments** and choose **Edit**.
+A host can have multiple routes (LAN, Tailscale, VPN, public URL, SSH, T3 Connect). T3 Code automatically learns LAN and Tailscale routes when network access is enabled, and connects over the first route that answers. A working connection stays on its route, even when an earlier route comes back; the route order applies the next time T3 Code has to reconnect. Each route shows whether it answered on the last try. On Android, connections follow the saved order. For example, placing LAN and Tailscale above T3 Connect gives both direct routes time to respond before the app tries the relay. Reorder or add routes in **Settings → Connections** (**Add route**); on mobile, open the machine under **Settings → Environments** and choose **Edit**.
 
 ### Tailscale sign-in
 

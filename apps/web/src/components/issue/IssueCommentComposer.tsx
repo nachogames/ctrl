@@ -1,8 +1,16 @@
+import { RegistryContext, useAtomValue } from "@effect/atom-react";
+import {
+  beginIssueCommentPost,
+  editIssueCommentDraft,
+  finishIssueCommentPost,
+  issueCommentDraftAtom,
+} from "@t3tools/client-runtime/state/issues";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, IssueCommentAudience, IssueRef } from "@t3tools/contracts";
 import { msg, T, useGT } from "gt-react";
 import { ArrowUpIcon, ChevronDownIcon } from "lucide-react";
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { m } from "~/i18n/messages";
 import { TextFieldSpeechControls, useTextFieldSpeech } from "~/speech/useTextFieldSpeech";
@@ -44,16 +52,10 @@ export function IssueCommentComposer({
   audiences: boolean;
 }) {
   const gt = useGT();
-  // Internal by default: a customer reply is always an explicit choice.
-  const [audience, setAudience] = useState<IssueCommentAudience>("internal");
-  // Read at send: a send queued behind dictation goes out with the audience shown then.
-  const latestAudience = useRef(audience);
-  const changeAudience = (value: IssueCommentAudience) => {
-    latestAudience.current = value;
-    setAudience(value);
-  };
-  const [body, setBody] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const registry = useContext(RegistryContext);
+  const draftAtom = issueCommentDraftAtom(environmentId, issue.url);
+  const { audience, body, posting: submitting } = useAtomValue(draftAtom);
+  const setBody = (body: string) => editIssueCommentDraft(registry, draftAtom, { body });
   const [chosenTarget, setTarget] = useState<"agent" | "comment">("agent");
   const target = onAskAgent ? chosenTarget : "comment";
   const toAgent = target === "agent";
@@ -71,34 +73,39 @@ export function IssueCommentComposer({
   });
 
   const submit = async (text: string) => {
-    if (text.trim().length === 0 || locked) return;
-    setSubmitting(true);
+    if (!toAgent && blocked !== null) return;
+    const pending = beginIssueCommentPost(registry, draftAtom, text);
+    if (pending === null) return;
+    const form = textareaRef.current?.form;
+    if (form?.contains(document.activeElement)) form.focus({ preventScroll: true });
     if (toAgent && onAskAgent) {
-      const sent = await onAskAgent(aboutIssue(issue.displayKey, issue.url, text)).then(
+      const sent = await onAskAgent(aboutIssue(issue.displayKey, issue.url, pending.body)).then(
         () => null,
         (error: unknown) => error,
       );
-      setSubmitting(false);
+      flushSync(() => finishIssueCommentPost(registry, draftAtom, pending, sent === null));
+      if (document.activeElement === form) textareaRef.current?.focus({ preventScroll: true });
       if (sent !== null) {
         toastManager.add({
           type: "error",
           title: m(msg("The message could not be sent")),
           description: sent instanceof Error ? sent.message : undefined,
         });
-        return;
       }
-      setBody("");
       return;
     }
     const result = await comment({
       environmentId,
       input: {
         ...reference,
-        body: text,
-        ...(audiences ? { audience: latestAudience.current } : {}),
+        body: pending.body,
+        ...(audiences ? { audience: pending.audience } : {}),
       },
     });
-    setSubmitting(false);
+    flushSync(() =>
+      finishIssueCommentPost(registry, draftAtom, pending, result._tag === "Success"),
+    );
+    if (document.activeElement === form) textareaRef.current?.focus({ preventScroll: true });
     if (result._tag === "Failure") {
       toastManager.add({
         type: "error",
@@ -108,10 +115,7 @@ export function IssueCommentComposer({
           m(msg("The tracker refused it.")),
         ),
       });
-      return;
     }
-    setBody("");
-    changeAudience("internal");
   };
   const submitAfterDictation = () => speech.submitAfterDictation((text) => void submit(text));
   const submitDisabled =
@@ -126,7 +130,8 @@ export function IssueCommentComposer({
           }
         >
           <form
-            className="relative z-10 flex flex-col"
+            tabIndex={-1}
+            className="relative z-10 flex flex-col outline-none"
             onSubmit={(event) => {
               event.preventDefault();
               submitAfterDictation();
@@ -140,18 +145,14 @@ export function IssueCommentComposer({
                 // Two full lines above the audience row; the padding counts against min-height.
                 audiences && !toAgent ? "min-h-[calc(2lh+1rem)]" : "min-h-[2lh]",
               )}
-              aria-label={toAgent ? gt("Message the agent") : gt("Add a comment")}
+              aria-label={toAgent ? gt`Message the agent` : gt`Add a comment`}
               placeholder={
                 toAgent
                   ? agentStartsChat
-                    ? gt("Start a chat with the agent about {issue}…", {
-                        issue: issue.displayKey,
-                      })
-                    : gt("Ask the agent about {issue}…", { issue: issue.displayKey })
+                    ? gt`Start a chat with the agent about ${{ issue: issue.displayKey }}…`
+                    : gt`Ask the agent about ${{ issue: issue.displayKey }}…`
                   : (blocked ??
-                    gt("Comment on {issue}, everyone on the tracker sees it", {
-                      issue: issue.displayKey,
-                    }))
+                    gt`Comment on ${{ issue: issue.displayKey }}, everyone on the tracker sees it`)
               }
               value={body}
               // Lock while posting because success clears the draft.
@@ -169,7 +170,7 @@ export function IssueCommentComposer({
             <div className="flex flex-wrap items-center justify-end gap-2 px-2.5 pb-2.5">
               {onAskAgent ? (
                 <ToggleGroup
-                  aria-label={gt("Send to")}
+                  aria-label={gt`Send to`}
                   className="mr-auto"
                   value={[target]}
                   onValueChange={(next) => {
@@ -198,19 +199,21 @@ export function IssueCommentComposer({
                       />
                     }
                   >
-                    {audience === "internal" ? gt("Internal note") : gt("Reply to customer")}
+                    {audience === "internal" ? gt`Internal note` : gt`Reply to customer`}
                     <ChevronDownIcon aria-hidden className="size-3" />
                   </MenuTrigger>
                   <MenuPopup align="start">
                     <MenuRadioGroup
                       value={audience}
-                      onValueChange={(value: IssueCommentAudience) => changeAudience(value)}
+                      onValueChange={(audience: IssueCommentAudience) =>
+                        editIssueCommentDraft(registry, draftAtom, { audience })
+                      }
                     >
                       <MenuRadioItem value="internal" closeOnClick>
-                        {gt("Internal note")}
+                        {gt`Internal note`}
                       </MenuRadioItem>
                       <MenuRadioItem value="public" closeOnClick>
-                        {gt("Reply to customer")}
+                        {gt`Reply to customer`}
                       </MenuRadioItem>
                     </MenuRadioGroup>
                   </MenuPopup>
@@ -224,11 +227,11 @@ export function IssueCommentComposer({
                 aria-label={
                   toAgent
                     ? agentStartsChat
-                      ? gt("Start chat")
-                      : gt("Send to agent")
+                      ? gt`Start chat`
+                      : gt`Send to agent`
                     : submitting
-                      ? gt("Posting comment")
-                      : gt("Comment", { $context: "verb, posts the comment" })
+                      ? gt`Posting comment`
+                      : gt({ context: "verb, posts the comment" })`Comment`
                 }
               >
                 {submitting ? (

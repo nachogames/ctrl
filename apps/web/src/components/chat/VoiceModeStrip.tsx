@@ -87,10 +87,10 @@ function voiceStripStatus(input: {
   readonly muted: boolean;
 }): string {
   if (!input.active) return m(msg("Connecting…"));
-  if (input.speaking) return m(msg("Speaking", { $context: "the assistant is talking" }));
+  if (input.speaking) return m(msg({ context: "the assistant is talking" })`Speaking`);
   return input.muted
-    ? m(msg("Muted", { $context: "microphone is muted" }))
-    : m(msg("Listening", { $context: "microphone is open" }));
+    ? m(msg({ context: "microphone is muted" })`Muted`)
+    : m(msg({ context: "microphone is open" })`Listening`);
 }
 
 /**
@@ -164,12 +164,12 @@ export const VoiceModeStrip = memo(function VoiceModeStrip({
         <ComposerBanner.Icon>{isActive ? <AudioLinesIcon /> : <Spinner />}</ComposerBanner.Icon>
         <ComposerBanner.Content className="gap-2">
           <span className="sr-only" role="status">
-            {isActive ? gt("Voice connected") : gt("Connecting voice…")}
+            {isActive ? gt`Voice connected` : gt`Connecting voice…`}
           </span>
           <span className="shrink-0 whitespace-nowrap text-muted-foreground">{status}</span>
           {elsewhere !== null ? (
             <span className="min-w-0 truncate text-muted-foreground">
-              {gt("in {thread}", { thread: elsewhere })}
+              {gt`in ${{ thread: elsewhere }}`}
             </span>
           ) : null}
           {isActive ? (
@@ -182,7 +182,7 @@ export const VoiceModeStrip = memo(function VoiceModeStrip({
                 )}
                 <LevelMeter
                   meterRef={microphoneMeterRef}
-                  label={gt("Microphone level")}
+                  label={gt`Microphone level`}
                   staticLevel={staticMicrophoneLevel}
                 />
               </span>
@@ -190,7 +190,7 @@ export const VoiceModeStrip = memo(function VoiceModeStrip({
                 <AudioLinesIcon className="size-3" aria-hidden />
                 <LevelMeter
                   meterRef={speakerMeterRef}
-                  label={gt("Speaker level")}
+                  label={gt`Speaker level`}
                   staticLevel={staticSpeakerLevel}
                 />
               </span>
@@ -199,11 +199,11 @@ export const VoiceModeStrip = memo(function VoiceModeStrip({
         </ComposerBanner.Content>
         <ComposerBanner.Actions>
           <Button size="xs" variant="ghost" onClick={() => engine.toggleMuted()}>
-            {state.muted ? gt("Unmute") : gt("Mute", { $context: "verb, mute the microphone" })}
+            {state.muted ? gt`Unmute` : gt({ context: "verb, mute the microphone" })`Mute`}
           </Button>
           <Button size="xs" variant="ghost" onClick={() => engine.stop()}>
             <SquareIcon className="size-3" aria-hidden />
-            {gt("Stop", { $context: "verb, end the voice conversation" })}
+            {gt({ context: "verb, end the voice conversation" })`Stop`}
           </Button>
         </ComposerBanner.Actions>
       </ComposerBanner.Row>

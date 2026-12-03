@@ -6,7 +6,7 @@ import {
   type ReviewSourceComment,
 } from "@t3tools/contracts";
 import { ExternalLinkIcon, XIcon } from "lucide-react";
-import { useGT } from "gt-react";
+import { part, plural, useGT } from "gt-react";
 
 import { useOpenLink } from "~/browser/useOpenLink";
 import { useEnvironmentQuery } from "~/state/query";
@@ -83,9 +83,7 @@ export function PendingReviewCommentList({
     <section className="mb-2 rounded-md border border-border/70 bg-muted/30">
       <header className="flex items-center justify-between gap-2 px-2 py-1 text-xs text-muted-foreground">
         <span>
-          {gt("{count, plural, one {# pending comment} other {# pending comments}}", {
-            count: total,
-          })}
+          {gt`${plural({ count: total }, { one: part`${{ count: total }} pending comment`, other: part`${{ count: total }} pending comments` })}`}
         </span>
         {host?.url ? (
           <Button
@@ -96,7 +94,7 @@ export function PendingReviewCommentList({
             }}
           >
             <ExternalLinkIcon className="size-3" />
-            {gt("Open on GitHub")}
+            {gt`Open on GitHub`}
           </Button>
         ) : null}
       </header>
@@ -107,7 +105,7 @@ export function PendingReviewCommentList({
               key={`host:${comment.key}`}
               where={location(comment.path, comment.line)}
               body={comment.body}
-              badge={gt("On GitHub")}
+              badge={gt`On GitHub`}
             />
           ))}
           {drafts.map((comment) => (
@@ -117,7 +115,7 @@ export function PendingReviewCommentList({
               body={comment.body}
               badge={null}
               onRemove={disabled ? undefined : () => onRemoveDraft(comment.id)}
-              removeLabel={gt("Remove pending comment")}
+              removeLabel={gt`Remove pending comment`}
             />
           ))}
         </ul>

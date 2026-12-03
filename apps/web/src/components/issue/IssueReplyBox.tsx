@@ -62,8 +62,8 @@ export function IssueReplyBox({
       <Textarea
         autoFocus
         size="sm"
-        aria-label={gt("Reply to {name}", { name })}
-        placeholder={gt("Reply to {name}", { name })}
+        aria-label={gt`Reply to ${{ name }}`}
+        placeholder={gt`Reply to ${{ name }}`}
         value={body}
         disabled={posting}
         onChange={(event) => setBody(event.target.value)}
