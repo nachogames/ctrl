@@ -48,6 +48,7 @@ import {
   nestedToolCallFromEnvelope,
 } from "./adapter.ts";
 import * as CursorAgentSdk from "./CursorAgentSdk.ts";
+import { reopenCursorFolderAgents } from "./CursorMcpServers.ts";
 import * as CursorSdk from "./CursorSdk.ts";
 import { loadCursorSdk } from "./sdk.ts";
 import { cursorWorkspaceMcpServers } from "./workspaceMcpServers.ts";
@@ -3950,6 +3951,142 @@ describe("CursorAdapterV2", () => {
         Layer.mergeAll(NodeServices.layer, IdAllocator.layer, McpProviderSessions.layer),
       ),
     ),
+  );
+
+  it.effect(
+    "reopens an idle agent after an MCP sign-in so its next turn loads the new tokens",
+    () =>
+      Effect.gen(function* () {
+        const fileSystem = yield* FileSystem.FileSystem;
+        const workspace = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "t3code-cursor-mcp-reopen-",
+        });
+        const instanceId = ProviderInstanceId.make("cursor");
+        const threadId = ThreadId.make("cursor-mcp-reopen-thread");
+        const modelSelection = { instanceId, model: "composer-2.5" };
+        const runtimePolicy = ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
+          runtimeMode: "full-access",
+          interactionMode: "default",
+          cwd: workspace,
+        });
+        const opens: Array<{ readonly operation: string; readonly agentId?: string }> = [];
+        const closed: Array<number> = [];
+        const sends: Array<number> = [];
+
+        const adapter = yield* makeCursorAdapterV2({
+          instanceId,
+          environment: { HOME: workspace },
+        }).pipe(
+          Effect.provideService(CursorAgentSdk.CursorAgentSdkRunner, {
+            assertComplete: Effect.void,
+            open: (input) => {
+              const sessionNumber = opens.length + 1;
+              opens.push({
+                operation: input.operation,
+                ...(input.agentId === undefined ? {} : { agentId: input.agentId }),
+              });
+              return Effect.succeed({
+                agentId: "native-cursor-mcp-reopen",
+                isAlive: () => !closed.includes(sessionNumber),
+                listMessages: Effect.succeed([]),
+                close: Effect.sync(() => closed.push(sessionNumber)),
+                send: () => {
+                  sends.push(sessionNumber);
+                  return Effect.succeed({
+                    agentId: "native-cursor-mcp-reopen",
+                    runId: `run-${sessionNumber}`,
+                    wait: Effect.succeed({
+                      id: `run-${sessionNumber}`,
+                      requestId: `req-${sessionNumber}`,
+                      status: "finished" as const,
+                      result: "ok",
+                      model: { id: "composer-2.5" },
+                      durationMs: 1,
+                    }),
+                    cancel: Effect.void,
+                  });
+                },
+              });
+            },
+          }),
+          Effect.provide(TestProviderHost.layer({ cwd: workspace })),
+        );
+
+        const runtime = yield* adapter.openSession({
+          threadId,
+          providerSessionId: ProviderSessionId.make("cursor-mcp-reopen-session"),
+          modelSelection,
+          runtimePolicy,
+        });
+        const providerThread = yield* runtime.ensureThread({
+          threadId,
+          modelSelection,
+          runtimePolicy,
+        });
+        yield* reopenCursorFolderAgents("/some/other/folder");
+        assert.deepEqual(closed, []);
+
+        yield* reopenCursorFolderAgents(workspace);
+        assert.deepEqual(closed, [1]);
+
+        const now = yield* DateTime.now;
+        yield* runtime.startTurn({
+          threadId,
+          providerThread,
+          modelSelection,
+          runtimePolicy,
+          runId: RunId.make("cursor-mcp-reopen-run"),
+          runOrdinal: 1,
+          providerTurnOrdinal: 1,
+          attemptId: RunAttemptId.make("cursor-mcp-reopen-attempt"),
+          rootNodeId: NodeId.make("cursor-mcp-reopen-root"),
+          appThread: {
+            id: threadId,
+            projectId: ProjectId.make("cursor-mcp-reopen-project"),
+            createdBy: "user",
+            creationSource: "web",
+            title: "MCP sign-in reopen",
+            providerInstanceId: instanceId,
+            modelSelection,
+            runtimeMode: "full-access",
+            interactionMode: "default",
+            branch: null,
+            worktreePath: null,
+            activeProviderThreadId: providerThread.id,
+            lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: threadId },
+            forkedFrom: null,
+            createdAt: now,
+            updatedAt: now,
+            archivedAt: null,
+            settledOverride: null,
+            settledAt: null,
+            lastVisitedAt: null,
+            deletedAt: null,
+          },
+          message: {
+            messageId: MessageId.make("cursor-mcp-reopen-message"),
+            createdBy: "user",
+            creationSource: "web",
+            text: "Use the server I just signed in to.",
+            attachments: [],
+          },
+        });
+        const events = yield* runtime.events.pipe(
+          Stream.takeUntil((event) => event.type === "turn.terminal"),
+          Stream.runCollect,
+        );
+        assert.equal(events.find((event) => event.type === "turn.terminal")?.status, "completed");
+        assert.deepEqual(opens, [
+          { operation: "create" },
+          { operation: "resume", agentId: "native-cursor-mcp-reopen" },
+        ]);
+        assert.deepEqual(sends, [2]);
+      }).pipe(
+        Effect.scoped,
+        Effect.provide(
+          Layer.mergeAll(NodeServices.layer, IdAllocator.layer, McpProviderSessions.layer),
+        ),
+      ),
   );
 
   it("preserves failed nested read calls when Cursor omits their path", () => {

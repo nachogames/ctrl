@@ -13,12 +13,20 @@ import * as CursorMcpServers from "./CursorMcpServers.ts";
 // A stand-in for Cursor's CLI: `mcp list` prints $HOME/status.txt, and the first
 // `mcp login` asks to be re-run, like the real CLI after receiving the OAuth code.
 const FAKE_CLI = `#!/bin/sh
+echo "$1 $2" >> "$HOME/calls.txt"
 if [ "$1 $2" = "mcp list" ]; then
   if [ -f "$HOME/list-fails" ]; then echo "Error: Authentication required, run cursor-agent login" >&2; exit 1; fi
   cat "$HOME/status.txt"; exit 0
 fi
 if [ "$1 $2" = "mcp login" ]; then
   echo "$3" >> "$HOME/logins.txt"
+  if [ -f "$HOME/saves-and-lingers" ]; then
+    # Saves tokens where Cursor keeps this folder's sign-ins, then waits like a CLI left open.
+    slug=$(pwd | sed -E 's/[^a-zA-Z0-9]/-/g; s/-+/-/g; s/^-+|-+$//g')
+    mkdir -p "$HOME/.cursor/projects/$slug"
+    printf '{"%s":{"tokens":{"access_token":"new"}}}' "$3" > "$HOME/.cursor/projects/$slug/mcp-auth.json"
+    exec sleep 300
+  fi
   if [ -f "$HOME/finishes-first-time" ]; then
     sed "s/^$3: .*/$3: ready/" "$HOME/status.txt" > "$HOME/status.next" && mv "$HOME/status.next" "$HOME/status.txt"
     echo "MCP login successful"
@@ -72,6 +80,20 @@ const setup = Effect.fn("setupCursorMcpTest")(function* (options: { readonly cli
     writeJson,
     writeStatus: (text: string) => fileSystem.writeFileString(path.join(home, "status.txt"), text),
     markFinishesFirstTime: fileSystem.writeFileString(path.join(home, "finishes-first-time"), ""),
+    markSavesAndLingers: fileSystem.writeFileString(path.join(home, "saves-and-lingers"), ""),
+    authFile: path.join(
+      home,
+      ".cursor",
+      "projects",
+      folder
+        .replace(/[^a-zA-Z0-9]/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-+|-+$/g, ""),
+      "mcp-auth.json",
+    ),
+    readCalls: fileSystem
+      .readFileString(path.join(home, "calls.txt"))
+      .pipe(Effect.map((text) => text.trim().split("\n"))),
     readLogins: fileSystem
       .readFileString(path.join(home, "logins.txt"))
       .pipe(Effect.map((text) => text.trim().split("\n"))),
@@ -91,8 +113,29 @@ const run = <A, E>(
 // The fake CLI is a shell script.
 const describePosix = HostProcess.Platform.defaultValue() === "win32" ? describe.skip : describe;
 
+const RELOAD_MCP_AUTH = Symbol.for("@cursor/sdk/reloadMcpAuth");
+
+/** Stands in for the reload hook Ctrl's SDK patch registers, recording each call. */
+function installSdkReloadHook() {
+  const calls: Array<readonly [string, string]> = [];
+  Reflect.set(
+    globalThis,
+    RELOAD_MCP_AUTH,
+    new Set([
+      async (file: string, name: string) => {
+        calls.push([file, name]);
+        return true;
+      },
+    ]),
+  );
+  return calls;
+}
+
 describePosix("CursorMcpServers", () => {
-  afterEach(() => CursorMcpServers.resetCursorMcpFolderCacheForTest());
+  afterEach(() => {
+    CursorMcpServers.resetCursorMcpFolderCacheForTest();
+    Reflect.deleteProperty(globalThis, RELOAD_MCP_AUTH);
+  });
 
   it("merges both config files with the CLI's status, including servers no file declares", () =>
     run(
@@ -168,6 +211,73 @@ describePosix("CursorMcpServers", () => {
         expect(status.servers).toMatchObject([{ name: "linear", status: "ready" }]);
         // A second `mcp login` would open the browser a second time.
         expect(yield* test.readLogins).toEqual(["linear"]);
+      }),
+    ));
+
+  it("finishes sign-in once the tokens are saved, without waiting on the CLI or listing again", () =>
+    run(
+      Effect.gen(function* () {
+        const test = yield* setup({ cli: true });
+        yield* test.writeStatus("linear: requires_authentication\nfigma: ready\n");
+        // An expired sign-in already on disk does not count as finished.
+        yield* test.writeJson(test.authFile, { linear: { tokens: { access_token: "old" } } });
+        yield* test.service.status(test.folder);
+        yield* test.markSavesAndLingers;
+
+        const status = yield* test.service.signIn(test.folder, "linear");
+
+        expect(status.servers).toMatchObject([
+          { name: "linear", status: "ready", needsRelaunch: false },
+          { name: "figma", status: "ready" },
+        ]);
+        expect(yield* test.readLogins).toEqual(["linear"]);
+        expect(yield* test.readCalls).toEqual(["mcp list", "mcp login"]);
+      }),
+    ));
+
+  it("reloads a loaded folder's sign-in through the SDK hook instead of asking for a relaunch", () =>
+    run(
+      Effect.gen(function* () {
+        const test = yield* setup({ cli: true });
+        const reloads = installSdkReloadHook();
+        const reopened: string[] = [];
+        yield* CursorMcpServers.registerCursorFolderAgent({
+          folder: () => test.folder,
+          reopen: Effect.sync(() => reopened.push("here")),
+        });
+        yield* CursorMcpServers.registerCursorFolderAgent({
+          folder: () => "/elsewhere",
+          reopen: Effect.sync(() => reopened.push("elsewhere")),
+        });
+        yield* test.writeStatus("figma: requires_authentication\n");
+        yield* test.service.status(test.folder);
+        CursorMcpServers.markCursorFolderLoaded(test.folder);
+        yield* test.markSavesAndLingers;
+
+        const status = yield* test.service.signIn(test.folder, "figma");
+
+        expect(status.servers).toMatchObject([
+          { name: "figma", status: "ready", needsRelaunch: false },
+        ]);
+        expect(reloads).toEqual([[test.authFile, "figma"]]);
+        expect(reopened).toEqual(["here"]);
+      }),
+    ));
+
+  it("reloads a sign-in finished outside Ctrl once a check sees it ready", () =>
+    run(
+      Effect.gen(function* () {
+        const test = yield* setup({ cli: true });
+        const reloads = installSdkReloadHook();
+        yield* test.writeStatus("linear: requires_authentication\n");
+        yield* test.service.status(test.folder);
+        CursorMcpServers.markCursorFolderLoaded(test.folder);
+        yield* test.writeStatus("linear: ready\n");
+
+        const status = yield* test.service.status(test.folder);
+
+        expect(status.servers).toMatchObject([{ name: "linear", needsRelaunch: false }]);
+        expect(reloads).toEqual([[test.authFile, "linear"]]);
       }),
     ));
 
@@ -362,7 +472,10 @@ const signIn = (token: string) => ({
 });
 
 describePosix("shareCursorMcpSignIns", () => {
-  afterEach(() => CursorMcpServers.resetCursorMcpFolderCacheForTest());
+  afterEach(() => {
+    CursorMcpServers.resetCursorMcpFolderCacheForTest();
+    Reflect.deleteProperty(globalThis, RELOAD_MCP_AUTH);
+  });
 
   it("gives a folder the newest sign-in for each user-level server from any folder", () =>
     run(
@@ -426,7 +539,7 @@ describePosix("shareCursorMcpSignIns", () => {
       }),
     ));
 
-  it("leaves a folder Cursor already loaded alone, since Cursor would not read the change", () =>
+  it("leaves a loaded folder alone when the SDK cannot reload what it would copy", () =>
     run(
       Effect.gen(function* () {
         const test = yield* setupFolders();
@@ -436,6 +549,22 @@ describePosix("shareCursorMcpSignIns", () => {
         yield* test.share(test.target);
 
         expect(yield* test.fileSystem.exists(test.authFile(test.target))).toBe(false);
+      }),
+    ));
+
+  it("shares into a loaded folder when the SDK can reload what it copied", () =>
+    run(
+      Effect.gen(function* () {
+        const test = yield* setupFolders();
+        const reloads = installSdkReloadHook();
+        const signedInAt = 1_000;
+        yield* test.writeAuth(test.first, { ember: signIn("first") }, signedInAt);
+        CursorMcpServers.markCursorFolderLoaded(test.target);
+
+        yield* test.share(test.target);
+
+        expect(yield* test.readAuth(test.target)).toEqual({ ember: signIn("first") });
+        expect(reloads).toEqual([[test.authFile(test.target), "ember"]]);
       }),
     ));
 });

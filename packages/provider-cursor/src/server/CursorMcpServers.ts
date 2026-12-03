@@ -29,6 +29,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
+import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as HttpClient from "effect/http/HttpClient";
@@ -40,6 +41,8 @@ export const CURSOR_CLI_INSTALL_COMMAND = "curl https://cursor.com/install -fsS 
 const LIST_TIMEOUT = Duration.seconds(60);
 // Sign-in waits for the user to finish in the browser.
 const SIGN_IN_TIMEOUT = Duration.minutes(5);
+// The CLI can linger after the browser hands it the tokens, so sign-in watches the token file.
+const TOKEN_POLL_INTERVAL = Duration.seconds(1);
 // Strips the CLI's ANSI color codes.
 const ANSI_PATTERN = /\u001b\[[0-9;]*[A-Za-z]/g;
 // `cursor-agent mcp login` sometimes stops after receiving the OAuth code and
@@ -196,15 +199,15 @@ const normalizedAuthEntry = (entry: JsonObject): JsonObject =>
   "tokens" in entry || "clientInfo" in entry ? entry : { tokens: entry };
 
 /**
- * Before Cursor first opens `folder`, copies in the newest saved sign-in for each `~/.cursor/mcp.json`
- * server from any folder, so one sign-in reaches every Cursor thread. Servers the folder's own
- * `.cursor/mcp.json` defines are skipped so a project cannot claim a user server's tokens. No-op once
- * loaded: Cursor would not reread it until restart, and its own copy may be newer.
+ * Copies into `folder` the newest sign-in for each `~/.cursor/mcp.json` server from any folder.
+ * Servers the folder's own `.cursor/mcp.json` defines are skipped so a project cannot claim their
+ * tokens. A loaded folder changes only when the SDK can reload it, or Cursor could overwrite the copy.
  */
 export const shareCursorMcpSignIns = Effect.fn("CursorMcpServers.shareSignIns")(function* (
   folder: string,
 ) {
-  if (cursorFolders.get(folder)?.loaded === true) return;
+  const loaded = cursorFolders.get(folder)?.loaded === true;
+  if (loaded && cursorSdkMcpAuthReloaders().length === 0) return;
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const environment = yield* HostProcess.Environment;
@@ -252,19 +255,20 @@ export const shareCursorMcpSignIns = Effect.fn("CursorMcpServers.shareSignIns")(
   // The most recently written file holds the freshest tokens for its servers.
   const ranked = files.toSorted((left, right) => right.modifiedAt - left.modifiedAt);
   const next: JsonObject = { ...target?.entries };
-  let changed = false;
+  const changed: string[] = [];
   for (const server of shared) {
     const newest = ranked.find((file) => hasTokens(file.entries[server]));
     if (newest === undefined || newest.isTarget) continue;
     next[server] = normalizedAuthEntry(newest.entries[server] as JsonObject);
-    changed = true;
+    changed.push(server);
   }
-  if (!changed) return;
+  if (changed.length === 0) return;
   const temporaryFile = `${targetFile}.ctrl.tmp`;
   yield* fileSystem.makeDirectory(targetDirectory, { recursive: true, mode: 0o700 });
   // @effect-diagnostics-next-line globalJsonInEffect:off - Cursor's own file format.
   yield* fileSystem.writeFileString(temporaryFile, JSON.stringify(next), { mode: 0o600 });
   yield* fileSystem.rename(temporaryFile, targetFile);
+  if (loaded) yield* reloadLoadedSignIns(folder, targetFile, changed);
 });
 
 const ICON_TIMEOUT = Duration.seconds(4);
@@ -329,12 +333,89 @@ interface CursorFolderState {
 }
 
 /**
- * The Cursor SDK caches each folder's MCP sign-ins in a process-wide map the
- * first time an agent opens there, and never re-reads them. This mirrors that
- * cache's lifetime, so it is process-wide too: a sign-in finished after the
- * folder loaded only reaches Cursor threads after Ctrl restarts.
+ * Mirrors the Cursor SDK's process-wide cache of each folder's MCP sign-ins, read once when an
+ * agent first opens there. Ctrl's SDK patch adds a hook to reload one server; without it a
+ * sign-in finished after the folder loaded reaches Cursor threads only after Ctrl restarts.
  */
 const cursorFolders = new Map<string, CursorFolderState>();
+
+// Registered by patches/@cursor__sdk@*.patch when the SDK's MCP token store loads.
+const CURSOR_SDK_RELOAD_MCP_AUTH = Symbol.for("@cursor/sdk/reloadMcpAuth");
+type CursorSdkMcpAuthReloader = (mcpAuthPath: string, serverName: string) => Promise<boolean>;
+
+const cursorSdkMcpAuthReloaders = (): ReadonlyArray<CursorSdkMcpAuthReloader> => {
+  const hooks: unknown = Reflect.get(globalThis, CURSOR_SDK_RELOAD_MCP_AUTH);
+  return hooks instanceof Set
+    ? [...hooks].filter((hook): hook is CursorSdkMcpAuthReloader => typeof hook === "function")
+    : [];
+};
+
+/** A Cursor session's live agent, which must reopen to drop MCP clients made before a sign-in. */
+export interface CursorFolderAgent {
+  /** The folder the session's live agent runs in, or null with no live agent. */
+  readonly folder: () => string | null;
+  /** Closes the agent now when idle, else makes the next turn open a fresh one. */
+  readonly reopen: Effect.Effect<void>;
+}
+
+const cursorFolderAgents = new Set<CursorFolderAgent>();
+
+/** Adds a Cursor session's agent to the ones a sign-in reopens, until the scope closes. */
+export const registerCursorFolderAgent = (agent: CursorFolderAgent) =>
+  Effect.acquireRelease(
+    Effect.sync(() => cursorFolderAgents.add(agent)),
+    () => Effect.sync(() => cursorFolderAgents.delete(agent)),
+  ).pipe(Effect.asVoid);
+
+/** Makes every Cursor session with a live agent in `folder` open a fresh one. */
+export const reopenCursorFolderAgents = (folder: string) =>
+  Effect.forEach(
+    [...cursorFolderAgents].filter((agent) => agent.folder() === folder),
+    (agent) => agent.reopen,
+    { discard: true },
+  );
+
+/**
+ * Makes a loaded folder use sign-ins saved after it loaded: reloads each server's
+ * tokens into the SDK's cache and reopens the folder's agents. False when the SDK
+ * has no reload hook or it failed, so only a restart helps.
+ */
+const reloadLoadedSignIns = Effect.fn("CursorMcpServers.reloadLoadedSignIns")(function* (
+  folder: string,
+  mcpAuthPath: string,
+  names: ReadonlyArray<string>,
+) {
+  const reloaders = cursorSdkMcpAuthReloaders();
+  if (reloaders.length === 0) return false;
+  const reloaded = yield* Effect.forEach(
+    names,
+    (name) =>
+      Effect.forEach(reloaders, (reload) =>
+        Effect.tryPromise({
+          try: () => reload(mcpAuthPath, name),
+          catch: (cause) => new CursorMcpOperationError({ reason: "command_failed", cause }),
+        }),
+      ),
+    { discard: true },
+  ).pipe(
+    Effect.as(true),
+    Effect.catch((cause) =>
+      Effect.logWarning("Could not reload Cursor MCP sign-ins.", { cause }).pipe(Effect.as(false)),
+    ),
+  );
+  if (!reloaded) return false;
+  const state = cursorFolders.get(folder);
+  if (state !== undefined) {
+    for (const name of names) state.signedInAfterLoad.delete(name);
+    if (state.needsSignInAtLoad !== null) {
+      state.needsSignInAtLoad = new Set(
+        [...state.needsSignInAtLoad].filter((name) => !names.includes(name)),
+      );
+    }
+  }
+  yield* reopenCursorFolderAgents(folder);
+  return true;
+});
 
 const folderState = (folder: string): CursorFolderState => {
   let state = cursorFolders.get(folder);
@@ -378,7 +459,15 @@ const cursorServerNeedsRelaunch = (folder: string, name: string): boolean => {
 /** Test-only reset of the process-wide folder cache. */
 export function resetCursorMcpFolderCacheForTest(): void {
   cursorFolders.clear();
+  cursorFolderAgents.clear();
+  lastListedEntries.clear();
 }
+
+// The last `mcp list` per folder, so a sign-in can answer without listing every server again.
+const lastListedEntries = new Map<string, ReadonlyArray<CursorMcpListEntry>>();
+
+// Tells clients a restart finished: an answer with the old id came from the old process.
+const SERVER_RUN_ID = SecureRandom.uuidV4Unsafe();
 
 /** Status as Cursor sees it; the server adds whether it can restart itself. */
 export type CursorMcpFolderStatus = Omit<CursorMcpStatusResult, "canRestartServer">;
@@ -494,24 +583,35 @@ const make = Effect.gen(function* () {
     yield* writeUserConfig(next);
   });
 
-  const status = Effect.fn("CursorMcpServers.status")(function* (
-    folder: string | null,
-    options?: { readonly shareSignIns?: boolean },
+  const cursorDataDirectory =
+    environment.CURSOR_DATA_DIR?.trim() || path.join(homeDirectory, ".cursor");
+  // Where Cursor saves sign-ins for servers run in `cwd`, as the CLI and SDK both name it.
+  const mcpAuthFile = (cwd: string) =>
+    path.join(cursorFolderDataDirectory(path, cursorDataDirectory, cwd), "mcp-auth.json");
+
+  /** The saved sign-in for one server, as text to compare, or null when it has no tokens. */
+  const savedSignIn = Effect.fn("CursorMcpServers.savedSignIn")(function* (
+    file: string,
+    name: string,
   ) {
-    if (folder !== null && options?.shareSignIns === true) {
-      yield* shareSignInsQuietly(folder);
-    }
+    const text = yield* fileSystem.readFileString(file).pipe(Effect.option);
+    const parsed = Option.isSome(text) ? decodeJson(text.value) : Option.none();
+    if (Option.isNone(parsed) || !isJsonObject(parsed.value)) return null;
+    const entry = parsed.value[name];
+    // @effect-diagnostics-next-line globalJsonInEffect:off - only compared with an earlier read.
+    return hasTokens(entry) ? JSON.stringify(entry) : null;
+  });
+
+  /** Answers from `mcp list` entries without running the CLI. */
+  const describe = Effect.fn("CursorMcpServers.describe")(function* (
+    folder: string | null,
+    listed: { readonly cliAvailable: boolean; readonly entries: ReadonlyArray<CursorMcpListEntry> },
+  ) {
     const user = yield* readConfig(userConfigPath);
     const project =
       folder === null
         ? { config: null, invalid: false }
         : yield* readConfig(path.join(folder, ".cursor", "mcp.json"));
-    const listed = yield* runCli(["mcp", "list"], folder ?? homeDirectory, LIST_TIMEOUT);
-    // A failed list (logged out, crashed) prints errors shaped like entries.
-    const listSucceeded = Option.isSome(listed) && listed.value.code === 0;
-    const listEntries =
-      Option.isSome(listed) && listSucceeded ? parseCursorMcpList(listed.value.stdout) : [];
-    if (folder !== null && listSucceeded) recordCursorFolderCheck(folder, listEntries);
 
     const servers = new Map<string, CursorMcpServer>();
     const addConfigured = (
@@ -531,7 +631,7 @@ const make = Effect.gen(function* () {
     };
     addConfigured(cursorMcpConfigEntries(user.config), "user");
     addConfigured(cursorMcpConfigEntries(project.config), "project");
-    for (const entry of listEntries) {
+    for (const entry of listed.entries) {
       const configured = servers.get(entry.name);
       const needsRelaunch =
         folder !== null &&
@@ -547,13 +647,46 @@ const make = Effect.gen(function* () {
       });
     }
     return {
-      cliAvailable: Option.isSome(listed),
+      cliAvailable: listed.cliAvailable,
       installCommand: CURSOR_CLI_INSTALL_COMMAND,
       folder,
       folderLoaded: folder !== null && (cursorFolders.get(folder)?.loaded ?? false),
       servers: [...servers.values()],
       userConfigError: user.invalid ? "~/.cursor/mcp.json is not valid JSON." : null,
+      serverRunId: SERVER_RUN_ID,
     } satisfies CursorMcpFolderStatus;
+  });
+
+  /** Records a fresh `mcp list`, and lets a loaded folder use sign-ins finished elsewhere. */
+  const recordListed = Effect.fn("CursorMcpServers.recordListed")(function* (
+    folder: string | null,
+    entries: ReadonlyArray<CursorMcpListEntry>,
+  ) {
+    lastListedEntries.set(folder ?? homeDirectory, entries);
+    if (folder === null) return;
+    recordCursorFolderCheck(folder, entries);
+    const signedInSinceLoad = entries
+      .filter((entry) => entry.status === "ready" && cursorServerNeedsRelaunch(folder, entry.name))
+      .map((entry) => entry.name);
+    if (signedInSinceLoad.length > 0) {
+      yield* reloadLoadedSignIns(folder, mcpAuthFile(folder), signedInSinceLoad);
+    }
+  });
+
+  const status = Effect.fn("CursorMcpServers.status")(function* (
+    folder: string | null,
+    options?: { readonly shareSignIns?: boolean },
+  ) {
+    if (folder !== null && options?.shareSignIns === true) {
+      yield* shareSignInsQuietly(folder);
+    }
+    const listed = yield* runCli(["mcp", "list"], folder ?? homeDirectory, LIST_TIMEOUT);
+    // A failed list (logged out, crashed) prints errors shaped like entries.
+    const listSucceeded = Option.isSome(listed) && listed.value.code === 0;
+    const entries =
+      Option.isSome(listed) && listSucceeded ? parseCursorMcpList(listed.value.stdout) : [];
+    if (listSucceeded) yield* recordListed(folder, entries);
+    return yield* describe(folder, { cliAvailable: Option.isSome(listed), entries });
   });
 
   const signIn = Effect.fn("CursorMcpServers.signIn")(function* (
@@ -561,6 +694,21 @@ const make = Effect.gen(function* () {
     name: string,
   ) {
     const cwd = folder ?? homeDirectory;
+    const authFile = mcpAuthFile(cwd);
+    const before = yield* savedSignIn(authFile, name);
+    const savedNow = savedSignIn(authFile, name).pipe(
+      Effect.map((saved) => saved !== null && saved !== before),
+    );
+    // Tokens can be on disk while the CLI still waits on the browser tab or its own cleanup.
+    const tokensSaved: Effect.Effect<void> = savedNow.pipe(
+      Effect.flatMap((saved) =>
+        saved
+          ? Effect.void
+          : Effect.sleep(TOKEN_POLL_INTERVAL).pipe(
+              Effect.andThen(Effect.suspend(() => tokensSaved)),
+            ),
+      ),
+    );
     const isReady = runCli(["mcp", "list"], cwd, LIST_TIMEOUT).pipe(
       Effect.map(
         (listed) =>
@@ -571,25 +719,45 @@ const make = Effect.gen(function* () {
           ),
       ),
     );
-    let attempts = 0;
-    while (attempts < 2) {
-      attempts += 1;
-      const result = yield* runCli(["mcp", "login", name], cwd, SIGN_IN_TIMEOUT);
-      if (Option.isNone(result)) {
-        return yield* new CursorMcpOperationError({ reason: "cli_missing" });
+    const login = runCli(["mcp", "login", name], cwd, SIGN_IN_TIMEOUT).pipe(
+      Effect.map((result) => ({ _tag: "exited", result }) as const),
+      // Stopping the CLI here kills its process; it has already saved the tokens.
+      Effect.raceFirst(tokensSaved.pipe(Effect.as({ _tag: "saved" } as const))),
+    );
+    // True once the sign-in is known to have worked; false leaves it to a fresh `mcp list`.
+    const finished = yield* Effect.gen(function* () {
+      for (let attempt = 1; attempt <= 2; attempt += 1) {
+        const outcome = yield* login;
+        if (outcome._tag === "saved") return true;
+        if (Option.isNone(outcome.result)) {
+          return yield* new CursorMcpOperationError({ reason: "cli_missing" });
+        }
+        const { code, stdout, stderr } = outcome.result.value;
+        if (yield* savedNow) return true;
+        if (code !== 0) return yield* new CursorMcpOperationError({ reason: "sign_in_failed" });
+        // A second run opens the browser again, so only when the first did not finish.
+        if (!SIGN_IN_RERUN_PATTERN.test(`${stdout}\n${stderr}`)) return true;
+        if (yield* isReady) return true;
       }
-      if (result.value.code !== 0) {
-        return yield* new CursorMcpOperationError({ reason: "sign_in_failed" });
-      }
-      // A second run opens the browser again, so only when the first did not finish.
-      if (!SIGN_IN_RERUN_PATTERN.test(`${result.value.stdout}\n${result.value.stderr}`)) break;
-      if (yield* isReady) break;
+      return false;
+    }).pipe(Effect.timeoutOption(SIGN_IN_TIMEOUT));
+    if (Option.isNone(finished)) {
+      return yield* new CursorMcpOperationError({ reason: "sign_in_failed" });
     }
+
     if (folder !== null) {
       const state = cursorFolders.get(folder);
+      // Recording a ready server that signed in after load makes Cursor reload it, or asks for a restart.
       if (state?.loaded) state.signedInAfterLoad.add(name);
     }
-    return yield* status(folder);
+    const previous = lastListedEntries.get(cwd);
+    if (!finished.value || previous === undefined) return yield* status(folder);
+    const signedIn = { name, status: "ready", detail: null } satisfies CursorMcpListEntry;
+    const entries = previous.some((entry) => entry.name === name)
+      ? previous.map((entry) => (entry.name === name ? signedIn : entry))
+      : [...previous, signedIn];
+    yield* recordListed(folder, entries);
+    return yield* describe(folder, { cliAvailable: true, entries });
   });
 
   return CursorMcpServers.of({

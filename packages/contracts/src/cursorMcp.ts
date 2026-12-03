@@ -62,6 +62,8 @@ export const CursorMcpStatusResult = Schema.Struct({
   canRestartServer: Schema.Boolean,
   /** Set when `~/.cursor/mcp.json` exists but cannot be read as JSON. */
   userConfigError: Schema.NullOr(CursorMcpText),
+  /** New each time the server process starts, so a client can tell a restart has finished. */
+  serverRunId: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(128))),
 });
 export type CursorMcpStatusResult = typeof CursorMcpStatusResult.Type;
 
