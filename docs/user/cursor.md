@@ -8,9 +8,11 @@ Manage your user-level servers in **Settings → Providers → Grok Build → MC
 
 The SDK saves MCP sign-ins per folder, so each project and worktree needs its own sign-in. The **MCP** tab on a Grok Build thread's composer lists its servers and whether each is signed in for that folder; choose **Sign in** there, and the browser opens on the machine running T3 Code.
 
-To sign in once for every Grok Build thread, turn on **Share MCP sign-ins across folders** in **Settings → Providers → Grok Build**. Before a thread first runs in a folder, T3 Code copies the newest sign-in for each server in `~/.cursor/mcp.json` from any folder you signed in from. Servers that a project's own `.cursor/mcp.json` defines still sign in per folder. A server that replaces its refresh token on every refresh can still sign one copy out; sign in again there.
+Sign-in finishes as soon as the browser hands the SDK the tokens, and threads already open in that folder pick it up on their next message. A turn that is running when you sign in finishes with the servers it started with.
 
-The SDK reads a folder's sign-ins once per server start, so a sign-in finished after a thread already used that folder needs a restart. Choose **Restart** in the MCP tab. It works when the desktop app or the background service runs the server, and interrupts any running turns.
+To sign in once for every Grok Build thread, turn on **Share MCP sign-ins across folders** in **Settings → Providers → Grok Build**. When a thread opens or checks a folder, T3 Code copies in a sign-in for each server in `~/.cursor/mcp.json` that the folder has none for, from any folder you signed in from. A folder's own sign-in is never replaced. Servers that a project's own `.cursor/mcp.json` defines still sign in per folder. A server that replaces its refresh token on every refresh can still sign a copied sign-in out; sign in again in that folder, and that sign-in stays its own.
+
+If a server shows **Restart to use**, the SDK could not reload that folder's sign-ins in place. Choose **Restart** in the MCP tab; the tab updates once T3 Code is back. Restart works when the desktop app or the background service runs the server, and interrupts any running turns.
 
 ## Approving MCP calls
 

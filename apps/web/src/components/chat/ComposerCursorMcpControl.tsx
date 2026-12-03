@@ -33,7 +33,11 @@ import { Button } from "../ui/button";
 import { toastManager } from "../ui/toast";
 import { ComposerControl, ComposerControlIcon, type ComposerControlSize } from "./ComposerControl";
 import { useComposerMenuProps } from "./composerEventScope";
-import { cursorMcpServerAction, cursorMcpServersNeedingAction } from "./cursorMcpSignIn";
+import {
+  cursorMcpServerAction,
+  cursorMcpServersNeedingAction,
+  isCursorMcpStatusAfterRestart,
+} from "./cursorMcpSignIn";
 import { useComposerMenuState } from "./useComposerMenuState";
 
 // Each check runs Cursor's CLI, which connects to every MCP server, so switching
@@ -58,31 +62,42 @@ function reportFailure(title: string, result: AtomCommandResult<unknown, unknown
 
 /**
  * Restarts the environment's server, which the desktop app or background
- * service starts again. Cursor only rereads a loaded folder's sign-ins then.
+ * service starts again. Needed only when Cursor cannot reload sign-ins in place.
+ * `restartingFrom` stays set until a check answers from the new process.
  */
 export function useRestartServerForCursorMcp(environmentId: EnvironmentId | null) {
   const canMaintain = useEnvironmentScope(environmentId, AuthEnvironmentMaintainScope);
   const restartServer = useAtomCommand(serverEnvironment.cursorMcpRestartServer, {
     reportFailure: false,
   });
-  const [restarting, setRestarting] = useState(false);
-  const restart = async () => {
-    if (environmentId === null || restarting) return;
-    setRestarting(true);
+  const [requesting, setRequesting] = useState(false);
+  const [restartingFrom, setRestartingFrom] = useState<{
+    readonly runId: string | undefined;
+  } | null>(null);
+  const restart = async (previousRunId: string | undefined) => {
+    if (environmentId === null || requesting || restartingFrom !== null) return;
+    setRequesting(true);
     const result = await restartServer({ environmentId, input: {} });
+    setRequesting(false);
     if (result._tag === "Success") {
       recentChecks.clear();
+      setRestartingFrom({ runId: previousRunId });
       toastManager.add({
         type: "info",
         title: `Restarting ${APP_BASE_NAME}`,
         description: "It reconnects on its own in a few seconds.",
       });
     } else {
-      setRestarting(false);
       reportFailure(`Could not restart ${APP_BASE_NAME}`, result);
     }
   };
-  return { canMaintain, restarting, restart };
+  return {
+    canMaintain,
+    restarting: requesting || restartingFrom !== null,
+    restartingFrom,
+    restart,
+    restarted: () => setRestartingFrom(null),
+  };
 }
 
 export type CursorMcpControlState = NonNullable<ReturnType<typeof useCursorMcpStatus>>;
@@ -119,33 +134,56 @@ export function useCursorMcpStatus(input: {
     recentChecks.set(key, { at: Date.now(), status });
     setChecked({ key, status });
   };
+  const restartingFrom = restart.restartingFrom;
   const check = useEffectEvent(async (key: string) => {
     if (folder === null) return true;
     const result = await readStatus({ environmentId, input: folder });
     if (result._tag !== "Success") return false;
+    // The old process can still answer for a moment after it agreed to restart.
+    if (
+      restartingFrom !== null &&
+      !isCursorMcpStatusAfterRestart(result.value, restartingFrom.runId)
+    ) {
+      return false;
+    }
     remember(key, result.value);
+    if (restartingFrom !== null) restart.restarted();
     return true;
+  });
+  const giveUpOnRestart = useEffectEvent(() => {
+    if (restartingFrom !== null) restart.restarted();
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- polls the server's Cursor MCP status for this folder, retrying on a timer until connected
   useEffect(() => {
     if (folderKey === null) return;
     const recent = recentChecks.get(folderKey);
-    if (recent !== undefined && Date.now() - recent.at < RECENT_CHECK_MS) return;
-    // Right after a reload the environment may not be connected yet, so a
-    // failed check tries again for a while instead of leaving no control.
+    if (
+      restartingFrom === null &&
+      recent !== undefined &&
+      Date.now() - recent.at < RECENT_CHECK_MS
+    ) {
+      return;
+    }
+    // Right after a reload or restart the environment may not be connected yet,
+    // so a failed check tries again for a while instead of leaving no control.
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const attempt = async (count: number) => {
       const done = await check(folderKey);
-      if (done || cancelled || count >= CHECK_RETRIES) return;
+      if (done || cancelled) return;
+      if (count >= CHECK_RETRIES) {
+        giveUpOnRestart();
+        return;
+      }
       timer = setTimeout(() => void attempt(count + 1), CHECK_RETRY_MS);
     };
-    void attempt(0);
+    if (restartingFrom === null) void attempt(0);
+    else timer = setTimeout(() => void attempt(0), CHECK_RETRY_MS);
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [folderKey]);
+  }, [folderKey, restartingFrom]);
 
   const status =
     folderKey === null
@@ -263,7 +301,9 @@ export function CursorMcpMenuContent(props: { readonly mcp: CursorMcpControlStat
               closeOnClick={confirmingRestart}
               disabled={restart.restarting}
               onClick={() =>
-                confirmingRestart ? void restart.restart() : setConfirmingRestart(true)
+                confirmingRestart
+                  ? void restart.restart(status.serverRunId)
+                  : setConfirmingRestart(true)
               }
             >
               <RotateCwIcon />

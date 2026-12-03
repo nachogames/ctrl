@@ -62,7 +62,11 @@ import {
   setCursorApprovalHookInstalled,
   syncCursorApprovalHook,
 } from "./CursorMcpApprovals.ts";
-import { markCursorFolderLoaded, shareCursorMcpSignIns } from "./CursorMcpServers.ts";
+import {
+  markCursorFolderLoaded,
+  registerCursorFolderAgent,
+  shareCursorMcpSignIns,
+} from "./CursorMcpServers.ts";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as McpProviderSession from "@t3tools/provider-core/server/mcpSession";
 import { CursorTransportFailure } from "./transportFailure.ts";
@@ -1127,6 +1131,8 @@ const addCursorTurnUsage = (
 interface CursorLiveAgent {
   readonly nativeThreadId: string;
   readonly storeCwd: string;
+  /** The folder whose MCP sign-ins the agent loaded. */
+  readonly folder: string | null;
   readonly session: CursorAgentSdk.CursorAgentSdkSession;
 }
 
@@ -1185,6 +1191,8 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
         });
         const events = yield* Queue.unbounded<ProviderAdapter.ProviderAdapterV2Event>();
         const liveAgent = yield* Ref.make<CursorLiveAgent | null>(null);
+        // An MCP sign-in changed after the live agent loaded its MCP clients, so it must reopen.
+        let mcpSignInsChanged = false;
         // What the native conversation was told since it started or was last compacted.
         const told = yield* Ref.make<{
           readonly agent: string;
@@ -2987,6 +2995,8 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
             cwd;
           if (
             existing !== null &&
+            // Reopening would stop the agent's background shells, so those keep the old sign-ins.
+            (!mcpSignInsChanged || backgroundShells.size > 0) &&
             openInput.operation === "resume" &&
             existing.nativeThreadId === openInput.agentId &&
             existing.session.isAlive?.() !== false
@@ -2997,20 +3007,19 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
             yield* existing.session.close.pipe(Effect.ignore);
             yield* Ref.set(liveAgent, null);
           }
-          if (openInput.runtimePolicy.cwd !== null) {
-            if (cursorSettings.shareMcpSignIns) {
-              yield* shareCursorMcpSignIns(openInput.runtimePolicy.cwd).pipe(
-                Effect.provideService(FileSystem.FileSystem, fileSystem),
-                Effect.provideService(Path.Path, path),
-                Effect.catch((cause) =>
-                  Effect.logWarning("Could not share Cursor MCP sign-ins with this folder.", {
-                    cause,
-                  }),
-                ),
-              );
-            }
-            markCursorFolderLoaded(openInput.runtimePolicy.cwd);
+          if (openInput.runtimePolicy.cwd !== null && cursorSettings.shareMcpSignIns) {
+            yield* shareCursorMcpSignIns(openInput.runtimePolicy.cwd).pipe(
+              Effect.provideService(FileSystem.FileSystem, fileSystem),
+              Effect.provideService(Path.Path, path),
+              Effect.catch((cause) =>
+                Effect.logWarning("Could not share Cursor MCP sign-ins with this folder.", {
+                  cause,
+                }),
+              ),
+            );
           }
+          // Cleared after sharing, which can itself mark this session's sign-ins changed.
+          mcpSignInsChanged = false;
           const options = makeCursorAgentOptions({
             ...(apiKey === undefined ? {} : { apiKey }),
             modelSelection: openInput.modelSelection,
@@ -3047,9 +3056,13 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
               Effect.mapError(classifyCursorModelRejection(openInput.modelSelection)),
               Effect.onError(() => emitStartupPhase(undefined)),
             );
+          if (openInput.runtimePolicy.cwd !== null) {
+            markCursorFolderLoaded(openInput.runtimePolicy.cwd);
+          }
           const next = {
             nativeThreadId: sdkSession.agentId,
             storeCwd,
+            folder: openInput.runtimePolicy.cwd,
             session: sdkSession,
           } satisfies CursorLiveAgent;
           yield* Ref.set(liveAgent, next);
@@ -3450,6 +3463,13 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
             // The hook's request was dropped (Cursor timed out or stopped): close the card.
             Effect.onInterrupt(() => cancelPendingApproval(String(requestId))),
           );
+        });
+        yield* registerCursorFolderAgent({
+          folder: () => Ref.getUnsafe(liveAgent)?.folder ?? null,
+          // Only flagged: the next openAgent swaps the agent, so one a turn is starting on stays open.
+          reopen: Effect.sync(() => {
+            mcpSignInsChanged = true;
+          }),
         });
         yield* registerCursorApprovalSession({
           enforced: askBeforeMcpTools,
