@@ -629,6 +629,11 @@ it.effect("moves the caller's chat, or a named group, to another project", () =>
     expect(
       yield* handle("t3_group_move_project", { projectId: target, threadId: buildId }),
     ).toEqual({ projectId: target, movesWhenTurnEnds: false });
+    // A chat already in that project is left alone.
+    expect(yield* handle("t3_group_move_project", { projectId, threadId: buildId })).toEqual({
+      projectId,
+      movesWhenTurnEnds: false,
+    });
     expect(recorded.projectMoves).toEqual([
       { threadId: buildId, target: { type: "project", projectId: target } },
     ]);

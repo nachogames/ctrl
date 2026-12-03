@@ -1,6 +1,7 @@
 import { assert, it } from "@effect/vitest";
 import {
   CommandId,
+  EnvironmentId,
   GitCommandError,
   type OrchestrationV2Command,
   type OrchestrationV2ServerCommand,
@@ -373,7 +374,7 @@ it.effect("a retried group move finishes the chats an earlier attempt left behin
       threadIds: [a, b],
     });
     // An earlier attempt moved a, then was refused at b before the group itself moved.
-    threads.set(a, { ...threads.get(a)!, projectId: otherProjectId });
+    threads.set(a, { ...threads.get(a)!, projectId: otherProjectId, worktreePath: null });
     const moved = yield* service.moveToProject({
       commandId: CommandId.make("command:split-retry"),
       groupId,
@@ -381,6 +382,12 @@ it.effect("a retried group move finishes the chats an earlier attempt left behin
     });
     assert.sameMembers([...moved.threadIds], [a, b]);
     assert.equal(threads.get(b)?.projectId, otherProjectId);
+    assert.deepEqual(
+      dispatched.flatMap((command) =>
+        command.type === "thread.workspace.move" ? [command.threadId] : [],
+      ),
+      [b],
+    );
   }).pipe(Effect.provide(makeLayer(threads, dispatched)));
 });
 
@@ -402,6 +409,43 @@ it.effect("refuses to move a group while one of its chats is running", () => {
     const error = yield* service
       .moveToProject({
         commandId: CommandId.make("command:busy-move"),
+        groupId,
+        projectId: otherProjectId,
+      })
+      .pipe(Effect.flip);
+    assert.equal(error._tag, "ThreadGroupThreadBusyError");
+    assert.isFalse(dispatched.some((command) => command.type === "thread.workspace.move"));
+  }).pipe(Effect.provide(makeLayer(threads, dispatched)));
+});
+
+it.effect("refuses to move a group while one of its chats is moving to another machine", () => {
+  const threads = new Map([
+    [a, shell(a)],
+    [
+      b,
+      shell(b, {
+        handoff: {
+          state: "pending",
+          handoffId: "handoff:b",
+          environmentId: EnvironmentId.make("environment:other"),
+          label: "Other Mac",
+        },
+      }),
+    ],
+  ]);
+  const dispatched: Array<OrchestrationV2ServerCommand> = [];
+  return Effect.gen(function* () {
+    yield* seedProjects;
+    const service = yield* ThreadGroupService.ThreadGroupService;
+    yield* service.create({
+      commandId: CommandId.make("command:handoff"),
+      groupId,
+      projectId,
+      threadIds: [a, b],
+    });
+    const error = yield* service
+      .moveToProject({
+        commandId: CommandId.make("command:handoff-move"),
         groupId,
         projectId: otherProjectId,
       })

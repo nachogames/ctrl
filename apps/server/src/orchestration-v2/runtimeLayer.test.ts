@@ -1534,6 +1534,30 @@ it.layer(layerTest)("OrchestrationV2LayerLive", (it) => {
         worktreePath: null,
         groupId,
       });
+
+      const folderOnly = ThreadId.make("runtime-layer-project-move-folder-only");
+      yield* seedProject({
+        projectId: sourceProjectId,
+        title: "Source",
+        workspaceRoot: yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "t3-project-move-source-",
+        }),
+        defaultModelSelection: null,
+        createdAt: "2026-11-30T00:00:00.000Z",
+      });
+      yield* create(folderOnly);
+      yield* orchestrator.dispatch({
+        type: "thread.workspace.move",
+        commandId: CommandId.make(`${folderOnly}-move`),
+        threadId: folderOnly,
+        projectId: sourceProjectId,
+        worktreePath: yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "t3-project-move-other-folder-",
+        }),
+        expectedProjectId: sourceProjectId,
+        expectedWorktreePath: "/tmp/runtime-layer-project-move-worktree",
+      });
+      assert.strictEqual((yield* summary(folderOnly)).groupId, groupId);
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );
 

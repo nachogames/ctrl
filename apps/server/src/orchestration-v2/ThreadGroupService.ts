@@ -1049,10 +1049,18 @@ const make = Effect.gen(function* () {
           ...(yield* members(group.projectId, input.groupId)),
           ...(yield* members(input.projectId, input.groupId)),
         ];
-        const busy = chats.find(isBusy);
+        // Checked up front so a refused chat can't leave the group half moved.
+        const busy = chats.find(
+          (thread) =>
+            isBusy(thread) ||
+            thread.handoff?.state === "departing" ||
+            thread.handoff?.state === "pending",
+        );
         if (busy !== undefined) return yield* new ThreadGroupThreadBusyError({ threadId: busy.id });
         yield* Effect.forEach(
-          chats,
+          chats.filter(
+            (thread) => thread.projectId !== input.projectId || thread.worktreePath !== null,
+          ),
           (thread) =>
             threads
               .dispatch({

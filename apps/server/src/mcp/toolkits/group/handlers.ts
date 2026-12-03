@@ -672,6 +672,17 @@ export const layer = McpToolAccess.toLayer(GroupToolkit, {
             code: "target_required",
             message: "Pass threadId or groupId: this MCP client is not running inside a T3 thread.",
           });
+        const shell = yield* threads
+          .getThreadShell(threadId)
+          .pipe(Effect.mapError(() => unavailable()));
+        if (shell?.projectId === projectId) return { projectId, movesWhenTurnEnds: false };
+        // Checked now: a deferred move that the service refuses later would only reach the logs.
+        if (
+          shell?.lineage.relationshipToParent === "subagent" ||
+          (shell?.handoff !== undefined && shell.handoff.state !== "failed")
+        ) {
+          return yield* invalid("This chat can't change project.");
+        }
         const deferred = yield* moveOrDefer(
           callerId,
           (caller) => caller.id === threadId,

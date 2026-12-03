@@ -5017,7 +5017,10 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
 
     let workspaceChanged = false;
     if (command.type === "thread.workspace.move") {
-      yield* refuseMovedThread(command, thread.handoff);
+      // A chat handed off to another machine leaves a stub here that still moves with its group.
+      if (command.keepGroup !== true || thread.handoff?.state !== "departed") {
+        yield* refuseMovedThread(command, thread.handoff);
+      }
       const reject = (cause: string) =>
         new OrchestratorDispatchError({
           commandId: command.commandId,
@@ -5032,8 +5035,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       }
       // A whole group moves its archived chats too, so they stay with it.
       if (
-        (thread.archivedAt !== null && command.keepGroup !== true) ||
-        thread.lineage.relationshipToParent === "subagent"
+        command.keepGroup !== true &&
+        (thread.archivedAt !== null || thread.lineage.relationshipToParent === "subagent")
       ) {
         return yield* reject(
           "Only active threads outside a subagent session can change workspace.",
@@ -5509,7 +5512,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             projectId: command.projectId,
             worktreePath: command.worktreePath,
             ...(workspaceChanged ? { branch: null, branchPullRequest: null, updatedAt: now } : {}),
-            ...(workspaceChanged && command.keepGroup !== true
+            ...(command.projectId !== thread.projectId && command.keepGroup !== true
               ? { groupId: null, groupOrderKey: null }
               : {}),
           };

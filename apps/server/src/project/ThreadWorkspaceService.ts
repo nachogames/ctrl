@@ -424,7 +424,7 @@ const make = Effect.gen(function* () {
         }),
       );
       // The move took the chat out of its group; a group left with no chats goes.
-      if (thread.groupId != null) {
+      if (thread.groupId != null && projectId !== thread.projectId) {
         yield* groups.pruneIfEmpty(thread.groupId).pipe(Effect.ignoreCause({ log: true }));
       }
       return { projectId, cwd: worktreePath ?? project.workspaceRoot };
