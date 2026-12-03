@@ -23,7 +23,7 @@ import {
 } from "./model.ts";
 import { tailnetRefusalVerdict } from "./tailnet.ts";
 import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import type { M } from "gt-i18n";
 
 export type ConnectionHopResult = "ok" | "failed" | "unchecked";
 
@@ -87,14 +87,11 @@ export function everyTailnetRouteFailed(state: SupervisorConnectionState): boole
 }
 
 /** The latest outcome on one route, for a route list. */
-export function routeOutcomeText(
-  outcome: ConnectionRouteOutcome,
-  resolve: MFunctionType = mFallback,
-): string {
-  if (outcome.result === "answered") return resolve(msg("Answered", { $context: "route outcome" }));
+export function routeOutcomeText(outcome: ConnectionRouteOutcome, resolve: M = mFallback): string {
+  if (outcome.result === "answered") return resolve(msg({ context: "route outcome" })`Answered`);
   return routeDidNotAnswer(outcome)
-    ? resolve(msg("Did not answer", { $context: "route outcome" }))
-    : resolve(msg("Failed", { $context: "route outcome" }));
+    ? resolve(msg({ context: "route outcome" })`Did not answer`)
+    : resolve(msg({ context: "route outcome" })`Failed`);
 }
 
 /**
@@ -104,7 +101,7 @@ export function routeOutcomeText(
  */
 export function offTailnetHint(
   state: SupervisorConnectionState,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string | null {
   if (!everyTailnetRouteFailed(state)) return null;
   const otherAnswered = state.routes.some(
@@ -169,7 +166,7 @@ function headline(
   host: string,
   located: Located,
   failure: ConnectionAttemptError | null,
-  resolve: MFunctionType,
+  resolve: M,
 ): string {
   switch (located.cause) {
     case "offline":
@@ -177,36 +174,36 @@ function headline(
     case "session_pending":
       return resolve(msg("This device is still loading its T3 Connect sign-in"));
     case "approval_pending":
-      return resolve(msg("{host} is waiting for someone to approve this device", { host }));
+      return resolve(msg`${{ host }} is waiting for someone to approve this device`);
     case "outdated":
-      return resolve(msg("{host} runs an older T3 Code", { host }));
+      return resolve(msg`${{ host }} runs an older T3 Code`);
     case "clock_skew":
       return resolve(msg("This device's clock is off"));
     case "not_linked":
-      return resolve(msg("{host} is not linked to your T3 Connect account", { host }));
+      return resolve(msg`${{ host }} is not linked to your T3 Connect account`);
     case "relay_error":
       return resolve(msg("T3 Connect returned an error"));
     case "tunnel_pending":
-      return resolve(msg("{host}'s tunnel is still being set up", { host }));
+      return resolve(msg`${{ host }}'s tunnel is still being set up`);
     case "tunnel_not_enabled":
-      return resolve(msg("T3 Connect is not turned on for {host}", { host }));
+      return resolve(msg`T3 Connect is not turned on for ${{ host }}`);
     case "session_expired":
-      return resolve(msg("This device's sign-in to {host} expired", { host }));
+      return resolve(msg`This device's sign-in to ${{ host }} expired`);
     case "released":
     case "tunnel_down":
-      return resolve(msg("{host}'s tunnel is offline", { host }));
+      return resolve(msg`${{ host }}'s tunnel is offline`);
     case "origin_unreachable":
-      return resolve(msg("Tunnel works, but T3 Code on {host} did not answer", { host }));
+      return resolve(msg`Tunnel works, but T3 Code on ${{ host }} did not answer`);
     case "invalid_response":
-      return resolve(msg("T3 Code on {host} sent an unexpected answer", { host }));
+      return resolve(msg`T3 Code on ${{ host }} sent an unexpected answer`);
     case "dns":
-      return resolve(msg("{host}'s tunnel address did not resolve", { host }));
+      return resolve(msg`${{ host }}'s tunnel address did not resolve`);
     case "tls":
-      return resolve(msg("Secure connection to {host}'s tunnel failed", { host }));
+      return resolve(msg`Secure connection to ${{ host }}'s tunnel failed`);
     case "refused":
-      return resolve(msg("{host}'s tunnel refused the connection", { host }));
+      return resolve(msg`${{ host }}'s tunnel refused the connection`);
     case "timeout":
-      return resolve(msg("{host} did not answer in time", { host }));
+      return resolve(msg`${{ host }} did not answer in time`);
     case "unknown":
     case null:
       break;
@@ -223,12 +220,12 @@ function headline(
       return failure?.reason === "network" ||
         failure?.reason === "transport" ||
         failure?.reason === "timeout"
-        ? resolve(msg("This device can't reach {host}'s tunnel", { host }))
-        : resolve(msg("T3 Connect could not reach {host}'s tunnel", { host }));
+        ? resolve(msg`This device can't reach ${{ host }}'s tunnel`)
+        : resolve(msg`T3 Connect could not reach ${{ host }}'s tunnel`);
     case "server":
       return failure?.reason === "authentication" || failure?.reason === "permission"
-        ? resolve(msg("T3 Code on {host} did not accept this device", { host }))
-        : resolve(msg("T3 Code on {host} did not answer", { host }));
+        ? resolve(msg`T3 Code on ${{ host }} did not accept this device`)
+        : resolve(msg`T3 Code on ${{ host }} did not answer`);
   }
 }
 
@@ -236,10 +233,10 @@ function steps(
   host: string,
   located: Located,
   failure: ConnectionAttemptError | null,
-  resolve: MFunctionType,
+  resolve: M,
 ): string[] {
   const checkHost = resolve(
-    msg("On {host}, check Settings > Connections or run `t3 connect status`.", { host }),
+    msg`On ${{ host }}, check Settings > Connections or run \`t3 connect status\`.`,
   );
   switch (located.cause) {
     case "offline":
@@ -255,33 +252,22 @@ function steps(
       return [
         code
           ? resolve(
-              msg(
-                "On a device already connected to {host}, open Settings > Sharing & access and approve the device showing {code}.",
-                { host, code },
-              ),
+              msg`On a device already connected to ${{ host }}, open Settings > Sharing & access and approve the device showing ${{ code }}.`,
             )
           : resolve(
-              msg(
-                "On a device already connected to {host}, open Settings > Sharing & access and approve this device.",
-                { host },
-              ),
+              msg`On a device already connected to ${{ host }}, open Settings > Sharing & access and approve this device.`,
             ),
         resolve(
-          msg("Or run `t3 auth connect-device approve {code}` on {host}.", {
-            code: code ?? "<code>",
-            host,
-          }),
+          msg`Or run \`t3 auth connect-device approve ${{ code: code ?? "<code>" }}\` on ${{ host }}.`,
         ),
       ];
     }
     case "outdated":
-      return [resolve(msg("Update T3 Code on {host}.", { host }))];
+      return [resolve(msg`Update T3 Code on ${{ host }}.`)];
     case "clock_skew":
       return [
         resolve(
-          msg("Turn on automatic date and time on this device and on {host}, then retry.", {
-            host,
-          }),
+          msg`Turn on automatic date and time on this device and on ${{ host }}, then retry.`,
         ),
       ];
     case "not_linked":
@@ -289,7 +275,7 @@ function steps(
         resolve(
           msg("Check that this device is signed in to the same T3 Connect account as the host."),
         ),
-        resolve(msg("On {host}, open Settings > Connections and turn T3 Connect on.", { host })),
+        resolve(msg`On ${{ host }}, open Settings > Connections and turn T3 Connect on.`),
       ];
     case "tunnel_pending":
       return [resolve(msg("Wait a minute. T3 Code retries on its own.")), checkHost];
@@ -299,38 +285,33 @@ function steps(
         resolve(msg("If it keeps failing, copy the diagnostics and report it.")),
       ];
     case "tunnel_not_enabled":
-      return [
-        resolve(msg("On {host}, open Settings > Connections and turn T3 Connect on.", { host })),
-      ];
+      return [resolve(msg`On ${{ host }}, open Settings > Connections and turn T3 Connect on.`)];
     case "session_expired":
       return [
-        resolve(msg("On {host}, open Settings > Connections and choose Add a device.", { host })),
+        resolve(msg`On ${{ host }}, open Settings > Connections and choose Add a device.`),
         resolve(
-          msg("Pair this device with that code again. Its routes and settings stay as they are."),
+          msg`Pair this device with that code again. Its routes and settings stay as they are.`,
         ),
       ];
     case "released":
     case "tunnel_down":
       return [
-        resolve(msg("Make sure {host} is awake and T3 Code is running on it.", { host })),
+        resolve(msg`Make sure ${{ host }} is awake and T3 Code is running on it.`),
         checkHost,
         resolve(
-          msg(
-            "A VPN or Tailscale exit node on {host} can block the tunnel (port 7844). Turn it off or allow the tunnel.",
-            { host },
-          ),
+          msg`A VPN or Tailscale exit node on ${{ host }} can block the tunnel (port 7844). Turn it off or allow the tunnel.`,
         ),
       ];
     case "origin_unreachable":
     case "invalid_response":
-      return [resolve(msg("Open or restart T3 Code on {host}.", { host })), checkHost];
+      return [resolve(msg`Open or restart T3 Code on ${{ host }}.`), checkHost];
     // The relay saw these on its way to the host, so the fix is on the host.
     case "dns":
     case "tls":
     case "refused":
     case "timeout":
     case "unknown":
-      return [resolve(msg("Make sure {host} is awake and online.", { host })), checkHost];
+      return [resolve(msg`Make sure ${{ host }} is awake and online.`), checkHost];
     case null:
       break;
   }
@@ -338,9 +319,7 @@ function steps(
     case "device":
       return [
         resolve(msg("Restart T3 Code on this device.")),
-        resolve(
-          msg("If it keeps failing, remove {host} from this device and add it again.", { host }),
-        ),
+        resolve(msg`If it keeps failing, remove ${{ host }} from this device and add it again.`),
       ];
     case "relay":
       return failure?.reason === "authentication"
@@ -357,19 +336,16 @@ function steps(
             resolve(msg("A VPN, firewall, or DNS filter on this device can block the tunnel.")),
             resolve(msg("Try another network, or add a direct route such as a Tailscale address.")),
           ]
-        : [resolve(msg("Make sure {host} is awake and online.", { host })), checkHost];
+        : [resolve(msg`Make sure ${{ host }} is awake and online.`), checkHost];
     case "server":
       return failure?.reason === "authentication"
         ? [
             resolve(
-              msg(
-                "This device's sign-in to {host} expired or was revoked. Pair it again with a new pairing link from {host}.",
-                { host },
-              ),
+              msg`This device's sign-in to ${{ host }} expired or was revoked. Pair it again with a new pairing link from ${{ host }}.`,
             ),
           ]
         : [
-            resolve(msg("Make sure T3 Code is running on {host}.", { host })),
+            resolve(msg`Make sure T3 Code is running on ${{ host }}.`),
             resolve(msg("Retry. If it keeps failing, copy the diagnostics.")),
           ];
   }
@@ -437,16 +413,16 @@ const HOP_ORDER = {
   direct: ["device", "server"],
 } as const;
 
-function hopLabel(hop: ConnectionHop, host: string, resolve: MFunctionType): string {
+function hopLabel(hop: ConnectionHop, host: string, resolve: M): string {
   switch (hop) {
     case "device":
       return resolve(msg("This device"));
     case "relay":
       return T3_CONNECT_NAME;
     case "tunnel":
-      return resolve(msg("{host} tunnel", { host }));
+      return resolve(msg`${{ host }} tunnel`);
     case "server":
-      return resolve(msg("T3 Code on {host}", { host }));
+      return resolve(msg`T3 Code on ${{ host }}`);
   }
 }
 
@@ -560,11 +536,11 @@ function tailnetVerdict(
   input: ConnectionDiagnosisInput,
   routes: ReadonlyArray<ConnectionRouteOutcome>,
   now: number,
-  resolve: MFunctionType,
+  resolve: M,
 ): TailnetVerdict {
   const host = input.hostLabel;
   const local = input.localTailscale;
-  const awake = resolve(msg("Make sure {host} is awake and T3 Code is running on it.", { host }));
+  const awake = resolve(msg`Make sure ${{ host }} is awake and T3 Code is running on it.`);
   if (localTailscaleDown(local?.state)) {
     return {
       headline: tailscaleIssueHeadline("this device", { cause: local.state, fix: "" }, null, now),
@@ -586,31 +562,22 @@ function tailnetVerdict(
 
   const generic =
     input.relayStatus?.status === "online"
-      ? resolve(
-          msg("{host} is online on T3 Connect, but its Tailscale address did not answer", {
-            host,
-          }),
-        )
-      : resolve(msg("{host} did not answer over Tailscale", { host }));
+      ? resolve(msg`${{ host }} is online on T3 Connect, but its Tailscale address did not answer`)
+      : resolve(msg`${{ host }} did not answer over Tailscale`);
   const peer = local?.state === "running" ? routePeer(local.peers, routes) : undefined;
   if (peer === undefined) {
     return {
       headline: generic,
       steps: [
-        resolve(
-          msg("Check that Tailscale is on and signed in on this device and on {host}.", { host }),
-        ),
+        resolve(msg`Check that Tailscale is on and signed in on this device and on ${{ host }}.`),
         awake,
       ],
     };
   }
   if (peer === null) {
     return {
-      headline: resolve(msg("{host} is not on this device's tailnet", { host })),
-      steps: [
-        resolve(msg("Sign in to the same tailnet on this device and on {host}.", { host })),
-        awake,
-      ],
+      headline: resolve(msg`${{ host }} is not on this device's tailnet`),
+      steps: [resolve(msg`Sign in to the same tailnet on this device and on ${{ host }}.`), awake],
     };
   }
   // Online means connected to Tailscale's control plane, not reachable from here.
@@ -619,16 +586,16 @@ function tailnetVerdict(
     return {
       headline:
         seen === null
-          ? resolve(msg("{host} is offline on your tailnet", { host }))
-          : resolve(msg("{host} is offline on your tailnet ({seen})", { host, seen })),
-      steps: [resolve(msg("Make sure {host} is awake and Tailscale is on.", { host }))],
+          ? resolve(msg`${{ host }} is offline on your tailnet`)
+          : resolve(msg`${{ host }} is offline on your tailnet (${{ seen }})`),
+      steps: [resolve(msg`Make sure ${{ host }} is awake and Tailscale is on.`)],
     };
   }
   // A direct or peer-relay path means a handshake worked, so Tailscale reaches the host.
   const reached = peer.active && (peer.curAddr !== null || peer.peerRelay !== null);
   return {
-    headline: reached ? resolve(msg("T3 Code on {host} did not answer", { host })) : generic,
-    steps: [awake, resolve(msg("Check that no firewall on {host} blocks its port.", { host }))],
+    headline: reached ? resolve(msg`T3 Code on ${{ host }} did not answer`) : generic,
+    steps: [awake, resolve(msg`Check that no firewall on ${{ host }} blocks its port.`)],
   };
 }
 
@@ -638,7 +605,7 @@ function tailnetVerdict(
  */
 export function presentConnectionDiagnosis(
   input: ConnectionDiagnosisInput,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): ConnectionDiagnosis | null {
   const located = locate(input);
   if (located === null) return null;
@@ -683,12 +650,12 @@ export function presentConnectionDiagnosis(
     if (value !== null && value !== undefined && value !== "") facts.push([label, String(value)]);
   };
   add(
-    resolve(msg("Cause", { $context: "diagnostics field label" })),
+    resolve(msg({ context: "diagnostics field label" })`Cause`),
     refusal ?? located.cause ?? failure?.reason,
   );
   add(resolve(msg("HTTP status")), httpStatus);
   add(
-    resolve(msg("Attempts", { $context: "diagnostics field label" })),
+    resolve(msg({ context: "diagnostics field label" })`Attempts`),
     input.state.attempt > 0 ? input.state.attempt : null,
   );
   add(
@@ -698,8 +665,8 @@ export function presentConnectionDiagnosis(
       : DateTime.formatIso(DateTime.makeUnsafe(input.state.retryAt)),
   );
   add(
-    resolve(msg("Route", { $context: "diagnostics field label" })),
-    relayPath ? "T3 Connect" : resolve(msg("Direct", { $context: "connection route" })),
+    resolve(msg({ context: "diagnostics field label" })`Route`),
+    relayPath ? "T3 Connect" : resolve(msg({ context: "connection route" })`Direct`),
   );
   for (const route of tailnetRoutes) {
     add(resolve(msg("Failed route")), `Tailscale ${route.address ?? ""}`.trim());
@@ -721,7 +688,7 @@ export function presentConnectionDiagnosis(
   add(resolve(msg("App version")), input.clientVersion);
   add(resolve(msg("Host version")), input.serverVersion);
   add(
-    resolve(msg("Error", { $context: "diagnostics field label" })),
+    resolve(msg({ context: "diagnostics field label" })`Error`),
     refusal === undefined ? failure?.detail : undefined,
   );
   add(resolve(msg("Trace ID")), failure?.traceId);

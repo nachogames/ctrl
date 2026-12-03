@@ -22,7 +22,8 @@ import * as ThreadGroupService from "../../../orchestration-v2/ThreadGroupServic
 import * as ThreadGroupStore from "../../../orchestration-v2/ThreadGroupStore.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as ProjectService from "../../../project/ProjectService.ts";
-import * as ThreadProjectMove from "../../../project/ThreadProjectMove.ts";
+import * as ReviewSessions from "../../../persistence/ReviewSessions.ts";
+import * as ThreadWorkspaceService from "../../../project/ThreadWorkspaceService.ts";
 import * as GroupResourceScanner from "../../../threadGroups/GroupResourceScanner.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 
@@ -239,7 +240,12 @@ const GroupMoveProjectTool = Tool.make("t3_group_move_project", {
     groupId: Schema.optional(ThreadGroupId),
   }),
   success: Schema.Struct({ projectId: ProjectId, movesWhenTurnEnds: Schema.Boolean }),
-  dependencies: [...groupTool.dependencies, ThreadProjectMove.ThreadProjectMove],
+  dependencies: [
+    ...groupTool.dependencies,
+    ThreadWorkspaceService.ThreadWorkspaceService,
+    ProjectService.ProjectService,
+    ReviewSessions.ReviewSessionRepository,
+  ],
 })
   .annotate(Tool.Title, "Move chats to another project")
   .annotate(Tool.Destructive, false);

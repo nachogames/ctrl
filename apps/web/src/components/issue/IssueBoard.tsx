@@ -105,9 +105,7 @@ export function IssueBoard({
       });
       toastManager.add({
         type: "error",
-        title: m(
-          msg("Could not move {issue} to {state}", { issue: entry.displayKey, state: column.name }),
-        ),
+        title: m(msg`Could not move ${{ issue: entry.displayKey }} to ${{ state: column.name }}`),
         description: readableFailure(
           squashAtomCommandFailure(result),
           m(msg("The tracker refused it.")),
@@ -126,7 +124,7 @@ export function IssueBoard({
           <section key={group.project?.id ?? ""} className="flex w-max flex-col gap-2">
             <h3 className="sticky left-0 flex w-fit items-center gap-2 px-1 text-sm font-medium">
               {group.project?.name ??
-                gt("No project", { $context: "issues outside every tracker project" })}
+                gt({ context: "issues outside every tracker project" })`No project`}
               <span className="text-xs font-normal text-muted-foreground">
                 <IssueProgressBadge progress={group.progress} />
               </span>

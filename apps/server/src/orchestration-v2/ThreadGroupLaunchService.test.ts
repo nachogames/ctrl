@@ -1,3 +1,4 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { assert, it } from "@effect/vitest";
 import {
   CommandId,
@@ -193,6 +194,8 @@ function makeLayer(
           }),
         checkWorktreeBase: () => Effect.void,
         isNonGitProject: () => Effect.succeed(false),
+        childWorktreeRepositories: () => Effect.undefined,
+        resolveClientWorkspaceStrategy: (input) => Effect.succeed(input.workspaceStrategy),
         retryPreparation: () => Effect.die("unused"),
         prepareRun: () => Effect.die("unused"),
       });
@@ -224,6 +227,7 @@ function makeLayer(
       ),
     ),
     Layer.provideMerge(SqlitePersistence.layerMemory),
+    Layer.provideMerge(NodeCrypto.layerDigest),
   );
 }
 

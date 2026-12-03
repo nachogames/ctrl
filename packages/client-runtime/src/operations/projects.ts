@@ -12,6 +12,7 @@ import type {
 } from "@t3tools/contracts";
 import { SourceControlProviderKind } from "@t3tools/contracts";
 import {
+  cloneUrlProtocol,
   cloneUrlRepositoryPath,
   isScpLikeCloneUrl,
   withoutScpQuery,
@@ -40,7 +41,7 @@ import type { EnvironmentProject } from "../state/models.ts";
 import { sourceControlClients } from "../sourceControlClients.ts";
 import type { SourceControlDefinition } from "../sourceControlClients.ts";
 import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import type { M } from "gt-i18n";
 import { sourceControlInstallHintText } from "../contractLabels.ts";
 
 export type AddProjectRemoteSource = SourceControlProviderKind | "url";
@@ -71,6 +72,7 @@ export function scratchUnavailableReason(
     | Pick<ServerConfig, "scratchWorkspaceRoot" | "scratchUnavailable">
     | null
     | undefined,
+  resolve: M = mFallback,
 ): string | null {
   if (!canCreateProjectInEnvironment(connectionPhase) || serverConfig?.scratchWorkspaceRoot) {
     return null;
@@ -80,12 +82,14 @@ export function scratchUnavailableReason(
   switch (unavailable.reason) {
     case "inside-git-repo":
       return unavailable.repositoryRoot === undefined
-        ? "Unavailable: Ctrl's data folder is inside a Git repository"
-        : `Unavailable: Ctrl's data folder is inside the Git repository at ${unavailable.repositoryRoot}`;
+        ? resolve(msg`Unavailable: Ctrl's data folder is inside a Git repository`)
+        : resolve(
+            msg`Unavailable: Ctrl's data folder is inside the Git repository at ${{ path: unavailable.repositoryRoot }}`,
+          );
     case "detection-failed":
-      return "Unavailable: Ctrl couldn't check its data folder with Git";
+      return resolve(msg`Unavailable: Ctrl couldn't check its data folder with Git`);
     default:
-      return "Unavailable on this machine";
+      return resolve(msg`Unavailable on this machine`);
   }
 }
 
@@ -118,17 +122,17 @@ const ADD_PROJECT_REMOTE_PROVIDER_SOURCES: ReadonlyArray<SourceControlProviderKi
 
 export function addProjectRemoteSourceLabel(
   source: AddProjectRemoteSource,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string {
   return source === "url" ? resolve(msg("Git URL")) : sourceControlClients.get(source).pickerLabel;
 }
 
 export function addProjectRemoteSourcePathHint(
   source: AddProjectRemoteSource,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string {
   return source === "url"
-    ? resolve(msg("URL", { $context: "placeholder for a git URL field" }))
+    ? resolve(msg({ context: "placeholder for a git URL field" })`URL`)
     : sourceControlClients.get(source).repositoryPathHint;
 }
 
@@ -170,7 +174,7 @@ const INCOMPLETE_GITHUB_OWNER_PATH = /^[A-Za-z0-9](?:[A-Za-z0-9_-]{0,38})\/+$/;
 export function githubIncompleteOwnerRepositoryMessage(
   source: AddProjectRemoteSource,
   input: string,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string | null {
   if (source !== "github") return null;
   if (!INCOMPLETE_GITHUB_OWNER_PATH.test(input.trim())) return null;
@@ -229,7 +233,7 @@ const UNAVAILABLE_HINT = msg(
 
 export function buildAddProjectRemoteSourceReadiness(
   discovery: SourceControlDiscoveryResult | null,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): AddProjectRemoteSourceReadiness {
   const providerByKind = new Map(
     (discovery?.sourceControlProviders ?? []).map((provider) => [provider.kind, provider]),
@@ -247,10 +251,7 @@ export function buildAddProjectRemoteSourceReadiness(
         hint:
           Option.getOrNull(provider.auth.detail) ??
           resolve(
-            msg(
-              "{provider} is not authenticated. Open Source Control settings for setup guidance.",
-              { provider: provider.label },
-            ),
+            msg`${{ provider: provider.label }} is not authenticated. Open Source Control settings for setup guidance.`,
           ),
       };
     }
@@ -273,16 +274,18 @@ export function getAddProjectInitialQuery(baseDirectory: string | null | undefin
 
 export function getCloneDirectoryName(repositoryOrRemoteUrl: string | null | undefined): string {
   const trimmed = (repositoryOrRemoteUrl ?? "").trim();
-  // Local paths keep both delimiters. SCP paths keep a literal # in the repository name.
+  // Local paths keep both delimiters. SSH remotes keep a literal # in the repository path.
   const isLocalPath =
     !trimmed.includes("://") && (isHostPath(trimmed) || isExplicitRelativePath(trimmed));
   const withoutQuery = isLocalPath
     ? trimmed
     : isScpLikeCloneUrl(trimmed)
       ? withoutScpQuery(trimmed)
-      : trimmed.split(/[?#]/, 1)[0]!;
+      : trimmed.split(cloneUrlProtocol(trimmed) === "ssh" ? "?" : /[?#]/, 1)[0]!;
   const schemeIndex = withoutQuery.indexOf("://");
-  const hasHost = schemeIndex >= 0 || /^[^/\\:]+@[^/\\:]+:/.test(withoutQuery);
+  const hasHost =
+    (schemeIndex >= 0 && !/^file:\/\/\//i.test(withoutQuery)) ||
+    /^[^/\\:]+@[^/\\:]+:/.test(withoutQuery);
   const pathPart = schemeIndex >= 0 ? withoutQuery.slice(schemeIndex + "://".length) : withoutQuery;
   const segments = pathPart.split(/[/\\:]+/).filter((segment) => segment.trim().length > 0);
   if (hasHost && segments.length < 2) {
@@ -293,7 +296,8 @@ export function getCloneDirectoryName(repositoryOrRemoteUrl: string | null | und
   if (hasHost && segments.length === 2 && /^\d+$/.test(lastSegment)) {
     return "";
   }
-  return lastSegment.endsWith(".git") ? lastSegment.slice(0, -".git".length) : lastSegment;
+  const name = lastSegment.endsWith(".git") ? lastSegment.slice(0, -".git".length) : lastSegment;
+  return name === "." || name === ".." ? "" : name;
 }
 
 /** The folder a clone gets below its base: `<repo>`, or `<host>/<owner>/<repo>` like ghq. */
@@ -414,7 +418,7 @@ export function resolveAddProjectPath(
     readonly currentProjectCwd?: string | null;
     readonly platform: string;
   },
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): { readonly ok: true; readonly path: string } | { readonly ok: false; readonly error: string } {
   const rawPath = input.rawPath.trim();
   if (rawPath.length === 0) {
@@ -432,7 +436,7 @@ export function resolveAddProjectPath(
       error: resolve(msg("Relative paths require an active project in this environment.")),
     };
   }
-  const path = resolveProjectPathForDispatch(rawPath, input.currentProjectCwd);
+  const path = resolveProjectPathForDispatch(rawPath, input.currentProjectCwd, input.platform);
   return path.length === 0
     ? { ok: false, error: resolve(msg("Enter a project path.")) }
     : { ok: true, path };

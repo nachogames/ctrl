@@ -54,7 +54,7 @@ export function ReplyVoiceSection({
   );
   if (connected.length === 0) return null;
   return (
-    <SettingsSection title={gt("Reply voice")}>
+    <SettingsSection title={gt`Reply voice`}>
       {connected.map((environment, index) => (
         <ReplyVoiceRow key={environment.environmentId} environment={environment} index={index} />
       ))}
@@ -80,8 +80,8 @@ function ReplyVoiceRow({
         label={environment.label}
         description={
           state.settings.enabled
-            ? gt("{provider} · {voice}", current)
-            : gt("Spoken replies are off on this computer")
+            ? gt`${{ provider: current.provider }} · ${{ voice: current.voice }}`
+            : gt`Spoken replies are off on this computer`
         }
         selected={false}
         separated={index > 0}
@@ -120,15 +120,15 @@ function ReplyVoiceSheet({
       : CLOUD_VOICE_CATALOG[provider].voices;
   const chosenVoice = provider === "local" ? voice : cloudVoice || (voices[0]?.id ?? "");
   return (
-    <Sheet title={gt("Reply voice")} onClose={onClose}>
+    <Sheet title={gt`Reply voice`} onClose={onClose}>
       <ScrollView contentContainerClassName="gap-4 px-5 pt-2 pb-8">
         <ListSection>
           <ListChoiceRow
-            label={gt("Spoken replies")}
+            label={gt`Spoken replies`}
             description={
               enabled
-                ? gt("On", { $context: "setting is turned on" })
-                : gt("Off", { $context: "setting is turned off" })
+                ? gt({ context: "setting is turned on" })`On`
+                : gt({ context: "setting is turned off" })`Off`
             }
             selected={enabled}
             disabled={!canManage}
@@ -136,10 +136,8 @@ function ReplyVoiceSheet({
           />
         </ListSection>
         <ListSection
-          title={gt("Provider")}
-          footer={gt("Add API keys on {environment} under Settings → Devices → Spoken replies.", {
-            environment: environment.label,
-          })}
+          title={gt`Provider`}
+          footer={gt`Add API keys on ${{ environment: environment.label }} under Settings → Devices → Spoken replies.`}
         >
           {providers.map((option, index) => {
             const hasKey = option === "local" || state.cloudKeys?.[option] === true;
@@ -149,10 +147,10 @@ function ReplyVoiceSheet({
                 label={option === "local" ? environment.label : CLOUD_VOICE_CATALOG[option].label}
                 description={
                   option === "local"
-                    ? gt("The computer's own voice")
+                    ? gt`The computer's own voice`
                     : hasKey
-                      ? gt("API key saved")
-                      : gt("No API key")
+                      ? gt`API key saved`
+                      : gt`No API key`
                 }
                 selected={option === provider}
                 separated={index > 0}
@@ -164,7 +162,7 @@ function ReplyVoiceSheet({
             );
           })}
         </ListSection>
-        <ListSection title={gt("Voice")}>
+        <ListSection title={gt`Voice`}>
           {voices.map((entry, index) => (
             <ListChoiceRow
               key={entry.id}

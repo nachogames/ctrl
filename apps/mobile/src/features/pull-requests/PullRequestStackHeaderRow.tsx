@@ -31,11 +31,7 @@ export function PullRequestStackHeaderRow(props: {
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: props.open }}
-        accessibilityLabel={gt("Stack into {base}, {shown} of {size} here", {
-          base: props.membership.base,
-          shown: props.shown,
-          size: props.membership.size,
-        })}
+        accessibilityLabel={gt`Stack into ${{ base: props.membership.base }}, ${{ shown: props.shown }} of ${{ size: props.membership.size }} here`}
         onPress={props.onToggle}
         className="min-w-0 flex-1 flex-row items-center gap-1.5"
       >
@@ -46,21 +42,21 @@ export function PullRequestStackHeaderRow(props: {
         />
         <SymbolView name={PullRequestGlyph.stack} size={13} tintColorClassName={tint} />
         <Text className={cn("min-w-0 shrink text-xs font-medium", muted)} numberOfLines={1}>
-          {gt("Stack into {base}", { base: props.membership.base })}
+          {gt`Stack into ${{ base: props.membership.base }}`}
         </Text>
         <Text className={cn("text-xs tabular-nums", muted)}>
-          {gt("{shown} of {size} here", { shown: props.shown, size: props.membership.size })}
+          {gt`${{ shown: props.shown }} of ${{ size: props.membership.size }} here`}
         </Text>
       </Pressable>
       {hidden > 0 ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={gt("Show the {count} other layers of this stack", { count: hidden })}
+          accessibilityLabel={gt`Show the ${{ count: hidden }} other layers of this stack`}
           onPress={props.onShowAll}
           hitSlop={8}
         >
           <Text className={cn("text-xs tabular-nums", muted)}>
-            {gt("+{count} more", { count: hidden })}
+            {gt`+${{ count: hidden }} more`}
           </Text>
         </Pressable>
       ) : null}

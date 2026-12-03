@@ -1,6 +1,7 @@
 import { assert, it } from "@effect/vitest";
 import {
   CommandId,
+  EnvironmentId,
   GitCommandError,
   type OrchestrationV2Command,
   type OrchestrationV2ServerCommand,
@@ -138,14 +139,15 @@ function makeLayer(
                 command.type === "thread.metadata.update" || command.type === "thread.group.reorder"
                   ? threads.get(command.threadId)
                   : undefined;
-              if (command.type === "thread.project.move") {
+              if (command.type === "thread.workspace.move") {
                 const moving = threads.get(command.threadId);
                 if (moving !== undefined) {
                   threads.set(command.threadId, {
                     ...moving,
                     projectId: command.projectId,
                     branch: null,
-                    worktreePath: null,
+                    worktreePath: command.worktreePath,
+                    ...(command.keepGroup === true ? {} : { groupId: null, groupOrderKey: null }),
                   });
                 }
               }
@@ -326,16 +328,20 @@ it.effect("moves a group and every chat in it to another project", () => {
       groupId,
       projectId: otherProjectId,
     });
-    assert.sameMembers([...moved], [a, b]);
+    assert.sameMembers([...moved.threadIds], [a, b]);
+    assert.equal(moved.group.projectId, otherProjectId);
     assert.deepStrictEqual(
       dispatched
-        .filter((command) => command.type === "thread.project.move")
+        .filter((command) => command.type === "thread.workspace.move")
         .map((command) => [command.threadId, command.projectId, command.keepGroup]),
       [
         [a, otherProjectId, true],
         [b, otherProjectId, true],
       ].sort(([left], [right]) => String(left).localeCompare(String(right))),
     );
+    // The chats keep their group membership.
+    assert.equal(threads.get(a)?.groupId, groupId);
+    assert.equal(threads.get(b)?.groupId, groupId);
     const groups = yield* ThreadGroupStore.ThreadGroupStoreV2;
     const group = Option.getOrThrow(yield* groups.get(groupId));
     assert.deepStrictEqual(
@@ -368,14 +374,20 @@ it.effect("a retried group move finishes the chats an earlier attempt left behin
       threadIds: [a, b],
     });
     // An earlier attempt moved a, then was refused at b before the group itself moved.
-    threads.set(a, { ...threads.get(a)!, projectId: otherProjectId });
+    threads.set(a, { ...threads.get(a)!, projectId: otherProjectId, worktreePath: null });
     const moved = yield* service.moveToProject({
       commandId: CommandId.make("command:split-retry"),
       groupId,
       projectId: otherProjectId,
     });
-    assert.sameMembers([...moved], [a, b]);
+    assert.sameMembers([...moved.threadIds], [a, b]);
     assert.equal(threads.get(b)?.projectId, otherProjectId);
+    assert.deepEqual(
+      dispatched.flatMap((command) =>
+        command.type === "thread.workspace.move" ? [command.threadId] : [],
+      ),
+      [b],
+    );
   }).pipe(Effect.provide(makeLayer(threads, dispatched)));
 });
 
@@ -402,7 +414,44 @@ it.effect("refuses to move a group while one of its chats is running", () => {
       })
       .pipe(Effect.flip);
     assert.equal(error._tag, "ThreadGroupThreadBusyError");
-    assert.isFalse(dispatched.some((command) => command.type === "thread.project.move"));
+    assert.isFalse(dispatched.some((command) => command.type === "thread.workspace.move"));
+  }).pipe(Effect.provide(makeLayer(threads, dispatched)));
+});
+
+it.effect("refuses to move a group while one of its chats is moving to another machine", () => {
+  const threads = new Map([
+    [a, shell(a)],
+    [
+      b,
+      shell(b, {
+        handoff: {
+          state: "pending",
+          handoffId: "handoff:b",
+          environmentId: EnvironmentId.make("environment:other"),
+          label: "Other Mac",
+        },
+      }),
+    ],
+  ]);
+  const dispatched: Array<OrchestrationV2ServerCommand> = [];
+  return Effect.gen(function* () {
+    yield* seedProjects;
+    const service = yield* ThreadGroupService.ThreadGroupService;
+    yield* service.create({
+      commandId: CommandId.make("command:handoff"),
+      groupId,
+      projectId,
+      threadIds: [a, b],
+    });
+    const error = yield* service
+      .moveToProject({
+        commandId: CommandId.make("command:handoff-move"),
+        groupId,
+        projectId: otherProjectId,
+      })
+      .pipe(Effect.flip);
+    assert.equal(error._tag, "ThreadGroupThreadBusyError");
+    assert.isFalse(dispatched.some((command) => command.type === "thread.workspace.move"));
   }).pipe(Effect.provide(makeLayer(threads, dispatched)));
 });
 

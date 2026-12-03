@@ -72,7 +72,7 @@ export function VoiceEndButton(props: {
   const gt = useGT();
   return (
     <Pressable
-      accessibilityLabel={gt("End voice")}
+      accessibilityLabel={gt`End voice`}
       accessibilityRole="button"
       hitSlop={10}
       className="active:opacity-60"

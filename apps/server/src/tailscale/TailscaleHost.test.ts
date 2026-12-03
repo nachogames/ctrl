@@ -45,16 +45,18 @@ const layerTest = (whoisSpawns: Spawns) =>
             const stdout = isStatus
               ? JSON.stringify({ BackendState: "Running", Self: { ID: `n${read}` } })
               : WHOIS_JSON;
+            const exitCode =
+              gate === undefined
+                ? Effect.succeed(ChildProcessSpawner.ExitCode(0))
+                : Deferred.succeed(gate.started, undefined).pipe(
+                    Effect.andThen(Deferred.await(gate.release)),
+                    Effect.as(ChildProcessSpawner.ExitCode(0)),
+                  );
             return Effect.succeed(
               ChildProcessSpawner.makeHandle({
                 pid: ChildProcessSpawner.ProcessId(1),
-                exitCode:
-                  gate === undefined
-                    ? Effect.succeed(ChildProcessSpawner.ExitCode(0))
-                    : Deferred.succeed(gate.started, undefined).pipe(
-                        Effect.andThen(Deferred.await(gate.release)),
-                        Effect.as(ChildProcessSpawner.ExitCode(0)),
-                      ),
+                exitCode,
+                exitStatus: Effect.map(exitCode, (code) => ({ _tag: "Exited" as const, code })),
                 isRunning: Effect.succeed(false),
                 kill: () => Effect.void,
                 unref: Effect.succeed(Effect.void),
