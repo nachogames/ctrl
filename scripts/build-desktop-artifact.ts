@@ -1000,6 +1000,8 @@ export const DESKTOP_FILE_EXCLUSIONS = [
   "!apps/desktop/prod-resources/browser-secret/**/*",
   "!apps/desktop/prod-resources/apple-speech",
   "!apps/desktop/prod-resources/apple-speech/**/*",
+  "!apps/desktop/prod-resources/companion-island",
+  "!apps/desktop/prod-resources/companion-island/**/*",
   "!apps/desktop/prod-resources/windows-server",
   "!apps/desktop/prod-resources/windows-server/**/*",
   "!apps/desktop/prod-resources/wsl-runtime.tar.gz",
@@ -1118,6 +1120,10 @@ export const LINUX_CAPTURE_EXTRA_RESOURCES = [
     to: "gnome-extension",
     filter: gnomeCaptureBundle.files,
   },
+] as const;
+/** The screen companion's island and Accessibility helper; the desktop app starts it itself. */
+export const MAC_COMPANION_ISLAND_EXTRA_RESOURCES = [
+  { from: "apps/desktop/prod-resources/companion-island", to: "companion-island" },
 ] as const;
 export const LINUX_BROWSER_SECRET_EXTRA_RESOURCES = [
   { from: "apps/desktop/prod-resources/browser-secret", to: "browser-secret" },
@@ -2488,11 +2494,51 @@ export const stageCtrlAppleSpeech = Effect.fn("stageCtrlAppleSpeech")(function* 
   readonly verbose: boolean;
 }) {
   if (input.platform !== "mac") return;
+  const path = yield* Path.Path;
+  yield* stageMacSwiftHelper({
+    ...input,
+    folder: "apple-speech",
+    binary: "ctrl-apple-speech",
+    sources: [path.join(input.repoRoot, "native/apple-speech/main.swift")],
+  });
+});
+
+/** Builds the screen companion helper (native/companion-island, with its vendored DynamicNotchKit). */
+export const stageCompanionIsland = Effect.fn("stageCompanionIsland")(function* (input: {
+  readonly repoRoot: string;
+  readonly stageResourcesDir: string;
+  readonly platform: typeof BuildPlatform.Type;
+  readonly arch: typeof BuildArch.Type;
+  readonly verbose: boolean;
+}) {
+  if (input.platform !== "mac") return;
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const source = path.join(input.repoRoot, "native/apple-speech/main.swift");
-  const destinationDirectory = path.join(input.stageResourcesDir, "apple-speech");
-  const destinationPath = path.join(destinationDirectory, "ctrl-apple-speech");
+  const root = path.join(input.repoRoot, "native/companion-island");
+  const entries = yield* fs.readDirectory(root, { recursive: true });
+  const sources = entries
+    .filter((entry) => entry.endsWith(".swift") && !entry.startsWith(".build"))
+    .map((entry) => path.join(root, entry));
+  yield* stageMacSwiftHelper({
+    ...input,
+    folder: "companion-island",
+    binary: "ctrl-companion-island",
+    sources,
+  });
+});
+
+const stageMacSwiftHelper = Effect.fn("stageMacSwiftHelper")(function* (input: {
+  readonly stageResourcesDir: string;
+  readonly arch: typeof BuildArch.Type;
+  readonly verbose: boolean;
+  readonly folder: string;
+  readonly binary: string;
+  readonly sources: ReadonlyArray<string>;
+}) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const destinationDirectory = path.join(input.stageResourcesDir, input.folder);
+  const destinationPath = path.join(destinationDirectory, input.binary);
   const archs =
     input.arch === "universal"
       ? ["arm64", "x86_64"]
@@ -2501,7 +2547,7 @@ export const stageCtrlAppleSpeech = Effect.fn("stageCtrlAppleSpeech")(function* 
   yield* fs.makeDirectory(destinationDirectory, { recursive: true });
   const built: string[] = [];
   for (const arch of archs) {
-    const output = path.join(destinationDirectory, `ctrl-apple-speech-${arch}`);
+    const output = path.join(destinationDirectory, `${input.binary}-${arch}`);
     yield* runCommand(
       ChildProcess.make("xcrun", [
         "swiftc",
@@ -2512,14 +2558,14 @@ export const stageCtrlAppleSpeech = Effect.fn("stageCtrlAppleSpeech")(function* 
         `${arch}-apple-macos13`,
         "-o",
         output,
-        source,
+        ...input.sources,
       ]),
-      { label: `swiftc apple speech helper (${arch})`, verbose: input.verbose },
+      { label: `swiftc ${input.folder} helper (${arch})`, verbose: input.verbose },
     );
     built.push(output);
   }
   yield* runCommand(ChildProcess.make("lipo", ["-create", ...built, "-output", destinationPath]), {
-    label: "lipo apple speech helper",
+    label: `lipo ${input.folder} helper`,
     verbose: input.verbose,
   });
   for (const file of built) yield* fs.remove(file);
@@ -2981,6 +3027,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
         }),
     extraResources: [
       ...DESKTOP_EXTRA_RESOURCES,
+      ...(platform === "mac" ? MAC_COMPANION_ISLAND_EXTRA_RESOURCES : []),
       ...(platform === "linux" ? LINUX_CAPTURE_EXTRA_RESOURCES : []),
       ...(platform === "linux" ? LINUX_BROWSER_SECRET_EXTRA_RESOURCES : []),
       ...(platform === "mac" ? MAC_APPLE_SPEECH_EXTRA_RESOURCES : []),
@@ -4114,6 +4161,13 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     verbose: options.verbose,
   });
   yield* stageCtrlAppleSpeech({
+    repoRoot,
+    stageResourcesDir,
+    platform: options.platform,
+    arch: options.arch,
+    verbose: options.verbose,
+  });
+  yield* stageCompanionIsland({
     repoRoot,
     stageResourcesDir,
     platform: options.platform,

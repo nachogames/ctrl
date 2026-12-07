@@ -272,6 +272,99 @@ export const DesktopSnapShotAnimationDestination = Schema.Struct({
 });
 export type DesktopSnapShotAnimationDestination = typeof DesktopSnapShotAnimationDestination.Type;
 
+/** The screen the user held the companion shortcut over, with their drawing on it. */
+export const DesktopScreenCompanionCapture = Schema.Struct({
+  dataUrl: Schema.String,
+  sizeBytes: Schema.Number,
+  width: Schema.Number,
+  height: Schema.Number,
+});
+export type DesktopScreenCompanionCapture = typeof DesktopScreenCompanionCapture.Type;
+
+export type DesktopScreenCompanionEvent =
+  | { readonly type: "hold-start" }
+  | { readonly type: "hold-end"; readonly capture: DesktopScreenCompanionCapture | null }
+  | { readonly type: "chip"; readonly text: string }
+  /** The user clicked during a walkthrough; `x`, `y` are in the new capture's pixels. */
+  | {
+      readonly type: "step";
+      readonly capture: DesktopScreenCompanionCapture | null;
+      readonly x: number;
+      readonly y: number;
+      /** The control that was clicked, when macOS Accessibility could name it. */
+      readonly clicked: DesktopScreenCompanionClicked | null;
+    }
+  /** The user pressed Stop on the island. */
+  | { readonly type: "stop" }
+  /** The user cleared Shift's drawing from the screen. */
+  | { readonly type: "cleared" };
+
+export type DesktopScreenCompanionClicked = {
+  readonly role: string;
+  readonly label: string;
+  /** Whether the click landed on what Shift marked; null when nothing was marked. */
+  readonly onMark: boolean | null;
+};
+
+/** What the island at the top of the screen shows; "idle" hides it. */
+export const DesktopScreenCompanionIsland = Schema.Struct({
+  phase: Schema.Literals([
+    "idle",
+    "listening",
+    "thinking",
+    "speaking",
+    "working",
+    "waiting",
+    "done",
+  ]),
+  heard: Schema.String,
+  reply: Schema.String,
+  activity: Schema.Array(Schema.Struct({ text: Schema.String, done: Schema.Boolean })),
+  timing: Schema.String,
+  /** A drawing is on screen: the island stays up and offers Clear. */
+  canClear: Schema.Boolean,
+});
+export type DesktopScreenCompanionIsland = typeof DesktopScreenCompanionIsland.Type;
+
+/** What the agent drew, in the pixel space of the last capture. */
+export const DesktopScreenCompanionDrawing = Schema.Struct({
+  strokes: Schema.Array(
+    Schema.Struct({
+      kind: Schema.Literals(["highlight", "circle", "underline", "arrow"]),
+      x: Schema.Number,
+      y: Schema.Number,
+      x2: Schema.Number,
+      y2: Schema.Number,
+      label: Schema.optional(Schema.String),
+      mark: Schema.optional(Schema.String),
+      say: Schema.optional(Schema.String),
+    }),
+  ),
+  /** Shift's notepad; its sketch uses the note's own 400×240 space, not the capture's. */
+  note: Schema.optional(
+    Schema.Struct({
+      title: Schema.optional(Schema.String),
+      text: Schema.optional(Schema.String),
+      sketch: Schema.Array(
+        Schema.Struct({
+          kind: Schema.Literals(["line", "arrow", "box", "circle", "text"]),
+          x: Schema.Number,
+          y: Schema.Number,
+          x2: Schema.optional(Schema.Number),
+          y2: Schema.optional(Schema.Number),
+          text: Schema.optional(Schema.String),
+        }),
+      ),
+    }),
+  ),
+  card: Schema.optional(
+    Schema.Struct({ url: Schema.String, title: Schema.String, height: Schema.Number }),
+  ),
+  chips: Schema.Array(Schema.String),
+  waitForClick: Schema.optional(Schema.Boolean),
+});
+export type DesktopScreenCompanionDrawing = typeof DesktopScreenCompanionDrawing.Type;
+
 export interface DesktopRuntimeInfo {
   hostArch: DesktopRuntimeArch;
   appArch: DesktopRuntimeArch;
@@ -1267,6 +1360,15 @@ export interface DesktopBridge {
   pasteAsText: () => Promise<void>;
   onMenuAction: (listener: (action: string) => void) => () => void;
   onSnapShotEvent: (listener: (event: DesktopSnapShotEvent) => void) => () => void;
+  /** Listens for Control+Option while the app runs; the shortcut is off until enabled. */
+  setScreenCompanionEnabled?: (enabled: boolean) => Promise<void>;
+  showScreenCompanionDrawing?: (drawing: DesktopScreenCompanionDrawing) => Promise<void>;
+  clearScreenCompanion?: () => Promise<void>;
+  /** macOS only: the island under the notch; resolves even where there is none. */
+  setScreenCompanionIsland?: (state: DesktopScreenCompanionIsland) => Promise<void>;
+  /** Lets the shown drawing's strokes at these indexes be drawn, as Shift says their words. */
+  cueScreenCompanionStrokes?: (indexes: ReadonlyArray<number>) => Promise<void>;
+  onScreenCompanionEvent?: (listener: (event: DesktopScreenCompanionEvent) => void) => () => void;
   onQuitShortcut: (listener: (event: QuitShortcutHintEvent) => void) => () => void;
   getWindowFullscreenState: () => boolean;
   onWindowFullscreenStateChange: (listener: (fullscreen: boolean) => void) => () => void;

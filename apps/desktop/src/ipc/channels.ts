@@ -158,6 +158,14 @@ export const RECEIVE_PROVIDER_AUTH_CALLBACK_CHANNEL = "desktop:receive-provider-
 export const CANCEL_PROVIDER_AUTH_CALLBACK_CHANNEL = "desktop:cancel-provider-auth-callback";
 export const TAKE_LEGACY_LOCAL_STORAGE_CHANNEL = "desktop:take-legacy-local-storage";
 export const COMPLETE_LEGACY_LOCAL_STORAGE_CHANNEL = "desktop:complete-legacy-local-storage";
+export const SET_SCREEN_COMPANION_ENABLED_CHANNEL = "desktop:set-screen-companion-enabled";
+export const SHOW_SCREEN_COMPANION_DRAWING_CHANNEL = "desktop:show-screen-companion-drawing";
+export const CLEAR_SCREEN_COMPANION_CHANNEL = "desktop:clear-screen-companion";
+export const SET_SCREEN_COMPANION_ISLAND_CHANNEL = "desktop:set-screen-companion-island";
+export const CUE_SCREEN_COMPANION_STROKES_CHANNEL = "desktop:cue-screen-companion-strokes";
+export const SCREEN_COMPANION_EVENT_CHANNEL = "desktop:screen-companion-event";
+export const SCREEN_COMPANION_OVERLAY_COMMAND_CHANNEL = "desktop:screen-companion-overlay-command";
+export const SCREEN_COMPANION_OVERLAY_ACTION_CHANNEL = "desktop:screen-companion-overlay-action";
 
 export const RESTART_AUDIO_SERVICE_CHANNEL = "desktop:restart-audio-service";
 

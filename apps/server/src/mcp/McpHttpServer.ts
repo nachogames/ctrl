@@ -88,7 +88,7 @@ import { ThemeToolkit } from "./toolkits/theme/tools.ts";
 import * as ThemeHandlers from "./toolkits/theme/handlers.ts";
 import { ProjectToolkit } from "./toolkits/project/tools.ts";
 import * as ProjectHandlers from "./toolkits/project/handlers.ts";
-import { HomeToolkit } from "./toolkits/home/tools.ts";
+import { HomeToolkit, ScreenDrawToolkit } from "./toolkits/home/tools.ts";
 import * as HomeHandlers from "./toolkits/home/handlers.ts";
 import { GroupToolkit } from "./toolkits/group/tools.ts";
 import * as GroupHandlers from "./toolkits/group/handlers.ts";
@@ -1641,6 +1641,7 @@ const layerRemoteMcpTools = Layer.effectDiscard(registerRemoteTools());
 export const layerHtmlToolkit = Layer.mergeAll(
   toolkitRegistration(HtmlRenderToolkit, HtmlHandlers.layerRender),
   imageToolRegistration(registerHtmlPreview(), HtmlHandlers.layerPreview),
+  toolkitRegistration(ScreenDrawToolkit, HomeHandlers.layerScreenDraw),
 ).pipe(Layer.provide(HtmlRender.layer));
 
 const layerPreviewStandardToolkitRegistration = toolkitRegistration(

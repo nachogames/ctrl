@@ -1151,6 +1151,29 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "screen-draw": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Drew on your screen ${{ count }} time`,
+                other: part`Drew on your screen ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to draw on your screen ${{ count }} time`,
+                other: part`Tried to draw on your screen ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
     case "send-to-user": {
       const count = selected.length;
       label = done

@@ -6,6 +6,7 @@ import type {
   DesktopPreviewPointerEvent,
   DesktopPreviewRecordingInputEvent,
   DesktopPreviewTabState,
+  DesktopScreenCompanionEvent,
   DesktopSnapShotEvent,
 } from "@t3tools/contracts";
 import { exposeClerkBridge } from "@clerk/electron/preload";
@@ -21,6 +22,18 @@ const SNAP_SHOT_EVENT_TYPES = new Set([
   "failed",
   "shortcut-changed",
 ]);
+function isScreenCompanionEvent(value: unknown): value is DesktopScreenCompanionEvent {
+  if (typeof value !== "object" || value === null) return false;
+  const { type } = value as { type?: unknown };
+  return (
+    type === "hold-start" ||
+    type === "hold-end" ||
+    type === "chip" ||
+    type === "step" ||
+    type === "stop" ||
+    type === "cleared"
+  );
+}
 function isSnapShotEvent(value: unknown): value is DesktopSnapShotEvent {
   if (typeof value !== "object" || value === null) return false;
   const { type, id } = value as { type?: unknown; id?: unknown };
@@ -194,6 +207,24 @@ contextBridge.exposeInMainWorld("desktopBridge", {
   dismissSnapShotAnimation: (id) =>
     ipcRenderer.invoke(IpcChannels.DISMISS_SNAP_SHOT_ANIMATION_CHANNEL, id),
   acknowledgeSnapShot: (id) => ipcRenderer.invoke(IpcChannels.ACKNOWLEDGE_SNAP_SHOT_CHANNEL, id),
+  setScreenCompanionEnabled: (enabled) =>
+    ipcRenderer.invoke(IpcChannels.SET_SCREEN_COMPANION_ENABLED_CHANNEL, enabled),
+  showScreenCompanionDrawing: (drawing) =>
+    ipcRenderer.invoke(IpcChannels.SHOW_SCREEN_COMPANION_DRAWING_CHANNEL, drawing),
+  clearScreenCompanion: () => ipcRenderer.invoke(IpcChannels.CLEAR_SCREEN_COMPANION_CHANNEL),
+  setScreenCompanionIsland: (state) =>
+    ipcRenderer.invoke(IpcChannels.SET_SCREEN_COMPANION_ISLAND_CHANNEL, state),
+  cueScreenCompanionStrokes: (indexes) =>
+    ipcRenderer.invoke(IpcChannels.CUE_SCREEN_COMPANION_STROKES_CHANNEL, indexes),
+  onScreenCompanionEvent: (listener) => {
+    const wrappedListener = (_event: Electron.IpcRendererEvent, event: unknown) => {
+      if (isScreenCompanionEvent(event)) listener(event);
+    };
+    ipcRenderer.on(IpcChannels.SCREEN_COMPANION_EVENT_CHANNEL, wrappedListener);
+    return () => {
+      ipcRenderer.removeListener(IpcChannels.SCREEN_COMPANION_EVENT_CHANNEL, wrappedListener);
+    };
+  },
   getConnectionCatalog: () => ipcRenderer.invoke(IpcChannels.GET_CONNECTION_CATALOG_CHANNEL),
   setConnectionCatalog: (catalog, sshTunnelClaim) =>
     ipcRenderer.invoke(

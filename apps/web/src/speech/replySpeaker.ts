@@ -12,6 +12,14 @@ interface Pending {
   readonly text: string;
 }
 
+/** A sentence that has started or will start playing, in `performance.now()` milliseconds. */
+export type PlayedSentence = {
+  readonly messageId: string;
+  readonly text: string;
+  readonly startsAt: number;
+  readonly durationMs: number;
+};
+
 export function decodeBase64(base64: string): ArrayBuffer {
   const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
@@ -38,6 +46,7 @@ class ReplySpeaker {
   #sources = new Set<AudioBufferSourceNode>();
   #speaking = false;
   #listeners = new Set<() => void>();
+  #playListeners = new Set<(sentence: PlayedSentence) => void>();
   /** Per message: how many opening sentences were queued, and whether it is finished. */
   #messages = new Map<string, { queued: number; done: boolean }>();
   #warnedFailure = false;
@@ -55,6 +64,12 @@ class ReplySpeaker {
   readonly subscribe = (listener: () => void) => {
     this.#listeners.add(listener);
     return () => void this.#listeners.delete(listener);
+  };
+
+  /** Reports each sentence as its audio is scheduled, with when it starts and how long it lasts. */
+  readonly onPlay = (listener: (sentence: PlayedSentence) => void) => {
+    this.#playListeners.add(listener);
+    return () => void this.#playListeners.delete(listener);
   };
 
   readonly isSpeaking = () => this.#speaking;
@@ -161,6 +176,27 @@ class ReplySpeaker {
     }
   }
 
+  /** Reads these sentences under `key`, in order, after anything already queued. */
+  say(input: {
+    readonly registry: AtomRegistry.AtomRegistry;
+    readonly environmentId: EnvironmentId;
+    readonly key: string;
+    readonly sentences: ReadonlyArray<string>;
+  }) {
+    this.#messages.set(input.key, { queued: input.sentences.length, done: true });
+    for (const text of input.sentences)
+      this.#queue.push({
+        registry: input.registry,
+        environmentId: input.environmentId,
+        messageId: input.key,
+        text,
+      });
+    if (this.#queue.length > 0) {
+      this.#setSpeaking(true);
+      void this.#pump();
+    }
+  }
+
   /** Silences playback now and drops the rest of every message being read. */
   stop() {
     this.#generation++;
@@ -211,6 +247,13 @@ class ReplySpeaker {
         };
         this.#sources.add(source);
         source.start(start);
+        const played = {
+          messageId: next.messageId,
+          text: next.text,
+          startsAt: performance.now() + (start - context.currentTime) * 1000,
+          durationMs: buffer.duration * 1000,
+        };
+        for (const listener of this.#playListeners) listener(played);
         if (this.#timing) {
           const { endOfSpeech, sent, firstText } = this.#timing;
           this.#timing = null;

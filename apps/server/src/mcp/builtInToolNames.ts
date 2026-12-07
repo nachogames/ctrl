@@ -58,6 +58,7 @@ export const BUILT_IN_MCP_TOOL_NAMES: ReadonlyArray<string> = [
   "review_source_submit",
   "run_scheduled_task_now",
   "schedule_task",
+  "screen_draw",
   "send_to_user",
   "set_issue_state",
   "t3_attachment_discard",

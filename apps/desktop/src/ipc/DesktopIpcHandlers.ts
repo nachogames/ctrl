@@ -85,6 +85,7 @@ import {
   setSnapShotShortcutSuppressed,
 } from "./methods/snapShot.ts";
 import * as PreviewIpc from "./methods/preview.ts";
+import * as ScreenCompanionIpc from "./methods/screenCompanion.ts";
 import * as AppActivationIpc from "./methods/appActivation.ts";
 import * as WebLinksIpc from "./methods/webLinks.ts";
 import { setKeepAliveOnClose } from "./methods/keepAliveOnClose.ts";
@@ -142,6 +143,11 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(setSnapShotAnimationDestination);
   yield* ipc.handle(dismissSnapShotAnimation);
   yield* ipc.handle(acknowledgeSnapShot);
+  yield* ipc.handle(ScreenCompanionIpc.setScreenCompanionEnabled);
+  yield* ipc.handle(ScreenCompanionIpc.showScreenCompanionDrawing);
+  yield* ipc.handle(ScreenCompanionIpc.clearScreenCompanion);
+  yield* ipc.handle(ScreenCompanionIpc.setScreenCompanionIsland);
+  yield* ipc.handle(ScreenCompanionIpc.cueScreenCompanionStrokes);
   yield* ipc.handle(setConnectionCatalog);
 
   yield* ipc.handle(discoverSshHosts);

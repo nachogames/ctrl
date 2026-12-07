@@ -422,6 +422,8 @@
     ]
   ],
   "fdd298e5952bda51": "キューに入れたメッセージを編集するには質問に回答してください",
+  "efe351f7ec99eea8": "この応答を読み上げられませんでした。",
+  "15dd6ee655517763": "読み上げを再開できませんでした。",
   "84207cfdd492fd97": "コンテキストのみ、コードなし",
   "79ffc779b271fe0b": [
     [
@@ -475,6 +477,17 @@
     " ツールを使ってサインインするか、ここにトークンを保存してください。"
   ],
   "98ab3de98919a4ea": [["provider"], " を確認できませんでした。", ["detail"]],
+  "7c8917d2c83215d7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " group"],
+        "other": [["count"], " groups"]
+      }
+    ]
+  ],
+  "2f9ded179f42b38d": ["group ", ["title"]],
   "449bdf8b5897d197": [
     [
       "count",
@@ -1233,6 +1246,26 @@
       }
     ]
   ],
+  "a082ea1393322575": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Drew on your screen ", ["count"], " time"],
+        "other": ["Drew on your screen ", ["count"], " times"]
+      }
+    ]
+  ],
+  "e64898eb0c9c7348": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to draw on your screen ", ["count"], " time"],
+        "other": ["Tried to draw on your screen ", ["count"], " times"]
+      }
+    ]
+  ],
   "2fdb19ea67ff5c1b": [
     [
       "count",
@@ -1849,6 +1882,205 @@
       }
     ]
   ],
+  "92baebe32505946f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Listed plugins ", ["count"], " time"],
+        "other": ["Listed plugins ", ["count"], " times"]
+      }
+    ]
+  ],
+  "1b6db7144d0886be": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to list plugins ", ["count"], " time"],
+        "other": ["Tried to list plugins ", ["count"], " times"]
+      }
+    ]
+  ],
+  "59dfaabe8101bcbf": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Reloaded plugins ", ["count"], " time"],
+        "other": ["Reloaded plugins ", ["count"], " times"]
+      }
+    ]
+  ],
+  "bea931c89009314e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to reload plugins ", ["count"], " time"],
+        "other": ["Tried to reload plugins ", ["count"], " times"]
+      }
+    ]
+  ],
+  "758828153ce349f1": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Read ", ["count"], " group"],
+        "other": ["Read ", ["count"], " groups"]
+      }
+    ]
+  ],
+  "51f09b3b24615636": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to read ", ["count"], " group"],
+        "other": ["Tried to read ", ["count"], " groups"]
+      }
+    ]
+  ],
+  "7bd4493f4ab61bda": ["Read group ", ["title"]],
+  "660d87630798ad20": ["Tried to read group ", ["title"]],
+  "a68ea831ad238b0f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Created ", ["count"], " group"],
+        "other": ["Created ", ["count"], " groups"]
+      }
+    ]
+  ],
+  "30a896c7f1378587": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to create ", ["count"], " group"],
+        "other": ["Tried to create ", ["count"], " groups"]
+      }
+    ]
+  ],
+  "5d3b0a9fb25dcba9": ["Created group ", ["title"]],
+  "707fc3ebe96e8736": ["Tried to create group ", ["title"]],
+  "b53c5d451e72e01a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Updated ", ["count"], " group"],
+        "other": ["Updated ", ["count"], " groups"]
+      }
+    ]
+  ],
+  "18e256bde74103a7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to update ", ["count"], " group"],
+        "other": ["Tried to update ", ["count"], " groups"]
+      }
+    ]
+  ],
+  "2abb5607118842f9": ["Updated group ", ["title"]],
+  "b5fa6d0fdbe478e4": ["Tried to update group ", ["title"]],
+  "32e237eab368013a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " chat in ", ["groups"]],
+        "other": [["count"], " chats in ", ["groups"]]
+      }
+    ]
+  ],
+  "688e78d0a0bc1b6e": [["groups"], " → \"", ["title"], "\""],
+  "1aea7eb97a6ba4f6": ["Handed off to ", ["target"]],
+  "cc839f188c4095cf": "Tried to hand off to a new chat",
+  "1d9e3fde20b4af75": ["Started ", ["target"]],
+  "1fbe79e113eb45df": ["Tried to start ", ["target"]],
+  "a2d2f80e5f0f9676": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Took ", ["count"], " chat out of its group"],
+        "other": ["Took ", ["count"], " chats out of their groups"]
+      }
+    ]
+  ],
+  "df8f586a70d9364e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Moved ", ["count"], " chat to ", ["groups"]],
+        "other": ["Moved ", ["count"], " chats to ", ["groups"]]
+      }
+    ]
+  ],
+  "8ef93d7f78bfc7c0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to move ", ["count"], " chat to ", ["groups"]],
+        "other": ["Tried to move ", ["count"], " chats to ", ["groups"]]
+      }
+    ]
+  ],
+  "8ccf068d58d86d10": "グループを別のプロジェクトへ移動しようとしました",
+  "debb692e3fa14974": "チャットを別のプロジェクトへ移動しようとしました",
+  "02b0aac9e4338792": "ターン終了後にこのグループを別のプロジェクトへ移動します",
+  "7f0d3b5c79c41d02": "ターン終了後にこのチャットを別のプロジェクトへ移動します",
+  "017e143ae5323ef3": "グループを別のプロジェクトへ移動しました",
+  "4a1c41e8afb2ecff": "チャットを別のプロジェクトへ移動しました",
+  "dc97349edfa2d5e9": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Added ", ["count"], " resource to ", ["groups"]],
+        "other": ["Added ", ["count"], " resources to ", ["groups"]]
+      }
+    ]
+  ],
+  "fd237f3bb38b36b9": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to add ", ["count"], " resource to ", ["groups"]],
+        "other": ["Tried to add ", ["count"], " resources to ", ["groups"]]
+      }
+    ]
+  ],
+  "8281a616f1e559b7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Removed ", ["count"], " resource from ", ["groups"]],
+        "other": ["Removed ", ["count"], " resources from ", ["groups"]]
+      }
+    ]
+  ],
+  "4d0638d0033866cd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to remove ", ["count"], " resource from ", ["groups"]],
+        "other": ["Tried to remove ", ["count"], " resources from ", ["groups"]]
+      }
+    ]
+  ],
+  "3c22a2168ff46648": ["Updated resources of ", ["groups"]],
+  "e200b4be9831d5fa": ["Tried to update resources of ", ["groups"]],
   "d0318fa3dbd215cf": [
     [
       "attachments",
@@ -2333,6 +2565,46 @@
       }
     ]
   ],
+  "3da10d20109acb37": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Updated the review list ", ["count"], " time"],
+        "other": ["Updated the review list ", ["count"], " times"]
+      }
+    ]
+  ],
+  "22a26e7ce6376d78": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to update the review list ", ["count"], " time"],
+        "other": ["Tried to update the review list ", ["count"], " times"]
+      }
+    ]
+  ],
+  "4092f948cbe97acd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Read the review list ", ["count"], " time"],
+        "other": ["Read the review list ", ["count"], " times"]
+      }
+    ]
+  ],
+  "d20b258e390979e7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to read the review list ", ["count"], " time"],
+        "other": ["Tried to read the review list ", ["count"], " times"]
+      }
+    ]
+  ],
   "7b7048dd26546035": [
     [
       "count",
@@ -2432,6 +2704,10 @@
     ["host"],
     " の T3 Code を更新してください。"
   ],
+  "fee8748f90bc70e9": "Answered",
+  "c7a7a00cbd83490f": "Did not answer",
+  "5488827c1a48edba": "失敗",
+  "b841d0d5ca806522": "Check that Tailscale is on for this device.",
   "061db4286660c980": "このデバイスはオフラインです",
   "7ada273df5553bca": "このデバイスは T3 Connect のサインイン情報を読み込み中です",
   "bc1e9f13486ec3a5": [["host"], " はこのデバイスの承認を待っています"],
@@ -2441,6 +2717,7 @@
   "a74cb03733de05dd": "T3 Connect がエラーを返しました",
   "9cb566bb725d2984": [["host"], " のトンネルはまだ設定中です"],
   "57dea97fc7fb406f": [["host"], " で T3 Connect が有効になっていません"],
+  "63d9b0bedf3c3b85": ["This device's sign-in to ", ["host"], " expired"],
   "ec84381209552a7a": [["host"], " のトンネルはオフラインです"],
   "ff7dd3aab2eb7853": [
     "トンネルは動作していますが、",
@@ -2459,6 +2736,11 @@
   "5ec39810fe974f5c": ["T3 Connect が ", ["host"], " のトンネルに接続できませんでした"],
   "51ae508ed80acee6": [["host"], " の T3 Code がこのデバイスを受け付けませんでした"],
   "0bdc021cb93821d7": [["host"], " の T3 Code が応答しませんでした"],
+  "3ecf3d8170228c05": [
+    "On ",
+    ["host"],
+    ", check Settings > Connections or run `t3 connect status`."
+  ],
   "b3fb340aca1c3cf1": "このデバイスをインターネットに接続してください。T3 Code は自動的に再接続します。",
   "6c121f1343c70355": "しばらくお待ちください。T3 Code は自動的に再試行します。",
   "50aa3d832d08ed63": "待機が続く場合は、このデバイスで T3 Code を再読み込みまたは再起動してください。",
@@ -2486,9 +2768,12 @@
     " で日付と時刻の自動設定をオンにしてから、再試行してください。"
   ],
   "959db46811a67482": "このデバイスがホストと同じ T3 Connect アカウントにサインインしているか確認してください。",
+  "22ef963a99c64546": ["On ", ["host"], ", open Settings > Connections and turn T3 Connect on."],
   "5aa542d96a0586e4": "1 分ほどお待ちください。T3 Code は自動的に再試行します。",
   "da20a85d67fc4a71": "数分お待ちください。T3 Code は自動的に再試行します。",
   "e3f82d69d5f4af68": "失敗が続く場合は、診断情報をコピーして報告してください。",
+  "a572f41f58a9f9fb": ["On ", ["host"], ", open Settings > Connections and choose Add a device."],
+  "220fc3922e8d43af": "Pair this device with that code again. Its routes and settings stay as they are.",
   "22c061bbf746d551": [
     ["host"],
     " がスリープしておらず、T3 Code が実行中であることを確認してください。"
@@ -2522,12 +2807,34 @@
   "d794ec1b0592d85a": "このデバイス",
   "febd60fc49e52e52": [["host"], " のトンネル"],
   "77cf0dd437e97fc8": [["host"], " の T3 Code"],
+  "7fc689241a16bc40": "Approve this device at https://login.tailscale.com/admin/machines. T3 Code reconnects on its own.",
+  "c45fb5d05b5da823": "Turn on Tailscale on this device and sign in. T3 Code reconnects on its own.",
+  "b7bc536620aa8551": [
+    ["host"],
+    " is online on T3 Connect, but its Tailscale address did not answer"
+  ],
+  "4cd7d14b2fa8565b": [["host"], " did not answer over Tailscale"],
+  "4739b5afb1fa1ede": [
+    "Check that Tailscale is on and signed in on this device and on ",
+    ["host"],
+    "."
+  ],
+  "c4961a7139f2530c": [["host"], " is not on this device's tailnet"],
+  "ad28f49253f5d313": ["Sign in to the same tailnet on this device and on ", ["host"], "."],
+  "9215d422307e2594": [["host"], " is offline on your tailnet"],
+  "cf3575fc103a2995": [["host"], " is offline on your tailnet (", ["seen"], ")"],
+  "cfa50e6e6b9708a7": ["Make sure ", ["host"], " is awake and Tailscale is on."],
+  "b03927d020cb3632": ["Check that no firewall on ", ["host"], " blocks its port."],
   "19525502f7f9d83d": "原因",
   "142615b813f083e3": "HTTP ステータス",
   "5097e97ca9105f0b": "試行回数",
   "5f9328ee267bd6f3": "次の再試行",
   "ae183d0f5f35342f": "ルート",
   "bb65b41e1b95fb8b": "直接",
+  "d7a0040fed8da2be": "Failed route",
+  "fcb90c79f2454696": "Tailscale on this device",
+  "5d9891252c5abf8b": "Tailscale peer",
+  "c267ae8d35fde4ae": "Tailscale on host",
   "d9f6965d342cec70": "アプリのバージョン",
   "575601234743a0b1": "ホストのバージョン",
   "7ce5c72d71db3d27": "エラー",
@@ -2542,8 +2849,10 @@
     ["actual"],
     "）。この接続を削除して、もう一度追加してください。"
   ],
+  "265ee33456d504ae": "This device's sign-in expired.",
   "6a7eefcdebd51956": "環境の資格情報が無効です。",
   "0a923bdf389555ac": "環境の資格情報に必要なアクセス権がありません。",
+  "6639403df23407d3": ["The environment credential does not grant ", ["access"], "."],
   "b554ce38015db36b": "環境が認証リクエストを拒否しました。",
   "db50d2b507e02eee": "環境のエンドポイントが見つかりませんでした。",
   "4ae4eca99dafb0dc": "このデバイスはホストでの承認を待っています。",
@@ -2557,9 +2866,11 @@
     ["host"],
     " につながります。代わりに独立した環境として追加してください。"
   ],
+  "69be0d4090a4ba8c": "This environment has no saved address to pair again. Paste a pairing link instead.",
   "9e0bfb0117e752dd": "環境の URL が無効です。",
   "78b74c9039fcde9a": "編集できるのは保存済みのベアラー環境のみです。",
   "3aebd53b885b54da": "保存済みのベアラー資格情報は利用できません。",
+  "4f0cba1a8d05ef3f": "A Tailscale machine's address must be its Tailscale name or 100.x address.",
   "b621c5f18bf15dbe": [["host"], " の T3 Code は自動で更新できないため、手動で更新してください。"],
   "eb5348123c451d7e": [["host"], " は互換性のある T3 Code のバージョンで復帰しませんでした。"],
   "967e098b5f1cd486": "利用可能",
@@ -2583,6 +2894,7 @@
   ],
   "dbd54874f8c4c135": "ルートの順序には、保存されたすべてのルートを 1 回ずつ含める必要があります。",
   "35ae3cbd471897be": ["接続プロファイル ", ["connectionId"], " はベアラー接続ではありません。"],
+  "3d80d3b9e8f49e8c": "A Tailscale sign-in is only used on Tailscale addresses.",
   "da5aa1c1c5cb3638": ["接続プロファイル ", ["connectionId"], " は SSH 接続ではありません。"],
   "05d5d32d5a866e9e": "Tailscale HTTPS",
   "ef14eca641b5417e": "リモートリンク",
@@ -2633,6 +2945,13 @@
   "d3136d981487784d": "DNS またはファイアウォールが T3 Connect をブロックしている可能性があります。別の Wi-Fi やモバイルデータなど、別のネットワークをお試しください。",
   "6fe2a1d2cdd2b639": "過負荷、スリープ中、またはネットワークから切断されている可能性があります。",
   "94bf1f38fc8b649e": [["host"], " は 60 秒以内にメッセージを確認しませんでした。"],
+  "8b77bc6ea98c7791": "Unavailable: Ctrl's data folder is inside a Git repository",
+  "ae8f263a7809ebd3": [
+    "Unavailable: Ctrl's data folder is inside the Git repository at ",
+    ["path"]
+  ],
+  "e49b65255c6647f1": "Unavailable: Ctrl couldn't check its data folder with Git",
+  "f0a70f88c86e9ba2": "Unavailable on this machine",
   "43f8b64a91308514": "Git URL",
   "6e7f53f8debf9323": "URL",
   "ea08b989910e23f7": "owner/repository の完全な名前を入力してください。",
@@ -2669,6 +2988,7 @@
   "ef1c3cc4ca798ef0": ["リレーが環境リンク証明を拒否しました (", ["reason"], ")。"],
   "f1d9007e232392b0": "リレーにこの環境の有効なリンクがありません。T3 Connect から登録解除された場合は、そのマシンで再度リンクしてください。",
   "8589743dd6d95593": "この環境の T3 Connect トンネルはまだ設定中です。",
+  "a896bb0d4d1bc46d": "This environment is linked only to publish agent activity, so it cannot accept connections. On that computer, open Settings > Connections and turn T3 Connect on.",
   "0185144978496216": ["リレーが環境への接続リクエストを拒否しました (", ["reason"], ")。"],
   "7862e9408c2e2094": "リレーが環境への接続リクエストを拒否しました。",
   "a7ae4d73f8f95762": ["リレーが環境のエンドポイントに到達できませんでした (", ["reason"], ")。"],
@@ -2706,6 +3026,11 @@
     ["reason"],
     ")。"
   ],
+  "60b223a4ed49fb07": "このマシンのキーが変わりました。更新してコードをもう一度照合してください。",
+  "93cd1976850fed52": ["リレーがマシンリクエストを拒否しました (", ["reason"], ")。"],
+  "2bd26446508bc312": "このマシンリクエストはもう存在しません。",
+  "c68e969fff89a16e": "このマシンリクエストはすでに処理されています。",
+  "6fc38d4f0413a5d5": "このアドレスで待機中のマシンが多すぎます。",
   "95690dfe04bff138": ["リレーで内部エラーが発生しました (", ["reason"], ")。"],
   "451052f59781a678": "リレーがリクエストを完了する前にタイムアウトしました (HTTP 504)。数分後にもう一度お試しください。失敗が続く場合は、報告時にトレース ID をコピーしてください。",
   "cd1b7f7fe4209f60": ["リレーが予期しない HTTP ", ["status"], " を返しました。"],
@@ -2726,6 +3051,9 @@
   "aac81e62cf8cd19b": "リレーの T3 Chat リンクの検索がタイムアウトしました。",
   "fd16edb8e14be650": "リレーの T3 Chat リンクのリクエストがタイムアウトしました。",
   "3757a7e7e6614061": "リレーの T3 Chat リンク解除がタイムアウトしました。",
+  "ee5ae0984a30bebf": "マシンリクエストの読み込みがタイムアウトしました。",
+  "d9496b9763a7f3b3": "マシンの追加がタイムアウトしました。",
+  "54466884913fc9fd": "マシンの拒否がタイムアウトしました。",
   "3972e190f347696f": "リレーの URL は安全な絶対 HTTPS オリジンである必要があります。",
   "ea5ada135b0ccf17": "リレーの DPoP アクセストークンを交換できませんでした。",
   "737d3906ffff5cc6": "リレーの DPoP アクセストークンを交換できませんでした:",
@@ -2757,6 +3085,12 @@
   "2a84feba2a5a0f50": "T3 Chat のリンクを開始できませんでした:",
   "2574c185a04794cc": "T3 Chat アカウントのリンクを解除できませんでした。",
   "9aede2e3f482a399": "T3 Chat アカウントのリンクを解除できませんでした:",
+  "3fee85a44fb6e14e": "マシンリクエストを読み込めませんでした。",
+  "56aab9a5adf8bd92": "マシンリクエストを読み込めませんでした:",
+  "64d07c90396d11ae": "マシンを追加できませんでした。",
+  "d94081fe7365f85b": "マシンを追加できませんでした:",
+  "a91876ba6f77c9da": "マシンを拒否できませんでした。",
+  "9d4f6d521e23b390": "マシンを拒否できませんでした:",
   "732a89aba392f0e2": "リレーが予期しない DPoP アクセストークンのスコープを付与しました。",
   "5f452876d6f22e93": "リレートークンの DPoP 証明を作成できませんでした。",
   "5ccb5d6ac62fb4c4": "リレーリクエストの DPoP 証明を作成できませんでした。",
@@ -2766,6 +3100,7 @@
   "5dcd1920bf4390e5": "環境の登録を解除する前に T3 Connect にサインインしてください。",
   "90eecee7de5a621f": "T3 Chat をリンクする前に T3 Connect にサインインしてください。",
   "165d0f587b040a74": "T3 Chat のリンクを解除する前に T3 Connect にサインインしてください。",
+  "92ec6fee3f2afee1": "マシンを追加または拒否する前に T3 Connect にサインインしてください。",
   "4ab74e5b04bcbbdb": "リレーのデータを読み込む前に T3 Connect にサインインしてください。",
   "f50c2c167df8c59e": "T3 Connect のデータを読み込めませんでした。",
   "3d04fa76db44a4c8": ["この接続には ", ["scope"], " が必要です。"],
@@ -5282,6 +5617,7 @@
   "9e804a6f336ca577": "承認がリクエストされました",
   "07f0df035a3cea89": "入力がリクエストされました",
   "8ddb4a77c3d05bb4": "チェックポイントを作成しました",
+  "01000067e75b58e8": "Moved to worktree",
   "e2927f34730718d0": "中断をリクエストしました",
   "bd4f319919f61b8c": "実行が中断されました",
   "499d4cb718be8538": "使用量の上限に達しました",
@@ -6079,6 +6415,9 @@
   "a1ebe663f55465b5": "実行場所",
   "3ee53199085cd423": ["実行コンテキスト: ", ["context"]],
   "e7fa4b36cd271dda": "自動で分散",
+  "de345b26ace8db3f": ["Joins “", ["group"], "” when you send, on the group's branch and worktree"],
+  "8281915715adb730": ["in ", ["group"]],
+  "b592e3394dfcc9f5": "Leave group",
   "0835c108d19201de": "実行場所",
   "b969a1b480d68ad4": "ワークスペース",
   "7c2184e604649f63": "ワークツリーを切り替えるには、現在のターンを停止してください。",
@@ -6295,6 +6634,7 @@
   "a20baba0c6f9c47f": "環境を接続",
   "5480cdeb9795f7a1": "プロジェクトを追加できる接続済みの環境がありません",
   "abd95723403df0ca": [["project"], " で新しいスレッド"],
+  "442c0bc971e2fa50": "Hand off to new chat",
   "7ad1ff3a368cfe88": "新しいスレッドの作成先...",
   "571ffaa4bc0b1432": "プロジェクトなしで新しいスレッド",
   "9a9813c9ac981d18": "問題をトリアージ",
@@ -6305,12 +6645,18 @@
   "e7c030ee935e6eff": "リポジトリとモデルを含むプロンプトのリンクをコピー",
   "39314babd17a059d": "PR のリンクをコピー",
   "646a8bc95b317f8c": "スレッドをコピー",
+  "98a0b9c03bf199c0": "Show issues beside the chat",
   "a9d175e987c826db": "プルリクエストをスレッドにリンク",
   "521642b9445bb6f1": "リンクされた項目を表示",
+  "51aaaf090c7c652b": "Open group panel",
   "ee6c5844f9bfa854": "ゲストと共有",
   "2d3d7b18b952105e": "エージェントのセッションを再起動",
   "9f8126ae246984b2": "エージェントのセッションが再起動されます",
   "d9bbb9ad8b910a4f": "次のメッセージでエージェントが再起動します。この会話はそのまま残ります。",
+  "f9e2186b2d379f76": "Start voice conversation",
+  "6b3710c78195e8f1": "Stop voice conversation",
+  "e99496a03d25907b": "Unmute voice",
+  "8907af7c99c1dfbf": "Mute voice",
   "8253bf01dd74b3f5": "ファイルに移動",
   "a98430e73239726f": "プロジェクトを追加",
   "5e80a98bcdfca4b7": "WSL のフォルダーを開く",
@@ -6319,6 +6665,7 @@
   "c239ef746faef305": "他のアプリで T3 Code を使用 (MCP)",
   "c4a57796810f295b": "ワークフローを開く",
   "cb786d50180baabf": "使用量を開く",
+  "bd3c2d0005e04a91": "Open Shift",
   "43bf8f748f083289": "次のワークスペース領域にフォーカス",
   "b67bb846c01caafa": "前のワークスペース領域にフォーカス",
   "534ca1f3a56c84db": "設定を開く",
@@ -6390,6 +6737,18 @@
       }
     },
     " で新しいスレッド"
+  ],
+  "1e3a6158867f2762": [
+    "New chat in",
+    " ",
+    {
+      "t": "span",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    }
   ],
   "dbc0288da29ce1d4": "メッセージを検索しています…",
   "360702bf29668cf7": "フォルダーを読み込んでいます...",
@@ -6947,6 +7306,7 @@
   "105f99a4e5b6c362": "ファイル",
   "72c74536ea4cbbb4": "完了",
   "b0d6a54da63aa886": "編集",
+  "9bbecec926c3b695": "再試行",
   "f780864e3218484a": "なし",
   "df6dad594cd78417": "除外",
   "983426d3b3735ae3": "コミットメッセージ (省略可)",
@@ -6966,6 +7326,14 @@
   "ae659281075cedc6": "コンピューターが接続されていません",
   "3ad17519c118edf8": "電源を入れ直すか、別のコンピューターを接続してください。",
   "1fa714c0c7855545": "エージェントはあなたのコンピューターで実行されます。",
+  "8ea532e2871c8917": [
+    "Your agents run on your computer. Start ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " there first."
+  ],
   "0e2f68b7c6915c72": "環境を開く",
   "6b4bbecf3df324fa": "サインインを再試行",
   "83be7aade7ff6360": "サインイン済み",
@@ -7035,6 +7403,7 @@
   "dd2ac2de2ccbf08b": "プロジェクトなしで開始",
   "b811b5f23bd8c714": [["label"], " の権限が変更されました"],
   "84e3d9146dd3e79f": "この接続は以前の権限を使用しているため、一部の操作が利用できなくなっている可能性があります。必要な権限を持つ新しいリンクで、もう一度ペアリングしてください。",
+  "fa23217572c90db9": "Open Connections",
   "5f1f54e42cd5b57a": "前のワークツリー",
   "68b22e747355ffc4": [["name"], " をクローンしています"],
   "744985ab3a0d1e4e": "キャンセル",
@@ -7301,12 +7670,14 @@
   "8bd90cda18ebade3": "このスレッドのブランチにはまだプルリクエストがありません。",
   "a6eca6c52b605d23": "このスレッドにリンクされた項目はありません。",
   "7c0ef22b4d86d3b2": "デバイスはスレッドからのみ利用できます。",
+  "f5c533088cd2daff": "The Group panel is only available from a project chat.",
   "55c60f20f43cc38d": "デスクトップアプリでのみ利用できます。",
   "867cd06c54968cc5": "プロジェクトが開いているときに利用できます。",
   "087a6522627d7159": "Git リポジトリで利用できます。",
   "73b40c54f292b3df": "このブランチにはまだプルリクエストがありません。",
   "e5fd2e5bc474f6f6": "リンクされた項目はありません。",
   "386a6a7a91f8971f": "スレッドから利用できます。",
+  "4f91b0b33aee5ce3": "Available from a project chat.",
   "a431afada3e32d25": "最初のメッセージの後に利用できます。",
   "e16e8202786b7d0a": "タブのミュートを解除",
   "b9a80f392159f169": "タブをミュート",
@@ -7315,9 +7686,13 @@
   "e80ac53c256085a3": "ファイル",
   "40fbe6a49d8e0c2b": "差分",
   "3b14d39c5094189f": "リンクされた項目",
+  "77c0f975e83753fb": "Issue",
   "1764defd1d3b1deb": "デバイス",
   "c3117cc485d775d5": "iOS シミュレーターまたは Android エミュレーターを表示します。",
+  "5e4ba6ce03a0548c": "グループ",
   "e00d3a5841d2ccdc": "このスレッドの作業を続けたまま、別の質問をします。",
+  "5789f610a715db3a": "グループ",
+  "8fa2bd1d9573a427": "Issue",
   "39727ba5f67a4a40": [["label"], " のスレッド"],
   "f95dc5670367329e": "承認が必要",
   "89d8a5ccb300286d": "入力が必要",
@@ -7452,8 +7827,25 @@
   "6268469827bc3657": "プランの準備完了",
   "1afc6188772d29dd": "スレッドをスヌーズできませんでした",
   "feb74aaaa671c005": "そのスヌーズ時刻は過ぎています。別の時刻を選択してください。",
+  "a64bf8a49e0b84ca": "作業中",
+  "9842880493c5d4b3": "待機中",
+  "efe2bbd413d7506e": "承認",
+  "092b0b08becf10b3": "入力待ち",
+  "ba2a66e7577e404d": "リクエスト",
+  "b84aec628386fb22": "制限中",
+  "f2c2d92538d121a6": "失敗",
+  "5431fa18a9344e9b": "再開",
+  "3289313a9cc92802": "完了",
   "9fc9c45ad6a9bd17": "スレッドの操作を利用できません",
   "c09ae2eda0c0bdb5": "この接続では、選択した 1 つ以上のスレッドを変更できません。",
+  "25fa557025ba825e": "チャットを並べ替えられませんでした",
+  "fc32b3f3b7b2a500": ["チャットをグループ化 (", ["count"], ")"],
+  "b2de85c91f5b50db": ["「", ["group"], "」に移動 (", ["count"], ")"],
+  "c3f232dde5df8094": "すべてのプロジェクトを表示",
+  "67e4f470a455ad23": [["project"], " で絞り込み"],
+  "77b412babfa42110": "すべてのマシン",
+  "cb0c0410b9dd9362": [["machine"], " にプロジェクトはありません"],
+  "a2ba193e74ee5e1b": "このマシン",
   "b80b9f86f2172c46": "すべてのプロジェクト",
   "7f1ecb85ce32596b": "ブランチをコピーできませんでした",
   "373e4ba119612e4e": "スレッド ID をコピーできませんでした",
@@ -7534,6 +7926,7 @@
   "3fa8f2db539948b2": "読み込み中",
   "b655b62eded46c1a": "以前のスレッドを読み込めませんでした。再試行",
   "08ff4b5e32bc46b8": "一致するプロジェクトはありません。",
+  "f0a6baaf59a9236d": "すべてのマシンを表示",
   "6392f9e0f61ae70c": "プロジェクトはまだありません",
   "19df05d390e2c3ae": "すべてのプロジェクトを表示",
   "84fa7d3765db7e84": "スレッドはまだありません",
@@ -7613,8 +8006,8 @@
   "3cfff9baf0809826": "ゲストのリクエスト",
   "fdfb7966ab932a7c": "入力が必要です",
   "c14ef1651db95d7f": "スレッドを開く",
-  "70bdebaa3d291d3b": "スレッドを利用できません",
   "f3de0e2fedbaace6": "このスレッドを読み込めませんでした",
+  "70bdebaa3d291d3b": "スレッドを利用できません",
   "a351ebbdcf1a3f7a": "このスレッドは、このアプリが接続していない環境にあります。",
   "54fccb6e1ebbd42a": [["label"], ":"],
   "3e597ec938e7551b": "あなた:",
@@ -7831,6 +8224,7 @@
       }
     ]
   ],
+  "8b59c1ca32f4088b": "all approved",
   "0a6674147206c0d4": [
     [
       "term",
@@ -8046,6 +8440,8 @@
   "bb8efb117b692fd9": "更新をダウンロードしました",
   "cfd874b32f0c1855": "詳細を読む",
   "9592253e7bd2bc04": "インストールするには、更新ボタンからアプリを再起動してください。",
+  "362ca5bee5cf5cb4": "プロジェクトへ移動（ターンの終了を待ってください）",
+  "37217296b2d03faf": "プロジェクトに移動…",
   "d79fec3060cebf1f": "再生",
   "4bd6d5c945dae995": "テスト",
   "e31ab43e664b6759": "Lint",
@@ -8109,20 +8505,23 @@
   "ab5f392a477e78d2": "下書きを破棄",
   "4764ea56fa675e1b": "スレッド内を検索",
   "b0ee53f27b5d15c8": [["branch"], " で新しいスレッド"],
+  "eaa655eccc77c75e": "Hand off to new chat (wait for the turn to finish)",
+  "41a56c46e2dd681d": "Unpin group",
+  "4da8560a17b4d404": "Pin group",
   "b57c98da94af259e": "スレッドのピン留めを解除",
   "2d8ddf92810b7fc5": "スレッドをピン留め",
   "f3d6329e49155a25": "スレッドの対応済みを解除",
   "62430a10261a50af": "スレッドを対応済みにする",
+  "dabce79473702a2b": "Wake group",
+  "7a5fe3b80532692e": "Snooze group",
+  "aa4a0867f1141fd4": "Wake chat",
   "b4ed06cfd051c3f4": "スヌーズを解除",
   "05c1a270adf3cba8": "スヌーズ",
   "8b6b79702f5776bd": "スレッドの名前を変更",
   "3c857a9759c68dc6": "再生成しています…",
   "a63790d180d14271": "タイトルを再生成",
   "9d28d58651b90271": "未読にする",
-  "37217296b2d03faf": "プロジェクトに移動…",
   "73b1134b02efda15": "別のマシンで続ける…",
-  "c3f232dde5df8094": "すべてのプロジェクトを表示",
-  "67e4f470a455ad23": [["project"], " で絞り込み"],
   "be9c6f9e4e9bd781": "プロジェクトに変換",
   "662e3aee2fab6995": "自動対応済みの動作",
   "b342eb56e62beedd": "設定に従う",
@@ -8199,10 +8598,13 @@
   ],
   "48a27989d7021873": ["ターゲットを一覧表示できませんでした: ", ["cause"]],
   "973e4a358c53313f": ["無効なターゲットを一覧表示できませんでした: ", ["cause"]],
+  "3aeded763b7dac24": ["Could not list dismissed environments: ", ["cause"]],
+  "90dc1a10c5f91071": ["ピン留めしたターゲットを一覧表示できませんでした: ", ["cause"]],
   "85597037a07d509b": ["接続を登録できませんでした: ", ["cause"]],
   "23deac1c3ab0c1ab": ["接続のルートを設定できませんでした: ", ["cause"]],
   "a16c00b0b70123d2": ["接続を削除できませんでした: ", ["cause"]],
   "0aec0587f838a979": ["接続の有効状態を設定できませんでした: ", ["cause"]],
+  "a76c815f75905b7c": ["接続のピン留め状態を設定できませんでした: ", ["cause"]],
   "a07cfe14a1b67ee4": ["シェルを読み込めませんでした: ", ["cause"]],
   "63ad088bf0d29f54": ["シェルを保存できませんでした: ", ["cause"]],
   "dca14d90e7fef651": ["スレッドを読み込めませんでした: ", ["cause"]],
@@ -8231,6 +8633,17 @@
       }
     ],
     "を対応済みにしました"
+  ],
+  "2327550b5711f90b": [
+    "Un-settled ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread"],
+        "other": [["count"], " threads"]
+      }
+    ]
   ],
   "7863022caf672849": [
     [
@@ -8272,6 +8685,72 @@
     ],
     "を破棄しました"
   ],
+  "39c3a52b78959e6f": [
+    "Settled ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " group"],
+        "other": [["count"], " groups"]
+      }
+    ]
+  ],
+  "ccd59102802d9466": [
+    "Un-settled ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " group"],
+        "other": [["count"], " groups"]
+      }
+    ]
+  ],
+  "eacde0accdc5703e": [
+    "Snoozed ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " group"],
+        "other": [["count"], " groups"]
+      }
+    ]
+  ],
+  "75ac7b91a21b76ea": [
+    "Unpinned ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " group"],
+        "other": [["count"], " groups"]
+      }
+    ]
+  ],
+  "560ea10f9e205785": [
+    "Archived ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " group"],
+        "other": [["count"], " groups"]
+      }
+    ]
+  ],
+  "fc0e171774dc1365": [
+    "Discarded ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " group"],
+        "other": [["count"], " groups"]
+      }
+    ]
+  ],
   "0571a101175a0207": [
     [
       "count",
@@ -8281,6 +8760,17 @@
       }
     ],
     "の対応済みを元に戻しました"
+  ],
+  "90a4871ec6e1eb22": [
+    "Undid un-settle of ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread"],
+        "other": [["count"], " threads"]
+      }
+    ]
   ],
   "d71cced3cd224ea9": [
     [
@@ -8322,6 +8812,72 @@
     ],
     "の破棄を元に戻しました"
   ],
+  "9a8666ba4ffba075": [
+    "Undid settle of ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " group"],
+        "other": [["count"], " groups"]
+      }
+    ]
+  ],
+  "1469ebe39aed521a": [
+    "Undid un-settle of ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " group"],
+        "other": [["count"], " groups"]
+      }
+    ]
+  ],
+  "e8e224b8057e770f": [
+    "Undid snooze of ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " group"],
+        "other": [["count"], " groups"]
+      }
+    ]
+  ],
+  "e41829367b8a6495": [
+    "Undid unpin of ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " group"],
+        "other": [["count"], " groups"]
+      }
+    ]
+  ],
+  "43caac9c90b196a2": [
+    "Undid archive of ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " group"],
+        "other": [["count"], " groups"]
+      }
+    ]
+  ],
+  "1e4601803a0bf27b": [
+    "Undid discard of ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " group"],
+        "other": [["count"], " groups"]
+      }
+    ]
+  ],
   "5c08b15651d839e7": [["shortcut"], " で元に戻す"],
   "c9d86f68f5e2e61f": "元に戻す",
   "5516c7d05e9e9565": [["summary"], "、", ["label"]],
@@ -8331,6 +8887,13 @@
   "609cb65aa4b24ee9": "テキストをクリップボードにコピーできませんでした。",
   "a2e88c6000ce259f": "テキストを読み取る際にクリップボード API を利用できませんでした。",
   "29e03bbf849d87e3": "クリップボードからテキストを読み取れませんでした。",
+  "2738331b829934c0": "環境をピン留めできませんでした",
+  "97f8c83ea826b655": "環境のピン留めを解除できませんでした",
+  "fd9d8d170c75cbb5": "環境のピン留めに失敗しました。",
+  "4836930a469c8a9c": "環境のピン留め解除に失敗しました。",
+  "1117b6c1fc923e8c": [["project"], " へ移動できませんでした"],
+  "a426cbf816458a2b": "サーバーが移動を拒否しました。もう一度お試しください。",
+  "b68e88a50551d23c": ["「", ["title"], "」を ", ["project"], " へ移動しました"],
   "d0615e8d78797816": [["label"], " のリポジトリを作成できませんでした"],
   "5c159f439485e134": [["error"], " Git メニューの [リポジトリを公開] から再試行してください。"],
   "2b0b172fde910204": [["label"], " に公開しました"],
@@ -8595,6 +9158,10 @@
     },
     " に再接続してください。"
   ],
+  "3f8ecdf2eea631c8": "Shift's voice could not be set up",
+  "a35cbb1cc4b27984": ["Setting up Shift's voice (", ["percent"], "%)"],
+  "bb36a7e0caebcb9d": "Setting up Shift's voice",
+  "554e4b2140d356f1": "This chat is not in a group",
   "886648d451e3a22e": "プレビューはデスクトップ専用です",
   "5941315e5a7107f4": "アプリ内プレビューを使うには、デスクトップアプリで T3 Code を開いてください。",
   "ea57f4b5a0a6b25f": [
@@ -8629,6 +9196,9 @@
   "1b97c33e42a717f1": "下書きの環境を利用できないため、文字起こしを整形できません。",
   "1db011556ef33d67": "元の文字起こしを追加しました。",
   "6efe47ed9a984825": "文字起こしの整形に失敗しました",
+  "8262e8626b69709c": "設定 → デバイスで Dictation と Spoken replies をオンにしてください",
+  "646525df1abb6bc1": "設定 → デバイスで Dictation をオンにしてください",
+  "b1ef5812b75bf269": "設定 → デバイスで Spoken replies をオンにしてください",
   "148bdf408bc16284": "t3 コマンドを利用できません。",
   "1fd1fd941607f813": "t3 コマンドの状態を読み込めませんでした。",
   "9b0bc9933df21dd0": "デスクトップのネットワークアクセスを利用できません。",
@@ -8766,6 +9336,16 @@
   ],
   "c54cc9c75db9dc58": "自分で開始したばかりのサインインだけを承認してください。",
   "e9f4b93c4ec30453": "サインインコード",
+  "ade956d343bc04c2": [
+    "Get one from Use T3 Code in another app (MCP), Settings → Connections, or",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 auth pairing create"
+    },
+    " on this machine."
+  ],
   "49e3cf16b3ac3e5f": "アクセス",
   "9699d255b374e215": "許可する操作",
   "86f5769278f5fa4d": "読み取り専用に加えて、スレッドの開始、メッセージ送信、停止ができます。どのスレッドも、選択したモードを超える権限では実行できません。",
@@ -8852,10 +9432,12 @@
   "9589508432b3f913": "引用をクリックして再試行してください。",
   "6d81f52fa8882a54": "引用されたテキストが変更されています",
   "e6314752a98ebf43": "元の応答を表示しています。保存された引用は変更されていません。",
+  "f6b33f6c6ccc404d": "選択範囲の操作",
   "ffabe82493bb2edc": "選択範囲が長すぎて引用できません",
   "9e1e62e0dcb6c4a6": "選択範囲を入力欄で引用",
   "3f14c9a413fb5094": "選択範囲を短くしてください",
   "66181bbbc33b88fc": "引用",
+  "a64fc1719e73c34e": "ここから読み上げ",
   "b4e94c16db1d9373": "サブエージェント",
   "a296bc3c238859b9": "コマンド",
   "b6ef047cb7b6c0dd": "モニター",
@@ -8880,6 +9462,8 @@
   "ec537f9a128255ed": "スナップショットは利用できなくなりました。",
   "ea6854b703167275": "スナップショットはまだコピーできる状態ではありません。",
   "27462e1470f4846e": "音声入力を準備しています",
+  "b82bb5e21bde83e6": ["/", ["command"], " にはスレッドが必要です"],
+  "5e4f1eb8136b8ecb": "最初のメッセージを送信してから、もう一度実行してください。",
   "3711f35d0ee40449": "添付したコンテキストをまだこのメッセージに取り込んでいます。",
   "1d6c2422201ab3f4": "チップが確定したら、もう一度送信してください。",
   "62a79f2a27bb1017": [["titles"], " に返信中"],
@@ -9036,6 +9620,10 @@
   "3625049ca3119da9": "スキル",
   "8f8e68974908693e": "アプリ",
   "1d6a28301430f480": "アプリのスキル",
+  "8d3e6472f547dd47": "Plugin",
+  "c911b5cce38e77e3": "Plugin Skill",
+  "418d9e5e47b6beeb": "Synced",
+  "370dad253c984ae7": "Synced Skill",
   "5dbdd54325665f31": "リポジトリ",
   "03932b8b4db32023": "リポジトリのスキル",
   "0e40afc9b250553b": "プロジェクト",
@@ -9229,7 +9817,18 @@
   "afdcf9a76edcdcff": [["additions"], " 行追加、", ["deletions"], " 行削除"],
   "4c363d865e9f082e": "プロジェクトを選択",
   "348af08b0abfeedd": "プロジェクトを追加",
+  "1113a29950f3ee10": "Choose a group for this chat",
   "1bbfd30a652f7e0f": "またはプロジェクトなしで開始",
+  "f890146a188a88d1": "New group",
+  "498e693446d3ec64": "No groups in this project yet",
+  "a74d10faefe66b63": [
+    "New chat in ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "54172bca66107e2a": "start outside the group",
   "f003a9f95602d5f5": [
     {
       "i": 1,
@@ -9238,6 +9837,7 @@
     " して開始"
   ],
   "99c183d2407cd36d": "開始するにはプロジェクトを追加してください",
+  "0da6612f0197cf9d": "No project isn't available on this machine",
   "90f531e74be9f1ea": [["project"], " で何を作りますか？"],
   "e89f7d6b263386e0": "何を作りましょうか？",
   "2c283e575bd29741": "メディア",
@@ -9262,6 +9862,7 @@
   "ddb7e6f8ce99e657": "このマシンでエージェントを実行できる人だけが、送信または拒否できます。",
   "03c1eb603c112f47": "送信しない",
   "653405e4ed498d9f": "送信",
+  "f983c86e40757526": [["lineStart"], " 行目"],
   "a2d36524ccd2b5fb": [["lineStart"], "–", ["lineEnd"], " 行目"],
   "f63fb71a692af97e": "ファイルの内容",
   "a74ff7b09cc64019": [
@@ -9510,7 +10111,6 @@
       "v": "v"
     }
   ],
-  "9bbecec926c3b695": "再試行",
   "de5331276861cb54": "メッセージをコピー",
   "4e61e6a74e395adc": [
     [
@@ -9523,6 +10123,7 @@
   ],
   "42b5d2e261922d73": "置き換えられた試行",
   "c2cd1abeed1da46d": "コンテキストの圧縮",
+  "96596a9c1cf43dcc": "読み上げできませんでした",
   "b155a9a21242207e": "コンテキストの引用元",
   "fe3b3460786d3529": "親スレッド",
   "06eaa31e4413f4f0": "親スレッドを開く",
@@ -9748,6 +10349,18 @@
       }
     ]
   ],
+  "62fa012c54876a30": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " queued, paused"],
+        "other": [["count"], " queued, paused"]
+      }
+    ]
+  ],
+  "108445da994290ce": "Resuming…",
+  "9df6e76c54408bf3": "Resume queue",
   "6b837ae5c11a4055": ["キュー内のメッセージ ", ["position"], "/", ["total"], "、未送信"],
   "6c0182b471cc57c5": ["このメッセージでターンを開始 (", ["shortcut"], ")"],
   "26b4f468ec940d81": ["圧縮をスキップしてこのメッセージを送信 (", ["shortcut"], ")"],
@@ -9774,6 +10387,7 @@
   ],
   "5d10a3131a8d5949": "自動化",
   "5582011065039481": "エージェント",
+  "e735dc0db3111371": "Queue paused after a stop or interruption.",
   "d506b798402041ab": "今すぐ送信",
   "0a390286be34ef82": "保存中",
   "aa48b4d278b7fae5": "入力欄で編集中",
@@ -9781,6 +10395,16 @@
   "de5c52c3f47ff209": "T3 Code から送信",
   "ded43a280aed9f20": "スレッドを開く",
   "7635dd64bbbe10ec": "自動化を開く",
+  "a5f0bcfda41e0b8c": "読み上げを再開",
+  "945aec5c9eb93728": "読み上げを一時停止",
+  "e8390228d598643b": "読み上げ",
+  "da71f3e542e592d1": "読み上げを準備中",
+  "93efe2d31392f93f": "一時停止中",
+  "1651b2b4470b3502": "読み上げ中",
+  "ee5965c6551e270b": "現在の位置へ移動",
+  "3156457de567e2e3": "読み上げ速度",
+  "88e63f144acff25e": "読み上げを停止",
+  "912fdb97fe4427d7": "音声の生成をキャンセル",
   "6f0e108a57a89d78": "プルリクエストを利用できません",
   "41a63028636d3638": "プルリクエストを参照するには、この環境の T3 Code サーバーを更新してください。",
   "9d4dd7d1d3c2c1bf": "Issue を利用できません",
@@ -9817,7 +10441,6 @@
   "f89100d54ae622a7": "キャンセル済み",
   "80c1884a08d542b2": "中断",
   "a004925201ea5f96": ["ターミナルの抜粋、", ["label"]],
-  "f983c86e40757526": [["lineStart"], " 行目"],
   "5ab46cb99970414f": "キャプチャしたターミナルの出力",
   "557a3ede45db441c": ["ターミナルの抜粋、", ["label"], "、期限切れ"],
   "ebd68575d384a0ee": [
@@ -9940,6 +10563,16 @@
   "0d10fae8b000d03a": ["担当者：", ["names"]],
   "42f634397f3960aa": "スレッドの詳細に表示",
   "e3738ef0423ddfe7": "デフォルトにリセット",
+  "378baf0052fef265": [["count"], " 台のディスクで ", ["free"], " 空き"],
+  "0ac46648469c172c": [["used"], " / ", ["total"], " 使用中 (", ["percent"], "%)"],
+  "dad537d19fd2b20d": [["total"], " 中 ", ["free"], " 空き"],
+  "db135655b9ec1f23": [["percent"], "% 使用中 · ディスク 1 台 · ", ["name"]],
+  "5e392fe6184a9cfd": [["percent"], "% 使用中"],
+  "6e3c8364346c2462": ["ディスク容量がほぼありません · 空き ", ["free"]],
+  "73c1c19ec2b2398d": "ディスク容量がほぼありません",
+  "dc7dde9e5aa8c55e": "ディスクがいっぱいになるとエージェントは失敗します。空き容量を増やすか、不要なワークツリーを削除してください。",
+  "58a95270c996a4c9": ["ディスク空き容量が少なくなっています · 空き ", ["free"]],
+  "8c4d63afc3ec27fc": "ディスク空き容量が少なくなっています",
   "6db1a671fe0d556c": "マシンの負荷",
   "a249c54a2e2de3b4": "CPU",
   "15166c1be00d83be": "利用不可",
@@ -9949,6 +10582,7 @@
   "1c528b5b00db717f": [["available"], " 使用可能"],
   "2a38ecc77815d9a8": "システムがメモリを解放する間、エージェントが待たされ続けています。",
   "b4d3e3d43fd03323": "ディスク",
+  "41301931ddd142c7": [["total"], " 中 ", ["used"], " 使用中、空き ", ["free"]],
   "8ab1235557b08956": "表示する項目を選択",
   "f3e7ef7251a8e6f4": "入力欄に追加しました",
   "14f9582ca9470f21": "タスクは入力欄にあります。内容を確認してから送信してください。",
@@ -10311,6 +10945,9 @@
   ],
   "92347683e33e9f02": "このマシンに転送し、ここのどのアプリからも使えるようにする",
   "3c7763243445b28d": "サーバーを停止",
+  "98a1d04710187de1": "送信できませんでした",
+  "58fe16531a25f40d": "音声を停止しました",
+  "14e5f209a2342bca": "1 分間無音だったため音声を終了しました",
   "98221e86b713e652": "確認しています…",
   "82bae19370780d87": "再確認",
   "16a8dea865f34121": "移動先プロジェクト",
@@ -10348,6 +10985,7 @@
   "9c65d76ca030950f": "承認を待っています",
   "b7419ed1c775db7e": "プロバイダーのプロセスが終了しています。応答するには実行を中断または再起動してください。",
   "d7dd8bda8962c48f": "貼り付けたテキスト",
+  "8ecb601325fea12b": [["title"], " を開く"],
   "799ec087e40f686e": "ファイル",
   "070389481f9e36c9": "添付ファイルを送信しています",
   "26f6de51334196e1": [["label"], " をプレビュー"],
@@ -10365,6 +11003,7 @@
   "5661986afecc9e5e": "軌道修正 · 読み取り待ち",
   "7aed2deab99c1f43": "軌道修正",
   "6e597eeb80483dda": "ここから編集",
+  "1428adf3a102b7df": "Continued from",
   "5b30ae788fdc4fd0": "送信しています…",
   "835b802a3c6cb7ef": [
     {
@@ -10372,6 +11011,20 @@
       "v": "v"
     },
     " をダウンロード"
+  ],
+  "7feb28162c8df7a8": [
+    "Watch report from ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "0382861f045492b5": [
+    "Sent by ",
+    {
+      "i": 1,
+      "v": "v"
+    }
   ],
   "31c5a7eb89641aba": "ここから編集",
   "918cd5477d0c0e9b": "メッセージ全体を表示",
@@ -10394,7 +11047,6 @@
   "1879b8ed43369156": "使用量の上限に達しました。",
   "f6d3932712b66fe8": [["label"], "、ツール呼び出しに失敗しました"],
   "e294915783acc627": "ツール呼び出しに失敗しました",
-  "8ecb601325fea12b": [["title"], " を開く"],
   "bbe34284050132a0": "作成したスレッドを開く",
   "8fb2556815ae2a75": "サブエージェントのスレッドを開く",
   "d75cf9ecf4f0be12": [
@@ -10593,6 +11245,11 @@
     }
   ],
   "0832a03c4dc5eac4": "スレッドを作成しました",
+  "7d8fbab333054ac7": "Codex の音声",
+  "b87e3cea93652157": "ChatGPT プランで使える Codex 独自のリアルタイム音声。",
+  "f636a06002e8be68": "即時",
+  "c3de6a8e1c8ca590": "Shift のモデルの回答を、届いた順に読み上げます。",
+  "1f79c46c09d52b76": "Shift の音声",
   "34a2e814d1437969": "マイクがブロックされています",
   "fd863349018b1913": "下書きを利用できません",
   "d5bb0dc2473a1317": "すでに録音中です",
@@ -10650,6 +11307,18 @@
   "877cb42d60a049ac": "ダウンロードをキャンセル",
   "664e063ad59d3538": "音声の設定",
   "822ad2526e8f464c": "音声入力を開始",
+  "2972f2817ea47c52": "接続しています…",
+  "a6f2224c5653b587": "話しています",
+  "8fdad399ca4ceaa7": "ミュート中",
+  "a6ee015636021a15": "聞いています",
+  "4b4632be2c36ce9f": "音声に接続しました",
+  "d559881bdc13d8ab": "音声に接続中…",
+  "4edc13ff86d24c91": [["thread"], " 内"],
+  "925f5131f24bb630": "マイクのレベル",
+  "c4f0185846cb114c": "スピーカーのレベル",
+  "fa081cfca6657e83": "ミュート解除",
+  "567869438ed4ad1b": "ミュート",
+  "8daafe2d4336a9c0": "停止",
   "92e49aaf78e105ee": ["ワークフローを開始しました: ", ["title"]],
   "fc1ade45e18cea7e": [["title"], " フェーズ"],
   "44ac2acedecb3119": "スクリプト全体を表示",
@@ -10818,12 +11487,13 @@
   "d20f79d41609a48e": "チャットのコードブロック",
   "31b60d3150b19482": "この質問には添付ファイルを付けられません。",
   "ae7c801438d57a3c": ["「", ["name"], "」を画像として読み取れませんでした。"],
-  "422734bb99eac85f": ["1 つのメッセージに添付できるファイルは最大 ", ["max"], " 個です。"],
   "e6fe89c225496515": [
     "'",
     ["name"],
     "' はサポートされていない画像形式です。GIF、HEIC、HEIF、JPEG、PNG、WebP の画像を添付してください。"
   ],
+  "019717b4c58809c6": ["「", ["name"], "」は圧縮しても大きすぎるため、添付できません。"],
+  "422734bb99eac85f": ["1 つのメッセージに添付できるファイルは最大 ", ["max"], " 個です。"],
   "d4e09351930b6f94": ["'", ["name"], "' は空か、読み取れませんでした。"],
   "c6ccb0295c76cfbb": ["大きな貼り付けを ", ["name"], " として添付しました"],
   "e21de5544877528d": [
@@ -10832,7 +11502,6 @@
     ["shortcut"],
     " を使用します。"
   ],
-  "019717b4c58809c6": ["「", ["name"], "」は圧縮しても大きすぎるため、添付できません。"],
   "0fcedfe017ea763a": [
     ["names"],
     " を復元できませんでした: 入力欄の添付ファイルが上限の ",
@@ -10859,6 +11528,8 @@
   "9b9e4718603d7ee4": "このスレッドの応答モデルを切り替え",
   "7622fc5f36567f48": "新しいサイドチャットで別の質問をする",
   "fc03ea4f0b8998b7": "/side と同じ",
+  "a7e0dc43e1c57d68": "Stop the voice conversation",
+  "1851513e3e9efa4e": "Start a voice conversation",
   "cdba0f49a3696806": "新しいセッションを開始します。以前のメッセージは表示されたままです",
   "5b64e8bec77304dd": "プロバイダーのコマンドを実行",
   "e9be2b28ba668425": [["scope"], " のスキル"],
@@ -11047,8 +11718,6 @@
   "b83f5703f97a76a1": "サーバー",
   "d64269d2c1506700": "このサーバーのスレッドを非表示にします。[環境] で再びオンにできます。",
   "b06850d51cab5711": [["environment"], " はこのデバイスの承認を待っています"],
-  "a6528cf818473317": [["environment"], " に再接続しています"],
-  "03f60bfa49fac05f": [["environment"], " はオフラインです"],
   "231ebd12f91c2ba1": "今すぐ再試行",
   "79be67c8885af022": "再接続",
   "48ce6c77a1a4c1a7": [["environment"], " サーバーを更新できませんでした"],
@@ -11056,6 +11725,10 @@
   "4ed36b1c42bbf339": "サーバーを更新できませんでした",
   "8ebd39a6456ca0d9": "サーバーを更新しています",
   "56f4a07d3a111330": "再試行",
+  "a6528cf818473317": [["environment"], " に再接続しています"],
+  "3ff30220a3e9459c": ["Can't connect to ", ["environment"]],
+  "8f8642c009bcb299": [["environment"], " is switched off"],
+  "03f60bfa49fac05f": [["environment"], " はオフラインです"],
   "9d743826a077a1dd": "サーバーを切断",
   "ae38902a1e844e8a": "チェックアウトを切り替えられませんでした",
   "47858a23ae75e538": "チェックアウトは切り替わりましたが、スレッドを更新できませんでした",
@@ -11238,7 +11911,6 @@
   "05ef30f104d234b1": "リレーはオフライン",
   "d0ffdce542456c62": "リレーの状態を確認しています…",
   "0ed43d49be8a8631": "リレーの状態を取得できません",
-  "2972f2817ea47c52": "接続しています…",
   "8ac7383058617d75": "利用可能",
   "4e2581faaf504db5": "リレーの状態を確認しています",
   "26f1c8878ff5e122": "追加しています…",
@@ -11269,6 +11941,46 @@
   "caaf2ca5395728f5": "今後表示しない",
   "fb4516dffeebe159": "完了",
   "a4461ecfdea68985": "あなたのアカウントに公開されている他の環境はまだありません。別のデバイスから公開すると、ここに表示されます。",
+  "f86e7e678621647e": "マシンを追加できませんでした",
+  "8b883c038d6b98a6": "マシンを拒否できませんでした",
+  "d87189f4efe88d9a": "しばらくしてからもう一度お試しください。",
+  "cd54512f1e4f9f95": "参加を待っているマシン",
+  "d0f0ffdbc8828415": [
+    "申告: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "、T3 Code ",
+    {
+      "i": 3,
+      "v": "v"
+    }
+  ],
+  "e68641b96cc3941d": [
+    "接続元: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "b8993e80e33c44b6": [
+    "リクエスト ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "b8cdfff5c128f754": "拒否",
+  "826346d0d6895dd7": "マシンを追加",
+  "60886391b6fa0380": "このリクエストのキーが一致しません。拒否してください。",
+  "53d86c6c1d6bd54c": "マシンにこのコードが表示されている場合のみ追加してください。",
+  "ed5a32eddd489a9d": "マシンの接続を待っています",
   "1a8f76b3aee18b3c": "現在のインストールを確認しています",
   "eff1b91c43c2b398": "インストーラーを待っています",
   "5e9af86ca862bfd6": "リレークライアントをダウンロードしています",
@@ -11630,6 +12342,7 @@
   "5795a0816a769bb2": "HTML のソースを表示",
   "e72b61666a3eb635": "レンダリングしたページを表示",
   "66251caf5c62b282": "このファイルを読み込めませんでした。",
+  "13d102953829974d": "ファイルをコピーできませんでした",
   "17152036324b3d69": "ファイルを読み込めませんでした。もう一度お試しください。",
   "844e7289a3f27db4": "ファイルを保存できませんでした",
   "6c987c36a20ce867": "もう一度お試しください。",
@@ -11640,7 +12353,6 @@
   "cd5b9b44450869c0": "折り返しを有効にする",
   "ee361b7450085f83": "プレビューをコピー",
   "537ec701af9e7cd6": "内容をコピー",
-  "13d102953829974d": "ファイルをコピーできませんでした",
   "54367c72c33f08aa": "コピーする前に、ファイルの読み込みが終わるまでお待ちください。",
   "194297f5a3784c22": "ファイルを準備しています…",
   "875b2caa1031dd9a": "ファイルを保存",
@@ -11722,7 +12434,6 @@
   "8fb4451717425201": "動画のプレビュー",
   "2d65ecab1d4b2e9e": "音声プレビュー",
   "6b15826a94660c9d": "読み上げを一時停止",
-  "e8390228d598643b": "読み上げ",
   "db2ceba8607de735": "音声を再生できませんでした。",
   "23bbde5000dbfcac": ["第 ", ["number"], " 章"],
   "2eadad21918d4f2e": "前の章",
@@ -12086,14 +12797,30 @@
   "c82c2e3732669c2f": "添付ファイルの合計はメッセージあたり 10 MB までです。",
   "b8fa79bd3694a4d5": "このファイルは添付できません。画像は PNG、JPEG、GIF、WebP のいずれかである必要があります。",
   "4ac4425e9c5460e8": "この項目を読み込めませんでした。",
-  "bbb158c9f8808458": "コメントを投稿できませんでした",
+  "228c344feaf357ab": "音声を終了",
+  "668d5e0a3b455afa": "音声オン",
+  "a238897d6ef2fc1d": "Shift と話す",
+  "2b8259693c7fb440": ["Could not move ", ["issue"], " to ", ["state"]],
   "c0a2d58ea50122a3": "トラッカーが拒否しました。",
+  "67efa58ea357b3c1": "プロジェクトなし",
+  "c8f911dbf7a17369": "No milestone",
+  "e7c00b556eb8b3a7": "No parent",
+  "bed8a71d6c4583e7": "The message could not be sent",
+  "bbb158c9f8808458": "コメントを投稿できませんでした",
+  "9b5b280dac02d1ec": "Message the agent",
   "687d9e0b04e5d23e": "コメントを追加",
-  "c28af7f82321f337": "コメントを残す",
+  "d64abb79789cbe6d": ["Start a chat with the agent about ", ["issue"], "…"],
+  "6d62e33062129b28": ["Ask the agent about ", ["issue"], "…"],
+  "ff06d3d64d36cf0d": ["Comment on ", ["issue"], ", everyone on the tracker sees it"],
+  "93578cfe5d20a3bc": "Send to",
   "39e1686dc3a77742": "内部メモ",
   "bd9638c8c6126488": "顧客に返信",
+  "bda0259837dd8ba6": "Start chat",
+  "fe84ec9b0299a2e9": "Send to agent",
   "6a66deb361123960": "コメントを投稿しています",
   "75a44bdd14d5f8f2": "コメント",
+  "6673042ce9bb97cf": "エージェント",
+  "bafb88b545256f8a": "コメント",
   "ccb1bd8c7385aa66": "Issue を読み込んでいます",
   "30eb15110eddb5cc": [["provider"], " で開く"],
   "97881b6cf193fcf7": [
@@ -12134,27 +12861,38 @@
   "f68c98020a1dcb99": "ここに表示されている以外にもユーザーがいます。",
   "44f66a3d0b227aa6": "割り当て済み",
   "483ba9a20f8226cc": "この Issue を読み込めませんでした",
+  "a174016ac85d66d5": "this comment",
   "49e9fd60a80f16b4": ["Issue の状態、", ["state"]],
   "03d3f7ee253e43a3": [["provider"], " で ", ["issue"], " を開く"],
   "a246ca71ed45239b": "Issue を更新",
   "920a5aff23fb3601": "この Issue を更新できませんでした",
   "3ae8121f7b01bef0": "Issue のタイトル",
   "133d7c7d7e275e56": "タイトルを編集",
-  "92e0c20d16914811": "ラベル",
-  "ceb04aa7bec4922a": "ラベルの変更には、このトラッカーのトリアージのアクセス権が必要です。",
+  "2ae162803828606a": "ステータス",
   "d37430d49c7b81e2": "担当者",
   "6c153c606975ca7d": "担当者の変更には、このトラッカーのトリアージのアクセス権が必要です。",
+  "92e0c20d16914811": "ラベル",
+  "ceb04aa7bec4922a": "ラベルの変更には、このトラッカーのトリアージのアクセス権が必要です。",
+  "5eb143fcfce2f9c5": "Milestone",
+  "7964bab89fb6a6f1": "Parent",
+  "1eb9c11b519ebce7": ["Sub-issues (", ["done"], "/", ["total"], ")"],
   "43fd78982dfdb01f": "説明",
   "5409427d66947407": "説明を編集",
   "0b1272e86761a7d9": "_説明はありません。_",
   "7a35b2050efbd057": ["アクティビティ (", ["count"], ")"],
   "7bab2b82defa0500": "ここではコメントできません。",
   "516def6f5a881e00": "この Issue をクローズします",
-  "fd93f4720ff70aaf": "なし",
+  "13c9cd00cc6d357f": "返信",
   "b6a29fff7c7c0808": "なし",
+  "fd93f4720ff70aaf": "なし",
+  "15abe253ecac2302": "Show full description",
   "54420465784bb1bd": "以前のコメントを読み込む",
   "a315f1af55e1949b": "コメントを読み込めませんでした。",
   "9d82ebf35bfb4043": "まだアクティビティはありません。",
+  "edc4d9a3bb9324a3": ["Talk about ", ["issue"], " again"],
+  "00a2511c700be19e": ["Stop talking about ", ["issue"]],
+  "49c4cdf2e7f19a1d": "Messages are about no issue",
+  "3bd694bd12c946b7": "Ask about this issue, or tell me what to change",
   "72676bb6ee0259c2": "状態",
   "b41dac24853bef0c": "関与",
   "5bcb1854d06fdb27": [["hidden"], " 件非表示"],
@@ -12179,6 +12917,13 @@
   "309a68dc21af399d": "すべてのユーザー",
   "4dc86e84bb5ece63": "ユーザーを読み取れませんでした",
   "4103b6b8e0ff3f46": "ここに表示されている以外にもユーザーがいます。",
+  "29682647cabfae43": ["Open ", ["issue"], " beside the chat"],
+  "e8dc8e5d8a487566": ["Open ", ["issue"], " on its tracker"],
+  "c748d716efa74c00": [["done"], " of ", ["total"], " done"],
+  "4933eda09330aa7b": "The reply could not be posted",
+  "f67e3bc321c6dc1f": ["Reply to ", ["name"]],
+  "560a4b6f36799c09": "Posting…",
+  "2ce8fd5d630d69ff": "返信",
   "85da5e5141fa2893": "Issue のリンクを解除できませんでした",
   "8b025c5face1b204": "Issue をリンクできませんでした",
   "6d96e652810e6b8d": "サーバーが拒否しました。",
@@ -12196,23 +12941,29 @@
   "1d1268c1a332a292": "このスレッドとのリンクを解除",
   "882a7614e3caa566": "このスレッドにリンク",
   "bdb2f1444e74c895": "Issue をスレッドにリンク",
-  "0b5fd614f5e2d41c": "オープン",
-  "aafd11c2573b140b": "クローズ",
-  "80934a4c6acdae70": "すべて",
-  "c2e2e420465925fb": "全員",
-  "f73cafb0c66c7b0e": "自分に割り当て",
-  "ad695bcabf50c396": "自分が作成",
-  "8da8a448c6efc2b2": "自分へのメンション",
+  "6de0cbad9f979937": "Issue view",
+  "e680f3baa388d993": "Issue を検索",
+  "bae60e3f04d27020": "Issue を更新",
+  "76f59583c5a99b58": "Tree",
+  "ff1f14e16d4093f9": "Board",
+  "0c50f4a18c09b717": "None of the issues loaded so far match these filters.",
+  "50d0eefcbc70f840": "このフィルターに一致する Issue はありません。",
+  "f8d39962b184d03a": [
+    "Load more from ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "c9cae7bac5f42342": "さらに読み込む",
   "29d8b88c443dab1f": "最近更新",
   "b09ad1ea73a1d76c": "新しい順",
-  "ee07a37a7d4fa36f": "次のページを読み込めませんでした。",
+  "80934a4c6acdae70": "すべて",
   "487e4bdd845ad99f": "Issue のパンくずリスト",
   "d1e2a4e443e39c86": "先に Issue を選択してください",
-  "e680f3baa388d993": "Issue を検索",
   "259ecde6f0782070": "Issue を並べ替え",
   "690ededdfdb226e2": "並べ替え",
   "05853523f71247da": "トラッカーで絞り込む",
-  "bae60e3f04d27020": "Issue を更新",
   "df23678c28c56593": "すべてのプロジェクトが非表示です",
   "2ccf231996dc89c2": "読み取れるトラッカーがありません",
   "ffdb63a22901a1fa": "リモートが対応トラッカー上にあるプロジェクトを追加してください。",
@@ -12223,10 +12974,17 @@
     },
     " 読み込めた Issue を表示しています。"
   ],
-  "50d0eefcbc70f840": "このフィルターに一致する Issue はありません。",
-  "c9cae7bac5f42342": "さらに読み込む",
   "54f59582f641cbaf": "Issue",
+  "0b5fd614f5e2d41c": "オープン",
+  "aafd11c2573b140b": "クローズ",
+  "c2e2e420465925fb": "全員",
+  "f73cafb0c66c7b0e": "自分に割り当て",
+  "ad695bcabf50c396": "自分が作成",
+  "8da8a448c6efc2b2": "自分へのメンション",
   "5e187b57c02408b8": "自分に割り当てられた Issue",
+  "ee07a37a7d4fa36f": "次のページを読み込めませんでした。",
+  "7c6e721a5d5c2b39": "Your issues",
+  "161fb77e8553a881": "Could not open a chat in this project.",
   "d10b9053652c352a": "アプリ",
   "e97ae06dbdd1bb66": "アクセス",
   "11940688ec3a7047": "接続",
@@ -12382,10 +13140,13 @@
   "4c55f95d7bf70897": "設定を読み取れませんでした",
   "a88b5d1676f9a308": "接続中です",
   "a57764994115b134": "保存された設定を読み込めませんでした。",
+  "b0873d52a5cd44e2": "Ctrl could not confirm this workspace.",
   "cc423ba542c74378": "再読み込み",
   "148cf2b3cf1dc68a": "サインインコードのコピー中にクリップボード API を利用できません。",
   "462408c0af7ee994": "サインインコードをクリップボードにコピーできませんでした。",
+  "b9c52595a28114dd": "インストールできませんでした。",
   "9b69b797e414b981": [["agent"], " へのサインインを開始できませんでした。"],
+  "c870f332717d2183": "サインインできませんでした。もう一度お試しください。",
   "4591b4cd227d043e": "インストール済み · 次に設定",
   "0275eb1124b6ad4a": "次に設定",
   "8eacea665a81477b": "未設定",
@@ -12395,12 +13156,10 @@
   "263bbf1f89b24081": ["インストール中 · ", ["downloaded"], " / ", ["total"], " MB"],
   "dda722035074c27b": ["ステップ ", ["step"], "/", ["total"]],
   "b7a51955fca275ca": ["セットアップをキャンセル: ", ["agent"]],
-  "c870f332717d2183": "サインインできませんでした。もう一度お試しください。",
   "8301f8ff80b05204": "サインインページを開けませんでした。リンクをコピーしてブラウザーで開いてください。",
   "fca4fee455eb9f83": ["インストール済み · ", ["version"]],
   "621605b2a21e3ef5": "インストール済み",
   "f05e14274ba999ff": [["agent"], " をインストール"],
-  "b9c52595a28114dd": "インストールできませんでした。",
   "3cb18bcc0f51cfd2": "公式インストーラーを起動しています…",
   "fafa2027faa4bc6f": "公式インストーラーでインストールします。",
   "1f9bc880de61009e": "インストール",
@@ -12412,8 +13171,8 @@
   "30e0e6c6c14637ab": "サインインが停止しました。",
   "1dc0940634d324a9": "サインインページを準備しています…",
   "7b87ecd5d1497d56": "サインインページ",
-  "e960190b2d7ffefd": [["host"], " を開きました"],
   "32f61b4fa30d9d3e": [["host"], " でサインイン"],
+  "e960190b2d7ffefd": [["host"], " を開きました"],
   "f1163af4ee00a757": [
     ["host"],
     " でサインインを完了してください。完了するとこのページが更新されます。"
@@ -12536,6 +13295,7 @@
   ],
   "7f07dbeb56cf7789": ["プロジェクトを再確認できませんでした。", ["error"]],
   "37594e7aadec2c39": "スマートフォン",
+  "f141134a08174870": [["name"], " app for iPhone and Android"],
   "d555ef79e7e50037": "T3 Connect を確認",
   "13cf23e550bff7c3": "T3 Connect はオンですが、アプリからこのコンピューターに接続できません。",
   "2a87380f9cfca8b4": "サインインしました。アプリから接続できるよう、このコンピューターを共有してください。",
@@ -12584,6 +13344,20 @@
   ],
   "e91952ce5869d80c": "たった今",
   "216ab7514aea1d61": "エージェントなしで開始",
+  "ba2d4953896f0c8f": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " collects pseudonymous product usage data to improve the app. To opt out, see the",
+    " ",
+    {
+      "t": "a",
+      "i": 2,
+      "c": "privacy policy"
+    },
+    "."
+  ],
   "b33f35083757b42c": [
     {
       "t": "a",
@@ -12627,6 +13401,14 @@
       "v": "v"
     },
     " の履歴から"
+  ],
+  "2a0e8bdb1deae127": [
+    "Use ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " on your phone"
   ],
   "37c66042ce1906da": "スマートフォンでスキャンしてアプリを入手してください。",
   "1b4364ef89b07f35": "T3 Connect を確認できませんでした。",
@@ -12902,6 +13684,19 @@
   "3e42814d5a07cf27": "リンク",
   "2fa87a620c5db1e0": "プルリクエストをリンク",
   "49c4ec00e1d9271b": "URL、またはこのスレッドのリポジトリでの番号を指定して、プルリクエストをこのスレッドに関連付けます。",
+  "adc8995fc1078f9d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " pending comment"],
+        "other": [["count"], " pending comments"]
+      }
+    ]
+  ],
+  "03ec711b0bd99f32": "GitHubで開く",
+  "34f1e250dcbf20a1": "GitHub上",
+  "8fc57b2ca1e29806": "保留中のコメントを削除",
   "0c29d9cc83d6b7a4": "メンテナーのアクセス設定を保存できませんでした",
   "0132728080519974": [
     [
@@ -13199,6 +13994,7 @@
   ],
   "4f6e53e33e923a3f": "コメント全体を表示",
   "909ecbe2bc11a886": "コメントを投稿できませんでした",
+  "c28af7f82321f337": "コメントを残す",
   "236c1bc899ab6267": [
     [
       "term",
@@ -13396,6 +14192,7 @@
   "24ea0f1c7bd46287": "自動マージ (早送りマージ)",
   "741d4bddef45ab29": "ホストが拒否しました。リベースは、きれいに適用できない最初のコミットで停止します。マージコミットでの更新なら成功する可能性があります。",
   "3cd3193f5c545013": "概要",
+  "c21b877ce1c130c4": "確認",
   "024ec064a9f0b185": "ガイド",
   "74e3163daa24f352": "タイムライン",
   "260d3f90ee2189e8": "コード",
@@ -13497,6 +14294,18 @@
     ]
   ],
   "8c5f332ff347a550": "チェックアウトの準備完了",
+  "34bb5bc6948a02bf": [
+    [
+      "term",
+      "select",
+      {
+        "cr": "変更リクエスト",
+        "mr": "マージリクエスト",
+        "other": "プルリクエスト"
+      }
+    ],
+    "のアクティビティを読み込めませんでした"
+  ],
   "1517e82329a0bdd1": ["ブランチ ", ["branch"], " を削除しますか？"],
   "c4d6af780a065085": [
     ["repository"],
@@ -13902,6 +14711,26 @@
     ]
   ],
   "4d5082ed0b0d6cfc": "すぐにクローズします。行をドラッグすると複数をクローズできます",
+  "e8927bd7ea1c36ea": ["Show the ", ["count"], " other layers of this stack"],
+  "612671420770819c": [
+    "Stack into ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "953c1d9602f9447a": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " of ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " here"
+  ],
   "82c10a877d1455e8": "古い可能性があります",
   "5ce2bc280d4ade08": [
     "スタック #",
@@ -14086,6 +14915,18 @@
   "4aafe1baf113088a": "スタックをマージ",
   "8fbfc09ab7f1109c": "スタックを読み込んでいます…",
   "eced1f84abab0149": "このプルリクエストはスタックに含まれなくなりました。",
+  "433ef3204a1dc90a": [
+    "View all ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " layers of stack #",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "5a1271fb492ed596": "コメント済み",
   "d68811ce81b1937b": "保留中",
   "bffbde386696893e": "説明を保存できませんでした",
@@ -14347,6 +15188,7 @@
   "a29603c0eaad2794": "プルリクエストを検索、または label:bug",
   "15ee8bc75c1646fe": "先にプルリクエストを選択してください",
   "73b5306b70c02abc": "プルリクエストを読み込んでいます…",
+  "e19c3d3caecf7d81": ["Update your ", ["appName"], " servers to browse pull requests."],
   "afacf4f25b6a2a2a": [["error"], " 最後に読み込んだプルリクエストを表示しています。"],
   "0dbb6316a2cd3f42": "プルリクエストを更新しています",
   "46980a32845968e2": "さらに読み込んでいます",
@@ -14355,6 +15197,8 @@
   "fa32ec58bd3d6125": "すべてのサーバー",
   "adb95d3bb4905033": "プルリクエストを並べ替え",
   "096c369a6b22480b": "並べ替え",
+  "cc9ec44bfc79dea6": "Group pull requests",
+  "41837047c6ed7cff": "グループ",
   "78ed532fd774df56": "さらにプルリクエストを読み込む",
   "406cdde8249ecb16": "さらにプルリクエストを見つけるには検索を絞り込んでください。",
   "8101d1c902969bf7": "プルリクエストを読み込めませんでした",
@@ -14503,8 +15347,11 @@
   "aa33f1bf18961089": "レビューを依頼されたもの",
   "01ae2533bad86ff9": "作成したもの",
   "37305383d6d62f7a": "その他",
+  "90fd65fac20e9d2d": "Mine",
   "7b11edc242a29002": "レビュー中",
   "5fdab46eb9ca236f": "作成したもの",
+  "ae88180fdefff385": "関与",
+  "8dfb6aacdf16a69f": "プロジェクト",
   "bfe64d19a9ab2aa8": "マージの準備状況",
   "b6edb2d330721604": "自分の対応待ち",
   "331f9006b4859f9c": "新しい順",
@@ -14737,6 +15584,7 @@
   "ab5a2a5731282a75": "無効にする",
   "6a2ffa44596f88ca": "個人",
   "ec1861cb511607a6": "ChatGPT アカウントを追加",
+  "4da4d7c1c2ba8603": "Choose which connectors, plugins and skills this account uses in T3.",
   "2586a4f199e1b2ab": "各アカウントには専用の Codex インスタンスとサインインがあります。サインインページで別のアカウントを選択してください。",
   "0708395b968a9c69": "Codex ランタイム",
   "67aa733858141cde": "マネージドセットアップを準備しています。",
@@ -14754,15 +15602,53 @@
     " 経由で接続できるようになりました。"
   ],
   "21dd63edce4ce9e5": [["host"], " は SSH 管理のトンネル経由で利用できます。"],
+  "e6284bdd785cb159": "That machine does not offer Tailscale sign-in. Paste a pairing link from it instead.",
   "1ccb63be368ad475": [["environment"], " に別の接続方法が追加されました。"],
+  "c1312688101ea514": "Machine added",
+  "18b773789ba2d8ef": "Its chats and projects show up here. This machine shows up there once its app is open.",
+  "56fbecbecaaeb60f": "Its chats and projects show up here, and it reconnects on its own.",
+  "32381c6bfc7b447f": "Agents here can run work there.",
+  "3ae4782f7a34c40b": "Connected one way only",
+  "4f714bcebf844b2b": "Agents here can't run work there yet",
+  "c68712bdd7a49c62": [["problem"], " Turn it on from the machine's row in Connected machines."],
+  "3bb38dfa8dd5a336": "Paste the link from Add a device, or its code",
+  "db1ffaac9bcc9855": "Only needed with a bare code. On your tailnet, a machine name or 100.x address alone needs no code.",
+  "4d8c303445c3073d": "Only needed with a bare code. The link from Add a device already has it.",
+  "3ce571b3699cc586": "Show its chats and projects here",
+  "0da319484816ea09": "Agents here can run work there",
+  "3943604cc57cbcc7": "Connect both ways",
   "4a3e39e3a6861334": "ルートを追加できませんでした。",
-  "151bdbc3fd1566aa": "環境を追加",
+  "54696ff0d5fe1b8e": "接続",
   "f4a7346fa861118f": "ホストを検索、または devbox と入力",
+  "4b67bb991653d3f0": "Add a machine",
   "c1870c996d00a8f9": [["environment"], " へのルートを追加"],
   "5cfe84c84ebab779": [["environment"], " に接続"],
   "57523972fdd8efe5": "このマシンを別のアドレス (Tailscale の名前など) でもう一度ペアリングします。2 台目のマシンとして追加されるのではなく、既存のルートに加わります。",
+  "0e7283a1d6a7a9ea": [
+    ["environment"],
+    " の設定 → 接続 → Add a device、または `t3 auth pairing create` でペアリングコードを作成し、ここに入力してください。"
+  ],
+  "793c3701b217ff40": "Paste the link from Add a device on the other machine, or enter its code.",
+  "29490a4df4d24c6c": "Link or code",
+  "257d95da5e9a6b5e": "From Add a device on the other machine.",
   "b9ef8b708adba03c": "バックエンドにはローカルの SSH 構成、エージェント、トンネルを使用します。",
-  "e147ee6a5a38e6cd": "ホスト",
+  "02608c47e7350bf8": "Link or code",
+  "486ba3e9d70883f1": [
+    "Connects to ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "70709b6a480fafea": "Address of the other machine",
+  "91703381d6010161": "Or pick one on your tailnet",
+  "b3976c9787134fd1": "選択済み",
+  "c924f26d20e94401": "With no code, it signs in through Tailscale when that machine allows it.",
+  "4e36cf4d4d12dbfa": "Show its chats and projects here",
+  "af8d95cee6fc2d67": "Agents here can run work there",
+  "1de42d40a0038e47": "Each task asks for approval on that machine.",
+  "839a078638eedb75": "Connect both ways",
+  "b0ded04b6d954048": "That machine adds this one too, with no second code.",
   "4573320c3e8ab4b7": "このマシンはあなたの T3 Connect アカウントにあります。フォールバックルートとして使用できます。",
   "7a790e431eace2aa": "T3 Connect を追加",
   "5cb52026e1ff75f1": "SSH ホストまたはエイリアス",
@@ -14777,6 +15663,7 @@
   ],
   "6498bf7f6fb1554a": "ユーザー名",
   "f625bc5e4ff61842": "ポート",
+  "fe38b8fbad771c1a": "Add a machine",
   "1b623443ebf74d30": "プロバイダー",
   "f52bb55b43d2db0c": "ID",
   "13b83d289879b6f2": "構成",
@@ -14882,6 +15769,8 @@
   "1ec7e7bb272d81c4": "値を大きくすると、メニュー、ダイアログ、入力欄の背景がより不透明になります。",
   "2fa3191da06ef7ad": "ガラスの不透明度をデフォルトにリセット",
   "0652b727552bc684": "ガラスの不透明度",
+  "8d4dbf71643f7216": "Keycap used for the dock, window and browser tab icon and the in-app logo. Installers keep the solid key.",
+  "5ebea104e6a2ac52": "Reset app icon to default",
   "1813954669ddaa0c": "大きな画面でメッセージと入力欄を広げられる幅を設定します。",
   "7f4b166614d1fe7c": "チャットの幅をデフォルトにリセット",
   "32c32aa9d218981f": "チャットの幅",
@@ -14928,6 +15817,8 @@
       "v": "rt"
     }
   ],
+  "034099202926ab1d": "30 日間",
+  "c641e18bae73f231": "90 日間",
   "71b051cc106b540c": [
     [
       "count",
@@ -14959,7 +15850,28 @@
   "dd89d1ad1667ec1e": [["duration"], " 接続中"],
   "4c036a30f07c7caf": ["最終接続: ", ["time"]],
   "3590f38baae16865": "まだ接続されていません。",
+  "346112031bda707f": "Connected now",
+  "a39a92e22a540fab": ["Used ", ["time"]],
+  "f98314f81baabaea": "Not used yet",
   "3d9febf0b185622d": "クライアントのスコープ",
+  "197cea22cd1da496": "Signing out…",
+  "505a2a9deaa8fa0e": "サインアウト",
+  "24b5e954627da2d6": "Sign a device out when unused for",
+  "9a8168c2dc30dcd8": "More actions for who can use this machine",
+  "45263c45d79d548c": "Sign out all other devices",
+  "840dacc4ea388b27": "This connection cannot add devices here.",
+  "e65b800dd5e73016": "Could not make a code.",
+  "6bc16c2986fda4d3": "Link copied",
+  "cf9b3f2f9b4b818a": "Code copied",
+  "8e5b4a1b7a31b711": "Paste it into Add a machine on the other device.",
+  "3a69a3d2803a1439": "On the other device, enter it in Add a machine and pick this machine.",
+  "3ecbd55f6be85c93": "Pairing link. Scan to add this machine on another device",
+  "aada1b42804b2421": ["Works once. ", ["expires"], "."],
+  "8e8441e3e3da5fe0": "Making a code…",
+  "66f8470c9f2253c8": "The link includes this machine's address, so there is nothing else to type.",
+  "bb390512d35720f6": "This machine has no address other devices can reach. Turn on Tailscale or Local network first.",
+  "6cca2ca70f1175ee": "Use chats and projects there",
+  "24ada6c6c95226b9": "Let its agents run work here",
   "7a561a33e7334fdb": "例: リビングの iPad",
   "d8b7199edb364a4e": "標準",
   "b9a29a7513949379": "ターミナルのコマンドは、サーバーアカウントの権限の範囲内でファイルを読み取り、変更できます。",
@@ -14975,10 +15887,22 @@
   "8da0cf9e4d783da6": "コードのみコピー",
   "ee9a4237b04b3cf5": "このエンドポイントには QR コードがありません。別のデバイスがループバックのリンクをスキャンすると、自分自身に接続してしまいます。代わりに、このマシンで使うために URL をコピーしてください。",
   "415be9664d98e332": "このデバイス",
+  "0634126793238ab8": "Sign a device out when unused for",
+  "c25ca8177b383c3f": "Every connection resets the clock.",
   "ee9249732796c1e0": "他のアプリで使用 (MCP)",
+  "c95176c531427327": "Add a device",
+  "03b8ea2ba3a81d02": "On the other device, open Settings > Connections > Add a machine and paste the link, or scan it with a phone.",
+  "2db757240a9b0395": "Use chats and projects there",
+  "77a705f068c452c9": "This machine shows up in the other device's sidebar.",
+  "4b8edf36834cab4e": "Let its agents run work here",
+  "52c47baba08dea5a": "Agents on the other device can start chats on this machine. Each task asks for approval here.",
+  "338beafffaac37a1": "It stays signed in while it's used.",
+  "b242b18b1e0292fd": "More options",
+  "3953d1cccd71ab7e": "名前 (省略可能)",
   "4e3d361728cb9b37": "読み取り専用",
   "e9b142be5c4b1e9a": "権限を少なくとも 1 つ選択してください。",
   "3ac47fc45cfe7327": "このクライアントは、他のデバイスのアクセス権を作成または取り消せます。",
+  "aa71cffcad519820": "Make a new code with these options",
   "d7b3a54919b1e460": "ペアリングリンクやクライアントのセッションはありません。",
   "cbff27b770de81c2": "セットアップが必要です",
   "1c5879d287821457": "デフォルトに設定",
@@ -15058,6 +15982,16 @@
   "cd5e05a529847cb4": "システム設定を開けませんでした。もう一度 [許可] を試してください。",
   "47fc369e9a4a7dd4": "フルディスクアクセス",
   "a7d90441942c4c42": ["このインポートのために ", ["browser"], " の Cookie を読み取ります。"],
+  "0f8231f4ad3369d6": [
+    "Access is still required. Quit and reopen ",
+    ["name"],
+    " if you just allowed it, then retry the import."
+  ],
+  "31be5ec3c42177b5": [
+    "If access doesn't update after you allow it, quit and reopen ",
+    ["name"],
+    ", then retry the import."
+  ],
   "e4955b221bd7c8ed": "プロファイルの上限に達しました。インポート先の既存のプロファイルを選択してください。",
   "85ad4f28189b521f": "インポート元",
   "d61bde17529b8cf1": "インポート先",
@@ -15122,6 +16056,32 @@
     " が開いているため、まだ Cookie を読み取れません。終了してから続行してください。"
   ],
   "33e46d95a6e43975": "終了しました",
+  "c065692885db9064": [
+    "Let ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " read ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    "’s cookies"
+  ],
+  "b8d11acf1c59abcf": [
+    "To import cookies from ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " needs Full Disk Access. Turn it on in System Settings, then come back to finish the import. You can revoke it again once the import is done."
+  ],
   "defcbc970d66a405": [
     {
       "i": 1,
@@ -15188,6 +16148,14 @@
   "256a718904049152": "ショートカット",
   "8e69f303e7e62311": "ショートカットを押してください。Esc でキャンセルします。",
   "8ab8ef3dc5c9ccbe": "保存されるのはこれらの変更だけです。バックアップを残します。",
+  "35504dfc10536dbe": [
+    "Allow ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to read your desktop settings. You'll review any changes here before saving."
+  ],
   "0f3ce8b38a3b806f": "トラブルシューティング",
   "b472a7b2482b54bf": "設定ファイル",
   "09015c1f17899798": "T3 Code は、このファイルがインクルードしているファイルも読み取ります。",
@@ -15310,7 +16278,6 @@
     " を更新してください。"
   ],
   "d7acad5dde4c1d1b": "API キーを確認しています…",
-  "8257030da7a4ad4e": "モデル",
   "e3202f9db28aaf1c": [
     {
       "i": 1,
@@ -15450,16 +16417,41 @@
   "23f769dd2971059d": "今すぐ再試行",
   "0d67a123a8dd869d": "診断情報をコピー",
   "6d8afa770f773281": "直接ルートを追加",
+  "d3d3ee8ea94ad683": "Tailscale is running, but its MagicDNS name could not be read. Make sure the tailscale command is installed and MagicDNS is on.",
   "0c2a66276421595f": "MagicDNS 経由の HTTPS アクセスを設定するには Tailscale を起動してください。",
+  "9ddce5bf86c0e24f": "This URL does not reach this backend yet, so pairing links leave it out.",
+  "73b38f5accda729c": "Off. Turn it on to reach this machine from your other devices on Tailscale.",
   "7435b85fbb6eabfe": ["更新 ", ["version"], " をダウンロードしています"],
   "ebe3d7c09c1fc470": ["更新 ", ["version"], " をダウンロードしました"],
   "44493efcb69fb407": ["更新 ", ["version"], " があります"],
   "bc180ba81f137d59": "更新があります",
+  "fc56d734e3aa789c": ["Signs out at ", ["time"]],
+  "265cc5a70730cf6f": ["Signs out ", ["day"]],
   "9cbd84a5ede57a8d": "SSH ホストまたはエイリアスは必須です。",
   "f3e39020b6a86231": "SSH ポートは 1 から 65535 の範囲で指定してください。",
   "55db22de95835682": "バックエンドのホストを入力してください。",
   "c6acf88eaa6bb6a3": "ペアリングコードを入力してください。",
   "52d8d9d6e2c07f51": "SSH ホストに接続できませんでした。",
+  "2b9bd921242b5600": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " device"],
+        "other": [["count"], " devices"]
+      }
+    ]
+  ],
+  "43633543bfaa424e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " unused code"],
+        "other": [["count"], " unused codes"]
+      }
+    ]
+  ],
   "4ee96a892dc0c0d9": "ホスト版アプリを開きます。インストールは不要です",
   "a5352b78d2b927b7": "同じネットワーク上のデバイス",
   "bcc6fe6a75afe4c6": "プライベートネットワーク上のデバイス",
@@ -15467,6 +16459,7 @@
   "318e47cb88f2b022": "このマシン上のクライアント",
   "4e8cd5d0917d4178": "このデバイス",
   "3285a72e3c54dfb1": "不明なデバイス",
+  "87f981c911ecf86b": "Could not sign it out",
   "b09a0f4fc8e2dfd5": "ネットワークの公開設定を更新できませんでした。",
   "423906ca882e2e7a": "ネットワークアクセスを更新できませんでした",
   "b676c03278242d7b": "Tailscale HTTPS を構成できませんでした。",
@@ -15522,18 +16515,28 @@
     " を使用します。"
   ],
   "366db3049be070cc": "すべてのインターフェイスで公開されています。",
+  "bbd8e3464eb3628a": ["Off. Devices on your Wi-Fi can't reach this ", ["machine"], " directly."],
   "792ac45bbfe850bd": "この接続ではネットワークの公開設定を表示または変更できません。",
   "95fdc73f6ac30759": "リモートアクセスはすでに構成されています。ネットワークの公開設定は、サーバーを起動する場所で変更してください。",
   "a85d67300d52c648": "接続できるのはこのマシンだけです。リモートでペアリングするには、ループバック以外のホストで再起動してください。",
   "4014c9f0505a6337": "ネットワークの公開情報を利用できません。",
+  "61ebea6f3a0b06ca": ["This ", ["machine"], " · ", ["label"]],
+  "14af8d3573038302": ["This ", ["machine"]],
   "49811d498a77ce28": "プライマリ環境",
   "7174ec78d27b54d4": "このマシンのその他の操作",
+  "70cf445fcddd0a13": "ピン留めを解除",
+  "a0264063c718257f": "ピン留め",
+  "622a1613d737932b": ["How other devices reach this ", ["machine"]],
+  "ff7e01bd40efe635": "How other devices reach this machine",
   "32f50e2de26da758": "バージョン",
   "7bc4713b617218c1": "サーバー",
   "a6fb12d3c1a0859c": "更新を再試行",
   "72dea87608e4858d": [["version"], " に更新"],
   "8989a7161d9ee018": "他のデバイスがこのマシンのローカルサーバーを開けるようにします：デバイス上で読み込むブラウザタブ、「このデバイスで開く」、ポートフォワーディング。オフ：ブラウザタブはこのマシンからストリーミングされます。",
   "5eb790ca0f90e09a": "プレビュートンネルを許可",
+  "25a307f83adc7c15": ["Who can use this ", ["machine"]],
+  "4ab51f3c5588d860": ["Who can use ", ["label"]],
+  "c771314dc9ffbafc": "Who can use this machine",
   "320abbac2c297ca3": "ネットワークアクセスを有効にしますか？",
   "e3f8e8aa11137a18": "ネットワークアクセスを無効にしますか？",
   "3b8f7de77090e308": "他のデバイスからネットワーク経由で T3 Code に接続できるようにします。アクセスを許可するにはデバイスをペアリングしてください。T3 Code が再起動します。",
@@ -15562,6 +16565,7 @@
   "20c4328b8a2ecc7e": "環境が選択されていません",
   "732f68fd72e6c3ad": "設定とアクセスを表示するには、環境を接続してください。",
   "e07af20313f28479": "このアプリ",
+  "da1ce6ab46b3f684": "Connected machines",
   "26562aa6a47c090c": "環境の表示形式",
   "32ba54fde0d97929": "マップ",
   "b11c890761d84354": "リスト",
@@ -15576,6 +16580,7 @@
     }
   ],
   "2b382086196fdd96": "デフォルトのディストリビューション",
+  "ff1728d6a7065373": "作業中",
   "dd2ebe5b11195240": "ネットワークの公開設定を変更するとバックエンドが再起動するため、サーバープロセスを起動する場所で制御する必要があります。",
   "a7f525695195f5b3": "名前を変更…",
   "5efa21c55ba2ac54": "この接続ではアクセスリンクを作成できますが、承認済みクライアントは表示できません。",
@@ -15588,6 +16593,8 @@
   "2a0148ea9068a814": "HTTPS ポート",
   "7f4f2ba57d3d1c76": "1〜65535 のポートを入力してください。",
   "82af9c66caf2f40c": "HTTPS エンドポイント",
+  "3f48a92617b7e6ce": "ピン留め済み",
+  "f505b62311ba6476": "その他の環境",
   "7925ae502ce5cf55": "値",
   "ed9c8f4da4edf8e3": "選択肢の値",
   "05464c1206795a4e": "選択肢のラベル",
@@ -15886,6 +16893,7 @@
   "ead3fcfb887f845b": "ルートを追加",
   "cc0b642bad761dcd": "使用中",
   "9270e2da9105b813": "サインインが拒否されました",
+  "c286d3626592a9ec": "Not used with Tailscale sign-in",
   "191fa21f1cfda1ef": "ホストがこのデバイスのサインインを拒否しました。「ルートを追加」でこのアドレスを再度ペアリングしてください。",
   "219bc3612d646a01": "ルートを削除",
   "e2095f820dbc3072": [["route"], " 経由"],
@@ -16135,6 +17143,7 @@
   ],
   "440885a7fd44b6c8": ["接続するには ", ["label"], " をこのアプリに追加してください。"],
   "6ee680ce140df035": "リンク経由でのみ把握",
+  "151bdbc3fd1566aa": "環境を追加",
   "f9e672cf5df2d078": "未接続のため、リンクは表示されません。",
   "a5a81207a4c4b080": [
     [
@@ -16340,6 +17349,7 @@
   "4a8e8711b4bc9801": "入力欄: キュー/軌道修正の逆の操作",
   "e576e5296c0e150a": "入力欄: バックグラウンドで開始",
   "306462f7543ee037": "入力欄: 送信して新しいスレッドを開始",
+  "a54090e8159d0305": "Composer: Hold to Dictate",
   "bc2de252931791fe": "入力欄: 送信して次のスレッドへ移動",
   "b5bff551bd7a6858": "入力欄: 音声入力を開始/終了",
   "2f33fd4ba878579a": "キュー: 最初のキュー内のメッセージを送信",
@@ -16409,7 +17419,13 @@
   "b9dfc7a0e0eda610": "閉じたタブを再度開く",
   "e18fd44f484b3828": "プレビュー: URL にフォーカス",
   "12d674360d35e41c": "プレビュー: ページ内を検索",
+  "398bd9d608f9a629": "Machine Picker: Toggle",
+  "070c2eb95dddb7cb": "Shift: Open",
+  "df42b5d7461d02f1": "Voice: Start or Stop",
+  "eddf1391e771efba": "Voice: Mute or Unmute",
+  "57d3374a05202aa5": "Chat: New in Group",
   "1ff0e38c0910f5b9": ["スレッド: ジャンプ: ", ["n"]],
+  "463180a20e680828": ["Machine Picker: Jump: ", ["n"]],
   "e4578896f73e2944": ["モデルピッカー: ジャンプ: ", ["n"]],
   "c173c8bbc749f2b9": ["スクリプトを実行: ", ["name"]],
   "1e7d2b8d44b85e9a": "キーボードショートカットを検索",
@@ -16489,6 +17505,16 @@
   "eaa192350a5a77de": "高速ワークツリーチェックアウト",
   "c883c4e2a030429c": "選択したマシンでは、エージェントのフィードバックモードが異なります。",
   "81db114dcfa23e26": "エージェントのフィードバック",
+  "2d255f81e622b155": [
+    "Share a thread with a guest who watches it live in a browser and sends messages you approve. Needs T3 Connect: sign in and link this machine in",
+    " ",
+    {
+      "t": "Link",
+      "i": 1,
+      "c": "Connections"
+    },
+    ". Turning it off stops every guest link."
+  ],
   "bff0033ea41eb38e": [
     "ここのエージェントがあなたの他のマシンで作業し、他のマシンのエージェントがここで作業できるようにします。各マシンでオンにしてから、",
     " ",
@@ -16736,6 +17762,17 @@
   "9c44d877725e13a7": "スマートフォンやタブレットからサーバーに接続します。",
   "a70037f5ab490816": [["store"], " のリンク"],
   "cdcdc54a444a3636": "スマートフォンのカメラでスキャンしてください。",
+  "4d8e39af5dac3ee2": "すべての言語",
+  "a08041ce01ad26cd": "モデルを検索",
+  "09239b357ef4f844": ["言語で絞り込む: ", ["languagesLabel"]],
+  "8718916fbebbc891": "言語を検索",
+  "77dce8bc4cb85009": "言語別にモデルを表示",
+  "ef01f3dbff322a51": ["モデルの並べ替えと絞り込み: ", ["sort"], "、ダウンロード済みのみ"],
+  "4b3d0128311d3d2f": ["モデルの並べ替えと絞り込み: ", ["sort"]],
+  "dc4980666a27677e": "すべての言語",
+  "111dbc8f88feacff": "一致する言語はありません。",
+  "003aa9115365f752": "並べ替え",
+  "736406a96ddadcd8": "ダウンロード済みのみ",
   "3f2d35c74165d3fb": [
     "T3 Code で複数の ",
     {
@@ -16755,6 +17792,16 @@
   "ef17f1556922239b": "このブラウザーでは通知を利用できません。「サウンドのみ」は引き続き使用できます。",
   "9ee6f063bf6f5ed6": "ブラウザーまたはシステムの設定で通知を許可してから、このオプションをもう一度選択してください。「サウンドのみ」は引き続き使用できます。",
   "492e983fffbd2d95": "スレッドの通知",
+  "09b131a81b2a523b": "OpenRouter へのサインインを開始できませんでした。もう一度お試しください。",
+  "02157f2744ed96c4": "OpenRouter がこのサインインを受け付けませんでした。もう一度サインインしてください。",
+  "293d38ac52586556": "OpenRouter に接続できませんでした。もう一度お試しください。",
+  "e395a22746810e5d": "この OpenRouter のサインインは期限切れです。もう一度サインインしてください。",
+  "f4abbd30baa9742f": "OpenRouter がこのコードを受け付けませんでした。もう一度サインインしてください。",
+  "3b93e2367d454a12": "OpenRouter のコード",
+  "efe494823426a7f9": "もう一度サインイン",
+  "fa06965dfd9ea0d0": "OpenRouter でサインイン",
+  "afbadb4e8f9cf280": "OpenRouter でサインインを完了してから、ここに戻ってください。",
+  "394673f8222519ae": "または API キーを貼り付ける",
   "6fecb28c9edcca49": [
     "ライセンスマニフェストのリクエストがステータス ",
     ["status"],
@@ -17011,7 +18058,6 @@
   "e3149348ae6d1a75": "サインインをキャンセル",
   "dee7577532a78229": "アカウントを変更",
   "8be9d7f3874364ef": "サインインを再試行",
-  "54696ff0d5fe1b8e": "接続",
   "71aecae4e088c882": [
     ["environment"],
     " で ",
@@ -17087,7 +18133,6 @@
   "46d65943e4f39c17": [["provider"], " を有効にする"],
   "edf15df3ca3a5494": ["インスタンス ", ["instanceId"], " を削除"],
   "6b841ed86e53896b": "ドライバー",
-  "2ae162803828606a": "ステータス",
   "c2beebce85252a36": "表示名",
   "502e1de56ce98af5": "インスタンスのラベル",
   "9cd256a649ccf009": "使用状況へのアクセス",
@@ -17324,6 +18369,161 @@
   "db1e3734340dd332": "プルリクエストのルーティング権限を保存できませんでした",
   "e91d7f236678f00d": [["environment"], " のプルリクエストのルーティング"],
   "ae4761ddc038b102": "ここで信頼したマシン同士は、互いのソース管理のアクセス権を通じて PR のデータを読み取れます。両方のマシンで有効にしてください。「読み取りと操作」では、所有するマシンより広い権限が使われる場合があります。この設定はこのデバイスにのみ適用されます。",
+  "06b1ecea7b15828d": [["name"], " で返信を読み上げますか？"],
+  "bee4ec4cd3cfddf7": "キーを更新しても読み上げはオンのままです。",
+  "d714166664a03cf0": [
+    {
+      "c": {
+        "i": 3,
+        "v": "v"
+      },
+      "i": 2,
+      "t": "strong"
+    },
+    " で音声入力または読み上げに ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " を使っているすべてのユーザーがアクセスできなくなります。"
+  ],
+  "6a2aa7285096e11d": [
+    "再生する返信は ",
+    {
+      "c": {
+        "i": 3,
+        "v": "v"
+      },
+      "i": 2,
+      "t": "strong"
+    },
+    " を通じて ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " に送信され、その API キーに課金されます。このキーは音声入力と共有されます。"
+  ],
+  "82c3fa468dc6423c": [
+    "続行するには ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " に接続してください。"
+  ],
+  "b0900f4938210634": "API キー",
+  "0387aace40c65bee": [["name"], " ファイルの使用を停止します。ファイルはディスクに残ります"],
+  "d810ec7c6078968a": [["name"], " を削除"],
+  "d36051f565e7adbe": "モデルをダウンロードできませんでした。環境の接続とディスク容量を確認してください。",
+  "0a75e07822f0a9dc": "モデルを変更できませんでした。もう一度お試しください。",
+  "b04636a77e7686a9": "推奨",
+  "d7a188a723ac7d5a": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 言語"]
+      }
+    ]
+  ],
+  "382b5d1725db7488": [["name"], " のダウンロードの進行状況"],
+  "43585b71a2f6edd2": "ダウンロードを検証しています…",
+  "f3df412f1662e110": [["percent"], "% ダウンロード済み"],
+  "635dac88b4f0e978": [["name"], " のダウンロードをキャンセル"],
+  "71c234bec79ffadf": "単語のタイミング",
+  "3c7e71927fd34fac": "読み上げ中の単語を正確に追い、選んだ単語からそのまま読み上げを始めます。モデルがない場合、ハイライトの位置は推定になります。このモデルは非商用目的でのみ使用できます。",
+  "6824eba4ad58e35a": "単語タイミングのダウンロードをキャンセル",
+  "6914a3bab90407f8": "単語タイミングのモデルを削除",
+  "28b12cbfd2d8ff59": ["ダウンロード（", ["size"], "）"],
+  "5980af7915ca477f": "そのパスに音声モデルのファイルが見つかりませんでした。",
+  "f604a0ac7b8d5637": "この環境にすでにあるモデルファイルまたはフォルダーのパス",
+  "18cdcfdb859e8bde": "別の場所でダウンロード済みですか？モデルファイルまたはフォルダーのパスを貼り付けてください",
+  "4c322a734555389a": "最小",
+  "7cf85962765685ae": "選択した環境に一度だけダウンロードされ、テキストを外部に出さずに返信を読み上げます。",
+  "5022f68899d7f68b": "音声モデルを検索",
+  "a895ce2cca36dcc5": "読み上げモデル",
+  "885e0aee8c35a656": "音声モデルを読み込めませんでした。選択した環境とプロバイダーの設定を確認してください。",
+  "261386581f512a13": "音声プロバイダー",
+  "9ed2e7d282523c0e": [
+    ["environment"],
+    " には ",
+    ["company"],
+    " の API キーがありません。キーボタンから追加してください。"
+  ],
+  "effc8d20d853fff8": [
+    "この環境には ",
+    ["company"],
+    " の API キーがありません。キーボタンから追加してください。"
+  ],
+  "281d3070965b1ad3": "完了した返信は、コピーの横にある再生ボタンで読み上げます。ホスト型プロバイダーは選択した環境を通じて応答テキストを受け取り、ローカルモデルはその環境で実行されます。",
+  "6245b7bc0bbe2c25": "読み上げプロバイダー",
+  "2852779774344558": "選択した環境 (利用不可)",
+  "53e6bb4bce806746": "利用できない環境",
+  "16686b85fec51704": "システムの音声",
+  "dae732e30148d98c": "オフ",
+  "d5d3f2346f187a20": "読み上げ用キーを管理",
+  "b4ce3aedbbaf7da7": "モデル",
+  "22ad648f364e866c": ["返信を読み上げる ", ["company"], " のモデルです。"],
+  "46358e5ef2c56554": "読み上げモデル",
+  "19e2a9ff13a49122": "音声",
+  "eebf4c72cea52c81": "空欄の場合はプロバイダーの既定の音声を使います。",
+  "3a00471c7a24c9ca": "デフォルト",
+  "191adbb054026bc0": "読み上げの音声",
+  "97f5396b2104de65": "音声を検索",
+  "95392c8b9041ca83": "既定の音声",
+  "b971c34c2a6001c1": "速度",
+  "b406fdff78ca6204": "再生速度。",
+  "06159fe223ae0433": "コードブロックをスキップ",
+  "8e581086faee8a75": "本文とインラインの識別子を読み上げ、コードブロックは読み上げません。",
+  "a7ed9f047a895afc": "読み上げ時にコードブロックをスキップ",
+  "c4bc14284dfb850e": "プレビュー",
+  "327315889483ee44": "選択した音声プロバイダーで短いサンプルを再生します。",
+  "184c28e16922152d": "T3 Code です。エージェントの応答を読み上げる準備ができました。",
+  "95be9183d2878d55": "プレビューを停止",
+  "92d17671e6a4dff8": "プレビューを再生",
+  "41713934f94f2521": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " のファイルを使用中"
+  ],
+  "bff944189ba9c100": "ダウンロード",
+  "f4c5cba0cd5dbb68": "モデルを使用",
+  "0b5ab0399461fdbd": "既存のものを使用",
+  "b2ae5ae37b088f1b": "一致するモデルはありません。",
+  "3b7e02db063aee0c": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    {
+      "c": [
+        "(",
+        {
+          "i": 3,
+          "v": "v"
+        },
+        " 経由)"
+      ],
+      "i": 2,
+      "t": "span"
+    }
+  ],
+  "26aafec418058787": "このデバイス上",
+  "23196cabaa71f1da": "環境上",
+  "0380a55af2abd035": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " 経由のクラウド"
+  ],
+  "6793112a0a873441": "キーを管理",
+  "172bd168010e1783": "一致する音声モデルはありません。",
+  "15cf1e5f6faf65ee": "一致する音声はありません。",
   "add9fe899cdbb545": "名前を変更するには、この環境に接続してください。",
   "b628f596e7e9e45d": "名前を変更するには、この環境の T3 Code を更新してください。",
   "d9b307729a2ddeaf": "マシン名",
@@ -17495,13 +18695,18 @@
   ],
   "2fb402f2177b704f": "MCP URL をコピーできませんでした",
   "98bf1d8f67015315": "トレース ID をコピーできませんでした",
+  "6ac112d1fd762a45": "Signed out",
   "5e7f506d8ccf54bb": "再起動中",
   "5e0da5abb10c02b6": "オフ",
   "9d9a2dbc8c0ad072": ["更新があります: ", ["serverVersion"], " → ", ["clientVersion"]],
   "356a351409aa54b5": [["label"], " サーバー"],
   "7c16da895b8f6c2a": "更新",
+  "36fe056f9e13d36f": [["label"], " のピン留めを解除"],
+  "b71568956ab7ff02": [["label"], " をピン留め"],
   "587680cf8c576047": [["label"], " のその他の操作"],
   "72d9ee76f49fdc3f": "ルートを非表示",
+  "98971c1ff6b93908": ["Routes (", ["count"], ")"],
+  "ef9b21c6102fe2c0": "Hide permissions",
   "ef20582ba8216c2d": "このデバイスから削除…",
   "aaa7548f8f1caed4": [
     "トンネルに接続しました。この URL を ChatGPT などのホスト型エージェントに渡してください: ",
@@ -17551,10 +18756,13 @@
   "3bcb3fc1a1c35db7": "あなたのセッションにはアクセスを管理する権限がありません。",
   "02e1b594e2acb6ed": "T3 Connect",
   "74e07ef595e2da40": "これらの設定を編集するには、「リレーの表示」と「リレーの管理」の両方の権限でこの接続をペアリングしてください。",
+  "35f383ecacdb7391": "Click Add a machine and paste the link from Add a device on the other machine, or connect one from T3 Connect.",
+  "4a6f17c1503e98cd": "Click Add a machine and paste the link from Add a device on the other machine.",
   "579a261154e2db62": "MCP URL をコピー",
   "4a1e6124e121d54f": "トレース ID をコピー",
   "ffd3cdd328e21c9d": "コピー",
   "8693499e957364d1": "トンネルを追加で入手",
+  "3dac1d005e5f78fa": "No other machines yet",
   "b7ea7dfbb8ca647c": "日",
   "eaa3e59bdbab5a0c": "月",
   "e18b319fd0e2ab91": "火",
@@ -17569,11 +18777,6 @@
   "0f484a0f0e6fd385": [["environments"], " のスケジュールタスクを読み込んでいます"],
   "b8a4f85c2d1fe38e": ["スケジュールタスクを読み込めませんでした: ", ["environments"]],
   "8e9ec7138b378b59": [["environments"], " にタスクはありません"],
-  "ee29435a561b86a5": "スケジュールなし",
-  "91c0fe1419e4a850": "1 分以内",
-  "7137f6f0bd5b92f5": [["minutes"], " 分後"],
-  "6a7f69bef2f46ade": [["hours"], " 時間後"],
-  "1f2255cd761b5a11": [["days"], " 日後"],
   "c234d189cb320d47": "未実行",
   "fc52382a95ac165d": "実行中",
   "5ff891d376a6312e": "成功",
@@ -17598,8 +18801,8 @@
   "5c31830a0107114a": ["「", ["title"], "」を削除しますか？"],
   "916cac37cfe13e64": "この操作は元に戻せません。",
   "b0526919863fa87e": "スケジュールタスクを更新できませんでした",
-  "93efe2d31392f93f": "一時停止中",
   "1c4e8f979f5fe1f0": "待機中",
+  "ee29435a561b86a5": "スケジュールなし",
   "9eef6c4b1c023fee": [["title"], " を有効にする"],
   "8e922e5211799412": [["title"], " の操作"],
   "8b56e0605e19e3dc": "スケジュール実行",
@@ -17730,6 +18933,7 @@
   "a2caf8e617dec086": "まだリクエストはありません。",
   "97528ac911519be9": "URL は保存後に表示されます。",
   "6402ef271989506f": "再生成",
+  "9f170db691abaf85": "Change in Connections",
   "e5ba045957d50f0e": "スレッドが見つかりません。",
   "3099b310230e538b": "スレッドを削除すると、このタスクも削除されます。",
   "f225597751185044": "一定の間隔、決まった時刻、指定した日時に 1 回、または Webhook の呼び出し時に、プロンプトを自動実行します。",
@@ -17898,7 +19102,6 @@
   "c9c17730fd1e34cc": "24 時間制",
   "b20f155f055c7bce": "縦に並べる",
   "81d62ef87a847a55": "左右に並べる",
-  "f636a06002e8be68": "即時",
   "3f661cf6f276edfa": "長押し",
   "555bc7814e684f24": "2 回押し",
   "99143ca58211f28b": "成功したものを非表示",
@@ -17940,6 +19143,7 @@
   "660d62a2c17be79f": "テーマ",
   "0acdabe0cc54abe7": "システムに従う",
   "a0e2f0f6d62630a3": "テーマの組み合わせ",
+  "9eceaac14de26931": "App icon",
   "7be755d463d8e89c": "差分の色",
   "8093a166374c3111": "パネルのアニメーション",
   "4289aa2fe13992f5": "言語",
@@ -17991,6 +19195,9 @@
   "d3fcfd3978110b84": "プロジェクトのグループ化をデフォルトにリセット",
   "dc07aa37cbf0c321": "プロジェクトのグループ化",
   "2d56fec612cd7754": "プロジェクトの並び順をデフォルトにリセット",
+  "754355ed8f6a7a84": "Show an expandable group even when it contains only one chat in the web and desktop sidebar.",
+  "8cd46d153d9f459a": "Reset single-chat groups to default",
+  "6ba8d4ef4e7c0936": "Show single chats as groups",
   "a5169b903d6a9126": "「作業中」セクションをデフォルトにリセット",
   "3ab816eed991790d": "確認ダイアログ",
   "4eb6ec087020ac5a": "ピン留め解除の確認をデフォルトにリセット",
@@ -18900,6 +20107,7 @@
     " を付与してください。"
   ],
   "c3b322e041dd88da": "トークンを作成",
+  "e147ee6a5a38e6cd": "ホスト",
   "ded875ce84c22d60": "トークン",
   "64f07bc30640ed5c": "コミットメッセージとプルリクエストのタイトル・説明を、各プロジェクトの履歴に合わせます。",
   "ca81a81ea1106af9": "Conventional Commits のプレフィックスと、短いプルリクエストのタイトル・説明。",
@@ -18911,6 +20119,11 @@
   "f366112fbffd0d14": "選択した各環境で使う指示を書いてください。",
   "e45109c8a2f99a65": "コミットの件名は 60 文字未満にしてください。プルリクエストの説明は短く簡潔にしてください。",
   "d368f8bcfca38fdd": "コミットとプルリクエストのカスタム指示",
+  "66de43bd10753dea": "Your rules for pull request reviews, such as how triage replies read. They're added to every review and win over its default steps. Agents can edit them when you ask.",
+  "4114c146344a331b": "Reset review rules to default",
+  "54ff926946676868": "Review rules",
+  "a75b3a8bbbd701f2": "Mixed. Enter rules to apply to all selected targets.",
+  "ea5a2d6a6ea59c6b": "Always run a local review before triage. Decline style-only nits unless they hide a bug.",
   "dbfe853f1c951250": "プルリクエストに「ガイド」タブを追加します。エージェントが変更内容を説明し、レビューが必要な判断を指摘します。",
   "1376d0133ea47960": "レビューガイド",
   "d5369c73812d6bce": "コーディングエージェントである必要があります。多くのステップでプルリクエストを読み込むためです。オフの場合は文章作成モデルを使用し、そのモデルがテキスト生成専用の場合は Codex または Claude を使用します。",
@@ -18987,6 +20200,48 @@
     " ",
     "/ 30 秒"
   ],
+  "758d892e836aad56": "レビュー可能にする",
+  "077d64e015e09250": "オフ",
+  "05e6e47388245677": [["provider"], " のキーが必要です"],
+  "a18a4d52ae2b7494": "読み込み済み",
+  "bf2da53a7af44cc5": ["失敗: ", ["message"]],
+  "ac4c67cabdb5eb0a": ["ランタイムをダウンロード中 ", ["progress"]],
+  "e8cf4cdc8d1c87c2": ["ダウンロード中 ", ["progress"]],
+  "29b17fcc29943445": "ダウンロード待機中",
+  "1c0904440e69bee1": "オンにするとダウンロードされます",
+  "5dd0b1313d8216eb": "ダウンロード済み",
+  "1e4894569ffee27b": "Spoken replies",
+  "d0bca5abb475f747": "音声返答を使うには、このマシンの T3 Code をアップデートしてください。",
+  "d4a75b4ecab29957": "この環境のプラットフォームには対応する音声モデルがありません。",
+  "af0f8f39404740d2": [
+    "音声モードで返答を Mac の音声（システム設定 → アクセシビリティ → 読み上げコンテンツ で Siri に設定）またはローカルの Kokoro 音声（",
+    ["size"],
+    " のダウンロード）で読み上げます。"
+  ],
+  "e677bf0024febfc1": "音声モードで返答を Mac の音声（システム設定 → アクセシビリティ → 読み上げコンテンツ で Siri に設定）またはローカルの Kokoro 音声で読み上げます。",
+  "1106833b42fc303e": "テキストが他のサービスに送信されることはありません。",
+  "c0e3e8d90cc396b6": ["返答テキストは読み上げのために ", ["provider"], " に送信されます。"],
+  "9159e2c4ccbe0af5": "音声プロバイダー",
+  "84955c1d1bc177e1": "リンクしたコンピュータと共有されます。",
+  "27042ff2e1f333ec": "音声",
+  "ccd2d88e2ac218aa": "Reply voice",
+  "dd64cbb3577a5c3a": [["voice"], " を試聴"],
+  "79f6b6aa50c9d3de": "Spoken replies をオンにして API キーを追加してください",
+  "f8b6f35cf7f046cc": "音声をダウンロードするには Spoken replies をオンにしてください",
+  "4ca8c636e57c1804": [["voice"], " を停止"],
+  "ce6efe44eb782b7c": [["voice"], " を試聴できませんでした"],
+  "c075d0e433fce0f4": [["provider"], " のキーを保存できませんでした。"],
+  "57625397fb49833e": [["provider"], " API キー"],
+  "26c727bb2cfc0d38": "キー設定済み",
+  "4e297ca1a7d0ee06": "キーを貼り付け",
+  "04479d06b2b67d2c": "ダウンロードを再試行できませんでした",
+  "9ff46e996c8d1938": [["environment"], " にダウンロードした音声"],
+  "8f93678518a6366e": "ダウンロードした音声",
+  "e517d138fa0f1b80": "音声を削除できませんでした",
+  "448282d269e4f99f": "保存",
+  "d8a8bf8fe903430f": "削除",
+  "da36378e29a59bd5": "再試行",
+  "aa6e677b7b151e73": "削除",
   "cabd8a3de13ec801": "ローカルファイルがある場合",
   "4d6851557ad60082": "コミットされていない変更",
   "768b9a26068535b1": "編集された追跡対象ファイル",
@@ -19161,7 +20416,6 @@
     ]
   ],
   "62ed9af1f3e53073": "保存して続行",
-  "a08041ce01ad26cd": "モデルを検索",
   "9ad488fdfbc6d6b0": [["name"], " のモデルを読み込めませんでした"],
   "58515932773d9d0e": [["name"], " のモデル"],
   "b396d0685d40620a": "モデル一覧を読み込めませんでした。",
@@ -19197,7 +20451,6 @@
   ],
   "2e487089c231536b": "サービス",
   "c732b08a5fa8c3d7": "ベース URL",
-  "3953d1cccd71ab7e": "名前 (省略可能)",
   "9d9bb2b3999c408b": [
     {
       "i": 1,
@@ -19206,7 +20459,6 @@
     " が応答しました。正常に動作しています。"
   ],
   "74718b8533319acb": "テキスト生成モデルに従う",
-  "b2ae5ae37b088f1b": "一致するモデルはありません。",
   "726e44c1a56e4a44": "背景",
   "89d6e86f80c8fc6b": "ツールバーの背景",
   "27fa2e889df0f1ce": "ツールバーのテキスト",
@@ -19632,7 +20884,6 @@
   "c40923cf1430cbfe": "10 分後",
   "4bd1a474bd649f6f": "15 分後",
   "cbf46839bd191a3b": "1 時間後",
-  "b04636a77e7686a9": "推奨",
   "2f66d69eba48ff4c": "より高速",
   "f354124cf85736d0": "より正確",
   "d6680863aecd5aad": "Handy の参照ベンチマークで、選択した言語の精度と速度のバランスが取れています。",
@@ -19642,21 +20893,6 @@
   "a7e74fc6f2e96237": "録音が終わる前から、話した言葉を下書きに表示します。",
   "0e49a875f4e8853c": "翻訳",
   "e8ec4ed1bb30bb41": "他の言語の音声から英語のテキストを作成できます。使うには「英語に翻訳」をオンにしてください。",
-  "d7a188a723ac7d5a": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 言語"]
-      }
-    ]
-  ],
-  "382b5d1725db7488": [["name"], " のダウンロードの進行状況"],
-  "43585b71a2f6edd2": "ダウンロードを検証しています…",
-  "f3df412f1662e110": [["percent"], "% ダウンロード済み"],
-  "635dac88b4f0e978": [["name"], " のダウンロードをキャンセル"],
-  "0387aace40c65bee": [["name"], " ファイルの使用を停止します。ファイルはディスクに残ります"],
-  "d810ec7c6078968a": [["name"], " を削除"],
   "07eef13e9bd59a25": "単語をカンマ区切りで追加",
   "79bd76f73cb78738": [["label"], " に単語またはフレーズを追加"],
   "77c7740b0f77268b": [["term"], " の別名"],
@@ -19692,21 +20928,14 @@
   "41672160686ac197": "モデルをアンロード",
   "df473787d3255703": "アイドル状態が続いたら、環境上のモデルのメモリを解放します。",
   "8b1eae2b2d097c84": "モデルをアンロードするタイミングを変更できませんでした",
-  "4c322a734555389a": "最小",
   "7093490e3e3d7f13": "最も正確",
   "b0666712d61dddd1": "最速",
-  "4d8e39af5dac3ee2": "すべての言語",
   "49948e775d2c43a0": ["この環境では音声を文字起こしできません: ", ["reason"], "。"],
   "5dfc522fe7e3f728": [
     "評価と 30 秒あたりの秒数は、お使いのハードウェアではなく Handy の参照 ",
     ["tier"],
     " に基づきます。言語を選択すると、バランスの取れた推奨が表示されます。"
   ],
-  "09239b357ef4f844": ["言語で絞り込む: ", ["languagesLabel"]],
-  "8718916fbebbc891": "言語を検索",
-  "77dce8bc4cb85009": "言語別にモデルを表示",
-  "ef01f3dbff322a51": ["モデルの並べ替えと絞り込み: ", ["sort"], "、ダウンロード済みのみ"],
-  "4b3d0128311d3d2f": ["モデルの並べ替えと絞り込み: ", ["sort"]],
   "23604cafef636979": [["language"], " で最も正確"],
   "fe315230bfb476ef": "文字起こしモデル",
   "75aebd806f505fd2": "モデルをダウンロードできませんでした",
@@ -19714,8 +20943,6 @@
   "d3d4ee48c1a1c271": "ダウンロードをキャンセルできませんでした",
   "61dcc4eb4e4ea337": "モデルを削除できませんでした",
   "fcd0d677469f083a": "そのパスのモデルを使用できませんでした",
-  "f604a0ac7b8d5637": "この環境にすでにあるモデルファイルまたはフォルダーのパス",
-  "18cdcfdb859e8bde": "別の場所でダウンロード済みですか？モデルファイルまたはフォルダーのパスを貼り付けてください",
   "798b900ac3d8496c": "環境の接続を待っています",
   "87f5a4a50c13781c": "テストの文字起こし",
   "8315d9aff8b15b04": "音声を認識できませんでした。もう一度お試しください。",
@@ -19733,8 +20960,8 @@
     " ではローカルで音声を文字起こしできません。別の実行場所を選択してください。"
   ],
   "74f386d545336418": "音声をテキストに変換する場所です。",
-  "2852779774344558": "選択した環境 (利用不可)",
-  "53e6bb4bce806746": "利用できない環境",
+  "466fedece1f482ae": "モデル",
+  "b04d07a7e53f477b": "音声入力を文字起こしする OpenRouter のモデル。",
   "5e9c9a38a3605adb": "モデルが対応している言語を確認しています…",
   "93fbea9e08d34925": "「自動」では Mac の言語を使用します。言語は初回使用時にダウンロードされます。",
   "366c2e196d62d437": "プロバイダーが言語を自動的に検出します。",
@@ -19763,37 +20990,14 @@
   "c0669001abafbec7": "カスタムの整形指示",
   "aee29150e98ad30c": "訂正の合図",
   "a828c1aab4c856c6": "間違いを訂正するときに言うフレーズ (例: 「今のなし」)。",
-  "41713934f94f2521": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " のファイルを使用中"
-  ],
-  "bff944189ba9c100": "ダウンロード",
-  "b3976c9787134fd1": "選択済み",
-  "f4c5cba0cd5dbb68": "モデルを使用",
   "38b344bfa7d50343": "別名",
   "c893707203cb6aee": "まず環境に接続してください。",
   "adbdddea9a7ee3ec": "今すぐアンロード",
   "a4f43ec3d6dbdef6": "自動",
-  "dc4980666a27677e": "すべての言語",
-  "111dbc8f88feacff": "一致する言語はありません。",
-  "003aa9115365f752": "並べ替え",
-  "736406a96ddadcd8": "ダウンロード済みのみ",
-  "0b5ab0399461fdbd": "既存のものを使用",
   "790951b4fc82052f": "モデルをテスト",
   "a3eda37e8d337ebb": "文を 1 つ話してください。整形はスキップされるため、モデルが聞き取った内容がそのまま表示されます。",
   "c613b9c5d54f3c91": "マイクを更新",
   "1119a2b45988a069": "この Mac",
-  "23196cabaa71f1da": "環境上",
-  "0380a55af2abd035": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " 経由のクラウド"
-  ],
   "625f25278bc683ba": "選択した環境 (利用不可)",
   "e69e34d4f44d4136": "組み込み",
   "cddc988a3dec56bf": "ベースブランチが追跡しているリモートブランチの最新コミットを使用します (名前が異なる場合も含む)。それ以外の場合は origin 上の同名ブランチを使用します。そのリモートブランチがない場合はローカルブランチを使用します。",
@@ -19910,6 +21114,10 @@
   "422484200eafc3e7": "古すぎます",
   "f7dd19c838cedc00": "期間を開始",
   "501f7cad16bb6365": "実行済み",
+  "91c0fe1419e4a850": "1 分以内",
+  "7137f6f0bd5b92f5": [["minutes"], " 分後"],
+  "6a7f69bef2f46ade": [["hours"], " 時間後"],
+  "1f2255cd761b5a11": [["days"], " 日後"],
   "78f1a93496fc08c7": "この設定は環境全体に適用され、プロジェクトで上書きすることはできません。",
   "2cd5344147152fed": "プロジェクトの上書きを保存するには、選択したチェックアウトに接続するか、その環境を更新してください。",
   "7adfab5b775b2fbe": ["この設定を保存するには ", ["environment"], " に接続してください。"],
@@ -19938,12 +21146,14 @@
   "a1b1741582304d10": "このプロジェクトにはこの環境のチェックアウトがありません。",
   "0ece23c84a555473": "このチェックアウトの環境は利用できなくなりました。",
   "236a3358c0e50ed0": "一般",
+  "80bf3ae714fbb9d3": "Shift",
   "009cca2f3dd7fb4d": "チャット",
   "057b5e3a90013be0": "差分とプルリクエスト",
   "6cc80e231e32f6d3": "キーボードショートカット",
-  "c1d65ff684515b18": "スケジュールタスク",
   "6d094f19f872ffda": "ツール",
+  "c1d65ff684515b18": "スケジュールタスク",
   "d539069ef50b4453": "ソース管理と Issue",
+  "b35682794f0edef1": "接続",
   "e3c934558953f8ae": "共有とアクセス",
   "cb42df13dee0dc91": "シークレット",
   "bc8eac5a8919c85d": "メンテナンス",
@@ -19954,7 +21164,6 @@
   "b5833e5aa46f8faa": "共有とアクセス",
   "aba29d437ae25c42": "環境設定",
   "6eefc4a4a2fea182": "コード",
-  "b35682794f0edef1": "接続",
   "b9ffed6cd6a28aed": [["label"], " のアカウントとトークン"],
   "867dca6444e71536": [["label"], " の認証情報"],
   "02c2801b9dccd002": "すべて ローカル ファイル 未コミット 変更 編集済み 追跡 無視 env ビルド 出力 クリーンアップ any local files uncommitted",
@@ -19979,6 +21188,7 @@
   "b6ed2aab885b4c44": "透明 透過 不透明 メニュー ダイアログ 入力欄 transparency",
   "621bd3cfb98d4ac9": "赤 緑 青 オレンジ 追加 削除 変更 件数 パレット 色覚 colorblind",
   "a85e5014889a9732": "幅 全幅 列 レイアウト メッセージ 入力欄 モニター wide width",
+  "89332b9a0b216eb1": "logo keycap ctrl dock favicon icon outline solid mac control brand",
   "43641551d79f7e37": "幅 全幅 インライン ページ レンダリング グラフ ダッシュボード アーティファクト 中央 wide width",
   "817c75fd131771b6": "カスタマイズ 表示 非表示 パネル カード 環境 エディター スクリプト ブランチ プルリクエスト Git 変更 サーバー オートメーション 系譜 使用量 上限 5 時間 週間 クォータ トークン コンテキストウィンドウ panel card",
   "b5c67211f1634ede": "カスタマイズ レイアウト サイドバー スレッド 行 カード ブランチ ワークツリー 環境 マシン プロジェクト プルリクエスト イシュー ターミナル エージェント 非表示 移動",
@@ -19998,6 +21208,7 @@
   "f1057208d1899124": "スヌーズ プリセット 時刻 後で 今夜 明日 来週 リマインド snooze",
   "79cc709a153be9b7": "使用量 クォータ レート制限 リセット 再開 復旧 続行 usage limit",
   "97159b8f9c3349a4": "使用量 クォータ レート制限 リセット 復旧 続行 usage limit",
+  "4920afd1505d1989": "sidebar individual solo single thread expandable group",
   "cac7d70a0cd22347": "非表示 折りたたみ 実行中 監視中 スレッド 受信トレイ サイドバー 棚 作業中 working",
   "743dda5e37bdd614": "ベータ フォルダー プロジェクト ツリー クラシック サイドバー beta folders",
   "43eeee8c6cc810b8": "ベータ シンプルなサイドバー フォルダー 行 複数行 ブランチ プルリクエスト 詳細 beta boring sidebar",
@@ -20014,6 +21225,7 @@
   "f64cfb78d6194173": "ベータ アルファ simlock callstack シミュレーター エミュレーター iOS Android プール リース ゲートウェイ simulator",
   "53893f6abff70b43": "ベータ 高速 ワークツリー チェックアウト クローン APFS コピーオンライト キャッシュ macOS 速度 fast worktree",
   "7980d0b2268783f3": "送信 マイク 音声 音声入力 送信先 発話 STT 文字起こし 環境 マシン 同意 プライバシー クラウド OpenAI Grok OpenRouter dictation",
+  "e7099a2abf7a2773": "tts 音声合成 読み上げ 音声 再生 Grok OpenRouter ElevenLabs",
   "3645943f4c91d7ff": "マイク 入力 オーディオ デバイス 順序 優先 優先度 mic",
   "a2fbf8687257120c": "音声 キーボード ホットキー 長押し 切り替え 自動 hotkey",
   "4313846f0ecda368": "音声 翻訳 英語 自動検出 translate",
@@ -20081,6 +21293,7 @@
   "4a235d1b7925d25e": "OTel OTLP テレメトリー エクスポート エンドポイント ログ トレース メトリクス Grafana",
   "ed563ada609c0b4a": "ログ トレース プロセス リソース履歴 失敗 スパン CPU メモリ diagnostics",
   "6d39b0ef101b8992": "報告 不具合 問題 t3 チーム 送信 フィードバック エージェント ツール 自動 依頼したとき",
+  "0c5b2e8d6c69d22c": "agent all projects machines fleet questions approvals instructions agents.md",
   "5201b8c26ff58c79": "キーボードショートカット ホットキー コマンド キーバインド JSON keybindings",
   "fd99201d73f2bd1d": "ウィンドウ キャプチャ スクリーンショット window capture",
   "e3a45cb8f4591ace": "アプリのテキストを含める",
@@ -20099,12 +21312,29 @@
   "d0a704131bf21945": "ツール tools mcp サーバー 追加 編集 削除 サインイン サインアウト oauth ゲートウェイ コネクタ トークン 取り消し",
   "152ac21fae301582": "インポート 取り込み mcp サーバー claude codex grok cursor kiro antigravity 設定",
   "9218dce2812c9f0d": "許可 無効 有効 開く 操作 プレビュー ツール セッション プロジェクト 上書き preview",
+  "02cb031841cb5591": "Sign-in MCP servers",
+  "2bd6a6e9ac0ab0a2": "remote mcp server tools connector oauth sign in bearer token agents",
   "81aca3de1b2118ca": "デバイス ホスト SSH リモート Mac mini ID キー 接続 EAS Expo クラウド simlock プール ゲートウェイ ローカル シミュレーター device hosts",
   "13af20be1cca2a7e": "エージェントによるデバイスの使用",
   "6acc981c55b72099": "許可 シミュレーター エミュレーター iOS Android 操作 ツール セッション simulator",
   "d619bbb1d51bb16b": "デバイスを使用",
   "3b5beae9541e613b": "デバイスハブ シミュレーター エミュレーター iOS Android インストール 起動 バージョン device hub",
   "1b2f5a8deec6762f": "シミュレーター サポート Xcode Android Studio SDK AVD ランタイム simulator",
+  "60b330d6c0b5f65c": "Plugins",
+  "f9dc96b933e7ce58": "extensions mods claude code mods views status toast band slash commands",
+  "737e62481be13763": "Dictation",
+  "c12811d19139926e": "speech to text voice microphone transcribe local model",
+  "c1f0add87c4cdd3d": "Speech recognizer",
+  "7c9d36c95f1e01da": "apple on-device siri macos parakeet engine no download",
+  "188a880762ac568d": "Dictation model",
+  "dae9521fbec0e7d4": "download remove parakeet whisper moonshine speech model languages disk",
+  "3f7ea66514384614": "Dictation language",
+  "f104c514514e4459": "speech transcription automatic detect english spoken",
+  "d98aaead3dd3c834": "text to speech voice read aloud shift kokoro local talk",
+  "060fd024ed9d75fb": "text to speech kokoro speaker voice shift",
+  "b8d18cb42abc961d": "音声合成 テキスト読み上げ elevenlabs google chirp gemini openai grok xai cartesia siri クラウド",
+  "fac08956967131d3": "音声 API キー",
+  "62b04ec3a48492c3": "音声合成 api キー elevenlabs google gemini openai grok cartesia",
   "57f4ae0cbcf14d19": "ブラウザープロファイル",
   "dde823a184dc8596": "デフォルトのブラウザープロファイル",
   "a271d28a9b70a68d": "プレビュー サイズ 幅 高さ デバイス デスクトップ モバイル 回転 viewport",
@@ -20126,6 +21356,9 @@
   "52956114bc9bcded": "リポジトリ 規約 Conventional Commits カスタム 指示 コミットメッセージ 変更 PR プルリクエスト マージリクエスト タイトル 説明 本文 スタイル プロンプト 自分で書く commit",
   "d94420806147a40b": "リポジトリ PR プルリクエスト マージリクエスト 変更リクエスト 説明 構成 template",
   "415cc4ee0699084f": "上書き 生成 コミット 変更リクエスト PR タイトル 説明 ブランチ ブックマーク override",
+  "fc1707f8516cd5fc": "pull request pr review triage rules instructions custom prompt reply tldr",
+  "663a7f1390ad4af9": "Review writing style",
+  "e981dd8b065d212e": "pull request pr review findings writeup tone format adhd skimmable plain ste custom style",
   "832b284d4c15ebee": "レビューガイド (ベータ)",
   "6dcb9d27a381bc78": "プルリクエスト PR ガイド付き レビュー ガイド ツアー ベータ 試験的 review guide",
   "e8e2f9a0ecbe0493": "プルリクエスト PR ガイド付き レビュー ガイド 概要 メンテナー review guide",
@@ -20135,6 +21368,12 @@
   "56530cce23d87a06": "環境のアイコン",
   "1101a5eddb2993e3": "マシン グリフ サイドバー Mac mini Studio ノートパソコン デスクトップ サーバー クラウド VM machine",
   "5c848638dd4603b3": "オフ オン 無効 有効 ローカルサーバー エージェント リモートのみ 再起動 local server",
+  "c658c30c9b59fceb": "Local network",
+  "c3bf0875c38c11b9": "network access wifi lan expose backend remote pairing local machine interfaces host restart",
+  "f90ec78659bf0c6a": "Tailscale",
+  "0c66387cc6788727": "tailscale https serve magicdns tailnet endpoint remote secure network",
+  "924b4b9b08ce0af3": "Tailscale sign-in",
+  "ffc6b9b848c5abbf": "tailnet no pairing code own devices phone port 3774 block",
   "da569a02e37e8e7a": "Windows Subsystem for Linux ディストリビューション 2 つ目のサーバー プロジェクト 停止 Windows バックエンド 再起動 WSL のみ wsl",
   "8e35418e7d8df684": "マネージドトンネル クラウド 他のデバイス リモート トンネル 上限 T3 Chat tunnel",
   "cbd886a9eb4918dc": "MCP URL",
@@ -20147,6 +21386,7 @@
   "f3ad6fb1c4a347e5": "localhost ループバック ポートフォワーディング このデバイスで開く ブラウザ タブ ストリーミング セキュリティ port forwarding",
   "c9830652a255727f": "接続 サーバー バックエンド ローカル リモート アクセス 管理者 権限 スコープ ペアリングリンク QR コード 認可済みクライアント セッション 取り消し エンドポイント connections",
   "7a08bf5ecf7df3eb": "リンク ピア 別のマシン VPS エージェント そこで作業 引き継ぎ ペアリングコード link machine",
+  "b9c26691e5bf0bb0": "environments add a machine pair backend host code link ssh config agent tunnel saved t3 connect",
   "4bfcc5874edbfbc4": "負荷分散",
   "71d313d6073a3f20": "自動 マシン 環境 リソース CPU メモリ 容量 優先 重み 共有 プロジェクト automatic machine",
   "27c0cd860622936f": "プルリクエストの共有",
@@ -20154,6 +21394,8 @@
   "59dec694d3e79544": "1Password 保管庫 資格情報 API キー vault",
   "1530004d22f67c92": "シークレットプロバイダーを追加",
   "f1d6eafab620f7a8": "新規 1Password 保管庫 op CLI アカウント vault",
+  "fc443867732a5514": "Dictation machine",
+  "4430dd4d4d021f06": "speech to text voice transcribe environment automatic",
   "3ef2f40a87c9dfca": "アーカイブ済みのスレッド",
   "bdf0ae3b21ae39bf": "復元 再度開く 削除済み 履歴 プロジェクト restore",
   "848e3a957d60d93d": "ホストにラベルを付けてください。",
@@ -20221,6 +21463,7 @@
   "5d79960ab601b701": "ショートカットを選択",
   "2fbd421139ce3c29": "戻る",
   "c4828c33d09ed09c": "進む",
+  "1b8d12f1c3904289": [["appName"], " home"],
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -20249,7 +21492,6 @@
   "363c45212a7c270b": [["count"], " 台のマシンが過負荷です"],
   "a5f1381358ff85c4": "メモリ不足",
   "17cd422cc04c96ad": [["name"], " のメモリが不足しています"],
-  "73c1c19ec2b2398d": "ディスク容量がほぼありません",
   "ac73cf5a2fe2e009": [["name"], " のディスク容量がほぼありません"],
   "d931ea4a823c5243": "マシンが過負荷です",
   "20de429f218cecde": [["name"], " が過負荷です"],
@@ -20302,15 +21544,11 @@
   "f923e3ed6cf7fd31": "スレッドをスヌーズ",
   "9440a93941cd8f94": "セットアップ中",
   "9d97a7f9e1151ede": "ゴール",
-  "a64bf8a49e0b84ca": "作業中",
-  "9842880493c5d4b3": "待機中",
   "4e36ecfa529e06a6": "承認待ち",
   "853f8ef3cf7eddc8": "入力待ち",
   "6a2627f2d443b9d1": "リクエスト",
   "4e2cda7e59c8b279": "上限",
-  "f2c2d92538d121a6": "失敗",
   "615d2fdc0a93bb24": "再開",
-  "3289313a9cc92802": "完了",
   "915c92ecde05b381": "保留中",
   "231c9f85d96ddef0": ["課題 ", ["key"], ": ", ["title"], "、", ["state"]],
   "aa39617918698ec0": [
@@ -20364,6 +21602,16 @@
       {
         "=1": "対応済み、",
         "other": ["対応済み ", ["count"], " 件、"]
+      }
+    ]
+  ],
+  "526ca4958e643bf6": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": "Un-settled",
+        "other": ["Un-settled ", ["count"]]
       }
     ]
   ],
@@ -20971,6 +22219,7 @@
   "6753deea17e91bf5": "ChatGPT の共有使用量",
   "b3481abb98960bd9": "合計",
   "8a86175b5560c0b4": "内訳",
+  "8257030da7a4ad4e": "モデル",
   "f144193ca84271f5": "コスト",
   "fc41173bcd7495a4": "割合",
   "b4ae29a86f8a6ade": "トークン",
@@ -21051,8 +22300,6 @@
   "99a4c3e88fad5453": "上限",
   "d62deebbf56a21aa": "過去 24 時間",
   "31d67745f32ff01e": "7 日間",
-  "034099202926ab1d": "30 日間",
-  "c641e18bae73f231": "90 日間",
   "ce090394867122c2": "保存せずに移動しますか？このファイルへの変更は失われます。",
   "b2b0196ed100a298": "未保存の変更",
   "e2c568e32501dd8e": "保存済み、実行中",
@@ -21648,1236 +22895,5 @@
   "8a7fde7c3ead39fc": "レビューガイドの準備ができました",
   "6d7f7e9d1c304fbf": "レビューガイドの作成に失敗しました",
   "3c0251c48f1b09b1": "ガイドを開く",
-  "f105ebba00bd4f07": "レビューガイドを開始できませんでした",
-  "60b223a4ed49fb07": "このマシンのキーが変わりました。更新してコードをもう一度照合してください。",
-  "93cd1976850fed52": ["リレーがマシンリクエストを拒否しました (", ["reason"], ")。"],
-  "2bd26446508bc312": "このマシンリクエストはもう存在しません。",
-  "c68e969fff89a16e": "このマシンリクエストはすでに処理されています。",
-  "6fc38d4f0413a5d5": "このアドレスで待機中のマシンが多すぎます。",
-  "ee5ae0984a30bebf": "マシンリクエストの読み込みがタイムアウトしました。",
-  "d9496b9763a7f3b3": "マシンの追加がタイムアウトしました。",
-  "54466884913fc9fd": "マシンの拒否がタイムアウトしました。",
-  "3fee85a44fb6e14e": "マシンリクエストを読み込めませんでした。",
-  "56aab9a5adf8bd92": "マシンリクエストを読み込めませんでした:",
-  "64d07c90396d11ae": "マシンを追加できませんでした。",
-  "d94081fe7365f85b": "マシンを追加できませんでした:",
-  "a91876ba6f77c9da": "マシンを拒否できませんでした。",
-  "9d4f6d521e23b390": "マシンを拒否できませんでした:",
-  "92ec6fee3f2afee1": "マシンを追加または拒否する前に T3 Connect にサインインしてください。",
-  "f86e7e678621647e": "マシンを追加できませんでした",
-  "8b883c038d6b98a6": "マシンを拒否できませんでした",
-  "d87189f4efe88d9a": "しばらくしてからもう一度お試しください。",
-  "cd54512f1e4f9f95": "参加を待っているマシン",
-  "d0f0ffdbc8828415": [
-    "申告: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    "、T3 Code ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
-  "e68641b96cc3941d": [
-    "接続元: ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "b8993e80e33c44b6": [
-    "リクエスト ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "b8cdfff5c128f754": "拒否",
-  "826346d0d6895dd7": "マシンを追加",
-  "60886391b6fa0380": "このリクエストのキーが一致しません。拒否してください。",
-  "53d86c6c1d6bd54c": "マシンにこのコードが表示されている場合のみ追加してください。",
-  "ed5a32eddd489a9d": "マシンの接続を待っています",
-  "90dc1a10c5f91071": ["ピン留めしたターゲットを一覧表示できませんでした: ", ["cause"]],
-  "a76c815f75905b7c": ["接続のピン留め状態を設定できませんでした: ", ["cause"]],
-  "2738331b829934c0": "環境をピン留めできませんでした",
-  "97f8c83ea826b655": "環境のピン留めを解除できませんでした",
-  "fd9d8d170c75cbb5": "環境のピン留めに失敗しました。",
-  "4836930a469c8a9c": "環境のピン留め解除に失敗しました。",
-  "70cf445fcddd0a13": "ピン留めを解除",
-  "a0264063c718257f": "ピン留め",
-  "3f48a92617b7e6ce": "ピン留め済み",
-  "f505b62311ba6476": "その他の環境",
-  "36fe056f9e13d36f": [["label"], " のピン留めを解除"],
-  "b71568956ab7ff02": [["label"], " をピン留め"],
-  "34bb5bc6948a02bf": [
-    [
-      "term",
-      "select",
-      {
-        "cr": "変更リクエスト",
-        "mr": "マージリクエスト",
-        "other": "プルリクエスト"
-      }
-    ],
-    "のアクティビティを読み込めませんでした"
-  ],
-  "6e3c8364346c2462": ["ディスク容量がほぼありません · 空き ", ["free"]],
-  "dc7dde9e5aa8c55e": "ディスクがいっぱいになるとエージェントは失敗します。空き容量を増やすか、不要なワークツリーを削除してください。",
-  "58a95270c996a4c9": ["ディスク空き容量が少なくなっています · 空き ", ["free"]],
-  "db135655b9ec1f23": [["percent"], "% 使用中 · ディスク 1 台 · ", ["name"]],
-  "378baf0052fef265": [["count"], " 台のディスクで ", ["free"], " 空き"],
-  "0ac46648469c172c": [["used"], " / ", ["total"], " 使用中 (", ["percent"], "%)"],
-  "dad537d19fd2b20d": [["total"], " 中 ", ["free"], " 空き"],
-  "5e392fe6184a9cfd": [["percent"], "% 使用中"],
-  "41301931ddd142c7": [["total"], " 中 ", ["used"], " 使用中、空き ", ["free"]],
-  "8c4d63afc3ec27fc": "ディスク空き容量が少なくなっています",
-  "efe351f7ec99eea8": "この応答を読み上げられませんでした。",
-  "15dd6ee655517763": "読み上げを再開できませんでした。",
-  "f6b33f6c6ccc404d": "選択範囲の操作",
-  "a64fc1719e73c34e": "ここから読み上げ",
-  "96596a9c1cf43dcc": "読み上げできませんでした",
-  "a5f0bcfda41e0b8c": "読み上げを再開",
-  "945aec5c9eb93728": "読み上げを一時停止",
-  "da71f3e542e592d1": "読み上げを準備中",
-  "1651b2b4470b3502": "読み上げ中",
-  "ee5965c6551e270b": "現在の位置へ移動",
-  "3156457de567e2e3": "読み上げ速度",
-  "88e63f144acff25e": "読み上げを停止",
-  "912fdb97fe4427d7": "音声の生成をキャンセル",
-  "09b131a81b2a523b": "OpenRouter へのサインインを開始できませんでした。もう一度お試しください。",
-  "02157f2744ed96c4": "OpenRouter がこのサインインを受け付けませんでした。もう一度サインインしてください。",
-  "293d38ac52586556": "OpenRouter に接続できませんでした。もう一度お試しください。",
-  "e395a22746810e5d": "この OpenRouter のサインインは期限切れです。もう一度サインインしてください。",
-  "f4abbd30baa9742f": "OpenRouter がこのコードを受け付けませんでした。もう一度サインインしてください。",
-  "3b93e2367d454a12": "OpenRouter のコード",
-  "efe494823426a7f9": "もう一度サインイン",
-  "fa06965dfd9ea0d0": "OpenRouter でサインイン",
-  "afbadb4e8f9cf280": "OpenRouter でサインインを完了してから、ここに戻ってください。",
-  "394673f8222519ae": "または API キーを貼り付ける",
-  "06b1ecea7b15828d": [["name"], " で返信を読み上げますか？"],
-  "bee4ec4cd3cfddf7": "キーを更新しても読み上げはオンのままです。",
-  "d714166664a03cf0": [
-    {
-      "c": {
-        "i": 3,
-        "v": "v"
-      },
-      "i": 2,
-      "t": "strong"
-    },
-    " で音声入力または読み上げに ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " を使っているすべてのユーザーがアクセスできなくなります。"
-  ],
-  "6a2aa7285096e11d": [
-    "再生する返信は ",
-    {
-      "c": {
-        "i": 3,
-        "v": "v"
-      },
-      "i": 2,
-      "t": "strong"
-    },
-    " を通じて ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " に送信され、その API キーに課金されます。このキーは音声入力と共有されます。"
-  ],
-  "82c3fa468dc6423c": [
-    "続行するには ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " に接続してください。"
-  ],
-  "b0900f4938210634": "API キー",
-  "d36051f565e7adbe": "モデルをダウンロードできませんでした。環境の接続とディスク容量を確認してください。",
-  "0a75e07822f0a9dc": "モデルを変更できませんでした。もう一度お試しください。",
-  "71c234bec79ffadf": "単語のタイミング",
-  "3c7e71927fd34fac": "読み上げ中の単語を正確に追い、選んだ単語からそのまま読み上げを始めます。モデルがない場合、ハイライトの位置は推定になります。このモデルは非商用目的でのみ使用できます。",
-  "6824eba4ad58e35a": "単語タイミングのダウンロードをキャンセル",
-  "6914a3bab90407f8": "単語タイミングのモデルを削除",
-  "28b12cbfd2d8ff59": ["ダウンロード（", ["size"], "）"],
-  "5980af7915ca477f": "そのパスに音声モデルのファイルが見つかりませんでした。",
-  "7cf85962765685ae": "選択した環境に一度だけダウンロードされ、テキストを外部に出さずに返信を読み上げます。",
-  "5022f68899d7f68b": "音声モデルを検索",
-  "a895ce2cca36dcc5": "読み上げモデル",
-  "885e0aee8c35a656": "音声モデルを読み込めませんでした。選択した環境とプロバイダーの設定を確認してください。",
-  "261386581f512a13": "音声プロバイダー",
-  "9ed2e7d282523c0e": [
-    ["environment"],
-    " には ",
-    ["company"],
-    " の API キーがありません。キーボタンから追加してください。"
-  ],
-  "effc8d20d853fff8": [
-    "この環境には ",
-    ["company"],
-    " の API キーがありません。キーボタンから追加してください。"
-  ],
-  "281d3070965b1ad3": "完了した返信は、コピーの横にある再生ボタンで読み上げます。ホスト型プロバイダーは選択した環境を通じて応答テキストを受け取り、ローカルモデルはその環境で実行されます。",
-  "6245b7bc0bbe2c25": "読み上げプロバイダー",
-  "16686b85fec51704": "システムの音声",
-  "dae732e30148d98c": "オフ",
-  "d5d3f2346f187a20": "読み上げ用キーを管理",
-  "b4ce3aedbbaf7da7": "モデル",
-  "22ad648f364e866c": ["返信を読み上げる ", ["company"], " のモデルです。"],
-  "46358e5ef2c56554": "読み上げモデル",
-  "19e2a9ff13a49122": "音声",
-  "eebf4c72cea52c81": "空欄の場合はプロバイダーの既定の音声を使います。",
-  "3a00471c7a24c9ca": "デフォルト",
-  "191adbb054026bc0": "読み上げの音声",
-  "97f5396b2104de65": "音声を検索",
-  "95392c8b9041ca83": "既定の音声",
-  "b971c34c2a6001c1": "速度",
-  "b406fdff78ca6204": "再生速度。",
-  "06159fe223ae0433": "コードブロックをスキップ",
-  "8e581086faee8a75": "本文とインラインの識別子を読み上げ、コードブロックは読み上げません。",
-  "a7ed9f047a895afc": "読み上げ時にコードブロックをスキップ",
-  "c4bc14284dfb850e": "プレビュー",
-  "327315889483ee44": "選択した音声プロバイダーで短いサンプルを再生します。",
-  "184c28e16922152d": "T3 Code です。エージェントの応答を読み上げる準備ができました。",
-  "95be9183d2878d55": "プレビューを停止",
-  "92d17671e6a4dff8": "プレビューを再生",
-  "3b7e02db063aee0c": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "c": [
-        "(",
-        {
-          "i": 3,
-          "v": "v"
-        },
-        " 経由)"
-      ],
-      "i": 2,
-      "t": "span"
-    }
-  ],
-  "26aafec418058787": "このデバイス上",
-  "6793112a0a873441": "キーを管理",
-  "172bd168010e1783": "一致する音声モデルはありません。",
-  "15cf1e5f6faf65ee": "一致する音声はありません。",
-  "466fedece1f482ae": "モデル",
-  "b04d07a7e53f477b": "音声入力を文字起こしする OpenRouter のモデル。",
-  "e7099a2abf7a2773": "tts 音声合成 読み上げ 音声 再生 Grok OpenRouter ElevenLabs",
-  "7c8917d2c83215d7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " group"],
-        "other": [["count"], " groups"]
-      }
-    ]
-  ],
-  "2f9ded179f42b38d": ["group ", ["title"]],
-  "92baebe32505946f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Listed plugins ", ["count"], " time"],
-        "other": ["Listed plugins ", ["count"], " times"]
-      }
-    ]
-  ],
-  "1b6db7144d0886be": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to list plugins ", ["count"], " time"],
-        "other": ["Tried to list plugins ", ["count"], " times"]
-      }
-    ]
-  ],
-  "59dfaabe8101bcbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Reloaded plugins ", ["count"], " time"],
-        "other": ["Reloaded plugins ", ["count"], " times"]
-      }
-    ]
-  ],
-  "bea931c89009314e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to reload plugins ", ["count"], " time"],
-        "other": ["Tried to reload plugins ", ["count"], " times"]
-      }
-    ]
-  ],
-  "758828153ce349f1": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Read ", ["count"], " group"],
-        "other": ["Read ", ["count"], " groups"]
-      }
-    ]
-  ],
-  "51f09b3b24615636": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to read ", ["count"], " group"],
-        "other": ["Tried to read ", ["count"], " groups"]
-      }
-    ]
-  ],
-  "7bd4493f4ab61bda": ["Read group ", ["title"]],
-  "660d87630798ad20": ["Tried to read group ", ["title"]],
-  "a68ea831ad238b0f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Created ", ["count"], " group"],
-        "other": ["Created ", ["count"], " groups"]
-      }
-    ]
-  ],
-  "30a896c7f1378587": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to create ", ["count"], " group"],
-        "other": ["Tried to create ", ["count"], " groups"]
-      }
-    ]
-  ],
-  "5d3b0a9fb25dcba9": ["Created group ", ["title"]],
-  "707fc3ebe96e8736": ["Tried to create group ", ["title"]],
-  "b53c5d451e72e01a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Updated ", ["count"], " group"],
-        "other": ["Updated ", ["count"], " groups"]
-      }
-    ]
-  ],
-  "18e256bde74103a7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to update ", ["count"], " group"],
-        "other": ["Tried to update ", ["count"], " groups"]
-      }
-    ]
-  ],
-  "2abb5607118842f9": ["Updated group ", ["title"]],
-  "b5fa6d0fdbe478e4": ["Tried to update group ", ["title"]],
-  "32e237eab368013a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " chat in ", ["groups"]],
-        "other": [["count"], " chats in ", ["groups"]]
-      }
-    ]
-  ],
-  "688e78d0a0bc1b6e": [["groups"], " → \"", ["title"], "\""],
-  "1aea7eb97a6ba4f6": ["Handed off to ", ["target"]],
-  "cc839f188c4095cf": "Tried to hand off to a new chat",
-  "1d9e3fde20b4af75": ["Started ", ["target"]],
-  "1fbe79e113eb45df": ["Tried to start ", ["target"]],
-  "a2d2f80e5f0f9676": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Took ", ["count"], " chat out of its group"],
-        "other": ["Took ", ["count"], " chats out of their groups"]
-      }
-    ]
-  ],
-  "df8f586a70d9364e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Moved ", ["count"], " chat to ", ["groups"]],
-        "other": ["Moved ", ["count"], " chats to ", ["groups"]]
-      }
-    ]
-  ],
-  "8ef93d7f78bfc7c0": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to move ", ["count"], " chat to ", ["groups"]],
-        "other": ["Tried to move ", ["count"], " chats to ", ["groups"]]
-      }
-    ]
-  ],
-  "8ccf068d58d86d10": "グループを別のプロジェクトへ移動しようとしました",
-  "debb692e3fa14974": "チャットを別のプロジェクトへ移動しようとしました",
-  "02b0aac9e4338792": "ターン終了後にこのグループを別のプロジェクトへ移動します",
-  "7f0d3b5c79c41d02": "ターン終了後にこのチャットを別のプロジェクトへ移動します",
-  "017e143ae5323ef3": "グループを別のプロジェクトへ移動しました",
-  "4a1c41e8afb2ecff": "チャットを別のプロジェクトへ移動しました",
-  "dc97349edfa2d5e9": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Added ", ["count"], " resource to ", ["groups"]],
-        "other": ["Added ", ["count"], " resources to ", ["groups"]]
-      }
-    ]
-  ],
-  "fd237f3bb38b36b9": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to add ", ["count"], " resource to ", ["groups"]],
-        "other": ["Tried to add ", ["count"], " resources to ", ["groups"]]
-      }
-    ]
-  ],
-  "8281a616f1e559b7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Removed ", ["count"], " resource from ", ["groups"]],
-        "other": ["Removed ", ["count"], " resources from ", ["groups"]]
-      }
-    ]
-  ],
-  "4d0638d0033866cd": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to remove ", ["count"], " resource from ", ["groups"]],
-        "other": ["Tried to remove ", ["count"], " resources from ", ["groups"]]
-      }
-    ]
-  ],
-  "3c22a2168ff46648": ["Updated resources of ", ["groups"]],
-  "e200b4be9831d5fa": ["Tried to update resources of ", ["groups"]],
-  "3da10d20109acb37": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Updated the review list ", ["count"], " time"],
-        "other": ["Updated the review list ", ["count"], " times"]
-      }
-    ]
-  ],
-  "22a26e7ce6376d78": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to update the review list ", ["count"], " time"],
-        "other": ["Tried to update the review list ", ["count"], " times"]
-      }
-    ]
-  ],
-  "4092f948cbe97acd": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Read the review list ", ["count"], " time"],
-        "other": ["Read the review list ", ["count"], " times"]
-      }
-    ]
-  ],
-  "d20b258e390979e7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to read the review list ", ["count"], " time"],
-        "other": ["Tried to read the review list ", ["count"], " times"]
-      }
-    ]
-  ],
-  "fee8748f90bc70e9": "Answered",
-  "c7a7a00cbd83490f": "Did not answer",
-  "5488827c1a48edba": "失敗",
-  "b841d0d5ca806522": "Check that Tailscale is on for this device.",
-  "63d9b0bedf3c3b85": ["This device's sign-in to ", ["host"], " expired"],
-  "3ecf3d8170228c05": [
-    "On ",
-    ["host"],
-    ", check Settings > Connections or run `t3 connect status`."
-  ],
-  "22ef963a99c64546": ["On ", ["host"], ", open Settings > Connections and turn T3 Connect on."],
-  "a572f41f58a9f9fb": ["On ", ["host"], ", open Settings > Connections and choose Add a device."],
-  "220fc3922e8d43af": "Pair this device with that code again. Its routes and settings stay as they are.",
-  "7fc689241a16bc40": "Approve this device at https://login.tailscale.com/admin/machines. T3 Code reconnects on its own.",
-  "c45fb5d05b5da823": "Turn on Tailscale on this device and sign in. T3 Code reconnects on its own.",
-  "b7bc536620aa8551": [
-    ["host"],
-    " is online on T3 Connect, but its Tailscale address did not answer"
-  ],
-  "4cd7d14b2fa8565b": [["host"], " did not answer over Tailscale"],
-  "4739b5afb1fa1ede": [
-    "Check that Tailscale is on and signed in on this device and on ",
-    ["host"],
-    "."
-  ],
-  "c4961a7139f2530c": [["host"], " is not on this device's tailnet"],
-  "ad28f49253f5d313": ["Sign in to the same tailnet on this device and on ", ["host"], "."],
-  "9215d422307e2594": [["host"], " is offline on your tailnet"],
-  "cf3575fc103a2995": [["host"], " is offline on your tailnet (", ["seen"], ")"],
-  "cfa50e6e6b9708a7": ["Make sure ", ["host"], " is awake and Tailscale is on."],
-  "b03927d020cb3632": ["Check that no firewall on ", ["host"], " blocks its port."],
-  "d7a0040fed8da2be": "Failed route",
-  "fcb90c79f2454696": "Tailscale on this device",
-  "5d9891252c5abf8b": "Tailscale peer",
-  "c267ae8d35fde4ae": "Tailscale on host",
-  "265ee33456d504ae": "This device's sign-in expired.",
-  "6639403df23407d3": ["The environment credential does not grant ", ["access"], "."],
-  "69be0d4090a4ba8c": "This environment has no saved address to pair again. Paste a pairing link instead.",
-  "4f0cba1a8d05ef3f": "A Tailscale machine's address must be its Tailscale name or 100.x address.",
-  "3d80d3b9e8f49e8c": "A Tailscale sign-in is only used on Tailscale addresses.",
-  "8b77bc6ea98c7791": "Unavailable: Ctrl's data folder is inside a Git repository",
-  "ae8f263a7809ebd3": [
-    "Unavailable: Ctrl's data folder is inside the Git repository at ",
-    ["path"]
-  ],
-  "e49b65255c6647f1": "Unavailable: Ctrl couldn't check its data folder with Git",
-  "f0a70f88c86e9ba2": "Unavailable on this machine",
-  "a896bb0d4d1bc46d": "This environment is linked only to publish agent activity, so it cannot accept connections. On that computer, open Settings > Connections and turn T3 Connect on.",
-  "de345b26ace8db3f": ["Joins “", ["group"], "” when you send, on the group's branch and worktree"],
-  "8281915715adb730": ["in ", ["group"]],
-  "b592e3394dfcc9f5": "Leave group",
-  "442c0bc971e2fa50": "Hand off to new chat",
-  "98a0b9c03bf199c0": "Show issues beside the chat",
-  "51aaaf090c7c652b": "Open group panel",
-  "f9e2186b2d379f76": "Start voice conversation",
-  "6b3710c78195e8f1": "Stop voice conversation",
-  "e99496a03d25907b": "Unmute voice",
-  "8907af7c99c1dfbf": "Mute voice",
-  "bd3c2d0005e04a91": "Open Shift",
-  "1e3a6158867f2762": [
-    "New chat in",
-    " ",
-    {
-      "t": "span",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    }
-  ],
-  "8ea532e2871c8917": [
-    "Your agents run on your computer. Start ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " there first."
-  ],
-  "fa23217572c90db9": "Open Connections",
-  "f5c533088cd2daff": "The Group panel is only available from a project chat.",
-  "4f91b0b33aee5ce3": "Available from a project chat.",
-  "77c0f975e83753fb": "Issue",
-  "5e4ba6ce03a0548c": "グループ",
-  "5789f610a715db3a": "グループ",
-  "8fa2bd1d9573a427": "Issue",
-  "efe2bbd413d7506e": "承認",
-  "092b0b08becf10b3": "入力待ち",
-  "ba2a66e7577e404d": "リクエスト",
-  "b84aec628386fb22": "制限中",
-  "5431fa18a9344e9b": "再開",
-  "25fa557025ba825e": "チャットを並べ替えられませんでした",
-  "fc32b3f3b7b2a500": ["チャットをグループ化 (", ["count"], ")"],
-  "b2de85c91f5b50db": ["「", ["group"], "」に移動 (", ["count"], ")"],
-  "77b412babfa42110": "すべてのマシン",
-  "cb0c0410b9dd9362": [["machine"], " にプロジェクトはありません"],
-  "a2ba193e74ee5e1b": "このマシン",
-  "f0a6baaf59a9236d": "すべてのマシンを表示",
-  "8b59c1ca32f4088b": "all approved",
-  "362ca5bee5cf5cb4": "プロジェクトへ移動（ターンの終了を待ってください）",
-  "eaa655eccc77c75e": "Hand off to new chat (wait for the turn to finish)",
-  "41a56c46e2dd681d": "Unpin group",
-  "4da8560a17b4d404": "Pin group",
-  "dabce79473702a2b": "Wake group",
-  "7a5fe3b80532692e": "Snooze group",
-  "aa4a0867f1141fd4": "Wake chat",
-  "3aeded763b7dac24": ["Could not list dismissed environments: ", ["cause"]],
-  "2327550b5711f90b": [
-    "Un-settled ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " thread"],
-        "other": [["count"], " threads"]
-      }
-    ]
-  ],
-  "39c3a52b78959e6f": [
-    "Settled ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " group"],
-        "other": [["count"], " groups"]
-      }
-    ]
-  ],
-  "ccd59102802d9466": [
-    "Un-settled ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " group"],
-        "other": [["count"], " groups"]
-      }
-    ]
-  ],
-  "eacde0accdc5703e": [
-    "Snoozed ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " group"],
-        "other": [["count"], " groups"]
-      }
-    ]
-  ],
-  "75ac7b91a21b76ea": [
-    "Unpinned ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " group"],
-        "other": [["count"], " groups"]
-      }
-    ]
-  ],
-  "560ea10f9e205785": [
-    "Archived ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " group"],
-        "other": [["count"], " groups"]
-      }
-    ]
-  ],
-  "fc0e171774dc1365": [
-    "Discarded ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " group"],
-        "other": [["count"], " groups"]
-      }
-    ]
-  ],
-  "90a4871ec6e1eb22": [
-    "Undid un-settle of ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " thread"],
-        "other": [["count"], " threads"]
-      }
-    ]
-  ],
-  "9a8666ba4ffba075": [
-    "Undid settle of ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " group"],
-        "other": [["count"], " groups"]
-      }
-    ]
-  ],
-  "1469ebe39aed521a": [
-    "Undid un-settle of ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " group"],
-        "other": [["count"], " groups"]
-      }
-    ]
-  ],
-  "e8e224b8057e770f": [
-    "Undid snooze of ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " group"],
-        "other": [["count"], " groups"]
-      }
-    ]
-  ],
-  "e41829367b8a6495": [
-    "Undid unpin of ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " group"],
-        "other": [["count"], " groups"]
-      }
-    ]
-  ],
-  "43caac9c90b196a2": [
-    "Undid archive of ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " group"],
-        "other": [["count"], " groups"]
-      }
-    ]
-  ],
-  "1e4601803a0bf27b": [
-    "Undid discard of ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " group"],
-        "other": [["count"], " groups"]
-      }
-    ]
-  ],
-  "1117b6c1fc923e8c": [["project"], " へ移動できませんでした"],
-  "a426cbf816458a2b": "サーバーが移動を拒否しました。もう一度お試しください。",
-  "b68e88a50551d23c": ["「", ["title"], "」を ", ["project"], " へ移動しました"],
-  "554e4b2140d356f1": "This chat is not in a group",
-  "8262e8626b69709c": "設定 → デバイスで Dictation と Spoken replies をオンにしてください",
-  "646525df1abb6bc1": "設定 → デバイスで Dictation をオンにしてください",
-  "b1ef5812b75bf269": "設定 → デバイスで Spoken replies をオンにしてください",
-  "ade956d343bc04c2": [
-    "Get one from Use T3 Code in another app (MCP), Settings → Connections, or",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3 auth pairing create"
-    },
-    " on this machine."
-  ],
-  "b82bb5e21bde83e6": ["/", ["command"], " にはスレッドが必要です"],
-  "5e4f1eb8136b8ecb": "最初のメッセージを送信してから、もう一度実行してください。",
-  "8d3e6472f547dd47": "Plugin",
-  "c911b5cce38e77e3": "Plugin Skill",
-  "418d9e5e47b6beeb": "Synced",
-  "370dad253c984ae7": "Synced Skill",
-  "1113a29950f3ee10": "Choose a group for this chat",
-  "f890146a188a88d1": "New group",
-  "498e693446d3ec64": "No groups in this project yet",
-  "a74d10faefe66b63": [
-    "New chat in ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "54172bca66107e2a": "start outside the group",
-  "0da6612f0197cf9d": "No project isn't available on this machine",
-  "62fa012c54876a30": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " queued, paused"],
-        "other": [["count"], " queued, paused"]
-      }
-    ]
-  ],
-  "108445da994290ce": "Resuming…",
-  "9df6e76c54408bf3": "Resume queue",
-  "e735dc0db3111371": "Queue paused after a stop or interruption.",
-  "98a1d04710187de1": "送信できませんでした",
-  "58fe16531a25f40d": "音声を停止しました",
-  "14e5f209a2342bca": "1 分間無音だったため音声を終了しました",
-  "1428adf3a102b7df": "Continued from",
-  "7feb28162c8df7a8": [
-    "Watch report from ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "0382861f045492b5": [
-    "Sent by ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "01000067e75b58e8": "Moved to worktree",
-  "7d8fbab333054ac7": "Codex の音声",
-  "b87e3cea93652157": "ChatGPT プランで使える Codex 独自のリアルタイム音声。",
-  "c3de6a8e1c8ca590": "Shift のモデルの回答を、届いた順に読み上げます。",
-  "1f79c46c09d52b76": "Shift の音声",
-  "a6f2224c5653b587": "話しています",
-  "8fdad399ca4ceaa7": "ミュート中",
-  "a6ee015636021a15": "聞いています",
-  "4b4632be2c36ce9f": "音声に接続しました",
-  "d559881bdc13d8ab": "音声に接続中…",
-  "4edc13ff86d24c91": [["thread"], " 内"],
-  "925f5131f24bb630": "マイクのレベル",
-  "c4f0185846cb114c": "スピーカーのレベル",
-  "fa081cfca6657e83": "ミュート解除",
-  "567869438ed4ad1b": "ミュート",
-  "8daafe2d4336a9c0": "停止",
-  "a7e0dc43e1c57d68": "Stop the voice conversation",
-  "1851513e3e9efa4e": "Start a voice conversation",
-  "3ff30220a3e9459c": ["Can't connect to ", ["environment"]],
-  "8f8642c009bcb299": [["environment"], " is switched off"],
-  "228c344feaf357ab": "音声を終了",
-  "668d5e0a3b455afa": "音声オン",
-  "a238897d6ef2fc1d": "Shift と話す",
-  "2b8259693c7fb440": ["Could not move ", ["issue"], " to ", ["state"]],
-  "67efa58ea357b3c1": "プロジェクトなし",
-  "c8f911dbf7a17369": "No milestone",
-  "e7c00b556eb8b3a7": "No parent",
-  "bed8a71d6c4583e7": "The message could not be sent",
-  "9b5b280dac02d1ec": "Message the agent",
-  "d64abb79789cbe6d": ["Start a chat with the agent about ", ["issue"], "…"],
-  "6d62e33062129b28": ["Ask the agent about ", ["issue"], "…"],
-  "ff06d3d64d36cf0d": ["Comment on ", ["issue"], ", everyone on the tracker sees it"],
-  "93578cfe5d20a3bc": "Send to",
-  "bda0259837dd8ba6": "Start chat",
-  "fe84ec9b0299a2e9": "Send to agent",
-  "6673042ce9bb97cf": "エージェント",
-  "bafb88b545256f8a": "コメント",
-  "a174016ac85d66d5": "this comment",
-  "5eb143fcfce2f9c5": "Milestone",
-  "7964bab89fb6a6f1": "Parent",
-  "1eb9c11b519ebce7": ["Sub-issues (", ["done"], "/", ["total"], ")"],
-  "13c9cd00cc6d357f": "返信",
-  "15abe253ecac2302": "Show full description",
-  "edc4d9a3bb9324a3": ["Talk about ", ["issue"], " again"],
-  "00a2511c700be19e": ["Stop talking about ", ["issue"]],
-  "49c4cdf2e7f19a1d": "Messages are about no issue",
-  "3bd694bd12c946b7": "Ask about this issue, or tell me what to change",
-  "29682647cabfae43": ["Open ", ["issue"], " beside the chat"],
-  "e8dc8e5d8a487566": ["Open ", ["issue"], " on its tracker"],
-  "c748d716efa74c00": [["done"], " of ", ["total"], " done"],
-  "4933eda09330aa7b": "The reply could not be posted",
-  "f67e3bc321c6dc1f": ["Reply to ", ["name"]],
-  "560a4b6f36799c09": "Posting…",
-  "2ce8fd5d630d69ff": "返信",
-  "6de0cbad9f979937": "Issue view",
-  "76f59583c5a99b58": "Tree",
-  "ff1f14e16d4093f9": "Board",
-  "0c50f4a18c09b717": "None of the issues loaded so far match these filters.",
-  "f8d39962b184d03a": [
-    "Load more from ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "7c6e721a5d5c2b39": "Your issues",
-  "161fb77e8553a881": "Could not open a chat in this project.",
-  "b0873d52a5cd44e2": "Ctrl could not confirm this workspace.",
-  "f141134a08174870": [["name"], " app for iPhone and Android"],
-  "851f15eec2ea8e4e": [
-    "Welcome to ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "ba2d4953896f0c8f": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " collects pseudonymous product usage data to improve the app. To opt out, see the",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "privacy policy"
-    },
-    "."
-  ],
-  "2a0e8bdb1deae127": [
-    "Use ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " on your phone"
-  ],
-  "adc8995fc1078f9d": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " pending comment"],
-        "other": [["count"], " pending comments"]
-      }
-    ]
-  ],
-  "03ec711b0bd99f32": "GitHubで開く",
-  "34f1e250dcbf20a1": "GitHub上",
-  "8fc57b2ca1e29806": "保留中のコメントを削除",
-  "c21b877ce1c130c4": "確認",
-  "e8927bd7ea1c36ea": ["Show the ", ["count"], " other layers of this stack"],
-  "612671420770819c": [
-    "Stack into ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "953c1d9602f9447a": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " of ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    " here"
-  ],
-  "433ef3204a1dc90a": [
-    "View all ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " layers of stack #",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
-  "e19c3d3caecf7d81": ["Update your ", ["appName"], " servers to browse pull requests."],
-  "cc9ec44bfc79dea6": "Group pull requests",
-  "41837047c6ed7cff": "グループ",
-  "90fd65fac20e9d2d": "Mine",
-  "ae88180fdefff385": "関与",
-  "8dfb6aacdf16a69f": "プロジェクト",
-  "4da4d7c1c2ba8603": "Choose which connectors, plugins and skills this account uses in T3.",
-  "e6284bdd785cb159": "That machine does not offer Tailscale sign-in. Paste a pairing link from it instead.",
-  "c1312688101ea514": "Machine added",
-  "18b773789ba2d8ef": "Its chats and projects show up here. This machine shows up there once its app is open.",
-  "56fbecbecaaeb60f": "Its chats and projects show up here, and it reconnects on its own.",
-  "32381c6bfc7b447f": "Agents here can run work there.",
-  "3ae4782f7a34c40b": "Connected one way only",
-  "4f714bcebf844b2b": "Agents here can't run work there yet",
-  "c68712bdd7a49c62": [["problem"], " Turn it on from the machine's row in Connected machines."],
-  "3bb38dfa8dd5a336": "Paste the link from Add a device, or its code",
-  "db1ffaac9bcc9855": "Only needed with a bare code. On your tailnet, a machine name or 100.x address alone needs no code.",
-  "4d8c303445c3073d": "Only needed with a bare code. The link from Add a device already has it.",
-  "3ce571b3699cc586": "Show its chats and projects here",
-  "0da319484816ea09": "Agents here can run work there",
-  "3943604cc57cbcc7": "Connect both ways",
-  "4b67bb991653d3f0": "Add a machine",
-  "0e7283a1d6a7a9ea": [
-    ["environment"],
-    " の設定 → 接続 → Add a device、または `t3 auth pairing create` でペアリングコードを作成し、ここに入力してください。"
-  ],
-  "793c3701b217ff40": "Paste the link from Add a device on the other machine, or enter its code.",
-  "29490a4df4d24c6c": "Link or code",
-  "257d95da5e9a6b5e": "From Add a device on the other machine.",
-  "02608c47e7350bf8": "Link or code",
-  "486ba3e9d70883f1": [
-    "Connects to ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "70709b6a480fafea": "Address of the other machine",
-  "91703381d6010161": "Or pick one on your tailnet",
-  "c924f26d20e94401": "With no code, it signs in through Tailscale when that machine allows it.",
-  "4e36cf4d4d12dbfa": "Show its chats and projects here",
-  "af8d95cee6fc2d67": "Agents here can run work there",
-  "1de42d40a0038e47": "Each task asks for approval on that machine.",
-  "839a078638eedb75": "Connect both ways",
-  "b0ded04b6d954048": "That machine adds this one too, with no second code.",
-  "fe38b8fbad771c1a": "Add a machine",
-  "8d4dbf71643f7216": "Keycap used for the dock, window and browser tab icon and the in-app logo. Installers keep the solid key.",
-  "5ebea104e6a2ac52": "Reset app icon to default",
-  "346112031bda707f": "Connected now",
-  "a39a92e22a540fab": ["Used ", ["time"]],
-  "f98314f81baabaea": "Not used yet",
-  "197cea22cd1da496": "Signing out…",
-  "505a2a9deaa8fa0e": "サインアウト",
-  "24b5e954627da2d6": "Sign a device out when unused for",
-  "9a8168c2dc30dcd8": "More actions for who can use this machine",
-  "45263c45d79d548c": "Sign out all other devices",
-  "840dacc4ea388b27": "This connection cannot add devices here.",
-  "e65b800dd5e73016": "Could not make a code.",
-  "6bc16c2986fda4d3": "Link copied",
-  "cf9b3f2f9b4b818a": "Code copied",
-  "8e5b4a1b7a31b711": "Paste it into Add a machine on the other device.",
-  "3a69a3d2803a1439": "On the other device, enter it in Add a machine and pick this machine.",
-  "3ecbd55f6be85c93": "Pairing link. Scan to add this machine on another device",
-  "aada1b42804b2421": ["Works once. ", ["expires"], "."],
-  "8e8441e3e3da5fe0": "Making a code…",
-  "66f8470c9f2253c8": "The link includes this machine's address, so there is nothing else to type.",
-  "bb390512d35720f6": "This machine has no address other devices can reach. Turn on Tailscale or Local network first.",
-  "6cca2ca70f1175ee": "Use chats and projects there",
-  "24ada6c6c95226b9": "Let its agents run work here",
-  "0634126793238ab8": "Sign a device out when unused for",
-  "c25ca8177b383c3f": "Every connection resets the clock.",
-  "c95176c531427327": "Add a device",
-  "03b8ea2ba3a81d02": "On the other device, open Settings > Connections > Add a machine and paste the link, or scan it with a phone.",
-  "2db757240a9b0395": "Use chats and projects there",
-  "77a705f068c452c9": "This machine shows up in the other device's sidebar.",
-  "4b8edf36834cab4e": "Let its agents run work here",
-  "52c47baba08dea5a": "Agents on the other device can start chats on this machine. Each task asks for approval here.",
-  "338beafffaac37a1": "It stays signed in while it's used.",
-  "b242b18b1e0292fd": "More options",
-  "aa71cffcad519820": "Make a new code with these options",
-  "0f8231f4ad3369d6": [
-    "Access is still required. Quit and reopen ",
-    ["name"],
-    " if you just allowed it, then retry the import."
-  ],
-  "31be5ec3c42177b5": [
-    "If access doesn't update after you allow it, quit and reopen ",
-    ["name"],
-    ", then retry the import."
-  ],
-  "c065692885db9064": [
-    "Let ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " read ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    "’s cookies"
-  ],
-  "b8d11acf1c59abcf": [
-    "To import cookies from ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ", ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    " needs Full Disk Access. Turn it on in System Settings, then come back to finish the import. You can revoke it again once the import is done."
-  ],
-  "35504dfc10536dbe": [
-    "Allow ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " to read your desktop settings. You'll review any changes here before saving."
-  ],
-  "d3d3ee8ea94ad683": "Tailscale is running, but its MagicDNS name could not be read. Make sure the tailscale command is installed and MagicDNS is on.",
-  "9ddce5bf86c0e24f": "This URL does not reach this backend yet, so pairing links leave it out.",
-  "73b38f5accda729c": "Off. Turn it on to reach this machine from your other devices on Tailscale.",
-  "fc56d734e3aa789c": ["Signs out at ", ["time"]],
-  "265cc5a70730cf6f": ["Signs out ", ["day"]],
-  "2b9bd921242b5600": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
-      }
-    ]
-  ],
-  "43633543bfaa424e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " unused code"],
-        "other": [["count"], " unused codes"]
-      }
-    ]
-  ],
-  "87f981c911ecf86b": "Could not sign it out",
-  "bbd8e3464eb3628a": ["Off. Devices on your Wi-Fi can't reach this ", ["machine"], " directly."],
-  "61ebea6f3a0b06ca": ["This ", ["machine"], " · ", ["label"]],
-  "14af8d3573038302": ["This ", ["machine"]],
-  "622a1613d737932b": ["How other devices reach this ", ["machine"]],
-  "ff7e01bd40efe635": "How other devices reach this machine",
-  "25a307f83adc7c15": ["Who can use this ", ["machine"]],
-  "4ab51f3c5588d860": ["Who can use ", ["label"]],
-  "c771314dc9ffbafc": "Who can use this machine",
-  "da1ce6ab46b3f684": "Connected machines",
-  "ff1728d6a7065373": "作業中",
-  "c286d3626592a9ec": "Not used with Tailscale sign-in",
-  "a54090e8159d0305": "Composer: Hold to Dictate",
-  "398bd9d608f9a629": "Machine Picker: Toggle",
-  "070c2eb95dddb7cb": "Shift: Open",
-  "df42b5d7461d02f1": "Voice: Start or Stop",
-  "eddf1391e771efba": "Voice: Mute or Unmute",
-  "57d3374a05202aa5": "Chat: New in Group",
-  "463180a20e680828": ["Machine Picker: Jump: ", ["n"]],
-  "2d255f81e622b155": [
-    "Share a thread with a guest who watches it live in a browser and sends messages you approve. Needs T3 Connect: sign in and link this machine in",
-    " ",
-    {
-      "t": "Link",
-      "i": 1,
-      "c": "Connections"
-    },
-    ". Turning it off stops every guest link."
-  ],
-  "6ac112d1fd762a45": "Signed out",
-  "98971c1ff6b93908": ["Routes (", ["count"], ")"],
-  "ef9b21c6102fe2c0": "Hide permissions",
-  "35f383ecacdb7391": "Click Add a machine and paste the link from Add a device on the other machine, or connect one from T3 Connect.",
-  "4a6f17c1503e98cd": "Click Add a machine and paste the link from Add a device on the other machine.",
-  "3dac1d005e5f78fa": "No other machines yet",
-  "9f170db691abaf85": "Change in Connections",
-  "9eceaac14de26931": "App icon",
-  "754355ed8f6a7a84": "Show an expandable group even when it contains only one chat in the web and desktop sidebar.",
-  "8cd46d153d9f459a": "Reset single-chat groups to default",
-  "6ba8d4ef4e7c0936": "Show single chats as groups",
-  "66de43bd10753dea": "Your rules for pull request reviews, such as how triage replies read. They're added to every review and win over its default steps. Agents can edit them when you ask.",
-  "4114c146344a331b": "Reset review rules to default",
-  "54ff926946676868": "Review rules",
-  "a75b3a8bbbd701f2": "Mixed. Enter rules to apply to all selected targets.",
-  "ea5a2d6a6ea59c6b": "Always run a local review before triage. Decline style-only nits unless they hide a bug.",
-  "758d892e836aad56": "レビュー可能にする",
-  "077d64e015e09250": "オフ",
-  "05e6e47388245677": [["provider"], " のキーが必要です"],
-  "a18a4d52ae2b7494": "読み込み済み",
-  "bf2da53a7af44cc5": ["失敗: ", ["message"]],
-  "ac4c67cabdb5eb0a": ["ランタイムをダウンロード中 ", ["progress"]],
-  "e8cf4cdc8d1c87c2": ["ダウンロード中 ", ["progress"]],
-  "29b17fcc29943445": "ダウンロード待機中",
-  "1c0904440e69bee1": "オンにするとダウンロードされます",
-  "5dd0b1313d8216eb": "ダウンロード済み",
-  "1e4894569ffee27b": "Spoken replies",
-  "d0bca5abb475f747": "音声返答を使うには、このマシンの T3 Code をアップデートしてください。",
-  "d4a75b4ecab29957": "この環境のプラットフォームには対応する音声モデルがありません。",
-  "af0f8f39404740d2": [
-    "音声モードで返答を Mac の音声（システム設定 → アクセシビリティ → 読み上げコンテンツ で Siri に設定）またはローカルの Kokoro 音声（",
-    ["size"],
-    " のダウンロード）で読み上げます。"
-  ],
-  "e677bf0024febfc1": "音声モードで返答を Mac の音声（システム設定 → アクセシビリティ → 読み上げコンテンツ で Siri に設定）またはローカルの Kokoro 音声で読み上げます。",
-  "1106833b42fc303e": "テキストが他のサービスに送信されることはありません。",
-  "c0e3e8d90cc396b6": ["返答テキストは読み上げのために ", ["provider"], " に送信されます。"],
-  "9159e2c4ccbe0af5": "音声プロバイダー",
-  "84955c1d1bc177e1": "リンクしたコンピュータと共有されます。",
-  "27042ff2e1f333ec": "音声",
-  "ccd2d88e2ac218aa": "Reply voice",
-  "dd64cbb3577a5c3a": [["voice"], " を試聴"],
-  "79f6b6aa50c9d3de": "Spoken replies をオンにして API キーを追加してください",
-  "f8b6f35cf7f046cc": "音声をダウンロードするには Spoken replies をオンにしてください",
-  "4ca8c636e57c1804": [["voice"], " を停止"],
-  "ce6efe44eb782b7c": [["voice"], " を試聴できませんでした"],
-  "c075d0e433fce0f4": [["provider"], " のキーを保存できませんでした。"],
-  "57625397fb49833e": [["provider"], " API キー"],
-  "26c727bb2cfc0d38": "キー設定済み",
-  "4e297ca1a7d0ee06": "キーを貼り付け",
-  "04479d06b2b67d2c": "ダウンロードを再試行できませんでした",
-  "9ff46e996c8d1938": [["environment"], " にダウンロードした音声"],
-  "8f93678518a6366e": "ダウンロードした音声",
-  "e517d138fa0f1b80": "音声を削除できませんでした",
-  "448282d269e4f99f": "保存",
-  "d8a8bf8fe903430f": "削除",
-  "da36378e29a59bd5": "再試行",
-  "aa6e677b7b151e73": "削除",
-  "80bf3ae714fbb9d3": "Shift",
-  "89332b9a0b216eb1": "logo keycap ctrl dock favicon icon outline solid mac control brand",
-  "4920afd1505d1989": "sidebar individual solo single thread expandable group",
-  "0c5b2e8d6c69d22c": "agent all projects machines fleet questions approvals instructions agents.md",
-  "02cb031841cb5591": "Sign-in MCP servers",
-  "2bd6a6e9ac0ab0a2": "remote mcp server tools connector oauth sign in bearer token agents",
-  "60b330d6c0b5f65c": "Plugins",
-  "f9dc96b933e7ce58": "extensions mods claude code mods views status toast band slash commands",
-  "737e62481be13763": "Dictation",
-  "c12811d19139926e": "speech to text voice microphone transcribe local model",
-  "c1f0add87c4cdd3d": "Speech recognizer",
-  "7c9d36c95f1e01da": "apple on-device siri macos parakeet engine no download",
-  "188a880762ac568d": "Dictation model",
-  "dae9521fbec0e7d4": "download remove parakeet whisper moonshine speech model languages disk",
-  "3f7ea66514384614": "Dictation language",
-  "f104c514514e4459": "speech transcription automatic detect english spoken",
-  "d98aaead3dd3c834": "text to speech voice read aloud shift kokoro local talk",
-  "060fd024ed9d75fb": "text to speech kokoro speaker voice shift",
-  "b8d18cb42abc961d": "音声合成 テキスト読み上げ elevenlabs google chirp gemini openai grok xai cartesia siri クラウド",
-  "fac08956967131d3": "音声 API キー",
-  "62b04ec3a48492c3": "音声合成 api キー elevenlabs google gemini openai grok cartesia",
-  "fc1707f8516cd5fc": "pull request pr review triage rules instructions custom prompt reply tldr",
-  "663a7f1390ad4af9": "Review writing style",
-  "e981dd8b065d212e": "pull request pr review findings writeup tone format adhd skimmable plain ste custom style",
-  "c658c30c9b59fceb": "Local network",
-  "c3bf0875c38c11b9": "network access wifi lan expose backend remote pairing local machine interfaces host restart",
-  "f90ec78659bf0c6a": "Tailscale",
-  "0c66387cc6788727": "tailscale https serve magicdns tailnet endpoint remote secure network",
-  "924b4b9b08ce0af3": "Tailscale sign-in",
-  "ffc6b9b848c5abbf": "tailnet no pairing code own devices phone port 3774 block",
-  "b9c26691e5bf0bb0": "environments add a machine pair backend host code link ssh config agent tunnel saved t3 connect",
-  "fc443867732a5514": "Dictation machine",
-  "4430dd4d4d021f06": "speech to text voice transcribe environment automatic",
-  "1b8d12f1c3904289": [["appName"], " home"],
-  "526ca4958e643bf6": [
-    [
-      "count",
-      "plural",
-      {
-        "=1": "Un-settled",
-        "other": ["Un-settled ", ["count"]]
-      }
-    ]
-  ]
+  "f105ebba00bd4f07": "レビューガイドを開始できませんでした"
 }
