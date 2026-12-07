@@ -1693,14 +1693,14 @@ describe("EnvironmentSupervisor routes", () => {
         yield* harness.setNetworkStatus("unknown");
         yield* harness.setNetworkStatus("online");
         yield* supervisor.retryNow;
-        yield* TestClock.adjust("12 minutes");
-        // Upstream switches to a better route that answers its check. One that then
-        // fails is left alone for 5 minutes, so it cannot bounce the session every check.
+        yield* TestClock.adjust("40 minutes");
+        // Upstream switches to a better route that answers its check. One that then fails
+        // waits 5, 10, then 20 minutes, so it cannot keep bouncing the session.
         const lanTries = (yield* Ref.get(opened)).filter(
           (id) => id === LAN_TARGET.connectionId,
         ).length;
         expect(lanTries).toBeGreaterThan(1);
-        expect(lanTries).toBeLessThanOrEqual(4);
+        expect(lanTries).toBeLessThanOrEqual(5);
         expect(yield* SubscriptionRef.get(supervisor.state)).toMatchObject({ phase: "connected" });
         expect(
           connectionRouteId(

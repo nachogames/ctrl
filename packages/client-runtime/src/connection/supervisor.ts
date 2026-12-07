@@ -102,6 +102,7 @@ const BETTER_ROUTE_CHECK_INTERVAL_MS = 60_000;
 const SILENT_ROUTE_BACKOFF_MAX_MS = 1_800_000;
 // A better route that answered the check but then failed to connect is not
 // tried again for this long, so a flaky LAN cannot bounce the connection.
+// Ctrl: each failure in a row doubles the wait, up to the silent-route cap.
 const BETTER_ROUTE_COOLDOWN_MS = 300_000;
 const HTTP_ORIGIN_CHECK_COOLDOWN_MS = 5_000;
 // Server config discovery runs sequential 5s timeouts (editors -> file manager), so wait past both.
@@ -433,7 +434,7 @@ export const make = Effect.fn("EnvironmentSupervisor.make")(function* (
     }));
   });
   const preferredRouteId = yield* Ref.make(Option.none<string>());
-  const routeCooldowns = yield* Ref.make<ReadonlyMap<string, bigint>>(new Map());
+  const routeCooldowns = yield* Ref.make<ReadonlyMap<string, SilentRoute>>(new Map());
   // Outlives sessions so a reconnect shows a refusal seen earlier; a route leaves once it connects.
   const refusedRoutes = yield* Ref.make(NO_REFUSED_ROUTES);
   // The generation keeps a check that started before a reset from recording
@@ -656,8 +657,15 @@ export const make = Effect.fn("EnvironmentSupervisor.make")(function* (
   });
 
   const coolDownRoute = Effect.fnUntraced(function* (routeId: string) {
-    const until = (yield* Clock.monotonicTimeNanos) + BigInt(BETTER_ROUTE_COOLDOWN_MS) * 1_000_000n;
-    yield* Ref.update(routeCooldowns, (current) => new Map(current).set(routeId, until));
+    const now = yield* Clock.monotonicTimeNanos;
+    yield* Ref.update(routeCooldowns, (current) => {
+      const failures = (current.get(routeId)?.failures ?? 0) + 1;
+      const delayMs = Math.min(
+        SILENT_ROUTE_BACKOFF_MAX_MS,
+        BETTER_ROUTE_COOLDOWN_MS * 2 ** (failures - 1),
+      );
+      return new Map(current).set(routeId, { failures, until: now + BigInt(delayMs) * 1_000_000n });
+    });
   });
 
   const checkBetterRoutes = Effect.fnUntraced(function* (lease: ConnectedLease) {
@@ -671,7 +679,9 @@ export const make = Effect.fn("EnvironmentSupervisor.make")(function* (
       .slice(0, current)
       .filter((route) => {
         const id = connectionRouteId(route.target);
-        return (cooldowns.get(id) ?? 0n) <= now && (silent.routes.get(id)?.until ?? 0n) <= now;
+        return (
+          (cooldowns.get(id)?.until ?? 0n) <= now && (silent.routes.get(id)?.until ?? 0n) <= now
+        );
       });
     const results = yield* Effect.forEach(
       better,
@@ -736,7 +746,7 @@ export const make = Effect.fn("EnvironmentSupervisor.make")(function* (
     const cooldowns = yield* Ref.get(routeCooldowns);
     const alternates = usableRoutes(latest).filter((route) => {
       const id = connectionRouteId(route.target);
-      return id !== activeId && (cooldowns.get(id) ?? 0n) <= checkNow;
+      return id !== activeId && (cooldowns.get(id)?.until ?? 0n) <= checkNow;
     });
     if (alternates.length === 0) return;
     const results = yield* Effect.forEach(
