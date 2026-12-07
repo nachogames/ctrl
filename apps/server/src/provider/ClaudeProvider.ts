@@ -52,7 +52,6 @@ import {
 } from "./Drivers/ClaudeHome.ts";
 import { claudeInventoryFromProbe, type ClaudeInventoryProbe } from "./Drivers/ClaudeInventory.ts";
 import {
-  alignSyncedSkillNames,
   customClaudeApiEndpointHost,
   discoverClaudeSkills,
   readClaudeSettingsEnv,
@@ -807,7 +806,7 @@ export const probeClaudeWorkspaceSnapshot = Effect.fn("probeClaudeWorkspaceSnaps
   ]);
   return {
     ...machineSnapshot,
-    skills: alignSyncedSkillNames(skills, slashCommands),
+    skills,
     slashCommands,
     slashCommandsPending: cwdExists && !capabilities,
   };

@@ -5,7 +5,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 
-import { alignSyncedSkillNames, discoverClaudeSkills as discoverSkills } from "./ClaudeSkills.ts";
+import { discoverClaudeSkills as discoverSkills } from "./ClaudeSkills.ts";
 
 // Windows makes the managed directory fixture-controlled without reading host policy or skills.
 const discoverClaudeSkills = (
@@ -314,58 +314,6 @@ it.layer(NodeServices.layer)("discoverClaudeSkills", (it) => {
       assert.deepEqual(
         skills.map((skill) => [skill.name, skill.path]),
         [["examples:pdf", path.join(repo, "skills", "pdf", "SKILL.md")]],
-      );
-    }),
-  );
-
-  it.effect("discovers skills synced from the claude.ai account", () =>
-    Effect.gen(function* () {
-      const fs = yield* FileSystem.FileSystem;
-      const path = yield* Path.Path;
-      const tempDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-claude-skills-" });
-      const configDir = path.join(tempDir, "claude-home");
-      const bucket = path.join(configDir, "skills", "synced", "account_org");
-
-      yield* writeSkill(
-        bucket,
-        "docx",
-        ["---", "name: docx", "description: Work with Word files.", "---"].join("\n"),
-      );
-      yield* writeSkill(bucket, "deep-research", "# Research");
-      yield* fs.writeFileString(path.join(bucket, "manifest.json"), '{ "skills": [] }');
-      yield* fs.writeFileString(path.join(configDir, "skills", "synced", ".bucket-account"), "");
-
-      const skills = yield* discoverClaudeSkills({ homePath: configDir });
-
-      assert.deepEqual(skills, [
-        {
-          name: "deep-research",
-          path: path.join(bucket, "deep-research", "SKILL.md"),
-          enabled: true,
-          scope: "synced",
-        },
-        {
-          name: "docx",
-          path: path.join(bucket, "docx", "SKILL.md"),
-          enabled: true,
-          scope: "synced",
-          description: "Work with Word files.",
-        },
-      ]);
-
-      // The CLI qualifies a synced skill whose name a built-in command holds.
-      assert.deepEqual(
-        alignSyncedSkillNames(skills, [
-          { name: "deep-research" },
-          { name: "anthropic-skills:deep-research", skill: true },
-          { name: "docx", skill: true },
-        ]).map((skill) => skill.name),
-        ["anthropic-skills:deep-research", "docx"],
-      );
-      // Without the probe's skill list the scanned names stand.
-      assert.deepEqual(
-        alignSyncedSkillNames(skills, [{ name: "deep-research" }]).map((skill) => skill.name),
-        ["deep-research", "docx"],
       );
     }),
   );

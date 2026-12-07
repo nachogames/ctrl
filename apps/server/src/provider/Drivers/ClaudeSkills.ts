@@ -1,8 +1,4 @@
-import type {
-  ClaudeSettings,
-  ServerProviderSkill,
-  ServerProviderSlashCommand,
-} from "@t3tools/contracts";
+import type { ClaudeSettings, ServerProviderSkill } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
@@ -19,7 +15,7 @@ import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
 import { claudeAccountConfigPath, readClaudeOauthAccount } from "../claudeResetCredits.ts";
 import { parseGitfileTarget } from "../../project/worktreeContainer.ts";
 
-type ClaudeSkillScope = "user" | "project" | "synced";
+type ClaudeSkillScope = "user" | "project";
 
 type ClaudeSkillRoot = {
   readonly directory: string;
@@ -955,19 +951,6 @@ export const discoverClaudeSkills = Effect.fn("discoverClaudeSkills")(function* 
       syncedBucket,
       env,
     )),
-    // claude.ai-synced skills, one bucket per account and organization. A name colliding with
-    // another command is qualified by the CLI (`anthropic-skills:deep-research`); the scan
-    // cannot see every command, so `alignSyncedSkillNames` settles it against the probe.
-    ...[
-      ...(yield* fileSystem
-        .readDirectory(path.join(configDirPath, "skills", "synced"))
-        .pipe(Effect.orElseSucceed((): ReadonlyArray<string> => []))),
-    ]
-      .sort()
-      .map((bucket) => ({
-        directory: path.join(configDirPath, "skills", "synced", bucket),
-        scope: "synced" as const,
-      })),
   ];
 
   const skillsByName = new Map<string, ServerProviderSkill>();
@@ -1052,27 +1035,3 @@ export const discoverClaudeSkills = Effect.fn("discoverClaudeSkills")(function* 
 
   return [...skillsByName.values()].sort((left, right) => left.name.localeCompare(right.name));
 });
-
-/**
- * Give synced skills the name the CLI published: one colliding with another command is
- * qualified (`deep-research` beside built-in `/deep-research` became
- * `anthropic-skills:deep-research`). Without the probe's list the scanned names stand.
- */
-export function alignSyncedSkillNames(
-  skills: ReadonlyArray<ServerProviderSkill>,
-  commands: ReadonlyArray<ServerProviderSlashCommand>,
-): ReadonlyArray<ServerProviderSkill> {
-  const commandNames = commands.flatMap((command) => (command.skill ? [command.name] : []));
-  if (commandNames.length === 0) return skills;
-  const published = new Set(commandNames);
-  const scannedNames = new Set(skills.map((skill) => skill.name));
-  return skills
-    .map((skill) => {
-      if (skill.scope !== "synced" || published.has(skill.name)) return skill;
-      const qualified = commandNames.find(
-        (name) => name.endsWith(`:${skill.name}`) && !scannedNames.has(name),
-      );
-      return qualified ? { ...skill, name: qualified } : skill;
-    })
-    .sort((left, right) => left.name.localeCompare(right.name));
-}
