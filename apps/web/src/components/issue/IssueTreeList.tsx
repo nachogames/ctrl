@@ -81,7 +81,7 @@ export function IssueTreeList({
                 />
                 <span className="truncate">
                   {group.project?.name ??
-                    gt("No project", { $context: "issues outside every tracker project" })}
+                    gt({ context: "issues outside every tracker project" })`No project`}
                 </span>
                 <span className="text-xs font-normal text-muted-foreground">
                   <IssueProgressBadge progress={progressOf(groupEntries(group))} />

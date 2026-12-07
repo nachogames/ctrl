@@ -19,3 +19,14 @@ export function cursorMcpServersNeedingAction(
 ): ReadonlyArray<CursorMcpServer> {
   return status.servers.filter((server) => cursorMcpServerAction(server) !== null);
 }
+
+/**
+ * Whether a status check answered from the server process that started after a
+ * restart. Servers without a run id cannot tell, so any answer counts.
+ */
+export function isCursorMcpStatusAfterRestart(
+  status: CursorMcpStatusResult,
+  previousRunId: string | undefined,
+): boolean {
+  return previousRunId === undefined || status.serverRunId !== previousRunId;
+}

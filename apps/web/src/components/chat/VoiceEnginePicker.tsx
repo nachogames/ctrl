@@ -34,17 +34,17 @@ export function VoiceEnginePicker(props: { readonly environmentId: EnvironmentId
   const choices: ReadonlyArray<{ id: ShiftVoice; label: string; description: string }> = [
     {
       id: "codex",
-      label: gt("Codex voice"),
-      description: gt("Codex's own realtime voice, on your ChatGPT plan."),
+      label: gt`Codex voice`,
+      description: gt`Codex's own realtime voice, on your ChatGPT plan.`,
     },
     {
       id: "direct",
-      label: gt("Direct"),
-      description: gt("Shift's model answers, read aloud as it streams."),
+      label: gt`Direct`,
+      description: gt`Shift's model answers, read aloud as it streams.`,
     },
   ];
   const value: ShiftVoice = codexVoice ? "codex" : "direct";
-  const label = gt("Shift's voice");
+  const label = gt`Shift's voice`;
 
   return (
     <Menu modal={false}>

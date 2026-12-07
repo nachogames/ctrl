@@ -73,42 +73,40 @@ function voiceStatus(
     return state.cloudKeys?.[provider] === true
       ? {
           label: state.settings.enabled
-            ? resolve(msg("Ready", { $context: "spoken replies status" }))
-            : resolve(msg("Off", { $context: "spoken replies status" })),
+            ? resolve(msg({ context: "spoken replies status" })`Ready`)
+            : resolve(msg({ context: "spoken replies status" })`Off`),
           failed: false,
         }
       : {
-          label: resolve(
-            msg("Needs a {provider} key", { provider: CLOUD_VOICE_CATALOG[provider].label }),
-          ),
+          label: resolve(msg`Needs a ${{ provider: CLOUD_VOICE_CATALOG[provider].label }} key`),
           failed: false,
         };
   // The Mac voice needs no download.
   if (state.settings.voice === "mac" && state.voices.some((voice) => voice.id === "mac"))
     return {
       label: state.loaded
-        ? resolve(msg("Loaded", { $context: "spoken replies status: voice model is in memory" }))
+        ? resolve(msg({ context: "spoken replies status: voice model is in memory" })`Loaded`)
         : state.ready
-          ? resolve(msg("Ready", { $context: "spoken replies status" }))
-          : resolve(msg("Off", { $context: "spoken replies status" })),
+          ? resolve(msg({ context: "spoken replies status" })`Ready`)
+          : resolve(msg({ context: "spoken replies status" })`Off`),
       failed: false,
     };
   const install = state.model.install;
   if (install._tag === "failed")
-    return { label: resolve(msg("Failed: {message}", { message: install.message })), failed: true };
+    return { label: resolve(msg`Failed: ${{ message: install.message }}`), failed: true };
   if (state.runtime._tag === "failed")
     return {
-      label: resolve(msg("Failed: {message}", { message: state.runtime.message })),
+      label: resolve(msg`Failed: ${{ message: state.runtime.message }}`),
       failed: true,
     };
   if (state.runtime._tag === "installing")
     return {
-      label: resolve(msg("Downloading runtime {progress}", { progress: percent(state.runtime) })),
+      label: resolve(msg`Downloading runtime ${{ progress: percent(state.runtime) }}`),
       failed: false,
     };
   if (install._tag === "installing")
     return {
-      label: resolve(msg("Downloading {progress}", { progress: percent(install) })),
+      label: resolve(msg`Downloading ${{ progress: percent(install) }}`),
       failed: false,
     };
   if (install._tag === "not-installed")
@@ -120,15 +118,13 @@ function voiceStatus(
     };
   if (state.loaded)
     return {
-      label: resolve(
-        msg("Loaded", { $context: "spoken replies status: voice model is in memory" }),
-      ),
+      label: resolve(msg({ context: "spoken replies status: voice model is in memory" })`Loaded`),
       failed: false,
     };
   return {
     label: state.ready
-      ? resolve(msg("Ready", { $context: "spoken replies status" }))
-      : resolve(msg("Downloaded", { $context: "spoken replies status: voice model is on disk" })),
+      ? resolve(msg({ context: "spoken replies status" })`Ready`)
+      : resolve(msg({ context: "spoken replies status: voice model is on disk" })`Downloaded`),
     failed: false,
   };
 }
@@ -181,31 +177,24 @@ export function SpeechSettingsSection() {
   useEffect(() => () => voicePreview.stop(), []);
 
   return (
-    <SettingsSection id="spoken-replies" title={gt("Spoken replies")}>
+    <SettingsSection id="spoken-replies" title={gt`Spoken replies`}>
       <SettingsRow
         {...searchableSetting("speech-replies")}
         serverScoped
         settingKeys={["speech"]}
         description={
           outdated
-            ? gt("Update T3 Code on this machine to use spoken replies.")
+            ? gt`Update T3 Code on this machine to use spoken replies.`
             : unsupported
-              ? gt("This environment's platform has no supported voice model.")
+              ? gt`This environment's platform has no supported voice model.`
               : `${
                   downloadBytes
-                    ? gt(
-                        "Read replies aloud in voice mode with the Mac voice (set it to Siri in System Settings → Accessibility → Spoken Content) or a local Kokoro voice ({size} download).",
-                        { size: formatBytes(downloadBytes) },
-                      )
-                    : gt(
-                        "Read replies aloud in voice mode with the Mac voice (set it to Siri in System Settings → Accessibility → Spoken Content) or a local Kokoro voice.",
-                      )
+                    ? gt`Read replies aloud in voice mode with the Mac voice (set it to Siri in System Settings → Accessibility → Spoken Content) or a local Kokoro voice (${{ size: formatBytes(downloadBytes) }} download).`
+                    : gt`Read replies aloud in voice mode with the Mac voice (set it to Siri in System Settings → Accessibility → Spoken Content) or a local Kokoro voice.`
                 } ${
                   cloudProvider === null
-                    ? gt("Text is not sent to any other service.")
-                    : gt("Reply text is sent to {provider} to be spoken.", {
-                        provider: CLOUD_VOICE_CATALOG[cloudProvider].label,
-                      })
+                    ? gt`Text is not sent to any other service.`
+                    : gt`Reply text is sent to ${{ provider: CLOUD_VOICE_CATALOG[cloudProvider].label }} to be spoken.`
                 }`
         }
         status={connectedEnvironments.map((target) => (
@@ -220,7 +209,7 @@ export function SpeechSettingsSection() {
             settingKeys={["speech"]}
             checked={settings.enabled}
             disabled={locked}
-            aria-label={gt("Spoken replies")}
+            aria-label={gt`Spoken replies`}
             onCheckedChange={(checked) => updateSettings({ speech: { enabled: checked } })}
           />
         }
@@ -241,7 +230,7 @@ export function SpeechSettingsSection() {
                   updateSettings({ speech: { provider, cloudVoice: "" } });
                 }}
               >
-                <SelectTrigger size="xs" className="w-40" aria-label={gt("Voice provider")}>
+                <SelectTrigger size="xs" className="w-40" aria-label={gt`Voice provider`}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -260,7 +249,7 @@ export function SpeechSettingsSection() {
               serverScoped
               description={
                 sharedWithLinks
-                  ? `${CLOUD_VOICE_CATALOG[cloudProvider].note} ${gt("Shared with your linked computers.")}`
+                  ? `${CLOUD_VOICE_CATALOG[cloudProvider].note} ${gt`Shared with your linked computers.`}`
                   : CLOUD_VOICE_CATALOG[cloudProvider].note
               }
               control={
@@ -285,7 +274,7 @@ export function SpeechSettingsSection() {
                   {...(cloud ? { cloud } : {})}
                   label={
                     voiceItems.find((voice) => voice.value === selectedVoice)?.label ??
-                    gt("voice", { $context: "fallback name for the selected reply voice" })
+                    gt({ context: "fallback name for the selected reply voice" })`voice`
                   }
                   ready={canPreview}
                 />
@@ -314,7 +303,7 @@ export function SpeechSettingsSection() {
                     }
                   }}
                 >
-                  <SelectTrigger size="xs" className="w-40" aria-label={gt("Reply voice")}>
+                  <SelectTrigger size="xs" className="w-40" aria-label={gt`Reply voice`}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -365,15 +354,15 @@ function VoicePreviewButton(props: {
             size="icon-xs"
             variant="ghost"
             disabled
-            aria-label={gt("Preview {voice}", { voice: props.label })}
+            aria-label={gt`Preview ${{ voice: props.label }}`}
           >
             <PlayIcon />
           </Button>
         </TooltipTrigger>
         <TooltipPopup>
           {props.cloud
-            ? gt("Turn on Spoken replies and add the API key")
-            : gt("Turn on Spoken replies to download the voices")}
+            ? gt`Turn on Spoken replies and add the API key`
+            : gt`Turn on Spoken replies to download the voices`}
         </TooltipPopup>
       </Tooltip>
     );
@@ -383,9 +372,7 @@ function VoicePreviewButton(props: {
       size="icon-xs"
       variant="ghost"
       aria-label={
-        active
-          ? gt("Stop {voice}", { voice: props.label })
-          : gt("Preview {voice}", { voice: props.label })
+        active ? gt`Stop ${{ voice: props.label }}` : gt`Preview ${{ voice: props.label }}`
       }
       onClick={() => {
         if (active) {
@@ -403,7 +390,7 @@ function VoicePreviewButton(props: {
             if (!played)
               toastManager.add({
                 type: "error",
-                title: gt("Could not preview {voice}", { voice: props.label }),
+                title: gt`Could not preview ${{ voice: props.label }}`,
               });
           });
       }}
@@ -439,7 +426,7 @@ function CloudKeyControl(props: {
       if (result._tag === "Failure") {
         toastManager.add({
           type: "error",
-          title: gt("Could not save the {provider} key.", { provider: label }),
+          title: gt`Could not save the ${{ provider: label }} key.`,
         });
         return;
       }
@@ -451,14 +438,14 @@ function CloudKeyControl(props: {
     <span className="flex items-center gap-1">
       <Input
         type="password"
-        aria-label={gt("{provider} API key", { provider: label })}
+        aria-label={gt`${{ provider: label }} API key`}
         autoComplete="off"
         spellCheck={false}
         className="w-40"
         placeholder={
           props.keySet
-            ? gt("Key set", { $context: "an API key is saved" })
-            : gt("Paste key", { $context: "API key field placeholder" })
+            ? gt({ context: "an API key is saved" })`Key set`
+            : gt({ context: "API key field placeholder" })`Paste key`
         }
         disabled={disabled}
         value={draft}
@@ -507,7 +494,7 @@ function SpeechModelStatus(props: {
           onClick={() =>
             void install({ environmentId: props.environmentId, input: {} }).then((result) => {
               if (result._tag === "Failure") {
-                toastManager.add({ type: "error", title: gt("Could not retry the download") });
+                toastManager.add({ type: "error", title: gt`Could not retry the download` });
               }
             })
           }
@@ -536,9 +523,7 @@ function RemovableVoice(props: {
   return (
     <SettingsRow
       title={
-        props.label
-          ? gt("Downloaded voice on {environment}", { environment: props.label })
-          : gt("Downloaded voice")
+        props.label ? gt`Downloaded voice on ${{ environment: props.label }}` : gt`Downloaded voice`
       }
       description={`${state.model.label} · ${formatBytes(sizeBytes)}`}
       control={
@@ -551,7 +536,7 @@ function RemovableVoice(props: {
             void remove({ environmentId: props.environmentId, input: {} }).then((result) => {
               setRemoving(false);
               if (result._tag === "Failure") {
-                toastManager.add({ type: "error", title: gt("Could not remove the voice") });
+                toastManager.add({ type: "error", title: gt`Could not remove the voice` });
               }
             });
           }}

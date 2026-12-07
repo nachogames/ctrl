@@ -48,6 +48,7 @@ import {
   nestedToolCallFromEnvelope,
 } from "./adapter.ts";
 import * as CursorAgentSdk from "./CursorAgentSdk.ts";
+import { reopenCursorFolderAgents } from "./CursorMcpServers.ts";
 import * as CursorSdk from "./CursorSdk.ts";
 import { loadCursorSdk } from "./sdk.ts";
 import { cursorWorkspaceMcpServers } from "./workspaceMcpServers.ts";
@@ -2463,7 +2464,27 @@ describe("CursorAdapterV2", () => {
     ),
   );
 
-  it.effect("keeps the last 256 KiB of streamed shell output when the result carries none", () =>
+  const asciiShellChunks = Array.from(
+    { length: 3000 },
+    (_, index) => `${index}`.padEnd(255, ".") + "\n",
+  );
+  it.effect.each([
+    {
+      name: "keeps the last 256 KiB of streamed shell output when the result carries none",
+      chunks: asciiShellChunks,
+      expected: asciiShellChunks.join("").slice(-256 * 1024),
+    },
+    {
+      name: "drops a split emoji at the start of the retained shell output",
+      chunks: ["😀" + "a".repeat(256 * 1024 - 1)],
+      expected: "a".repeat(256 * 1024 - 1),
+    },
+    {
+      name: "drops a split emoji when compacting streamed shell output",
+      chunks: ["x".repeat(256 * 1024) + "😀" + "a".repeat(256 * 1024 - 1)],
+      expected: "a".repeat(256 * 1024 - 1),
+    },
+  ])("$name", ({ chunks, expected }) =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
       const workspace = yield* fileSystem.makeTempDirectoryScoped({ prefix: "cursor-v2-shell-" });
@@ -2475,7 +2496,6 @@ describe("CursorAdapterV2", () => {
         interactionMode: "default",
         cwd: workspace,
       });
-      const chunks = Array.from({ length: 3000 }, (_, index) => `${index}`.padEnd(255, ".") + "\n");
       const shell = {
         type: "shell" as const,
         args: { command: "yes", workingDirectory: workspace },
@@ -2605,7 +2625,7 @@ describe("CursorAdapterV2", () => {
             : [],
         )
         .at(-1);
-      assert.equal(output, chunks.join("").slice(-256 * 1024));
+      assert.equal(output, expected);
     }).pipe(
       Effect.scoped,
       Effect.provide(
@@ -2938,7 +2958,7 @@ describe("CursorAdapterV2", () => {
         runtimePolicy,
       });
       const expected =
-        'Cursor cannot run the model "deepseek/deepseek-v4.1-flash". Cursor only runs models from your Cursor account. Choose one of those, or use OpenCode for OpenRouter and other API-key models.';
+        'Grok Build cannot run the model "deepseek/deepseek-v4.1-flash". Choose a model available in your Grok Build account, or use OpenCode for OpenRouter and other API-key models.';
 
       const createFailure = yield* runtime
         .ensureThread({ threadId, modelSelection: customModel, runtimePolicy })
@@ -3578,6 +3598,46 @@ describe("CursorAdapterV2", () => {
       ),
   );
 
+  // Windows does not allow folder names that end in whitespace.
+  it.effect.skipIf(HostProcess.Platform.defaultValue() === "win32")(
+    "loads mcp.json from a workspace whose name ends in whitespace",
+    () =>
+      Effect.gen(function* () {
+        const fileSystem = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const scratch = yield* fileSystem.realPath(
+          yield* fileSystem.makeTempDirectoryScoped({ prefix: "cursor-v2-mcp-space-" }),
+        );
+        const writeConfig = (folder: string, script: string) =>
+          Effect.gen(function* () {
+            yield* fileSystem.makeDirectory(path.join(folder, ".cursor"), { recursive: true });
+            yield* fileSystem.writeFileString(
+              path.join(folder, ".cursor", "mcp.json"),
+              JSON.stringify({
+                mcpServers: { demo: { command: "node", args: [`\${workspaceFolder}/${script}`] } },
+              }),
+            );
+          });
+        yield* writeConfig(path.join(scratch, "workspace"), "sibling.js");
+        for (const name of ["workspace ", "workspace\n", "workspace\r"]) {
+          const workspace = path.join(scratch, name);
+          const cwd = path.join(workspace, "app");
+          yield* writeConfig(workspace, "server.js");
+          yield* fileSystem.makeDirectory(cwd);
+          yield* spawnAndCollect("git", ChildProcess.make("git", ["init", workspace]));
+          const servers = yield* cursorWorkspaceMcpServers(cwd, {}, { includeProject: true });
+          assert.deepEqual(servers, {
+            demo: { command: "node", args: [`${workspace}/server.js`], cwd: workspace },
+          });
+        }
+      }).pipe(
+        Effect.scoped,
+        Effect.provideService(HostProcess.HomeDirectory, "/nonexistent-cursor-home"),
+        Effect.provideService(HostProcess.Environment, {}),
+        Effect.provide(NodeServices.layer),
+      ),
+  );
+
   it("recognizes direct and SDK-wrapped abort failures as cancellation", () => {
     assert.isTrue(CursorAgentSdk.isCursorCancellationError({ name: "AbortError" }));
     assert.isTrue(
@@ -3950,6 +4010,144 @@ describe("CursorAdapterV2", () => {
         Layer.mergeAll(NodeServices.layer, IdAllocator.layer, McpProviderSessions.layer),
       ),
     ),
+  );
+
+  it.effect(
+    "swaps the agent after an MCP sign-in when its next turn opens, so it loads the new tokens",
+    () =>
+      Effect.gen(function* () {
+        const fileSystem = yield* FileSystem.FileSystem;
+        const workspace = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "t3code-cursor-mcp-reopen-",
+        });
+        const instanceId = ProviderInstanceId.make("cursor");
+        const threadId = ThreadId.make("cursor-mcp-reopen-thread");
+        const modelSelection = { instanceId, model: "composer-2.5" };
+        const runtimePolicy = ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
+          runtimeMode: "full-access",
+          interactionMode: "default",
+          cwd: workspace,
+        });
+        const opens: Array<{ readonly operation: string; readonly agentId?: string }> = [];
+        const closed: Array<number> = [];
+        const sends: Array<number> = [];
+
+        const adapter = yield* makeCursorAdapterV2({
+          instanceId,
+          environment: { HOME: workspace },
+        }).pipe(
+          Effect.provideService(CursorAgentSdk.CursorAgentSdkRunner, {
+            assertComplete: Effect.void,
+            open: (input) => {
+              const sessionNumber = opens.length + 1;
+              opens.push({
+                operation: input.operation,
+                ...(input.agentId === undefined ? {} : { agentId: input.agentId }),
+              });
+              return Effect.succeed({
+                agentId: "native-cursor-mcp-reopen",
+                isAlive: () => !closed.includes(sessionNumber),
+                listMessages: Effect.succeed([]),
+                close: Effect.sync(() => closed.push(sessionNumber)),
+                send: () => {
+                  sends.push(sessionNumber);
+                  return Effect.succeed({
+                    agentId: "native-cursor-mcp-reopen",
+                    runId: `run-${sessionNumber}`,
+                    wait: Effect.succeed({
+                      id: `run-${sessionNumber}`,
+                      requestId: `req-${sessionNumber}`,
+                      status: "finished" as const,
+                      result: "ok",
+                      model: { id: "composer-2.5" },
+                      durationMs: 1,
+                    }),
+                    cancel: Effect.void,
+                  });
+                },
+              });
+            },
+          }),
+          Effect.provide(TestProviderHost.layer({ cwd: workspace })),
+        );
+
+        const runtime = yield* adapter.openSession({
+          threadId,
+          providerSessionId: ProviderSessionId.make("cursor-mcp-reopen-session"),
+          modelSelection,
+          runtimePolicy,
+        });
+        const providerThread = yield* runtime.ensureThread({
+          threadId,
+          modelSelection,
+          runtimePolicy,
+        });
+        yield* reopenCursorFolderAgents("/some/other/folder");
+        assert.deepEqual(closed, []);
+
+        // Flagged only: closing now could pull the agent out from under a turn that is starting.
+        yield* reopenCursorFolderAgents(workspace);
+        assert.deepEqual(closed, []);
+
+        const now = yield* DateTime.now;
+        yield* runtime.startTurn({
+          threadId,
+          providerThread,
+          modelSelection,
+          runtimePolicy,
+          runId: RunId.make("cursor-mcp-reopen-run"),
+          runOrdinal: 1,
+          providerTurnOrdinal: 1,
+          attemptId: RunAttemptId.make("cursor-mcp-reopen-attempt"),
+          rootNodeId: NodeId.make("cursor-mcp-reopen-root"),
+          appThread: {
+            id: threadId,
+            projectId: ProjectId.make("cursor-mcp-reopen-project"),
+            createdBy: "user",
+            creationSource: "web",
+            title: "MCP sign-in reopen",
+            providerInstanceId: instanceId,
+            modelSelection,
+            runtimeMode: "full-access",
+            interactionMode: "default",
+            branch: null,
+            worktreePath: null,
+            activeProviderThreadId: providerThread.id,
+            lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: threadId },
+            forkedFrom: null,
+            createdAt: now,
+            updatedAt: now,
+            archivedAt: null,
+            settledOverride: null,
+            settledAt: null,
+            lastVisitedAt: null,
+            deletedAt: null,
+          },
+          message: {
+            messageId: MessageId.make("cursor-mcp-reopen-message"),
+            createdBy: "user",
+            creationSource: "web",
+            text: "Use the server I just signed in to.",
+            attachments: [],
+          },
+        });
+        const events = yield* runtime.events.pipe(
+          Stream.takeUntil((event) => event.type === "turn.terminal"),
+          Stream.runCollect,
+        );
+        assert.equal(events.find((event) => event.type === "turn.terminal")?.status, "completed");
+        assert.deepEqual(opens, [
+          { operation: "create" },
+          { operation: "resume", agentId: "native-cursor-mcp-reopen" },
+        ]);
+        assert.deepEqual(closed, [1]);
+        assert.deepEqual(sends, [2]);
+      }).pipe(
+        Effect.scoped,
+        Effect.provide(
+          Layer.mergeAll(NodeServices.layer, IdAllocator.layer, McpProviderSessions.layer),
+        ),
+      ),
   );
 
   it("preserves failed nested read calls when Cursor omits their path", () => {

@@ -26,7 +26,7 @@ import {
   writeIssueListPreferences,
   type IssueListPreferences,
 } from "./issueListPreferences";
-import { IssueRow } from "./IssueRow";
+import { IssueRow, type IssueRowTarget } from "./IssueRow";
 import { issueFilterProjects, issueProjectKeys } from "./issuesSearch.logic";
 import { IssueTreeList } from "./IssueTreeList";
 import { issuesPanelMemory, rememberIssuesPanel } from "./issuesPanelMemory";
@@ -65,7 +65,7 @@ export function IssuesViewToggle({
   const gt = useGT();
   return (
     <ToggleGroup
-      aria-label={gt("Issue view")}
+      aria-label={gt`Issue view`}
       value={[view]}
       onValueChange={(next) => {
         if (next[0] === "tree" || next[0] === "board") onView(next[0]);
@@ -97,6 +97,7 @@ export function IssuesBrowser({
   isSelected,
   environmentLabel,
   onSelect,
+  onIntent,
 }: {
   rows: ReadonlyArray<EnvironmentIssueEntry>;
   visible: (entry: EnvironmentIssueEntry) => boolean;
@@ -114,6 +115,8 @@ export function IssuesBrowser({
   /** Which server a row came from, when several are listed. */
   environmentLabel?: (entry: EnvironmentIssueEntry) => string | undefined;
   onSelect: (entry: EnvironmentIssueEntry) => void;
+  /** A row the pointer or focus rests on, so its detail can load before it is opened. */
+  onIntent?: ((entry: IssueRowTarget | null) => void) | undefined;
 }) {
   const [remembered] = useState(() => issuesPanelMemory(memoryKey));
   const [folded, setFoldedState] = useState(remembered.folded);
@@ -147,6 +150,7 @@ export function IssuesBrowser({
       showParent={depth === 0}
       progress={progress}
       onSelect={() => onSelect(row)}
+      {...(onIntent ? { onIntent } : {})}
     />
   );
   const anyShown = rows.some(visible);
@@ -286,8 +290,8 @@ export function ThreadIssuesPanel({ threadRef }: { threadRef: ScopedThreadRef })
         <div className="min-w-40 flex-1">
           <PullRequestSearchInput
             value={query}
-            label={gt("Search issues")}
-            placeholder={gt("Search issues")}
+            label={gt`Search issues`}
+            placeholder={gt`Search issues`}
             busy={query !== debouncedQuery || (debouncedQuery.length > 0 && data.list.isPending)}
             onChange={setQuery}
             onSubmit={setQuery}
@@ -312,7 +316,7 @@ export function ThreadIssuesPanel({ threadRef }: { threadRef: ScopedThreadRef })
         <Button
           size="icon"
           variant="outline"
-          aria-label={gt("Refresh issues")}
+          aria-label={gt`Refresh issues`}
           onClick={data.list.refresh}
           disabled={data.list.isPending}
         >

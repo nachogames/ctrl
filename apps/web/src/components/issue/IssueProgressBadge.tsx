@@ -8,7 +8,7 @@ export function IssueProgressBadge({ progress }: { progress: IssueProgress }) {
   return (
     <span
       className="inline-flex shrink-0 items-center gap-1 tabular-nums"
-      aria-label={gt("{done} of {total} done", { done: progress.done, total: progress.total })}
+      aria-label={gt`${{ done: progress.done }} of ${{ total: progress.total }} done`}
     >
       <span aria-hidden className="h-1 w-8 overflow-hidden rounded-full bg-border">
         <span

@@ -229,7 +229,7 @@ export const layer = Layer.effect(
         });
         yield* electronDialog.showErrorBox(
           m(msg("WSL backend couldn't start")),
-          `${reason}\n\n${m(msg("Falling back to the Windows backend so {appName} can open. Re-enable the WSL backend from Settings > Connections once the WSL distro is fixed."), { appName: DesktopEnvironment.APP_BASE_NAME })}`,
+          `${reason}\n\n${m(msg`Falling back to the Windows backend so ${{ appName: DesktopEnvironment.APP_BASE_NAME }} can open. Re-enable the WSL backend from Settings > Connections once the WSL distro is fixed.`)}`,
         );
         // Clear wslOnly too so enabling WSL cannot restore a failed mode.
         // Keep the in-memory fallback if persistence fails.

@@ -59,6 +59,7 @@ const layerThreads = ThreadManagementService.layer.pipe(
   ),
   Layer.provideMerge(ServerSettings.layerTest()),
   Layer.provideMerge(CommandReceiptStore.layer.pipe(Layer.provide(layerDatabase))),
+  Layer.provideMerge(NodeCrypto.layerDigest),
 );
 
 /**

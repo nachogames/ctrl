@@ -17,6 +17,7 @@ import { APP_BASE_NAME } from "../../branding";
 
 import { ensureLocalApi } from "../../localApi";
 import { useRestartServerForCursorMcp } from "../chat/ComposerCursorMcpControl";
+import { isCursorMcpStatusAfterRestart } from "../chat/cursorMcpSignIn";
 import { serverEnvironment } from "../../state/server";
 import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -27,6 +28,9 @@ import { Textarea } from "../ui/textarea";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { toastManager } from "../ui/toast";
 import { SettingsRow } from "./settingsLayout";
+
+const RESTART_CHECK_RETRY_MS = 2_000;
+const RESTART_CHECK_RETRIES = 15;
 
 interface CursorMcpProject {
   readonly id: ProjectId;
@@ -138,19 +142,53 @@ export function CursorMcpServersSection(props: {
   const folderInput = projectId === null ? {} : { projectId };
 
   const statusKey = `${props.environmentId}:${projectId ?? ""}`;
+  const restartingFrom = restart.restartingFrom;
   const load = useEffectEvent(async (key: string) => {
-    if (!canRead) return;
+    if (!canRead) return true;
     const result = await readStatus({ environmentId: props.environmentId, input: folderInput });
     if (result._tag === "Success") {
+      // The old process can still answer for a moment after it agreed to restart.
+      if (
+        restartingFrom !== null &&
+        !isCursorMcpStatusAfterRestart(result.value, restartingFrom.runId)
+      ) {
+        return false;
+      }
       setStatus({ key, value: result.value });
+      if (restartingFrom !== null) restart.restarted();
+      return true;
+    }
+    // While the server restarts, failed checks are expected and retried.
+    if (restartingFrom === null) reportFailure("Could not check Cursor MCP servers", result);
+    return false;
+  });
+  const giveUpOnRestart = useEffectEvent(() => {
+    if (restartingFrom !== null) restart.restarted();
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- checks the server's Cursor MCP status, polling on a timer while it restarts
+  useEffect(() => {
+    if (restartingFrom === null) {
+      // oxlint-disable-next-line react/set-state-in-effect -- State changes only after the response arrives.
+      void load(statusKey);
       return;
     }
-    reportFailure("Could not check Cursor MCP servers", result);
-  });
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- State changes only after the response arrives.
-    void load(statusKey);
-  }, [statusKey]);
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const attempt = async (count: number) => {
+      const done = await load(statusKey);
+      if (done || cancelled) return;
+      if (count >= RESTART_CHECK_RETRIES) {
+        giveUpOnRestart();
+        return;
+      }
+      timer = setTimeout(() => void attempt(count + 1), RESTART_CHECK_RETRY_MS);
+    };
+    timer = setTimeout(() => void attempt(0), RESTART_CHECK_RETRY_MS);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [statusKey, restartingFrom]);
   const refresh = async () => {
     setLoading(true);
     await load(statusKey);
@@ -288,7 +326,7 @@ export function CursorMcpServersSection(props: {
                 size="xs"
                 variant="outline"
                 disabled={restart.restarting}
-                onClick={() => void restart.restart()}
+                onClick={() => void restart.restart(status?.serverRunId)}
               >
                 {restart.restarting ? "Restarting…" : `Restart ${APP_BASE_NAME}`}
               </Button>

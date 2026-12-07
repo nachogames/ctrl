@@ -156,15 +156,17 @@ const makeFakeTailscale = (options: FakeOptions) => {
   const spawner = ChildProcessSpawner.make((command) => {
     const { args } = command as unknown as { readonly args: ReadonlyArray<string> };
     const result = handle(args);
+    const exitCode =
+      result === undefined
+        ? Effect.never
+        : Effect.succeed(ChildProcessSpawner.ExitCode(result.code)).pipe(
+            Effect.delay(result.ackDelay ?? 0),
+          );
     return Effect.succeed(
       ChildProcessSpawner.makeHandle({
         pid: ChildProcessSpawner.ProcessId(1),
-        exitCode:
-          result === undefined
-            ? Effect.never
-            : Effect.succeed(ChildProcessSpawner.ExitCode(result.code)).pipe(
-                Effect.delay(result.ackDelay ?? 0),
-              ),
+        exitCode,
+        exitStatus: Effect.map(exitCode, (code) => ({ _tag: "Exited" as const, code })),
         isRunning: Effect.succeed(false),
         kill: () => Effect.void,
         unref: Effect.succeed(Effect.void),

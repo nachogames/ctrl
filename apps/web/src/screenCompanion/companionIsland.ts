@@ -149,11 +149,7 @@ export function voiceSetupText(speech: SpeechState, resolve: MessageResolver = m
       total += step.totalBytes;
     }
   return total > 0
-    ? resolve(
-        msg("Setting up Shift's voice ({percent}%)", {
-          percent: Math.floor((received / total) * 100),
-        }),
-      )
+    ? resolve(msg`Setting up Shift's voice (${{ percent: Math.floor((received / total) * 100) }}%)`)
     : resolve(msg("Setting up Shift's voice"));
 }
 

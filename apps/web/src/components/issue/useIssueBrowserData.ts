@@ -1,18 +1,21 @@
+import { useAtom } from "@effect/atom-react";
 import {
-  continueIssuePage,
+  applyIssueContinuations,
   createIssuePageRereader,
   groupIssues,
   holdIssuePages,
   issueCursorsForHost,
   issueFilterScopes,
+  issueMoreFailureForHost,
   type EnvironmentIssueEntry,
   type HeldIssuePage,
 } from "@t3tools/client-runtime/issue-list";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
 import type { EnvironmentId, IssueListCursors, IssueListInput } from "@t3tools/contracts";
+import { Atom } from "effect/reactivity";
 import { msg } from "gt-react";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { useLiveRefresh } from "~/hooks/useLiveRefresh";
 import { m } from "~/i18n/messages";
@@ -29,8 +32,20 @@ const PAGE_SIZE = 200;
 /** A listing and the pages "Load more" has added to it, per environment. */
 function usePagedIssueList(targets: ReadonlyArray<IssueListTarget>) {
   const list = useIssueList(targets);
-  const [pages, setPages] = useState<ReadonlyMap<EnvironmentId, HeldIssuePage>>(new Map());
-  const held = holdIssuePages(list.answers, pages, JSON.stringify(targets));
+  const [pagesAtom] = useState(() =>
+    Atom.make<ReadonlyMap<EnvironmentId, HeldIssuePage>>(new Map()),
+  );
+  const [pages, setPages] = useAtom(pagesAtom);
+  const listKey = JSON.stringify(targets);
+  const held = holdIssuePages(list.answers, pages, listKey);
+  const activeListKey = useRef<string | null>(null);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Tracks which listing is mounted when a continuation settles.
+  useLayoutEffect(() => {
+    activeListKey.current = listKey;
+    return () => {
+      activeListKey.current = null;
+    };
+  }, [listKey]);
   const loadPage = useAtomCommand(issueEnvironment.listPage, { reportFailure: false });
   const readPage = async (environmentId: EnvironmentId, cursors: IssueListCursors) => {
     const input = targets.find((target) => target.environmentId === environmentId)?.input;
@@ -55,8 +70,11 @@ function usePagedIssueList(targets: ReadonlyArray<IssueListTarget>) {
     const cursors = page ? issueCursorsForHost(page.nextCursors, host) : {};
     if (!page || page.rereading || Object.keys(cursors).length === 0) return;
     const result = await readPage(environmentId, cursors);
+    if (activeListKey.current !== listKey) return;
     setPages((current) =>
-      new Map(current).set(environmentId, continueIssuePage(page, result, cursors)),
+      applyIssueContinuations(current, list.readAnswers(), listKey, [
+        { environmentId, page, result, cursors },
+      ]),
     );
   };
   return { list, held, loadNext };
@@ -138,14 +156,14 @@ export function useIssueBrowserData({
       const key = `${environmentId} ${group.tracker.host}`;
       if (moreKeys.has(key)) return [];
       moreKeys.add(key);
+      const failureIn = (page: HeldIssuePage | undefined) =>
+        page ? issueMoreFailureForHost(page, group.tracker.host) : null;
       return [
         {
           environmentId,
           host: group.tracker.host,
           failure:
-            held.get(environmentId)?.moreFailure ??
-            involved.held.get(environmentId)?.moreFailure ??
-            null,
+            failureIn(held.get(environmentId)) ?? failureIn(involved.held.get(environmentId)),
         },
       ];
     }),

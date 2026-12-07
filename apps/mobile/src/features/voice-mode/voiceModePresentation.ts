@@ -1,4 +1,4 @@
-import { msg } from "gt-react-native";
+import { msg, type Msg } from "gt-react-native";
 
 import { m } from "../../i18n/messages";
 import {
@@ -9,12 +9,12 @@ import {
 
 export type VoiceStripStatus = "preparing" | "connecting" | "listening" | "speaking" | "muted";
 
-export const VOICE_STRIP_STATUS_LABEL: Record<VoiceStripStatus, string> = {
+export const VOICE_STRIP_STATUS_LABEL: Record<VoiceStripStatus, string | Msg> = {
   preparing: msg("Preparing voice…"),
   connecting: msg("Connecting…"),
-  listening: msg("Listening", { $context: "microphone is open" }),
-  speaking: msg("Speaking", { $context: "the assistant is talking" }),
-  muted: msg("Muted", { $context: "microphone is muted" }),
+  listening: msg({ context: "microphone is open" })`Listening`,
+  speaking: msg({ context: "the assistant is talking" })`Speaking`,
+  muted: msg({ context: "microphone is muted" })`Muted`,
 };
 
 /** The assistant's voice outranks mute: while it talks, that is what the user hears. */
