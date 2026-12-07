@@ -3149,42 +3149,61 @@ layer("GitHubPullRequestApi.layer", (it) => {
     }),
   );
 
-  it.effect("reads who may review and who already has in one request", () =>
+  it.effect("reads who may review, who already has, and the org's teams", () =>
     Effect.gen(function* () {
-      mockedExecute.mockReturnValue(
-        Effect.succeed(
-          output(
-            encodeJson({
-              data: {
-                repository: {
-                  assignableUsers: {
-                    pageInfo: { hasNextPage: false },
-                    nodes: ["bilal", "octocat", "hubot"].map((login) => ({
-                      login,
-                      name: null,
-                      avatarUrl: `https://avatars/${login}`,
-                    })),
-                  },
-                  pullRequest: {
-                    author: { __typename: "User", login: "bilal" },
-                    reviewRequests: {
-                      nodes: [
-                        {
-                          requestedReviewer: {
-                            __typename: "User",
-                            login: "octocat",
-                            name: null,
-                            avatarUrl: "https://avatars/octocat",
-                          },
-                        },
-                      ],
+      route(
+        [
+          "ReviewerTeamCandidates",
+          {
+            data: {
+              organization: {
+                teams: {
+                  pageInfo: { hasNextPage: false },
+                  nodes: [
+                    {
+                      slug: "lxp-frontend",
+                      combinedSlug: "acme/lxp-frontend",
+                      name: "LXP Frontend",
+                      avatarUrl: null,
                     },
+                  ],
+                },
+              },
+            },
+          },
+        ],
+        [
+          "ReviewerCandidates",
+          {
+            data: {
+              repository: {
+                assignableUsers: {
+                  pageInfo: { hasNextPage: false },
+                  nodes: ["bilal", "octocat", "hubot"].map((login) => ({
+                    login,
+                    name: null,
+                    avatarUrl: `https://avatars/${login}`,
+                  })),
+                },
+                pullRequest: {
+                  author: { __typename: "User", login: "bilal" },
+                  reviewRequests: {
+                    nodes: [
+                      {
+                        requestedReviewer: {
+                          __typename: "User",
+                          login: "octocat",
+                          name: null,
+                          avatarUrl: "https://avatars/octocat",
+                        },
+                      },
+                    ],
                   },
                 },
               },
-            }),
-          ),
-        ),
+            },
+          },
+        ],
       );
       const cli = yield* GitHubPullRequestApi.GitHubPullRequestApi;
 
@@ -3195,12 +3214,43 @@ layer("GitHubPullRequestApi.layer", (it) => {
         number: 7,
       });
 
-      assert.strictEqual(mockedExecute.mock.calls.length, 1);
-      expect(varsAt(0)).toMatchObject({ owner: "acme", name: "web", number: 7 });
-      expect(list.candidates.map((candidate) => [candidate.login, candidate.isRequested])).toEqual([
-        ["octocat", true],
-        ["hubot", false],
+      expect(list.candidates.map((candidate) => [candidate.kind, candidate.id])).toEqual([
+        ["user", "octocat"],
+        ["user", "hubot"],
+        ["team", "lxp-frontend"],
       ]);
+      expect(list.candidates.find((candidate) => candidate.kind === "team")?.login).toBe(
+        "acme/lxp-frontend",
+      );
+    }),
+  );
+
+  it.effect("still lists people when the owner's teams cannot be read", () =>
+    Effect.gen(function* () {
+      route([
+        "ReviewerCandidates",
+        {
+          data: {
+            repository: {
+              assignableUsers: {
+                pageInfo: { hasNextPage: false },
+                nodes: [{ login: "hubot", name: null, avatarUrl: "https://avatars/hubot" }],
+              },
+              pullRequest: { author: null, reviewRequests: { nodes: [] } },
+            },
+          },
+        },
+      ]);
+      const cli = yield* GitHubPullRequestApi.GitHubPullRequestApi;
+
+      const list = yield* cli.listReviewerCandidates({
+        cwd: "/w",
+        repository: "someone/web",
+        host: "github.com",
+        number: 7,
+      });
+
+      expect(list.candidates.map((candidate) => candidate.id)).toEqual(["hubot"]);
     }),
   );
 

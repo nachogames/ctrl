@@ -2600,13 +2600,26 @@ export const make = Effect.gen(function* () {
       function (input) {
         const { owner, name } = parseRepositorySelector(input.repository);
         const operation = "listReviewerCandidates";
-        return client
-          .ReviewerCandidates({ owner, name, number: input.number, query: input.query ?? null })
-          .pipe(
-            graphql({ ...input, operation, allowReserve: true }),
-            Effect.map((result) => toReviewerCandidates(result, input.query)),
-            Effect.flatMap(found({ ...input, operation })),
-          );
+        const query = input.query ?? null;
+        // Personal repositories have no teams, and listing them needs read:org.
+        const teams = client.ReviewerTeamCandidates({ owner, query }).pipe(
+          graphql({ ...input, operation: "listReviewerTeamCandidates", allowReserve: true }),
+          Effect.orElseSucceed(() => null),
+        );
+        return Effect.all(
+          [
+            client
+              .ReviewerCandidates({ owner, name, number: input.number, query })
+              .pipe(graphql({ ...input, operation, allowReserve: true })),
+            teams,
+          ],
+          { concurrency: 2 },
+        ).pipe(
+          Effect.map(([result, teamResult]) =>
+            toReviewerCandidates(result, input.query, teamResult),
+          ),
+          Effect.flatMap(found({ ...input, operation })),
+        );
       },
     ),
 

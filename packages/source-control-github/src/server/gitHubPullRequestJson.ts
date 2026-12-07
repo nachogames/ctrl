@@ -74,6 +74,7 @@ import type {
   RepositoryReferences,
   ReferenceCandidate,
   ReviewerCandidates,
+  ReviewerTeamCandidates,
   ViewerPermissions,
 } from "./pullRequestReads.graphql.ts";
 import type {
@@ -1694,6 +1695,7 @@ export interface GitHubBaseComparison {
 export function toReviewerCandidates(
   result: ReviewerCandidates.Result,
   query?: string,
+  teams?: ReviewerTeamCandidates.Result | null,
 ): PullRequestReviewerCandidateList | null {
   const repository = result.repository;
   if (repository == null) return null;
@@ -1731,11 +1733,31 @@ export function toReviewerCandidates(
       isRequested: false,
     });
   }
+  // Teams come from GitHub already filtered by the query; requesting one lets the team's code
+  // review assignment pick a member.
+  const teamMatches = new Set<string>();
+  for (const node of nodesOf(teams?.organization?.teams)) {
+    const slug = trimmed(node.slug);
+    if (slug === null) continue;
+    teamMatches.add(slug);
+    if (candidates.has(`team ${slug}`)) continue;
+    candidates.set(`team ${slug}`, {
+      id: slug,
+      kind: "team",
+      login: trimmed(node.combinedSlug) ?? slug,
+      name: trimmed(node.name),
+      avatarUrl: trimmed(node.avatarUrl),
+      isRequested: false,
+    });
+  }
   return {
     candidates: [...candidates.values()].filter(
-      (candidate) => !query?.trim() || (candidate.kind === "user" && hostMatches.has(candidate.id)),
+      (candidate) =>
+        !query?.trim() || (candidate.kind === "user" ? hostMatches : teamMatches).has(candidate.id),
     ),
-    truncated: repository.assignableUsers.pageInfo.hasNextPage,
+    truncated:
+      repository.assignableUsers.pageInfo.hasNextPage ||
+      (teams?.organization?.teams.pageInfo.hasNextPage ?? false),
   };
 }
 
