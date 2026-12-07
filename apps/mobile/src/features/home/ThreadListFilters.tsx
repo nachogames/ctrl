@@ -2,6 +2,8 @@ import { useGT } from "gt-react-native";
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { SymbolView } from "../../components/ui/AppSymbol";
+import { Chip } from "../../components/ui/Chip";
+import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { ListFilterChip, ListFilterMenu } from "../layout/workspace/ListFilterMenu";
 import type {
@@ -16,6 +18,8 @@ interface ThreadListFilterProps {
   readonly selectedProjectKey: string | null;
   readonly onEnvironmentChange: (environmentId: EnvironmentId | null) => void;
   readonly onProjectChange: (projectKey: string | null) => void;
+  readonly selectionActive?: boolean;
+  readonly onToggleSelectionMode?: () => void;
 }
 
 export type ProjectChipIndicator = "attention" | "working";
@@ -94,6 +98,7 @@ export function ThreadListFilters(
     Pick<ProjectChipProps, "indicatorByProjectKey" | "trailing" | "gutter">,
 ) {
   const gt = useGT();
+  const { themeAppearance } = useAppearancePreferences();
   const selectedEnvironment = props.environments.find(
     (environment) => environment.environmentId === props.selectedEnvironmentId,
   );
@@ -141,6 +146,17 @@ export function ThreadListFilters(
         >
           <SymbolView name="xmark.circle.fill" size={18} tintColorClassName="accent-icon-muted" />
         </Pressable>
+      ) : null}
+      {props.onToggleSelectionMode ? (
+        <Chip
+          label={gt({ context: "verb, enters multi-select mode for threads" })`Select`}
+          accessibilityLabel={props.selectionActive ? gt`Cancel selection` : gt`Select threads`}
+          icon="checkmark.circle"
+          selected={props.selectionActive}
+          glass
+          colorScheme={themeAppearance}
+          onPress={props.onToggleSelectionMode}
+        />
       ) : null}
     </ChipRow>
   );
