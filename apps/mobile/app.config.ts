@@ -281,7 +281,8 @@ const sharingPlugin: NonNullable<ExpoConfig["plugins"]>[number] = [
 
 const MICROPHONE_PERMISSION =
   "Allow Ctrl to use your microphone for voice input and voice conversations.";
-const CAMERA_PERMISSION = "Allow Ctrl to access your camera so you can scan pairing QR codes.";
+const CAMERA_PERMISSION =
+  "Allow Ctrl to use your camera to scan pairing QR codes and take photos to attach.";
 
 // Match iOS PostScript names on Android so RN and the native composer share fonts before runtime loading.
 
@@ -290,7 +291,7 @@ const config: ExpoConfig = {
   slug: "ctrl",
   platforms: ["ios", "android"],
   scheme: variant.scheme,
-  version: repoEnv.T3CODE_MOBILE_VERSION ?? "2.4.1",
+  version: repoEnv.T3CODE_MOBILE_VERSION ?? "2.5.0",
   runtimeVersion: {
     // Skip costly fingerprinting on dev launches; preview and production OTAs require matching native projects.
     policy: runtimeVersionPolicy,
@@ -341,9 +342,9 @@ const config: ExpoConfig = {
         "Allow Ctrl to connect to Ctrl servers on your local network or tailnet.",
       // Built with the iOS 27 SDK, only view controllers can hide or style the status bar.
       UIViewControllerBasedStatusBarAppearance: true,
-      NSPhotoLibraryAddUsageDescription: "Allow Ctrl to save images to your photo library.",
-      // "Audio, AirPlay, and Picture in Picture": the browser screen's system
-      // picture in picture needs it to start and to stay up outside the app.
+      NSPhotoLibraryAddUsageDescription:
+        "Allow Ctrl to save images and videos to your photo library.",
+      // System picture in picture needs background audio to start and survive outside the app.
       // "remote-notification" lets a silent push from the server remove an
       // alert whose question was answered elsewhere.
       UIBackgroundModes: ["audio", "remote-notification"],
@@ -474,7 +475,7 @@ const config: ExpoConfig = {
       {
         microphonePermission: MICROPHONE_PERMISSION,
         recordAudioAndroid: true,
-        enableBackgroundPlayback: false,
+        enableBackgroundPlayback: true,
         enableBackgroundRecording: false,
       },
     ],
@@ -556,6 +557,7 @@ const config: ExpoConfig = {
     "./plugins/withAndroidWindowDisplayMetrics.cjs",
     "./plugins/withAndroidTabletOrientation.cjs",
     appIconPlugin,
+    "./plugins/withAndroidFreshLaunchIntent.cjs",
     ...(isIosPersonalTeamBuild ? ["./plugins/withoutIosPersonalTeamCapabilities.cjs"] : []),
   ],
   extra: {

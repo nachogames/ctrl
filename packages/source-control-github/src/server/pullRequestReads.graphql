@@ -486,6 +486,23 @@ query ReviewerCandidates($owner: String!, $name: String!, $number: Int!, $query:
   }
 }
 
+# Org teams a review can be requested from; fails on user-owned repos and tokens without read:org.
+query ReviewerTeamCandidates($owner: String!, $query: String) {
+  organization(login: $owner) {
+    teams(first: 100, query: $query, orderBy: { field: NAME, direction: ASC }) {
+      pageInfo {
+        hasNextPage
+      }
+      nodes {
+        slug
+        combinedSlug
+        name
+        avatarUrl
+      }
+    }
+  }
+}
+
 query LabelCandidates($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) {
     labels(first: 100, orderBy: { field: NAME, direction: ASC }) {

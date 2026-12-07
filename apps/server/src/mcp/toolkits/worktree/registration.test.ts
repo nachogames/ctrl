@@ -63,6 +63,8 @@ import * as PullRequestService from "../../../pullRequest/PullRequestService.ts"
 import * as FeedbackStore from "../../../feedback/FeedbackStore.ts";
 import * as MilestoneHub from "../../../milestones/MilestoneHub.ts";
 import * as TaskFolders from "../../../workspace/TaskFolders.ts";
+import * as WorkspaceFolders from "../../../workspace/WorkspaceFolders.ts";
+import * as McpSignIn from "../../../mcpApps/McpSignIn.ts";
 import * as Workflows from "../../../workflows/Workflows.ts";
 import * as HostResources from "../../../resourceTelemetry/HostResources.ts";
 import * as ThreadImportService from "../../../orchestration-v2/ThreadImportService.ts";
@@ -110,6 +112,8 @@ const layerStubServices = Layer.mergeAll(
   Layer.mock(PullRequestService.PullRequestService)({}),
   Layer.mock(FeedbackStore.FeedbackStore)({}),
   Layer.mock(TaskFolders.TaskFolders)({}),
+  Layer.mock(WorkspaceFolders.WorkspaceFolders)({}),
+  Layer.mock(McpSignIn.McpSignIn)({}),
   Layer.mock(HostResources.HostResources)({}),
   Layer.mock(ThreadImportService.ThreadImportService)({}),
   Layer.mock(ThreadWorkspaceService.ThreadWorkspaceService)({}),

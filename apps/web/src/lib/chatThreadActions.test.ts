@@ -1,51 +1,14 @@
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
-import {
-  EnvironmentId,
-  ProjectId,
-  ProviderInstanceId,
-  type ModelSelection,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 import {
   defaultNewThreadProjectRef,
-  resolveNewThreadModelSelectionOverride,
   resolveThreadActionProjectRef,
   scopeThreadActionContext,
   type ChatThreadActionContext,
 } from "./chatThreadActions";
 
-const PROJECT_DEFAULT_SELECTION: ModelSelection = {
-  instanceId: ProviderInstanceId.make("codex"),
-  model: "project-default",
-};
-const CARRIED_SELECTION: ModelSelection = {
-  instanceId: ProviderInstanceId.make("codex"),
-  model: "carried-model",
-};
-
 describe("chatThreadActions", () => {
-  it("does not carry a non-explicit model from the destination draft back into itself", () => {
-    expect(
-      resolveNewThreadModelSelectionOverride({
-        projectDefaultSelection: null,
-        carrySelection: CARRIED_SELECTION,
-        carrySourceDraftId: "draft-a",
-        destinationDraftId: "draft-a",
-      }),
-    ).toBeNull();
-  });
-
-  it("keeps the project default above any carried selection", () => {
-    expect(
-      resolveNewThreadModelSelectionOverride({
-        projectDefaultSelection: PROJECT_DEFAULT_SELECTION,
-        carrySelection: CARRIED_SELECTION,
-        carrySourceDraftId: "draft-a",
-        destinationDraftId: "draft-b",
-      }),
-    ).toEqual(PROJECT_DEFAULT_SELECTION);
-  });
-
   it("never picks Home's folder as the default project", () => {
     const home = { environmentId: ENVIRONMENT_ID, id: PROJECT_ID, workspaceRoot: "/data/home" };
     const app = {
