@@ -1,8 +1,10 @@
 import {
   putRemoteDpopTokenInCatalog,
   registerConnectionInCatalog,
+  forgetRemovedConnectionsInCatalog,
   removeConnectionFromCatalog,
   setConnectionEnabledInCatalog,
+  setConnectionPinnedInCatalog,
   setRoutesInCatalog,
   removeCatalogValue,
   replaceCatalogValue,
@@ -30,10 +32,12 @@ function targetPersistenceError(
     | "list-targets"
     | "list-disabled-targets"
     | "list-dismissed-environments"
+    | "list-pinned-targets"
     | "register-connection"
     | "set-connection-routes"
     | "remove-connection"
-    | "set-connection-enabled",
+    | "set-connection-enabled"
+    | "set-connection-pinned",
   error: ConnectionTransientError,
 ) {
   return new Persistence.ConnectionPersistenceError({
@@ -64,6 +68,14 @@ export const layer = Layer.effectContext(
         Effect.map((document) => document.dismissedEnvironmentIds),
         Effect.mapError((error) => targetPersistenceError("list-dismissed-environments", error)),
       ),
+      listRemoved: catalog.read.pipe(
+        Effect.map((document) => document.removedEnvironmentIds ?? []),
+        Effect.mapError((error) => targetPersistenceError("list-targets", error)),
+      ),
+      listPinned: catalog.read.pipe(
+        Effect.map((document) => document.pinnedEnvironmentIds),
+        Effect.mapError((error) => targetPersistenceError("list-pinned-targets", error)),
+      ),
     });
     const registrationStore = Persistence.ConnectionRegistrationStore.of({
       register: Effect.fn("Persistence.ConnectionRegistrationStore.register")(
@@ -92,6 +104,17 @@ export const layer = Layer.effectContext(
             .update((document) => setConnectionEnabledInCatalog(document, environmentId, enabled))
             .pipe(
               Effect.mapError((error) => targetPersistenceError("set-connection-enabled", error)),
+            ),
+      ),
+      forgetRemoved: catalog
+        .update(forgetRemovedConnectionsInCatalog)
+        .pipe(Effect.mapError((error) => targetPersistenceError("remove-connection", error))),
+      setPinned: Effect.fn("Persistence.ConnectionRegistrationStore.setPinned")(
+        (environmentId, pinned) =>
+          catalog
+            .update((document) => setConnectionPinnedInCatalog(document, environmentId, pinned))
+            .pipe(
+              Effect.mapError((error) => targetPersistenceError("set-connection-pinned", error)),
             ),
       ),
     });

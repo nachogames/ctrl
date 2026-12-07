@@ -1,3 +1,4 @@
+/* oxlint-disable t3code/no-untranslated-copy -- Ctrl-only copy, English until it is translated. */
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentId } from "@t3tools/contracts";
 import type { RemoteMcpAuthMode, RemoteMcpServer } from "@t3tools/contracts/remoteMcp";
@@ -20,7 +21,7 @@ import { Label } from "../ui/label";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { toastManager } from "../ui/toast";
 import { RemoteMcpDuplicateCheck } from "./RemoteMcpDuplicateCheck";
-import { SettingsPageContainer, SettingsRow, SettingsSection } from "./settingsLayout";
+import { SettingsRow, SettingsSection } from "./settingsLayout";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { SettingsScopeNotice } from "./SettingsScopeNotice";
 import { PluginSettings } from "./PluginSettings";
@@ -80,12 +81,13 @@ function startSignInWindow() {
 }
 
 /** The Tools page. Upstream T3 Code adds its own Tools page; on merge, this section moves onto it. */
-export function ToolsSettingsPanel() {
+// Ctrl: its sign-in MCP proxy and plugins render below upstream's Tools page sections.
+export function CtrlToolsSections() {
   return (
-    <SettingsPageContainer>
+    <>
       <RemoteMcpSettings />
       <PluginSettings />
-    </SettingsPageContainer>
+    </>
   );
 }
 

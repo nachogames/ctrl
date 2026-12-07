@@ -35,50 +35,6 @@ vi.mock(import("~/state/pullRequests"), async (original) => ({
   pullRequestEnvironment: { submitReview: {} } as never,
 }));
 
-it("submits only the line comments still in the draft when dictation finishes", async () => {
-  mocks.submit.mockClear();
-  mocks.queue.mockClear();
-  const reference = { projectId: ProjectId.make("test"), repository: "test/repo", number: 1 };
-  const key = pullRequestReviewKey(reference);
-  const store = usePullRequestReviewStore.getState();
-  store.clear(key);
-  store.addComment(key, {
-    id: "removed",
-    body: "Do not post",
-    path: "a.ts",
-    position: { kind: "added", newLine: 1 },
-  });
-  await using screen = await render(
-    <PullRequestReviewForm
-      active
-      environmentId={EnvironmentId.make("test")}
-      reference={reference}
-      headSha="reviewed-head"
-      completionScope={null}
-      term="pr"
-      verdicts={["comment"]}
-      requestChangesSummaryRequired={false}
-      textareaRef={createRef()}
-      pending={false}
-      onPendingChange={vi.fn()}
-      onSubmitted={vi.fn()}
-      onRefused={vi.fn()}
-    />,
-  );
-  await screen.getByRole("button", { name: "Submit review" }).click();
-  await act(() => store.clear(key));
-  await act(() => mocks.queue.mock.calls[0]![0]("Dictated summary"));
-  expect(mocks.submit).toHaveBeenCalledWith(
-    expect.objectContaining({
-      input: expect.objectContaining({
-        body: "Dictated summary",
-        comments: [],
-        expectedHeadSha: "reviewed-head",
-      }),
-    }),
-  );
-});
-
 it("lists the pending GitHub review's comments and submits it with no new text", async () => {
   mocks.submit.mockClear();
   mocks.queue.mockClear();

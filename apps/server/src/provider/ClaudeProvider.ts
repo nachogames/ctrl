@@ -52,7 +52,6 @@ import {
 } from "./Drivers/ClaudeHome.ts";
 import { claudeInventoryFromProbe, type ClaudeInventoryProbe } from "./Drivers/ClaudeInventory.ts";
 import {
-  alignSyncedSkillNames,
   customClaudeApiEndpointHost,
   discoverClaudeSkills,
   readClaudeSettingsEnv,
@@ -243,7 +242,7 @@ const CLAUDE_CAPABILITIES_PROBE_SETTING_SOURCES = [
  * mount that stops answering freezes the server. The server's spawner launches the CLI from the
  * process launcher and enters the cwd in the child.
  */
-export function spawnClaudeProbeThroughLauncher(launch: LaunchedChild.Spawn) {
+function spawnClaudeProbeThroughLauncher(launch: LaunchedChild.Spawn) {
   return ({ command, args, cwd, env, signal }: ClaudeSpawnOptions) =>
     // The probe ignores stderr.
     launch(command, args, { cwd, env, signal, stdio: ["pipe", "pipe", "ignore"] }) as ReturnType<
@@ -298,7 +297,10 @@ export function buildClaudeCapabilitiesProbeQueryOptions(input: {
   };
 }
 
-function nonEmptyProbeString(value: string): string | undefined {
+// Older Claude Code CLIs send a plugin's unquoted YAML `argument-hint: [a|b]` as an array,
+// despite the SDK typing these fields as strings.
+function nonEmptyProbeString(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
   const candidate = value.trim();
   return candidate ? candidate : undefined;
 }
@@ -804,7 +806,7 @@ export const probeClaudeWorkspaceSnapshot = Effect.fn("probeClaudeWorkspaceSnaps
   ]);
   return {
     ...machineSnapshot,
-    skills: alignSyncedSkillNames(skills, slashCommands),
+    skills,
     slashCommands,
     slashCommandsPending: cwdExists && !capabilities,
   };
@@ -999,7 +1001,7 @@ export const checkClaudeProviderStatus = Effect.fn("checkClaudeProviderStatus")(
         auth: { status: "unauthenticated" },
         message:
           configDir === undefined
-            ? "Claude Code is not authenticated. Run `claude auth login` and try again."
+            ? "Claude Code is not signed in. Sign in to Claude Code in this provider's settings, or run `claude auth login`, then try again."
             : claudeSignedOutMessage({ configDir, cwd: path.resolve(cwd ?? ".") }),
       },
     });
