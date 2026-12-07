@@ -260,7 +260,8 @@ function ScreenCompanion(props: {
         item.type === "assistant_message" ? [item.messageId] : [],
       );
       replySpeaker.markHeard(earlier);
-      earlierReplies.current = new Set(earlier);
+      // Earlier scripts' queued sentences must not reach this answer's marks.
+      earlierReplies.current = new Set([...earlier, ...scripts.current.keys()]);
       setAnswering(new Set(items.map(({ item }) => item.id)));
       const attachments =
         capture === null
@@ -326,6 +327,8 @@ function ScreenCompanion(props: {
       case "hold-start":
         turnOnVoice();
         replySpeaker.stop();
+        // A question still being transcribed is replaced by this one.
+        askedAt.current = performance.now();
         setAnswering(null);
         setAsking(false);
         setListening(true);
@@ -355,6 +358,7 @@ function ScreenCompanion(props: {
                 ),
               ]);
         void heard.then((text) => {
+          if (asked !== askedAt.current) return;
           markTiming("heard", performance.now(), asked);
           if (text !== "") setHeard(text);
           send(captureMessage(text, event.capture), event.capture);
@@ -379,6 +383,7 @@ function ScreenCompanion(props: {
         return;
       case "stop":
         replySpeaker.stop();
+        askedAt.current = performance.now();
         setAnswering(null);
         setAsking(false);
         if (working)
@@ -555,8 +560,9 @@ function ScreenCompanion(props: {
   const heardSoFar = spoken;
   const readAll =
     !speakReplies ||
-    // Shift draws before it speaks, so no text yet only means "draw it all" once the turn is over.
-    (reply === "" && !working) ||
+    // Shift draws before it speaks, so no text yet only means "draw it all" once the turn is over;
+    // a scripted drawing is the spoken answer, so it waits for its marks instead.
+    (reply === "" && !working && drawingScript === null) ||
     (heardSoFar.length === 0 && voiceWaitOver === drawingId) ||
     (heardSoFar.length > 0 && !speaking && !working);
   const cued =

@@ -311,6 +311,13 @@ const make = Effect.gen(function* () {
         watchRegions(action.regions);
         return;
       case "chip":
+        // The chip answers this step, so a later click must not send it again.
+        awaitingClick = false;
+        marks = [];
+        pressed = null;
+        if (stepTimer) clearTimeout(stepTimer);
+        stepTimer = null;
+        stepGeneration++;
         command({ type: "clear" });
         setThinking(true);
         dispatch({ type: "chip", text: action.text });

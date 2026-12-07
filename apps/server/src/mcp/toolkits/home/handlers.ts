@@ -6,7 +6,7 @@ import * as HtmlRender from "../../../htmlRender/HtmlRender.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import { callerIsHome, readHomeChangeCaller } from "../../homeRouting.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
-import { unavailable } from "../../threadAccess.ts";
+import { loadCaller, unavailable } from "../../threadAccess.ts";
 import { HomeToolkit, ScreenDrawToolkit } from "./tools.ts";
 
 export const layer = McpToolAccess.toLayer(HomeToolkit, {
@@ -65,11 +65,12 @@ export const layerScreenDraw = McpToolAccess.toLayer(ScreenDrawToolkit, {
         });
       const scope = yield* McpInvocationContext.McpInvocationContext;
       const { thread } = yield* McpInvocationContext.requireThreadScope(scope, "screen_draw");
+      const localImages = (yield* loadCaller()).limits.runtimeMode === "full-access";
       const card =
         input.card === undefined
           ? undefined
           : yield* (yield* HtmlRender.HtmlRender)
-              .publish({ threadId: thread.threadId, ...input.card })
+              .publish({ threadId: thread.threadId, ...input.card, localImages })
               .pipe(
                 Effect.map(({ attachmentId, title, height }) => ({ attachmentId, title, height })),
                 Effect.mapError(
