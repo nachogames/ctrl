@@ -93,6 +93,7 @@ function checksGate(
 function trendOf(rounds: ReadonlyArray<ReviewProgressRound>, resolve: M): string | null {
   if (rounds.length < 2) return null;
   const first = rounds[0]!.found;
+  const firstRound = rounds[0]!.number;
   const last = rounds.at(-1)!;
   const earlier = rounds.slice(0, -1);
   const peak = Math.max(...earlier.map((round) => round.found));
@@ -102,7 +103,7 @@ function trendOf(rounds: ReadonlyArray<ReviewProgressRound>, resolve: M): string
   }
   if (first > 0 && last.found < first) {
     return resolve(
-      msg`Settling down: ${{ first }} in round 1, ${{ found: last.found }} in round ${{ round: last.number }}.`,
+      msg`Settling down: ${{ first }} in round ${{ firstRound }}, ${{ found: last.found }} in round ${{ round: last.number }}.`,
     );
   }
   return null;

@@ -9245,10 +9245,12 @@
   "155639ced9e80fd5": "Zaliczone",
   "3f5f5af4bd643b76": ["Runda ", ["round"], " nie znalazła nic nowego."],
   "d51dc4ec02b4158c": ["Runda ", ["round"], " znalazła więcej niż każda wcześniejsza."],
-  "9c687584ed2c5526": [
+  "5300a6e463fd9cfb": [
     "Stabilizuje się: ",
     ["first"],
-    " w rundzie 1, ",
+    " w rundzie ",
+    ["firstRound"],
+    ", ",
     ["found"],
     " w rundzie ",
     ["round"],

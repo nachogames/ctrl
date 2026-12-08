@@ -567,9 +567,8 @@ const make = Effect.gen(function* () {
 
   /**
    * Opening a finished review brings it back with its rounds and points instead of starting over
-   * at round 1. On your own pull request a round that was applied makes way for the next one;
-   * otherwise the review returns to the round it ended on. A merged or closed pull request is
-   * finished again by the sync that follows.
+   * at round 1. A round that was applied makes way for the next one; otherwise the review returns
+   * to the round it ended on. A merged or closed pull request is finished again by the sync.
    */
   const reopenFinished = Effect.fn("ReviewSessionService.reopenFinished")(function* (
     key: ReviewSession["pullRequest"],
@@ -588,7 +587,7 @@ const make = Effect.gen(function* () {
     const at = yield* now;
     const round = yield* loadRound(session);
     const nextHead = headSha ?? session.headSha;
-    if (isReviewer(session) || round.state !== "applied" || nextHead === null) {
+    if (round.state !== "applied" || nextHead === null) {
       const reopened: ReviewSession = { ...session, phase: "self-review", updatedAt: at };
       yield* repo.updateSession(reopened);
       return Option.some(reopened);

@@ -3878,10 +3878,12 @@
   "155639ced9e80fd5": "Réussi",
   "3f5f5af4bd643b76": ["Le cycle ", ["round"], " n’a rien trouvé de nouveau."],
   "d51dc4ec02b4158c": ["Le cycle ", ["round"], " a trouvé plus que tous les cycles précédents."],
-  "9c687584ed2c5526": [
+  "5300a6e463fd9cfb": [
     "Ça se calme : ",
     ["first"],
-    " au cycle 1, ",
+    " au cycle ",
+    ["firstRound"],
+    ", ",
     ["found"],
     " au cycle ",
     ["round"],

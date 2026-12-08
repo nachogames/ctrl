@@ -278,3 +278,29 @@ it.effect(
     }).pipe(Effect.provide(makeReviewServiceLayer(harness)));
   },
 );
+
+it.effect("reopens a finished reviewer's review on a new round it can work in", () => {
+  const harness = newHarness();
+  harness.read = asReviewer();
+  return Effect.gen(function* () {
+    const reviews = yield* service;
+    const { snapshot } = yield* reviews.open(openInput);
+    const sessionId = snapshot.session.id;
+    const finished = yield* reviews.advanceRound({ sessionId, headSha: "abc123", finish: true });
+    assert.equal(finished.session.phase, "done");
+
+    const reopened = yield* reviews.open({ ...openInput, headSha: "def456" });
+    assert.isFalse(reopened.created);
+    assert.equal(reopened.snapshot.session.id, sessionId);
+    assert.equal(reopened.snapshot.session.phase, "self-review");
+    assert.deepEqual(
+      reopened.snapshot.rounds
+        .map((round) => [round.round, round.state, round.headSha])
+        .toSorted((a, b) => Number(a[0]) - Number(b[0])),
+      [
+        [1, "applied", openInput.headSha],
+        [2, "collecting", "def456"],
+      ],
+    );
+  }).pipe(Effect.provide(makeReviewServiceLayer(harness)));
+});

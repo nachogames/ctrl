@@ -8484,10 +8484,12 @@
   "155639ced9e80fd5": "Passando",
   "3f5f5af4bd643b76": ["A rodada ", ["round"], " não encontrou nada novo."],
   "d51dc4ec02b4158c": ["A rodada ", ["round"], " encontrou mais do que qualquer rodada anterior."],
-  "9c687584ed2c5526": [
+  "5300a6e463fd9cfb": [
     "Estabilizando: ",
     ["first"],
-    " na rodada 1, ",
+    " na rodada ",
+    ["firstRound"],
+    ", ",
     ["found"],
     " na rodada ",
     ["round"],

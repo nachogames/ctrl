@@ -373,10 +373,9 @@ export interface ReviewHistoryRound {
 }
 
 /**
- * One round per reviewed commit, in the order the commits were first reviewed, whether the
- * review came from GitHub or ran in Ctrl. A commit takes the number of the earliest review round
- * that reviewed it. A failed run joins the next finished review; a review still requested or
- * running joins the latest commit when it belongs to that round, or waits under its own round.
+ * One round per reviewed commit, numbered by its earliest review round and always above the one
+ * before (reviews read together from GitHub share a round). A failed run joins the next finished
+ * review; a waiting review joins the latest commit of its round, or waits under its own round.
  */
 export function reviewHistoryRounds(
   sources: ReadonlyArray<ReviewSource>,
@@ -414,10 +413,12 @@ export function reviewHistoryRounds(
       sources: ahead,
     });
   }
+  let previous = 0;
   return groups.map((group) => {
     const ids = new Set(group.sources.map((source) => source.id));
+    previous = Math.max(group.number, previous + 1);
     return {
-      number: group.number,
+      number: previous,
       commitSha: group.commitSha,
       sources: group.sources,
       items: items.filter(

@@ -424,7 +424,7 @@ export function ReviewHistoryGroup({
   const [expanded, setExpanded] = useState<boolean | null>(null);
   const fullyResolved =
     group.items.length > 0 &&
-    group.items.every((item) => item.githubState === "resolved") &&
+    group.items.every((item) => !isOpenReviewPoint(item)) &&
     !group.sources.some(
       (source) =>
         source.state === "reviewing" ||

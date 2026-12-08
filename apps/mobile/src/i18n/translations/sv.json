@@ -8422,10 +8422,12 @@
   "155639ced9e80fd5": "Godkända",
   "3f5f5af4bd643b76": ["Runda ", ["round"], " hittade inget nytt."],
   "d51dc4ec02b4158c": ["Runda ", ["round"], " hittade mer än någon tidigare runda."],
-  "9c687584ed2c5526": [
+  "5300a6e463fd9cfb": [
     "Lugnar sig: ",
     ["first"],
-    " i runda 1, ",
+    " i runda ",
+    ["firstRound"],
+    ", ",
     ["found"],
     " i runda ",
     ["round"],

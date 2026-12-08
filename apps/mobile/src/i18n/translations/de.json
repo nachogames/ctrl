@@ -8503,10 +8503,12 @@
   "155639ced9e80fd5": "Bestanden",
   "3f5f5af4bd643b76": ["Runde ", ["round"], " hat nichts Neues gefunden."],
   "d51dc4ec02b4158c": ["Runde ", ["round"], " hat mehr gefunden als jede Runde davor."],
-  "9c687584ed2c5526": [
+  "5300a6e463fd9cfb": [
     "Es beruhigt sich: ",
     ["first"],
-    " in Runde 1, ",
+    " in Runde ",
+    ["firstRound"],
+    ", ",
     ["found"],
     " in Runde ",
     ["round"],

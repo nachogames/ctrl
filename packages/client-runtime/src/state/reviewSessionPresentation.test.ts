@@ -420,6 +420,14 @@ describe("review rounds after applies", () => {
     expect(rounds[1]!.sources.map((source) => source.id)).toEqual(["r6"]);
   });
 
+  it("numbers commits read together from GitHub one after another", () => {
+    const rounds = reviewHistoryRounds(
+      [pass("a", 1), pass("b", 2, { round: 1 }), pass("c", 3)],
+      [],
+    );
+    expect(rounds.map((round) => round.number)).toEqual([1, 2, 3]);
+  });
+
   it("keeps a review still running in its own round with that round's commit", () => {
     const rounds = reviewHistoryRounds(
       [pass("r3", 3), pass("running", 3, { state: "reviewing", commitSha: null })],

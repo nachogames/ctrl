@@ -259,7 +259,8 @@ const make = Effect.gen(function* () {
             projectId: thread.projectId,
             groupId,
             reviewThreadId: thread.id,
-            headSha: null,
+            // A reopened review's next round starts on the head the user sees, not the one it ended on.
+            headSha: detail.headSha ?? null,
           });
           if (!hasLocalReview(opened))
             yield* reviews.runLocalReview({ sessionId: opened.session.id });
