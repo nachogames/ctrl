@@ -1,4 +1,7 @@
 import type { ContextMenuItem, ThreadGroupId } from "@t3tools/contracts";
+import { msg } from "gt-react";
+
+import { m, type MessageResolver } from "../i18n/messages";
 
 /**
  * Ids for a chat's "Move to group…" submenu and "Remove from group". A target
@@ -21,10 +24,13 @@ export interface MoveToGroupCandidate {
  * checked and disabled), and is left out when there are none. "Remove from
  * group" follows for a chat in a visible group only.
  */
-export function buildMoveToGroupMenuItems(input: {
-  readonly groups: ReadonlyArray<MoveToGroupCandidate>;
-  readonly currentGroupId: ThreadGroupId | null;
-}): ReadonlyArray<ContextMenuItem<MoveToGroupMenuId>> {
+export function buildMoveToGroupMenuItems(
+  input: {
+    readonly groups: ReadonlyArray<MoveToGroupCandidate>;
+    readonly currentGroupId: ThreadGroupId | null;
+  },
+  resolve: MessageResolver = m,
+): ReadonlyArray<ContextMenuItem<MoveToGroupMenuId>> {
   const groups = input.groups
     .filter((group) => group.visible)
     .toSorted((left, right) => right.activityMs - left.activityMs);
@@ -34,7 +40,7 @@ export function buildMoveToGroupMenuItems(input: {
       ? [
           {
             id: "move-to-group" as const,
-            label: "Move to group…",
+            label: resolve(msg("Move to group…")),
             children: groups.map((group) => ({
               id: `move-to-group:${group.id}` as const,
               label: group.title,
@@ -43,7 +49,9 @@ export function buildMoveToGroupMenuItems(input: {
           },
         ]
       : []),
-    ...(inVisibleGroup ? [{ id: "remove-from-group" as const, label: "Remove from group" }] : []),
+    ...(inVisibleGroup
+      ? [{ id: "remove-from-group" as const, label: resolve(msg("Remove from group")) }]
+      : []),
   ];
 }
 

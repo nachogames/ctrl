@@ -70,7 +70,7 @@ export function resolveVoiceModeNotice(state: VoiceModeState): VoiceModeNotice |
       ? { title: m(msg("Voice conversation ended")) }
       : {
           title: m(msg("Voice conversation ended")),
-          message: describeVoiceEnd(state.endedReason),
+          message: describeVoiceEnd(state.endedReason, m),
         };
   }
   return null;

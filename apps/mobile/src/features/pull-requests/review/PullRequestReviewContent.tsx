@@ -37,6 +37,7 @@ import {
   type ReviewSessionSnapshot,
 } from "@t3tools/contracts";
 import { isOpenReviewPoint } from "@t3tools/shared/reviewPoints";
+import { msg, part, plural, T, useGT, useMessages } from "gt-react-native";
 import { useRef, useState, type ReactNode } from "react";
 import { Linking, Pressable, View } from "react-native";
 
@@ -66,6 +67,7 @@ export function PullRequestReviewContent({
   readonly pr: PullRequestDetail | null;
   readonly visible: boolean;
 }) {
+  const gt = useGT();
   // The subscription starts the first time the tab shows, and stays while the screen does.
   const [opened, setOpened] = useState(visible);
   if (visible && !opened) setOpened(true);
@@ -83,7 +85,7 @@ export function PullRequestReviewContent({
     if (query.error !== null || query.data === null) {
       return (
         <Text className="py-6 text-sm text-foreground-muted">
-          {query.error ?? "Loading the review…"}
+          {query.error ?? gt`Loading the review…`}
         </Text>
       );
     }
@@ -114,6 +116,7 @@ function NoReview({
   readonly environmentId: EnvironmentId;
   readonly pr: PullRequestDetail | null;
 }) {
+  const gt = useGT();
   const canStart = useAtomValue(
     reviewSessionEnvironment.startFromPullRequest.permissionAtom(environmentId),
   );
@@ -131,14 +134,14 @@ function NoReview({
     <View className="gap-3 py-6">
       <Text className="text-sm text-foreground-muted">
         {starting
-          ? "Preparing the review chat and isolated checkout…"
-          : "This pull request has no review yet. Run your review creates a review chat and starts an independent review."}
+          ? gt`Preparing the review chat and isolated checkout…`
+          : gt`This pull request has no review yet. Run your review creates a review chat and starts an independent review.`}
       </Text>
       <Button
         tone="primary"
         fullWidth
         icon="play"
-        label="Run your review"
+        label={gt`Run your review`}
         loading={starting}
         disabled={!canStart || pr?.state !== "open"}
         onPress={() => void run()}
@@ -162,6 +165,8 @@ function ReviewSession({
   readonly reviewDecision: PullRequestReviewDecision | null | undefined;
   readonly approvalUnknown: boolean;
 }) {
+  const gt = useGT();
+  const resolve = useMessages();
   const navigation = useNavigation();
   const { session } = snapshot;
   const sessionId = session.id;
@@ -227,18 +232,21 @@ function ReviewSession({
       : commits.filter((group) => group === latestCommit || !settled(group));
   const earlier = commits.filter((group) => !openRounds.includes(group));
 
-  const progress = reviewProgress({
-    role: reviewer ? "reviewer" : "author",
-    viewerLogin,
-    authorLogin: session.authorLogin ?? null,
-    sources: snapshot.sources,
-    items: snapshot.items,
-    checks: pr?.checks,
-    reviewDecision,
-    approvalUnknown,
-    headSha: pr?.headSha ?? session.headSha,
-    reReview: reReviewReason(session, snapshot.sources),
-  });
+  const progress = reviewProgress(
+    {
+      role: reviewer ? "reviewer" : "author",
+      viewerLogin,
+      authorLogin: session.authorLogin ?? null,
+      sources: snapshot.sources,
+      items: snapshot.items,
+      checks: pr?.checks,
+      reviewDecision,
+      approvalUnknown,
+      headSha: pr?.headSha ?? session.headSha,
+      reReview: reReviewReason(session, snapshot.sources),
+    },
+    resolve,
+  );
 
   const onToggle = (item: ReviewItem) =>
     setOpenNumber((open) => (open === item.number ? null : item.number));
@@ -314,8 +322,8 @@ function ReviewSession({
       decision: effectiveDecision(item) ?? ("needs-call" as const),
     }));
     const lines = reviewer
-      ? reviewerApplyLines(decided, session.round)
-      : reviewApplyLines(reviewApplySummary(decided, snapshot.sources, session.round));
+      ? reviewerApplyLines(decided, session.round, resolve)
+      : reviewApplyLines(reviewApplySummary(decided, snapshot.sources, session.round), resolve);
     // GitHub keeps one pending review per person; ask whether to add to it.
     const existingPending = reviewer
       ? snapshot.sources.find(
@@ -326,28 +334,31 @@ function ReviewSession({
       lines.map((line) => `• ${line}`).join("\n"),
       existingPending === undefined
         ? null
-        : `You already have a pending review on GitHub with ${existingPending.commentCount} ${existingPending.commentCount === 1 ? "comment" : "comments"}. Add these to it, or start fresh, which deletes that draft first.`,
+        : gt`You already have a pending review on GitHub with ${plural({ count: existingPending.commentCount }, { one: part`${{ count: existingPending.commentCount }} comment`, other: part`${{ count: existingPending.commentCount }} comments` })}. Add these to it, or start fresh, which deletes that draft first.`,
       reviewer
-        ? "It runs in the review chat on your computer. You read and submit the review on GitHub."
-        : "It runs in the review chat on your computer. If a check fails, nothing is pushed and the agent says so there.",
+        ? gt`It runs in the review chat on your computer. You read and submit the review on GitHub.`
+        : gt`It runs in the review chat on your computer. If a check fails, nothing is pushed and the agent says so there.`,
     ]
       .filter((part) => part !== null)
       .join("\n\n");
     const title = reviewer
-      ? `Prepare your pending review on PR #${session.pullRequest.number}?`
-      : `Apply approved findings to PR #${session.pullRequest.number}?`;
+      ? gt`Prepare your pending review on PR #${{ number: session.pullRequest.number }}?`
+      : gt`Apply approved findings to PR #${{ number: session.pullRequest.number }}?`;
     Dialog.alert(
       title,
       message,
       existingPending === undefined
         ? [
-            { text: "Cancel", style: "cancel" },
-            { text: reviewer ? "Prepare review" : "Apply", onPress: () => void startApply() },
+            { text: gt`Cancel`, style: "cancel" },
+            {
+              text: reviewer ? gt`Prepare review` : gt({ context: "verb, button" })`Apply`,
+              onPress: () => void startApply(),
+            },
           ]
         : [
-            { text: "Cancel", style: "cancel" },
-            { text: "Start fresh", onPress: () => void startApply("replace") },
-            { text: "Add to pending", onPress: () => void startApply("add") },
+            { text: gt`Cancel`, style: "cancel" },
+            { text: gt`Start fresh`, onPress: () => void startApply("replace") },
+            { text: gt`Add to pending`, onPress: () => void startApply("add") },
           ],
     );
   };
@@ -358,7 +369,7 @@ function ReviewSession({
       <ReviewWritingStyleCard environmentId={environmentId} sessionId={sessionId} view={current} />
       {current === undefined ? (
         <Text className="text-sm text-foreground-muted">
-          This review is finished. Its rounds are below.
+          <T>This review is finished. Its rounds are below.</T>
         </Text>
       ) : (
         <RoundSection
@@ -366,7 +377,7 @@ function ReviewSession({
           openRounds={openRounds}
           reviewer={reviewer}
           viewerLogin={viewerLogin}
-          triage={triageButton(current, snapshot.items, session.pendingRequest)}
+          triage={triageButton(current, snapshot.items, session.pendingRequest, resolve)}
           canRequest={canRequest}
           onTriage={() => void startTriage()}
           offerLocal={offersLocalReview(current)}
@@ -445,6 +456,8 @@ function RoundSection(props: {
   readonly onRunLocal: () => void;
   readonly children: ReactNode;
 }) {
+  const gt = useGT();
+  const resolve = useMessages();
   const { view } = props;
   const sources = [
     ...view.sources,
@@ -464,7 +477,7 @@ function RoundSection(props: {
       <View className="gap-1">
         <View className="flex-row items-center gap-2">
           <Text className="min-w-0 flex-1 text-base font-t3-semibold">
-            Round {view.round.round}
+            {gt`Round ${{ round: view.round.round }}`}
             {view.round.headSha === null ? null : (
               <Text className="font-mono text-xs text-foreground-muted">
                 {"  "}
@@ -486,14 +499,17 @@ function RoundSection(props: {
         </View>
         <Text className="text-xs text-foreground-muted">
           {props.triage?.busy
-            ? "Triaging the reviews…"
-            : reviewRoundStatusLine({
-                round: view.round,
-                sources: view.sources,
-                items: view.items,
-                allItems: view.sessionItems,
-                reviewer: props.reviewer,
-              })}
+            ? gt`Triaging the reviews…`
+            : reviewRoundStatusLine(
+                {
+                  round: view.round,
+                  sources: view.sources,
+                  items: view.items,
+                  allItems: view.sessionItems,
+                  reviewer: props.reviewer,
+                },
+                resolve,
+              )}
         </Text>
       </View>
       {shownSources.length === 0 && !props.offerLocal ? null : (
@@ -504,10 +520,10 @@ function RoundSection(props: {
               className={`min-h-11 flex-row items-center gap-3 px-4 py-2 ${index < shownSources.length - 1 || props.offerLocal ? "border-b border-border-subtle" : ""}`}
             >
               <Text className="min-w-0 flex-1 text-sm font-t3-medium" numberOfLines={1}>
-                {reviewSourceTitle(source, props.viewerLogin)}
+                {reviewSourceTitle(source, props.viewerLogin, resolve)}
               </Text>
               <Text className="text-xs text-foreground-muted">
-                {reviewSourceStateLabel(source)}
+                {reviewSourceStateLabel(source, resolve)}
               </Text>
             </View>
           ))}
@@ -520,15 +536,19 @@ function RoundSection(props: {
               className="min-h-11 flex-row items-center gap-3 px-4 py-2 active:opacity-70"
             >
               <SymbolView name="play" size={16} tintColorClassName="accent-icon-muted" />
-              <Text className="min-w-0 flex-1 text-sm font-t3-medium">Run your review</Text>
-              <Text className="text-xs text-foreground-muted">On your computer</Text>
+              <Text className="min-w-0 flex-1 text-sm font-t3-medium">
+                <T>Run your review</T>
+              </Text>
+              <Text className="text-xs text-foreground-muted">
+                <T>On your computer</T>
+              </Text>
             </Pressable>
           ) : null}
         </PullRequestCardGroup>
       )}
       {view.items.length === 0 ? null : (
         <Text className="text-xs text-foreground-muted">
-          {view.items.length} {view.items.length === 1 ? "finding" : "findings"} · {viewed} viewed
+          {gt`${plural({ count: view.items.length }, { one: part`${{ count: view.items.length }} finding`, other: part`${{ count: view.items.length }} findings` })} · ${{ viewed }} viewed`}
         </Text>
       )}
       <View className="gap-2">{props.children}</View>
@@ -544,22 +564,23 @@ function ApplyRow(props: {
   readonly disabled: boolean;
   readonly onApply: () => void;
 }) {
+  const gt = useGT();
   return (
     <View className="gap-2 pt-2">
       <Text className="text-xs text-foreground-muted">
         {props.sending
-          ? "Starting the apply in the review chat…"
+          ? gt`Starting the apply in the review chat…`
           : props.left > 0
-            ? `${props.left} ${props.left === 1 ? "needs" : "need"} a decision.`
+            ? gt`${plural({ count: props.left }, { one: part`${{ count: props.left }} needs a decision.`, other: part`${{ count: props.left }} need a decision.` })}`
             : props.reviewer
-              ? "Puts your approved comments, +1s and follow-ups into a pending review on GitHub. You submit it there."
-              : "Fixes what you chose, posts your review, replies and resolves, from the review chat on your computer."}
+              ? gt`Puts your approved comments, +1s and follow-ups into a pending review on GitHub. You submit it there.`
+              : gt`Fixes what you chose, posts your review, replies and resolves, from the review chat on your computer.`}
       </Text>
       <Button
         tone="primary"
         fullWidth
         icon="play"
-        label={props.reviewer ? "Prepare pending review" : "Apply round"}
+        label={props.reviewer ? gt`Prepare pending review` : gt`Apply round`}
         loading={props.sending}
         disabled={props.disabled || props.left > 0}
         onPress={props.onApply}
@@ -569,10 +590,10 @@ function ApplyRow(props: {
 }
 
 const VERDICT_TEXT = {
-  approved: "Approved",
-  "changes-requested": "Changes requested",
-  commented: "Commented",
-} as const;
+  approved: msg("Approved"),
+  "changes-requested": msg("Changes requested"),
+  commented: msg("Commented"),
+};
 
 /** After a reviewer round is posted: where your review stands, and Re-review for the next round. */
 function ReviewerNextRound(props: {
@@ -581,6 +602,8 @@ function ReviewerNextRound(props: {
   readonly disabled: boolean;
   readonly onReReview: () => void;
 }) {
+  const gt = useGT();
+  const resolve = useMessages();
   const { session, sources } = props.snapshot;
   const pending = sources.find(
     (source) => source.state === "pending" && isViewerSource(source, session.viewerLogin),
@@ -590,25 +613,33 @@ function ReviewerNextRound(props: {
   const verdict =
     suggestedReviewVerdict(liveRoundItems(props.snapshot, session.round), session.round) ===
     "approve"
-      ? "Approve"
-      : "Request changes";
-  const author = session.authorLogin ?? "The author";
+      ? gt({ context: "verb, a review verdict" })`Approve`
+      : gt`Request changes`;
+  const author = session.authorLogin ?? gt`The author`;
+  const submittedVerdict =
+    submitted === null
+      ? null
+      : submitted.verdict == null
+        ? gt`a review`
+        : resolve(VERDICT_TEXT[submitted.verdict]);
+  const submittedNext =
+    submitted === null
+      ? null
+      : reason === "requested"
+        ? gt`${{ author }} asked for your review again.`
+        : reason === "head-moved"
+          ? gt`New commits since your review.`
+          : submitted.verdict === "approved"
+            ? gt`Nothing left to do. This comes back if ${{ author }} asks again or pushes.`
+            : gt`Waiting for ${{ author }} to push fixes and ask again.`;
   const line =
     submitted !== null
-      ? `You submitted: ${submitted.verdict == null ? "a review" : VERDICT_TEXT[submitted.verdict]}. ${
-          reason === "requested"
-            ? `${author} asked for your review again.`
-            : reason === "head-moved"
-              ? "New commits since your review."
-              : submitted.verdict === "approved"
-                ? `Nothing left to do. This comes back if ${author} asks again or pushes.`
-                : `Waiting for ${author} to push fixes and ask again.`
-        }`
+      ? gt`You submitted: ${{ submittedVerdict }}. ${{ next: submittedNext }}`
       : pending !== undefined
-        ? `Your pending review is on GitHub. Read it there and submit: ${verdict} suggested.`
+        ? gt`Your pending review is on GitHub. Read it there and submit: ${{ verdict }} suggested.`
         : props.roundState === "applying"
-          ? `Preparing your pending review… then submit it on GitHub: ${verdict} suggested.`
-          : `Nothing was posted this round. Submit your verdict on GitHub: ${verdict} suggested.`;
+          ? gt`Preparing your pending review… then submit it on GitHub: ${{ verdict }} suggested.`
+          : gt`Nothing was posted this round. Submit your verdict on GitHub: ${{ verdict }} suggested.`;
   return (
     <View className="gap-2 pt-2">
       <Text className="text-xs text-foreground-muted">{line}</Text>
@@ -616,15 +647,15 @@ function ReviewerNextRound(props: {
         <Button
           size="compact"
           icon="arrow.up.right"
-          label="Open on GitHub"
+          label={gt`Open on GitHub`}
           onPress={() => void Linking.openURL(pending?.url ?? session.url)}
         />
         <Button
           size="compact"
           tone="primary"
           icon="arrow.clockwise"
-          label="Next round"
-          accessibilityHint="Re-review the new code"
+          label={gt`Next round`}
+          accessibilityHint={gt`Re-review the new code`}
           disabled={props.disabled || props.roundState !== "applied" || reason === null}
           onPress={props.onReReview}
         />
@@ -638,6 +669,8 @@ function ReviewHistory(props: {
   readonly groups: ReadonlyArray<ReviewHistoryRound>;
   readonly viewerLogin: string | null;
 }) {
+  const gt = useGT();
+  const resolve = useMessages();
   const [open, setOpen] = useState(false);
   return (
     <PullRequestCardGroup>
@@ -653,14 +686,16 @@ function ReviewHistory(props: {
           tintColorClassName="accent-icon-muted"
         />
         <Text className="min-w-0 flex-1 text-sm font-t3-medium">
-          History · {props.groups.length} {props.groups.length === 1 ? "round" : "rounds"}
+          {gt`History · ${plural({ count: props.groups.length }, { one: part`${{ count: props.groups.length }} round`, other: part`${{ count: props.groups.length }} rounds` })}`}
         </Text>
       </Pressable>
       {open
         ? [...props.groups].reverse().map((group) => (
             <View key={group.number} className="gap-1 border-t border-border-subtle px-4 py-2.5">
               <View className="flex-row items-center gap-2">
-                <Text className="text-xs font-t3-semibold">Round {group.number}</Text>
+                <Text className="text-xs font-t3-semibold">
+                  {gt`Round ${{ round: group.number }}`}
+                </Text>
                 {group.commitSha === null ? null : (
                   <Text className="font-mono text-2xs text-foreground-muted">
                     {group.commitSha.slice(0, 7)}
@@ -668,13 +703,13 @@ function ReviewHistory(props: {
                 )}
                 <Text className="min-w-0 flex-1 text-right text-2xs text-foreground-muted">
                   {group.sources.every((source) => source.failed)
-                    ? "Failed · no review produced"
-                    : reviewResolutionLabel(group.items, group.sources)}
+                    ? gt`Failed · no review produced`
+                    : reviewResolutionLabel(group.items, group.sources, resolve)}
                 </Text>
               </View>
               <Text className="text-2xs text-foreground-muted" numberOfLines={2}>
                 {group.sources
-                  .map((source) => reviewSourceTitle(source, props.viewerLogin))
+                  .map((source) => reviewSourceTitle(source, props.viewerLogin, resolve))
                   .join(", ")}
               </Text>
             </View>

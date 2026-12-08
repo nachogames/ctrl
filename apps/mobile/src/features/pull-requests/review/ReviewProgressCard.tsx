@@ -1,4 +1,5 @@
 import type { ReviewGateTone, ReviewProgress } from "@t3tools/client-runtime/state/review-sessions";
+import { select, useGT } from "gt-react-native";
 import { View } from "react-native";
 
 import { AppText as Text } from "../../../components/ui/AppText";
@@ -14,12 +15,13 @@ const TONE_DOT: Record<ReviewGateTone, string> = {
 
 /** Where the pull request stands against its goal: approval when reviewing, merge when yours. */
 export function ReviewProgressCard({ progress }: { readonly progress: ReviewProgress }) {
+  const gt = useGT();
   return (
     <PullRequestCardGroup>
-      <View className="gap-3 p-4" accessibilityLabel="Review progress">
+      <View className="gap-3 p-4" accessibilityLabel={gt`Review progress`}>
         <View className="gap-0.5">
           <Text className="text-2xs font-t3-medium uppercase text-foreground-muted">
-            Your goal · {progress.goal}
+            {gt`Your goal · ${select({ goal: progress.goal }, { approve: "approve", merge: "merge" })}`}
           </Text>
           <Text className="text-base font-t3-semibold">{progress.headline}</Text>
           <Text className="text-xs text-foreground-muted">{progress.detail}</Text>

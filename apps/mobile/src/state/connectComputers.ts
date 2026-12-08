@@ -3,8 +3,10 @@ import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtim
 import { type EnvironmentId } from "@t3tools/contracts";
 import { resolveRemotePairingTarget } from "@t3tools/shared/remote";
 import * as DateTime from "effect/DateTime";
+import { msg } from "gt-react-native";
 
 import { connectionAtomRuntime } from "../connection/runtime";
+import { m } from "../i18n/messages";
 import { appAtomRegistry } from "./atom-registry";
 
 const connectionOffers = createConnectionOfferCommands(connectionAtomRuntime);
@@ -26,7 +28,7 @@ export async function connectComputerTo(
   try {
     httpBaseUrl = resolveRemotePairingTarget({ pairingUrl }).httpBaseUrl;
   } catch (error) {
-    return error instanceof Error ? error.message : "That QR code is not a pairing link.";
+    return error instanceof Error ? error.message : m(msg("That QR code is not a pairing link."));
   }
   let scanned: { readonly environmentId: EnvironmentId; readonly label: string };
   try {
@@ -49,10 +51,14 @@ export async function connectComputerTo(
     }
     scanned = { environmentId: body.environmentId as EnvironmentId, label: body.label };
   } catch {
-    return "This phone can't reach the computer you scanned. Make sure both are on the same network or tailnet.";
+    return m(
+      msg(
+        "This phone can't reach the computer you scanned. Make sure both are on the same network or tailnet.",
+      ),
+    );
   }
   if (scanned.environmentId === targetEnvironmentId) {
-    return "That is the same computer. Pick a different one to connect.";
+    return m(msg("That is the same computer. Pick a different one to connect."));
   }
   const result = await runAtomCommand(
     appAtomRegistry,

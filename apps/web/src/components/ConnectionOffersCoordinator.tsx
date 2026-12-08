@@ -1,7 +1,9 @@
 import type { EnvironmentId } from "@t3tools/contracts";
+import { msg } from "gt-react";
 import { useEffect, useEffectEvent, useRef } from "react";
 
 import { connectPairing } from "~/connection/onboarding";
+import { m } from "~/i18n/messages";
 import { connectionOffers } from "~/state/connectionOffers";
 import { useEnvironments, usePrimaryEnvironment } from "~/state/environments";
 import { useAtomCommand } from "~/state/use-atom-command";
@@ -46,7 +48,7 @@ export function ConnectionOffersCoordinator() {
       if (backProblem !== null) {
         toastManager.add({
           type: "warning",
-          title: `Connected to ${offer.label} one way only`,
+          title: m(msg`Connected to ${{ label: offer.label }} one way only`),
           description: backProblem,
         });
       }
@@ -54,15 +56,17 @@ export function ConnectionOffersCoordinator() {
         result._tag === "Success"
           ? {
               type: "success",
-              title: `Connected to ${offer.label}`,
+              title: m(msg`Connected to ${{ label: offer.label }}`),
               description: offer.connectBack
-                ? `Your phone connected this machine to ${offer.label}.`
-                : `${offer.label} added this machine, so it is connected both ways now.`,
+                ? m(msg`Your phone connected this machine to ${{ label: offer.label }}.`)
+                : m(
+                    msg`${{ label: offer.label }} added this machine, so it is connected both ways now.`,
+                  ),
             }
           : {
               type: "warning",
-              title: `Could not connect back to ${offer.label}`,
-              description: "Add it from Connections with a code from that machine.",
+              title: m(msg`Could not connect back to ${{ label: offer.label }}`),
+              description: m(msg("Add it from Connections with a code from that machine.")),
             },
       );
     }

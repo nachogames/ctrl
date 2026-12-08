@@ -3147,6 +3147,109 @@
   "8e52844c1ee827e5": [["host"], " connection failed unexpectedly."],
   "29896686c8f8f380": [["host"], " did not respond during connection setup."],
   "9d272cd97e977ff6": [["host"], " did not respond to a connection health check."],
+  "53494be9920c26ef": "Or pair this device with a code instead.",
+  "6ee6628606daf333": [
+    "Grant this device `",
+    ["capability"],
+    "` on ",
+    ["host"],
+    " in your tailnet policy at ",
+    ["url"],
+    "."
+  ],
+  "a100d79adf39cbfa": ["Tailscale sign-in is off on ", ["host"]],
+  "c0cf55adc9241673": [
+    "On ",
+    ["host"],
+    ", run `npx t3 up --tailscale`, or turn on Tailscale sign-in in Settings."
+  ],
+  "141c8879b4695d2d": [
+    ["host"],
+    " accepts Tailscale sign-in only from the desktop and mobile apps"
+  ],
+  "d60999faf344dc40": "Pair this browser with a code.",
+  "26e97a7837aa7a50": [["host"], " did not see this device on its Tailscale address"],
+  "5a787b97a4789f34": "Turn on Tailscale on this device, and log in to it again if it asks. Saved machines retry on their own.",
+  "7b7e677298715a76": [
+    "Add ",
+    ["host"],
+    " by its Tailscale name or 100.x address, not a LAN or HTTPS address."
+  ],
+  "10fc95a2bbdc69a6": [["host"], " could not ask Tailscale who this device is"],
+  "a055077e928a1980": [
+    "On ",
+    ["host"],
+    ", check that Tailscale runs, or run `t3 tailscale status`."
+  ],
+  "7a94690f3c53a0bb": [["host"], " runs a Tailscale too old for sign-in"],
+  "6105013dc0952fb2": ["Update Tailscale on ", ["host"], "."],
+  "bfaae84daca65b8c": [["host"], " does not know who owns it"],
+  "6d3e75a1729a0fb4": ["Or, on ", ["host"], ", run `npx t3 up --owner <your login>`."],
+  "7018d581a4abb99f": ["This device is tagged, and no grant lets it into ", ["host"]],
+  "222e0b316b489912": [
+    "This device is shared in from another tailnet, and no grant lets it into ",
+    ["host"]
+  ],
+  "8b4d13c66cf192ce": [
+    "This device belongs to another Tailscale user, and no grant lets it into ",
+    ["host"]
+  ],
+  "9294bb5fef18c788": ["This device is ", ["host"]],
+  "bfcc485800810c78": "Use this device's own T3 Code instead.",
+  "75ce165fd64470d0": "This device is a subnet router, so it cannot sign in",
+  "232e3fc69bb570e4": "Traffic it forwards could arrive as this device, so no grant lets it in. Stop advertising routes on it.",
+  "fcc76d4da3dd5381": [["host"], " lets in only devices its tailnet policy grants T3 Code"],
+  "1f4df100a7f938aa": [
+    "This device's T3 Code grant on ",
+    ["host"],
+    " names no scope T3 Code knows"
+  ],
+  "c708c8b5da67a89d": [
+    "In your tailnet policy at ",
+    ["url"],
+    ", fix the scopes in that grant. The list takes \"read\", \"standard\", \"admin\", or single scopes such as \"orchestration:read\"."
+  ],
+  "0bbbcc2117cb0f96": [
+    ["host"],
+    " cannot tell whether your tailnet policy grants T3 Code, so it lets in only granted devices"
+  ],
+  "5f2accfa46283e68": [
+    "On ",
+    ["host"],
+    ", run `t3 tailscale require-grant` to see why. Saved machines retry on their own."
+  ],
+  "04f48662062bde77": [["host"], " blocked this device"],
+  "6e4c38f3d450288d": [
+    "Unblock this device in Settings > Connections on ",
+    ["host"],
+    ", or in Settings > Environments on another device that can manage access there."
+  ],
+  "87626c6a7900ab86": [
+    "A device can manage access when it has access:write and orchestration:read on ",
+    ["host"],
+    ". Devices paired with a default t3 pair code have them, as do devices granted admin, and yours while nothing is granted and grants are not required."
+  ],
+  "129f94e155fd65af": "Then try again on this device: press Retry now (the reconnect button on mobile) for a saved machine, or submit the form again if you were adding it.",
+  "db5699f77c30939d": [
+    "Or run `t3 pair --scope orchestration:read --scope access:write` on ",
+    ["host"],
+    ". On this device, paste the link it prints into Add route under ",
+    ["host"],
+    " in Settings > Environments, or into Add environment if ",
+    ["host"],
+    " is not saved. If the link names a LAN address, enter its code at http://<Tailscale address of ",
+    ["host"],
+    ">:<port> instead (`tailscale ip -4` on ",
+    ["host"],
+    ", or its Tailscale menu, shows the address)."
+  ],
+  "dfb829bc8901f65a": [
+    "Then unblock this device, and revoke that pairing in Settings > Connections on ",
+    ["host"],
+    " so this device signs in through Tailscale again. On a headless host, run `t3 auth session list` and `t3 auth session revoke <id>` there, then restart T3 Code on this device."
+  ],
+  "cb668d6ae9d8c686": [["host"], " asked this device to slow down"],
+  "a3fabcd8be46db80": "Wait a minute, then try again. Saved machines retry on their own.",
   "be5dcef1ec279e2a": ["Screenshot capture failed (", ["status"], "). Try again."],
   "8bf1ca24166bd111": ["Device lease ended: ", ["reason"]],
   "6c373bba6ca49e44": "No video received from the device. Reconnect to try again.",
@@ -3648,6 +3751,440 @@
   "f35ed412353e4761": "The environment did not respond to the PR request.",
   "fbd8f6c6e68baa18": "The environment was removed.",
   "d08ccb18ce9f350f": "The environment HTTP connection is not ready.",
+  "d3c7d3d7c457c952": "you",
+  "61b5483c63643df1": "your self-review",
+  "ce5e870a347ccada": "No checks",
+  "5bf3ffe0e00953f0": [["failing"], " failing"],
+  "991b7e0e17e2f950": "Running",
+  "155639ced9e80fd5": "Passing",
+  "3f5f5af4bd643b76": ["Round ", ["round"], " found nothing new."],
+  "d51dc4ec02b4158c": ["Round ", ["round"], " found more than any round before it."],
+  "9c687584ed2c5526": [
+    "Settling down: ",
+    ["first"],
+    " in round 1, ",
+    ["found"],
+    " in round ",
+    ["round"],
+    "."
+  ],
+  "729d2ac473ce11dc": "The author",
+  "853f92ab742abcac": "Your review is running",
+  "23a6fed78b956d38": "Its findings come here for triage when it finishes.",
+  "d3509d030bae982f": [
+    "Triage ",
+    [
+      "untriaged",
+      "plural",
+      {
+        "one": [["untriaged"], " finding"],
+        "other": [["untriaged"], " findings"]
+      }
+    ],
+    " from your review"
+  ],
+  "082ec2bdb80d017a": "Decide what to post before anything reaches GitHub.",
+  "1f72e2f82ca80a46": "Submit your pending review on GitHub",
+  "7321902373f70615": "It stays invisible to the author until you submit it.",
+  "f398801cdffd7c63": "You approved",
+  "acaf6a87a5fdc004": [
+    "Nothing left to do. This comes back if ",
+    ["author"],
+    " asks again or pushes."
+  ],
+  "ba01d20a6ab58572": [
+    [
+      "openCount",
+      "plural",
+      {
+        "one": [["openCount"], " issue"],
+        "other": [["openCount"], " issues"]
+      }
+    ],
+    " left before you can approve"
+  ],
+  "7c6f9eeed30402d1": [
+    ["author"],
+    " asked you to look again, and changed the code under ",
+    ["changed"],
+    " of them."
+  ],
+  "2e9a042e5814d1c1": [["author"], " asked you to look again."],
+  "5f7c81ff1ecb0482": ["New commits since your review touch ", ["changed"], " of them."],
+  "bda327197cbe2ec5": "New commits since your review.",
+  "d9671f3a6db720f5": ["Waiting for ", ["author"], " to push fixes."],
+  "00c2e420ae1b1c30": "Everything you raised is resolved",
+  "ae4c0d3b5b2194d9": "New commits since your review: check them, then approve.",
+  "126dad0c8c16807c": "Approve on GitHub when you are happy with it.",
+  "975f8410e6a6f369": "Nothing raised yet",
+  "474de4c44b4a261c": "Run your review to get an independent first look.",
+  "7c6e721a5d5c2b39": "Your issues",
+  "bf26dd9fcca004e5": "None yet",
+  "14554ec18c200819": [["resolved"], " of ", ["total"], " resolved"],
+  "bdc3d3778903fccc": "Others' issues",
+  "257545202d21288b": "None",
+  "8af5b35314026355": "All resolved",
+  "598700b582b24afa": [["othersOpen"], " open"],
+  "ded90823af88d9c8": "Since your review",
+  "398de831db1fe3d8": "Not reviewed yet",
+  "52ae5bc7a6af72de": "New commits",
+  "ccec91e4682d8c06": "No new code",
+  "2aad3f6683942550": "Since review",
+  "375106f51a803f99": "Your self-review is running",
+  "c00a6d020460d2d2": [
+    "Triage ",
+    [
+      "untriaged",
+      "plural",
+      {
+        "one": [["untriaged"], " finding"],
+        "other": [["untriaged"], " findings"]
+      }
+    ],
+    " from your self-review"
+  ],
+  "65103b6af50947ac": "Decide what to fix before anything reaches GitHub.",
+  "13231d5e0616e276": [
+    [
+      "openCount",
+      "plural",
+      {
+        "one": [["openCount"], " comment"],
+        "other": [["openCount"], " comments"]
+      }
+    ],
+    " to answer"
+  ],
+  "b10449968f973e86": ["From ", ["names"], ". Then it needs an approval."],
+  "a433baef7d338048": ["From ", ["names"], "."],
+  "d332ae1c3d907196": "Fix the failing checks",
+  "695833572492f1d6": "Every comment is resolved.",
+  "6368f84d5212de03": "Waiting for an approval",
+  "cd5ecc149906cb2e": "Ready to merge",
+  "056570f930ccf927": "Approved, every comment resolved.",
+  "ac85c927dbc722f6": "Every comment is resolved",
+  "ace479613857714b": "Check its approval before merging.",
+  "3eb572c1caa7c6f7": "Open comments",
+  "bc9d6d1b8ea610ed": [["openCount"], " open"],
+  "a400c4040bb2a105": "Approval",
+  "2a83a266af3fbfe7": "Unknown",
+  "b18e3e588eda37c4": "Approved",
+  "b2278352631abb42": "Changes requested",
+  "6a9db27814224bf0": "Not yet",
+  "148c7afa243d20d3": "Resolved so far",
+  "c7ba47aaf791aff6": [
+    ["resolved"],
+    " across ",
+    [
+      "roundCount",
+      "plural",
+      {
+        "one": [["roundCount"], " round"],
+        "other": [["roundCount"], " rounds"]
+      }
+    ]
+  ],
+  "bf33f6bf840bb82d": "Needs a call",
+  "3091c49599294498": "Fix",
+  "b3b64259d6648e1d": "Decline",
+  "40929e8c086d5e8d": "Post",
+  "7d586422c067cc48": "+1 on their thread",
+  "96aae78b7776e003": "Post my own",
+  "fa70d2a49fb3a393": "Resolve",
+  "5ecf4ad2b003c0c6": "Keep open",
+  "c9b52596d9e065c0": "Skip",
+  "d772f512ef2285fd": "Commented",
+  "b5f2037327e4dd8b": "Your review",
+  "2efbf097cc555b4e": "Your review · posted",
+  "2552293e9219e511": "You",
+  "c453432b79af1fb3": "A reviewer",
+  "b9fb9b2ecf269ae1": "Failed",
+  "d68811ce81b1937b": "Pending",
+  "8796a4d349ef7058": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " finding"],
+        "other": [["count"], " findings"]
+      }
+    ]
+  ],
+  "0d98ad687ea383e8": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " comment"],
+        "other": [["count"], " comments"]
+      }
+    ]
+  ],
+  "06e345d813b4a419": "Running…",
+  "5f767fbd3b6602e8": "Reviewing…",
+  "e80378b7ab1afefd": "Requested",
+  "ac75e9afbd2002c9": "Not run",
+  "670d6ff73868c8c6": ["Could not review ", ["sha"]],
+  "a92771e7dd38d21d": "Running in its own chat",
+  "b36f63b225bded5c": [
+    "Ran in its own chat · ",
+    ["sha"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " finding"],
+        "other": [["count"], " findings"]
+      }
+    ]
+  ],
+  "500e1d45e96a170d": [
+    "Ran on ",
+    ["ranOn"],
+    " · ",
+    ["sha"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " finding"],
+        "other": [["count"], " findings"]
+      }
+    ]
+  ],
+  "6022385d627f21e3": [
+    "Pending on GitHub · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " comment"],
+        "other": [["count"], " comments"]
+      }
+    ],
+    " · open the pull request to submit"
+  ],
+  "366396c9b07fd4f4": [
+    "Reviewed ",
+    ["sha"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " comment"],
+        "other": [["count"], " comments"]
+      }
+    ],
+    " on GitHub"
+  ],
+  "233af95ef8f473c1": [
+    "Reviewed ",
+    ["sha"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " comment"],
+        "other": [["count"], " comments"]
+      }
+    ],
+    " on GitHub · ",
+    ["verdict"]
+  ],
+  "2598df1bacebc8ce": "Was asked, then the request was withdrawn",
+  "55a7843ba2da5d50": "Requested on GitHub",
+  "f53d497ca837f2c5": "Fixed",
+  "9e21a6f3577505f9": "Replied",
+  "6c1b0d0883013a8f": "Declined",
+  "4db3977c3633b79d": "Not applied",
+  "87893abf4dafabea": "Waiting",
+  "291e2eaefb72b8b4": "Fixing…",
+  "eea62745555b6c21": "Replying…",
+  "216bcaf6bb7f0366": "Resolved",
+  "701790f90acb8a76": [["first"], " and ", ["last"]],
+  "b7d852c1ffa6cf89": "your review",
+  "fba269e2c424e9dd": [
+    "Posted to your pending review · ",
+    [
+      "posted",
+      "plural",
+      {
+        "one": [["posted"], " comment"],
+        "other": [["posted"], " comments"]
+      }
+    ],
+    " · ",
+    ["resolved"],
+    " resolved"
+  ],
+  "4e4419f0264671db": [
+    "Applied · pushed ",
+    ["sha"],
+    " · ",
+    [
+      "replies",
+      "plural",
+      {
+        "one": [["replies"], " reply"],
+        "other": [["replies"], " replies"]
+      }
+    ],
+    " · ",
+    ["resolved"],
+    " resolved"
+  ],
+  "87a177ad81a0fece": "Preparing your pending review…",
+  "67e14d64cb266c47": ["Preparing your pending review: working on #", ["number"], "…"],
+  "553b6ca4dea977db": "Applying…",
+  "0535daf179aa678b": ["Applying: working on #", ["number"], "…"],
+  "5d20a0631dc21c06": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["who"], " is in."],
+        "other": [["who"], " are in."]
+      }
+    ]
+  ],
+  "06c7a6458d1a63e7": [["inLine"], " Waiting for ", ["names"], "…"],
+  "142b1aa0f0ad612b": [["inLine"], " Ready to triage."],
+  "af24a80790137b37": ["Triaged ", ["names"]],
+  "4ad92713896eb308": "Waiting for reviews",
+  "4cb8669947a092b2": "No reviews yet",
+  "4ea81b1ecf67ac29": "Triage",
+  "e866bde5be8c12c0": "Triage both",
+  "93f53574bebe9710": ["Triage all ", ["count"]],
+  "fb2b811ae2491926": [
+    [
+      "total",
+      "plural",
+      {
+        "one": [["total"], " point"],
+        "other": [["total"], " points"]
+      }
+    ],
+    " · ",
+    ["viewed"],
+    " viewed · ",
+    ["discussed"],
+    " discussed"
+  ],
+  "2fb11a254fd5c379": [
+    [
+      "awaitingTriage",
+      "plural",
+      {
+        "one": [["awaitingTriage"], " finding awaiting triage"],
+        "other": [["awaitingTriage"], " findings awaiting triage"]
+      }
+    ]
+  ],
+  "1e775e3422b6132f": "No findings",
+  "14ea61d45d7dc867": ["All resolved · ", ["resolved"], "/", ["total"]],
+  "e642af5a671c822e": [["open"], " open · ", ["resolved"], " resolved"],
+  "026e295d51c7d927": [
+    "Post ",
+    [
+      "comments",
+      "plural",
+      {
+        "one": [["comments"], " new comment"],
+        "other": [["comments"], " new comments"]
+      }
+    ],
+    "."
+  ],
+  "f4a5ce5da49ca353": [
+    "Reply +1 on ",
+    [
+      "replies",
+      "plural",
+      {
+        "one": [["replies"], " thread"],
+        "other": [["replies"], " threads"]
+      }
+    ],
+    " someone else already raised."
+  ],
+  "0f111569b6e5478d": [
+    "Follow up on ",
+    [
+      "followUps",
+      "plural",
+      {
+        "one": [["followUps"], " thread"],
+        "other": [["followUps"], " threads"]
+      }
+    ],
+    " of yours that still need work."
+  ],
+  "48edf9015fcaab2b": [
+    "Resolve ",
+    [
+      "resolves",
+      "plural",
+      {
+        "one": [["resolves"], " thread"],
+        "other": [["resolves"], " threads"]
+      }
+    ],
+    " of yours that are fixed."
+  ],
+  "78756f774f2701d9": "Everything goes into your pending review on GitHub. Nothing is submitted, and no code is changed.",
+  "0fbd7a42e82e0ac1": "Skipped",
+  "d0326f0cc4e49fa0": "Not posted",
+  "7329c84d85f4684e": "Resolving…",
+  "f44fdcacd03ce4ee": "Posting…",
+  "07a87e1883da3406": "+1 posted",
+  "33d10cde343490a7": "Followed up",
+  "2d07e1f90e5f3bbe": "Posted",
+  "927033e36b92b045": "Pending on GitHub",
+  "d66aff9e74b52ee1": "Posted to GitHub",
+  "7dd1e3a5e5057b5d": ["Posted to GitHub · ", ["verdict"]],
+  "3aeb7aa784fb0857": "the thread",
+  "c52fb484e925505d": "Updated from chat",
+  "c0dbb4cf593dc0d1": "Triaging…",
+  "994c85698320c7dc": ["Recheck ", ["recheck"], " against the new code"],
+  "9a615f571e7f587d": [
+    "Fix ",
+    ["numbers"],
+    ", run the checks, then commit and push. Never a force push."
+  ],
+  "2936998f186b6d4c": [
+    "Reply to ",
+    [
+      "replies",
+      "plural",
+      {
+        "one": [["replies"], " thread"],
+        "other": [["replies"], " threads"]
+      }
+    ],
+    " with the drafts you approved."
+  ],
+  "1b539c2402746951": [
+    "Post your review as a record: its ",
+    ["findings"],
+    " findings and what was decided for each."
+  ],
+  "f8d3fcf0b2272063": "Post your review as a record of what was decided.",
+  "4e4b8f00e27bfee0": [
+    "Resolve ",
+    [
+      "resolves",
+      "plural",
+      {
+        "one": [["resolves"], " thread"],
+        "other": [["resolves"], " threads"]
+      }
+    ],
+    " (yours, Copilot's and Claude's). Human threads only get a reply."
+  ],
   "bc5b3e98befaf0e5": ["Environment ", ["environmentId"], " is offline."],
   "a73d2c3ed489108b": ["Environment ", ["environmentId"], " is blocked."],
   "c1600e511e771dce": ["Environment ", ["environmentId"], " is not connected."],
@@ -4118,6 +4655,12 @@
   "83d4b58f3b272668": "Voice recordings are limited to five minutes.",
   "e5dd1bc7e06d05c5": "Could not send microphone audio.",
   "2aa7bc5b038bc9b2": "Could not finish live transcription.",
+  "e0587bbec55de44f": "Voice conversation moved to another window or device.",
+  "3c8aa837223a0d3a": "Voice conversation ended.",
+  "fb24c6ab849de336": ["Voice conversation ended: ", ["reason"], "."],
+  "d8b3760b9675b6d7": "Microphone access was denied.",
+  "e6a2290123ca60a0": "No microphone was found.",
+  "7856b6948aa7961b": "Voice conversation failed.",
   "35bce3e0c031e2f9": "Context compaction failed",
   "e6f8df86f9a695b1": "Context compaction stopped",
   "9993eae2878cea04": "Compacting context",
@@ -6609,7 +7152,6 @@
   "83a00a8b00f571db": "Current checkout",
   "a54a9f0d562e75b2": "Recursive",
   "6da640c1bb806b85": "Top level only",
-  "c9b52596d9e065c0": "Skip",
   "3156e97be5954f86": "Current worktree",
   "cd3933c4d1740135": "Worktree",
   "beb2286a4d9c291d": "Local checkout",
@@ -7046,6 +7588,12 @@
   "72291148e8383f9f": "Could not approve the device",
   "1b724aa461039271": "Deny",
   "2d761e289538592f": "Could not deny the device",
+  "d632699919bff373": ["Connected to ", ["label"], " one way only"],
+  "6e7b13e85e075f50": ["Connected to ", ["label"]],
+  "2c5efbe9a3117f10": ["Your phone connected this machine to ", ["label"], "."],
+  "afcaa28ec3b500d0": [["label"], " added this machine, so it is connected both ways now."],
+  "52508b14ebe6c027": ["Could not connect back to ", ["label"]],
+  "17a7a66591638cc7": "Add it from Connections with a code from that machine.",
   "e1406cb6c1428090": "Choose a valid date and time in the future.",
   "578d93cf12c118e9": "Enter a positive duration.",
   "a7e9f255bcf28417": "Schedule type",
@@ -7200,6 +7748,9 @@
   "bc426d9d8f686f71": "No completed turns yet.",
   "2c7dd1701c1e4878": "The provider recorded file content without a diff.",
   "7af7238975f15a8f": "Loading code...",
+  "d9b51c7a050fe6ba": [["percent"], "% · Plugged in"],
+  "47d0bc2e1e90d573": [["percent"], "% · On battery"],
+  "363e1ee4bd469c5d": ["Battery ", ["label"]],
   "0b9f7b7a24d4faf3": ["Machine, ", ["label"]],
   "6d1ddb14a32cd331": "T3 Code environment",
   "6f06b922ea9c03e7": "Machine not in this app",
@@ -7938,7 +8489,6 @@
   "875970433cb2726c": "Device tab name",
   "7ce4f5a680529296": [["title"], ", ", ["state"]],
   "21eea487049664c8": "Open in main view",
-  "5ecf4ad2b003c0c6": "Keep open",
   "c8f1a564df775b96": "Rename",
   "59ae8adc37d6edc8": "Duplicate",
   "0d1065ad89bd06ba": "Close selected tabs",
@@ -8758,6 +9308,8 @@
   "bb8efb117b692fd9": "Update downloaded",
   "cfd874b32f0c1855": "Read more",
   "9592253e7bd2bc04": "Restart the app from the update button to install it.",
+  "c15e52da0ef2e91b": "Move to group…",
+  "78b96e6088c4cb45": "Remove from group",
   "362ca5bee5cf5cb4": "Move to project (wait for the turn to finish)",
   "37217296b2d03faf": "Move to project…",
   "d79fec3060cebf1f": "Play",
@@ -8848,6 +9400,11 @@
   "53f81ff92ff07943": "Thread ID",
   "875235e18aff9e7e": "Archive thread",
   "22cdd22bba830acc": "Delete",
+  "64771e4da8a15f3c": "New chat in group",
+  "73d28359cd450c43": "Rename…",
+  "b80d4088a9e0ca6b": "Unsettle group",
+  "6e8a03b314b28718": "Settle group",
+  "84e1483fbce55114": "Ungroup",
   "6ac6617c5cc58099": "Title generation failed.",
   "9c3335ce1b33fac4": "Failed to regenerate thread title",
   "c08c99c7d9ab54c8": [
@@ -8940,6 +9497,12 @@
   "95f022c48452dc26": "Unknown IndexedDB remove error",
   "209af684ae725118": "Unknown IndexedDB cursor error",
   "3d972ff4e82a7a4a": "Desktop secure storage is unavailable in this system context.",
+  "490641ef4ee27cee": "Microphone access was denied. Allow it in your browser or system settings, then try again.",
+  "f359170ec69951f0": "The microphone is in use by another app.",
+  "3877bf7ce14f072a": "Could not open the microphone.",
+  "71d24b056249f125": "This page cannot use the microphone. Open T3 Code over HTTPS or localhost.",
+  "74cd1e3bbbd6174f": "Voice input was cancelled.",
+  "6ff181c10c324478": "The environment did not respond.",
   "fc37d0dc21caa8aa": [
     "Settled ",
     [
@@ -9295,6 +9858,20 @@
   "f61766fb193b1c87": "Failed to undo unpin",
   "94a54b6af4ff09a7": "Failed to undo settle",
   "d87195520fdeccd9": "Delete thread \"this thread\"?",
+  "f9f4baca60b133a1": "Chat groups unavailable",
+  "9055be7198755956": "This environment's server does not support chat groups. Update it first.",
+  "a129cdb6d9c896eb": "Chat unavailable",
+  "322d9fba3c894467": "This connection cannot start chats in this group.",
+  "3b93660a36003e27": "Chat not moved",
+  "5ca0141dd6df1913": "Moving it needs a confirmation this window cannot show.",
+  "7f9dbccc5a8261a0": "Failed to undo un-settle",
+  "6510fc696a22793b": "This connection cannot start chats in this project.",
+  "77c0e84cae0ddb35": "That group no longer exists",
+  "32a0c1cbe5a24694": "Handoff unavailable",
+  "8ad56b89d802690a": "This connection cannot send messages to this chat.",
+  "2ead4e5a6dff3b95": "Wait for the turn to finish, then hand off",
+  "c6831405bda886df": "Group title cannot be empty",
+  "d325950d82979cd6": ["Ungroup “", ["title"], "”? Its chats stay where they are."],
   "73ea724d46b688d0": "Sidebar shown",
   "1ed74c01ee24f8c4": "Sidebar hidden",
   "6df8a4887307f8cb": "Too large to copy.",
@@ -9575,6 +10152,8 @@
   "516ba3b741c07f77": "Invalid terminal launch input",
   "49413c094f376c9d": "This environment could not report usage.",
   "78a3c5c5e2ef4710": "This connection cannot change threads or projects.",
+  "d0e3a3e536618964": "Couldn't start voice",
+  "04d009b65d979dc5": "Voice conversation ended",
   "6299380f954608f7": "Could not reach this environment. Try again.",
   "697606d455431465": "This sign-in link is incomplete",
   "f3232d0fa98c4014": "Close this page and start the sign-in again from your agent.",
@@ -9873,6 +10452,20 @@
     },
     " through a linked environment."
   ],
+  "85bfaaee4c77780e": ["Group: ", ["title"]],
+  "d44437ad53bc8e4f": ["Branch ", ["branch"], ", open group workspace"],
+  "41c1a6e28ae33a56": [["chats"], ", open group chats"],
+  "747108575f6b441b": ["Pull request #", ["number"], ", open group workspace"],
+  "bdd07cd57eeae9b1": [
+    "Pull request #",
+    ["number"],
+    ", checks ",
+    ["checksState"],
+    ", open group workspace"
+  ],
+  "cc14f7fd3ff30f8e": "New chat in group",
+  "bcdc5450047c19dc": "Hand off to new chat",
+  "22c67d0ae3c43e95": "Open group panel",
   "01b498bc46bc79d1": ["Preview ", ["name"]],
   "8efcc803cb1c777c": "Preview image",
   "83d23a73a0803165": "Audio unavailable",
@@ -9981,6 +10574,55 @@
   "c073826b4a985c97": "No matching command.",
   "4d6e99a8f2d89906": "Open provider settings",
   "4a2910e1cc245da8": "No provider available",
+  "dd9f973a218c1b67": ["Restarting ", ["app"]],
+  "9df38792b056a64c": "It reconnects on its own in a few seconds.",
+  "d64a5a3374fb75d6": ["Could not restart ", ["app"]],
+  "984058a4d0ef0978": ["Could not sign in to ", ["name"]],
+  "0468ca5b540aeb78": "Restart to use",
+  "d2c60c72dce56502": "Sign in",
+  "1e9ed14cb57df266": "Ready",
+  "ecbb49de43d5f5fd": "Error",
+  "c2d247cbb33108cb": "Unknown",
+  "557ead7700d4205f": "Signing in…",
+  "c4388f63f84bb46e": "Restart now? Running turns stop",
+  "b1c61344f1722c8d": ["Restart ", ["app"], " to use new sign-ins"],
+  "226506f2d5f89a7d": ["MCP servers, ", ["attention"], " need attention"],
+  "66029954dc3532cb": "MCP servers",
+  "ce0d2fff44090dfb": "Cursor MCP servers",
+  "ab19ee8e0589cdef": [
+    "Install Cursor's command-line tool on the machine running ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "to check sign-ins:",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": {
+        "i": 3,
+        "v": "v"
+      }
+    }
+  ],
+  "795ab1bdba5e06bc": [
+    "Finish in the browser on the machine running ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
+  "a14ffc5cb4613c05": [
+    "Restart the ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " server on that machine to use new sign-ins."
+  ],
   "bfe31dadc9126bc6": "Clipboard API is unavailable while copying Codex feedback thread ID.",
   "d76cb55304e8b30c": "Failed to copy Codex feedback thread ID to the clipboard.",
   "868c5460ca1ae356": "Could not copy thread ID",
@@ -10339,7 +10981,6 @@
   "02a9a9ff42e37247": "a linked environment",
   "4004d4b5a854dac4": ["On ", ["label"], " via ", ["via"], " · Working"],
   "bff148052d4f9ff3": ["On ", ["label"], " via ", ["via"]],
-  "6e7b13e85e075f50": ["Connected to ", ["label"]],
   "1c2c38af6c109fe0": "This device is paired with it and can use its threads.",
   "e92cc2a7387f69a1": ["Connecting to ", ["label"], "…"],
   "46825d7858411a48": [["label"], " is not reachable from this device"],
@@ -10893,16 +11534,6 @@
     " more"
   ],
   "35e3215e8ad8e268": ["Issue ", ["key"], ": ", ["title"]],
-  "0d98ad687ea383e8": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " comment"],
-        "other": [["count"], " comments"]
-      }
-    ]
-  ],
   "0d10fae8b000d03a": ["Assignees: ", ["names"]],
   "42f634397f3960aa": "Show in thread details",
   "e3738ef0423ddfe7": "Reset to default",
@@ -12411,6 +13042,13 @@
     ". T3 Code passes your response to the local SSH process and keeps it in memory to reuse for this host. T3 Code does not write it to disk."
   ],
   "1c26f62937f27d39": "SSH keys may replace a password, but your server can still require a verification code.",
+  "9300b3acb4a37d57": ["Added ", ["label"]],
+  "ce4670953656bb6e": "Found on your tailnet. Remove it in Settings to stop adding it.",
+  "f28c0ac2abdba82d": [["label"], " answered at a new address"],
+  "fcd8683614af508e": [
+    ["address"],
+    " is not one of its saved routes, so it was not added. Make sure that address is really this machine before you add it as a route."
+  ],
   "542ef10ed251b050": "Fold command timed out.",
   "f3e4e502366e1243": "Could not change fold posture.",
   "0529864c1b04faee": "Android fold controls",
@@ -13123,6 +13761,75 @@
   "ba30c99f384b47e2": ["'", ["path"], "' does not exist."],
   "889dc706634b035f": "Unable to load folder.",
   "5b1c5de444b1e917": "Could not download file",
+  "babcd4b974e6ebd8": "Open pull request",
+  "7d1fabb347b6637d": "Link ticket",
+  "35957559ee451de9": "Open frontend in preview",
+  "9966426f1cacb7ae": "Reveal in file manager",
+  "23809ce1204d735b": ["Unlink ", ["label"]],
+  "4ce45b661bfcacaf": ["Show ", ["hidden"], " more tickets"],
+  "5a7cf722dbcc6a03": "Not a web address",
+  "117006c3e51276a1": "Ticket URL",
+  "0a6de1420f5dc7b6": "Paste a Linear or GitHub issue URL",
+  "4ed27bf946e504db": "Set up",
+  "bba1e3a22505b87f": "Starting…",
+  "7a4e5e17bc86fd03": "Start",
+  "711e38ba667d0a99": "Recreating…",
+  "0d625e0d8d0c93f6": "Recreate worktree",
+  "498919a0542a5d2b": "Goal",
+  "f9039535129177a3": "Current state",
+  "fb2d5977fa6e2ee3": "Next steps",
+  "b9571b0ea747c140": "Don't touch",
+  "121af6281a0ad256": "Must not touch",
+  "58a56cb3f0905132": "Show more",
+  "ab3eb29c2afd79f9": "Needs input",
+  "8a2bea1df682031d": "Usage limit",
+  "9c705153a19ca67a": "Group title",
+  "e383e5fef833243b": "Rename group",
+  "78081c97e680eb7d": "Group goal",
+  "f067123cc720299a": "What is this group working towards?",
+  "0ae9150963e1fdd9": ["Chats · ", ["count"]],
+  "46575cb8e0663e56": "Last handoff",
+  "91476e5113922511": "Chat title",
+  "3fbfdc98bcf7e351": "Rename chat",
+  "c245f70cc0e189e0": "Chat goal",
+  "1f157a1960ff086a": "What is this chat working towards?",
+  "9197e35f897adc4e": "Chats · 1",
+  "fc9ec720ef3bd616": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " other chat uses this worktree"],
+        "other": [["count"], " other chats use this worktree"]
+      }
+    ]
+  ],
+  "da9ea5b042584463": "New chat",
+  "d53ac6313cff5666": "Group them",
+  "377cbe3baa1ea4de": "Hand off",
+  "cf3681bca04e89de": "Add a goal",
+  "23f8de3db9f7dc2a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " other process in this worktree · ", ["names"]],
+        "other": [["count"], " other processes in this worktree · ", ["names"]]
+      }
+    ]
+  ],
+  "12ba7656499a5d7b": ["Rename ", ["name"]],
+  "638b8049262016a8": ["Remove the name ", ["name"]],
+  "b046cf2fdc25a77c": ["Name for ", ["name"]],
+  "fc05a3512bf05489": "Checking…",
+  "a621a2db3be1898f": "Could not check what is running",
+  "80dfb3287e18cb1f": "Nothing running",
+  "d95c0ec500affcbd": "Hide",
+  "85dce58cc95211df": "Show",
+  "61ea1dd51cf49c97": "Not started by a chat or run script. Shown because they run inside this worktree.",
+  "bd90fd96c98e9c6f": "Restart",
+  "17e5d3ce74f995f6": "Name it",
+  "96d7afe3cc320bd9": ["Could not start ", ["name"]],
   "d498e8e9a32fe62b": "Could not reach the server.",
   "0f6d03b1323bca27": "Something went wrong. Try again.",
   "7227c80299491e90": "Sent",
@@ -13335,7 +14042,6 @@
   "8da8a448c6efc2b2": "Mentioning me",
   "5e187b57c02408b8": "Issues Assigned to Me",
   "ee07a37a7d4fa36f": "The next page failed.",
-  "7c6e721a5d5c2b39": "Your issues",
   "161fb77e8553a881": "Could not open a chat in this project.",
   "d10b9053652c352a": "App",
   "e97ae06dbdd1bb66": "Access",
@@ -13540,7 +14246,6 @@
   "0c9ac171477867e2": "Your code",
   "38d0ce562f196c74": "Copy your code",
   "2eb756ce7da7d95d": "Ready",
-  "4ed27bf946e504db": "Set up",
   "c89526a757823139": "This server cannot install it for you. Install it in a terminal here.",
   "245104e37f2b1ee4": "Sign in from a terminal here. This page updates when you are done.",
   "6a33b3b66c6e7b3a": "Start again",
@@ -13598,7 +14303,6 @@
   "1c91c20dd24869e1": ["Could not turn on ", ["agent"]],
   "3389f948f6b748a9": [["action"], ": ", ["agent"]],
   "1f0fe4c400e5f57d": ["Turn on: ", ["agent"]],
-  "d2c60c72dce56502": "Sign in",
   "c3d8d2c3bec5635f": "Set up",
   "5efc72c86adec3f5": "This connection cannot control terminals.",
   "441292fac46ad155": "This connection cannot manage agents.",
@@ -13767,7 +14471,6 @@
   "7b10d40dd15938e5": "Your phone can reach this computer. Sign in to the app with the same account.",
   "8330812e7b81f020": "T3 Connect is on for this computer. Sign in to the app with the same account.",
   "b625d6ba3be34a56": "Sign in to T3 Connect here, then in the app with the same account.",
-  "fc05a3512bf05489": "Checking…",
   "8ea6b18a95b11d41": [
     "Run",
     " ",
@@ -15008,7 +15711,6 @@
   "497c9e51db9e4bce": "Drafts only",
   "2d1a5f9429b12bf0": "Hide drafts",
   "76182af1ca82e194": "Approved",
-  "b2278352631abb42": "Changes requested",
   "b2ba395d5f642f3f": "Review required",
   "dc7b9a7105f8a050": "No reviews",
   "7b3f43b0c3409434": "Passing",
@@ -15088,7 +15790,6 @@
   "5bbcf39f010d35cd": [["reaction"], ", ", ["count"]],
   "4a0fe16bbac8d9cf": "Add a reaction",
   "0a1e46afca4b6be6": "Unresolve",
-  "fa70d2a49fb3a393": "Resolve",
   "704006c1c712ddb9": "Discard this comment",
   "7df673527a70fc21": [
     [
@@ -15485,7 +16186,6 @@
     }
   ],
   "5a1271fb492ed596": "Commented",
-  "d68811ce81b1937b": "Pending",
   "bffbde386696893e": "Could not save the description",
   "0ef3723cf80d8aa9": "Could not save the comment",
   "ee7d53813ea9aa39": "Open comment on host",
@@ -16365,6 +17065,7 @@
   "b35256ca61016104": "Add source",
   "52814dd6f7d0a15c": "Add hub",
   "27b770d3402abfa2": "Advanced",
+  "9eceaac14de26931": "App icon",
   "2f0c483a5aea8b35": "Artwork",
   "e1ade8e1d15f6e0d": "Nightly artwork",
   "e37677a15b1dc4dc": "Dev artwork",
@@ -17226,6 +17927,56 @@
   "82af9c66caf2f40c": "HTTPS endpoint",
   "3f48a92617b7e6ce": "Pinned",
   "f505b62311ba6476": "Other environments",
+  "965516faa12da501": "Could not check Cursor MCP servers",
+  "c21ea9b4b3f6639c": "Could not save the MCP server",
+  "4c1f76712fd5143f": [
+    "Remove \"",
+    ["name"],
+    "\" from ~/.cursor/mcp.json? Cursor and ",
+    ["appName"],
+    " both stop loading it."
+  ],
+  "f39d3edaef4ab167": "Could not remove the MCP server",
+  "3d215b6d19091a00": "Servers Cursor loads from ~/.cursor/mcp.json and each project's .cursor/mcp.json. Cursor saves sign-ins per folder, so status is for the selected project.",
+  "d83ea6fa1f2fd7e8": [
+    "Install Cursor's command-line tool to see status and sign in: ",
+    ["installCommand"]
+  ],
+  "d4b6353a19a10506": "Project for Cursor MCP status",
+  "851798a4c85015c2": "Checking",
+  "4317dc2204342568": ["Restart ", ["appName"]],
+  "3548a4f59a20220c": "User",
+  "c12a8426d65a168c": "Project",
+  "e4f15097d7200160": "Managed by Cursor",
+  "cacf49672421011a": "Signing in",
+  "87f675585aa3c65e": "Server name",
+  "005f8d13cbf6ab2e": "Name, e.g. linear",
+  "39046d0f8df4ef6b": "Server type",
+  "54e672ad8f6dd692": "Remote URL",
+  "100e50358fc96dc1": "Local command",
+  "a1ec7bc698dcd42b": "Server URL",
+  "23cc5aaa9124554a": "Command",
+  "9650d94f88468623": "Arguments, one per line",
+  "64b8b8982ac0c5cb": "Restart needed",
+  "f93e6e803ac00a55": "Ready",
+  "52c2449d46a630b4": "Needs sign-in",
+  "9552b647faa44e38": "Error",
+  "c000c7b081fe8712": "Unknown",
+  "27b44316eab62b46": "Add server",
+  "af7e52a3fe472315": [
+    "Cursor threads read new sign-ins for an already-open folder only after",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " restarts."
+  ],
+  "2bff570a4eee70f3": "Edit",
+  "111a44209dc6e701": "Remove",
+  "99371b0a5bf2d3b1": "No MCP servers configured for Cursor.",
+  "8eec8bb6f8aaab9c": "Remote URL",
+  "bfd5daf9e0b68fa6": "Local command",
   "7925ae502ce5cf55": "value",
   "ed9c8f4da4edf8e3": "Choice value",
   "05464c1206795a4e": "Choice label",
@@ -17486,6 +18237,40 @@
   "90bdd3b254b5264a": "Span",
   "6b3e8bc1f3ded083": "Message",
   "e638ba944fde98c2": "Trace",
+  "bf2da53a7af44cc5": ["Failed: ", ["message"]],
+  "4486924acba168ab": ["Getting Apple's speech assets ", ["progress"]],
+  "ad0b499314efa593": "Getting Apple's speech assets",
+  "5d91deb6e6c5cb88": "Ready",
+  "693ea2b78c273b2a": "Installed",
+  "e0bb27abb0ee0f2c": "Nothing to download",
+  "7d1d12ea19388c66": "Waiting for macOS",
+  "ea16491818ddb535": "Unknown model",
+  "ac4c67cabdb5eb0a": ["Downloading runtime ", ["progress"]],
+  "e8cf4cdc8d1c87c2": ["Downloading ", ["progress"]],
+  "d4497b250ae2d2e1": "Downloads when dictation is on",
+  "29b17fcc29943445": "Waiting to download",
+  "efd22160d2a11d99": "Loaded",
+  "3d505b9c30df37a2": "Downloaded",
+  "2bf4a47937791d44": "Not supported",
+  "30744965b7824336": "Off",
+  "723bcfd17d835c87": "Apple on-device (no download)",
+  "737e62481be13763": "Dictation",
+  "d3701cac4a9dd8b3": "Update T3 Code on this machine to use dictation.",
+  "90ff415a9fad2cde": "This environment's platform has no supported speech model.",
+  "90f6b527253e1277": "Transcribe dictation on this environment, on device. Audio is not sent to any other service.",
+  "2c3d71b278b2d1e8": "Built into macOS, nothing to download. Knows your project names.",
+  "18c4e0c1e81ede05": "Downloads a speech model to this environment.",
+  "c1f0add87c4cdd3d": "Speech recognizer",
+  "188a880762ac568d": "Dictation model",
+  "7649181bd2173f19": "Automatic",
+  "3f7ea66514384614": "Dictation language",
+  "04479d06b2b67d2c": "Could not retry the download",
+  "f60cb5b7b3e94529": ["Other downloaded models on ", ["label"]],
+  "1773da5c4034014b": "Other downloaded models",
+  "c9fb0f938044ac99": ["Could not remove ", ["label"]],
+  "fa77602609992a29": "Dictation environment",
+  "5f35cdb6701a255d": "Automatic",
+  "17a29aad8efefd0d": "The machine that turns this device's dictation into text. Automatic uses the machine that owns the thread when its dictation is ready, otherwise another ready machine. Download models in Integrations. This applies only to this device.",
   "b7081d2139dc9690": ["Signed in as ", ["account"], " with the access token saved here."],
   "093313bf5d058a1a": ["Signed in as ", ["account"], " with EXPO_TOKEN on the server."],
   "3c13e8661fe5ee4c": ["Signed in as ", ["account"], " with the server's eas login."],
@@ -17512,6 +18297,10 @@
   "a0115a6c72e4a254": "Sessions bill the project's Expo account. \"From the thread's project\" reads extra.eas.projectId from the project's app config.",
   "0e195fc3051aab63": "Expo Simulators needs a paid Expo account. A session runs for up to 115 minutes and stops early when it is idle for the idle minutes, so idle minutes must be less than session minutes.",
   "51871067d54921fa": "Saving restarts this host and stops its running sessions.",
+  "c2beebce85252a36": "Display name",
+  "2f3f6ff41aac42ac": "What Ctrl calls this machine on every device. Leave empty to use the name each device saved for it.",
+  "b5497b05902fc0a9": "Reset display name to default",
+  "baae238d32303934": "Not set",
   "36e52cafc2686202": "Connect to this environment to change its icon.",
   "3668294eefc55e68": "Your session on this environment cannot change its settings.",
   "9296fad97c2a6585": "detected",
@@ -17840,6 +18629,24 @@
   "6a328224de0502b9": "default",
   "3a6db4ed8fb7bb53": "Search fonts…",
   "ea08337bcadd35b4": "No fonts found.",
+  "0fe410862b696fa9": "Shift runs in the desktop app.",
+  "24b502d0b1122d2f": "Use Shift from",
+  "01cfd4b3b1c20731": "The machine whose Shift this device opens. It thinks and talks there.",
+  "81efe7a155028bdc": "Could not turn on Shift",
+  "0767e26b32d9afe8": "Could not change Shift's model",
+  "c9da9dde5bc381b5": "Could not start a new Shift chat",
+  "a63a0194eb393028": "Could not open instructions",
+  "a73df2de11bf199d": "Could not turn off Shift",
+  "c64ab020a8d1c210": "Model",
+  "f3b4c4ea131f1e9e": "The model Shift starts with.",
+  "f1e2a9f001b648eb": "Changes Shift's model; its conversation carries over.",
+  "bb9dead381c5d936": "New Shift chat",
+  "8ea9778c87a34029": "Shift starts a clean conversation. The current one stays as a normal thread.",
+  "0e41d5b23fff4d46": "Instructions",
+  "5a9b5f21ef9eb416": "AGENTS.md in the Shift folder.",
+  "3e5513dd18ac74d5": "Open Shift",
+  "406daf0c62f87b56": "No providers available.",
+  "4b7d66ab8a038f02": "Edit",
   "552e844450a93349": "Browser profile data is not available to clear.",
   "80015361e96c9fa9": "System",
   "a5e20701f9d2dcdd": "Light",
@@ -17899,7 +18706,6 @@
   "0b433751692060bb": "Connect to an environment before removing this profile.",
   "57b2f819950c1dde": "Profile data could not be deleted. Try again.",
   "92644435a810d293": "Profiles separate cookies and logins. Incognito data is cleared when the app closes.",
-  "12ba7656499a5d7b": ["Rename ", ["name"]],
   "45c58c290029a7fc": "Default",
   "dffcdfb797dc8a95": [["name"], " options"],
   "0a50dcfccedd6ac3": "Connect to an environment to clear profile data",
@@ -18094,7 +18900,6 @@
   "d5c70a1cfaa5abc5": "Unassign",
   "86f7e91122095bfc": "Remove",
   "89da12a8eaf7b246": ["Edit when clause for ", ["command"]],
-  "23cc5aaa9124554a": "Command",
   "a0fc44bac27fef26": "Search",
   "81675c35f60dde97": "Keybinding for new keybinding",
   "4db91e06263028d3": "Edit when clause for new keybinding",
@@ -18117,9 +18922,7 @@
   "d3866ead082d14e5": "Add keybinding",
   "d4345c90894a3220": "Open keybindings.json",
   "e56a8d51219efaa0": "No keybindings match your search.",
-  "30744965b7824336": "Off",
   "67b629d0f2dcabdb": "When I ask",
-  "7649181bd2173f19": "Automatic",
   "a0027242afc82925": "Agents send no feedback to the T3 team.",
   "a5660eb857f3a3e2": "When you ask, agents show you a short report about T3 Code and send it to the T3 team if you approve.",
   "f3bab99c3035d8e4": "Agents also report T3 Code problems they hit on their own, such as a T3 tool that failed.",
@@ -18325,6 +19128,24 @@
   "e23483a27292247a": "T3 Code will restart and start running a server on this computer again.",
   "ad4c0dc7cb149010": "Restart and turn off",
   "6cf55bab5d92fa90": "Restart and turn on",
+  "11312e114e815d61": ["Show ", ["label"], "'s chats and projects here"],
+  "0459a73c691d2240": ["Could not change what agents can do on ", ["label"]],
+  "e0acb399576223d1": ["Agents here can run work on ", ["label"]],
+  "0535269b471da3e6": [
+    "Signed in to this ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "1279a94bd94cb805": [
+    "Each task asks for approval on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
   "46d479d1b152442f": ["Saved ", ["server"]],
   "d4a54e392cc7b9aa": ["Added ", ["server"]],
   "f59c4eab59b5c8dd": "Add an MCP server",
@@ -18360,7 +19181,6 @@
     " to read a value from the environment's variables instead of saving it here."
   ],
   "8bc4b2121710b2ea": "Client registration",
-  "5f35cdb6701a255d": "Automatic",
   "503855211a14e0ae": "Manual",
   "f119b08bc6441449": "Use a client you registered with the server, for servers such as Google's that don't let T3 Code register one.",
   "86e96d05466345ab": "T3 Code registers a client itself when the server signs in with OAuth and allows it.",
@@ -18368,7 +19188,6 @@
   "c684ff9c409fc8c0": "Client secret",
   "2645be659a9140fb": "Issuer, if not the server's own",
   "7cdd2d273988c65d": "Token endpoint, if not on the issuer's address",
-  "27b44316eab62b46": "Add server",
   "47ad995f980033f7": "T3 Code already has a server with this name.",
   "d5ae1220fef464ca": "Use lowercase letters, digits, - and _, starting with a letter.",
   "b8f689eb90bde889": "Enter the command that starts the server.",
@@ -18470,6 +19289,17 @@
   "dfabc4c20ab78d41": "No licenses match that search.",
   "a6f0345697704afa": "Loading open-source notices…",
   "b52370a0dcac31a2": "Replay panel animation preview",
+  "769641aaac84c83e": "Restarting after a crash",
+  "c4257b3f0ca27e64": "Failed to load",
+  "60b330d6c0b5f65c": "Plugins",
+  "8d33206836d58c05": "Plugins folder",
+  "c068821775d55f46": [
+    "Plugins add views, thread statuses, toasts, composer bands and / commands. Each one is a folder here with a t3-plugin.json; ask an agent to write one. ",
+    ["pluginsDir"]
+  ],
+  "c09b10afcd60b236": "Connect to an environment to see its plugins.",
+  "5cf1737e87d06b02": ["Turn ", ["name"], " off"],
+  "c269cf26fce2b675": ["Turn ", ["name"], " on"],
   "1ecf552066a9867c": ["Send ", ["signal"]],
   "7048eb1a797cac72": [
     "Send ",
@@ -18495,7 +19325,6 @@
   "ac497701853768ee": [["provider"], " is turned off."],
   "200ff55eaf23c2f1": [["provider"], " is unavailable."],
   "97c143e17621f8a1": "Default model not saved",
-  "c64ab020a8d1c210": "Model",
   "3ff3dc70aa94787d": "Model for new threads in this project.",
   "d7aedaf2fd73c419": "Default model for new threads, selected automatically. Projects can override it.",
   "da6b32170d640ab8": "Default model for new threads. Projects can override it.",
@@ -18576,7 +19405,6 @@
   "ef0e6fc93fbefb08": ["Add ", ["name"], " to the project"],
   "6d08f0285e2bbf34": "Add folder",
   "b7820a37d8ff1918": "Repositories inside this folder are part of the project as soon as they are there. Add a folder to bring in one from somewhere else.",
-  "111a44209dc6e701": "Remove",
   "daafb41c2b3c066f": "In workspace file",
   "2c5c798252f91fdc": "Add",
   "7e4d1ce9725c2327": "Track a repository or folder anywhere on this project's machine.",
@@ -18774,7 +19602,6 @@
   "46d65943e4f39c17": ["Enable ", ["provider"]],
   "edf15df3ca3a5494": ["Delete instance ", ["instanceId"]],
   "6b841ed86e53896b": "Driver",
-  "c2beebce85252a36": "Display name",
   "502e1de56ce98af5": "Instance label",
   "9cd256a649ccf009": "Usage access",
   "8b47a54db7cec7b7": ["Usage access for ", ["provider"]],
@@ -18806,6 +19633,22 @@
     ", which is not available in this build. Its configuration is preserved."
   ],
   "b534d4cd528ede39": "Model preferences and custom models are saved on the selected environment and shared across connected devices.",
+  "aca65c58e0097e90": "Connectors",
+  "c9c8ffa71bb76ec4": "Could not save provider settings",
+  "ce1f5bb0c6d853de": "T3 can't list connectors for this provider yet.",
+  "2886b1762e162551": "Switching something off only changes T3. Changes apply when the provider is idle; running work keeps its current tools.",
+  "bbf0f3b0380146e9": ["Use ", ["name"], " in T3"],
+  "27f1c3111a6eb305": "Connectors, plugins & skills",
+  "163d1fd0a42360fb": [["offCount"], " off in T3"],
+  "47173c06a0cbb2f7": "Starting the provider to see what it loads…",
+  "b8b26290a04b55c0": [
+    "Manage on ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "a87212dee280b4c9": "None",
   "7a011c17a2c1423b": "Fast mode",
   "5d6fbee1bb17357c": "No reasoning",
   "b04661ee57be5a4b": "Enter a model slug.",
@@ -18860,7 +19703,6 @@
   "ab30616d31f823d5": "Registry agent ID",
   "4e2a2bf842db5e74": "Executable override",
   "5a12444804ce2cf4": "Authentication method",
-  "a1ec7bc698dcd42b": "Server URL",
   "2f6d5cdc3188d0ea": "Server password",
   "68ef4fc97532f710": "Access token",
   "2d451f6a5f3aa80f": "Atlassian account email",
@@ -18903,7 +19745,6 @@
   "961b28144c57c466": "Never",
   "03061f8b23d9e122": "Google account",
   "acb057fb20f6832a": "Gemini API key",
-  "100e50358fc96dc1": "Local command",
   "f22bc7b2110bce2c": "Executable",
   "b3cc9547be2143e3": "Executable name or path on this environment.",
   "179f379d4573d10f": "e.g. dsh",
@@ -19171,6 +20012,106 @@
   "6793112a0a873441": "Manage key",
   "172bd168010e1783": "No speech model matches.",
   "15cf1e5f6faf65ee": "No voice matches.",
+  "4227df79030e106f": "connector",
+  "4bbcf45a5431af18": "MCP server",
+  "f336f1433e202092": ["(", ["count"], " tools)"],
+  "f769d44a8bbc5dba": ["Use ", ["label"], "'s ", ["name"], " in T3"],
+  "1bbedba14e3e6261": ["Could not update ", ["label"]],
+  "7044c5d8a4681308": "Agents that already have one of these servers in their own setup see its tools twice. Matches are a guess from the name and tool count, so check before switching anything off.",
+  "58ae5c8f1879a1f1": "None of this environment's agents can list their own connectors yet.",
+  "42737366f5a05aac": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ": no duplicates found."
+  ],
+  "5ce76900c290a9d2": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " also has the ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " ",
+    {
+      "t": "strong",
+      "i": 3,
+      "c": {
+        "i": 4,
+        "v": "v"
+      }
+    },
+    {
+      "i": 5,
+      "v": "v"
+    },
+    ", which looks like",
+    " ",
+    {
+      "t": "strong",
+      "i": 6,
+      "c": {
+        "i": 7,
+        "v": "v"
+      }
+    },
+    ". Switch it off to have ",
+    {
+      "i": 8,
+      "v": "v"
+    },
+    " use only the copy added here."
+  ],
+  "76d38c6d48823f23": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " also has the ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " ",
+    {
+      "t": "strong",
+      "i": 3,
+      "c": {
+        "i": 4,
+        "v": "v"
+      }
+    },
+    {
+      "i": 5,
+      "v": "v"
+    },
+    ", which looks like",
+    " ",
+    {
+      "t": "strong",
+      "i": 6,
+      "c": {
+        "i": 7,
+        "v": "v"
+      }
+    },
+    ". ",
+    {
+      "i": 8,
+      "v": "v"
+    },
+    " can't hide it from T3, so remove it from ",
+    {
+      "i": 9,
+      "v": "v"
+    },
+    "'s own config to avoid duplicates."
+  ],
+  "0aed45eff8d8322a": "In T3",
   "add9fe899cdbb545": "Connect to this environment to rename it.",
   "b628f596e7e9e45d": "Update T3 Code on this environment to rename it.",
   "d9b307729a2ddeaf": "Machine name",
@@ -19351,6 +20292,15 @@
   ],
   "e3f32bcf2e8f7f4e": "Logical bytes by operation",
   "1f9cf5bf4b81c465": "Native counters identify which process is reading or writing. These application-level counters identify known T3 operations so process spikes can be correlated with specific persistence and logging paths.",
+  "b94ff4f822f9e835": "How each finding reads in the Review tab and in the comments posted on GitHub, for every review. You can also change it from the Review tab.",
+  "799cef38e5b5cdf0": "Reset review writing style to default",
+  "663a7f1390ad4af9": "Review writing style",
+  "55df8f5529501182": "Hide example",
+  "4b982025750ce2d1": "See example",
+  "82c30da68f19a5b5": "Your styles",
+  "676d691c3c24133c": "Edit",
+  "a9d18494f7a4ca5a": "Delete",
+  "c07b8d327ea20a60": "New style",
   "e3349eb2353ee27c": "Approval for new devices is off, so a revoked device signed in to your T3 Connect account can connect again on its own.",
   "080160002915c666": "Require approval for new devices",
   "73dd0f86f5363431": "The device has to be approved here before it can connect again.",
@@ -19621,7 +20571,6 @@
   "a64cd4ce499fb678": "Enabled",
   "a8fad08ceff4e04f": "Disabled tasks stay saved but do not run.",
   "defe064067aaf23a": "Stored secret, enter a new value to replace",
-  "baae238d32303934": "Not set",
   "7b421fa00833aeca": "Enter a name.",
   "ee817488b5716bc0": "Enter the 1Password account.",
   "75302d75e5939d6a": "A secret provider with this name exists.",
@@ -19813,7 +20762,6 @@
   "660d62a2c17be79f": "Theme",
   "0acdabe0cc54abe7": "Follow system",
   "a0e2f0f6d62630a3": "Theme mix",
-  "9eceaac14de26931": "App icon",
   "7be755d463d8e89c": "Diff colors",
   "8093a166374c3111": "Panel animations",
   "4289aa2fe13992f5": "Language",
@@ -20259,6 +21207,52 @@
   "fa7abddc6635a0c7": "Preview",
   "25432b92f63341de": "Randomize",
   "819b8358f449c6c2": "Row height",
+  "a8caf358c158ad27": ["Signed in to ", ["hostLabel"], " again"],
+  "4de2b5fd4d394e12": "Pairing failed. Check the code.",
+  "e1e12294bc0b1b5b": "Pairing code or link",
+  "ef47854ab3206640": "Pairing…",
+  "db4804c2122ac711": "Pair again",
+  "34d20a923230d4b7": [
+    "This ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "'s sign-in to ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " expired"
+  ],
+  "d93c2f459bca6abc": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " is running and answered, but its sign-in for this",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " ran out. Pair again to get your chats and projects back. The address and switches stay as they are."
+  ],
+  "e5cfc98a1dd5d751": [
+    "Code from ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "d9e3e8947dc852b8": [
+    "On ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ": Settings > Connections > Add a device."
+  ],
   "c29d5f2a4c4e6870": "Add Simlock host",
   "7e36fa960692e061": "Edit Simlock host",
   "f605747d4ffbc063": "Each selected environment's server leases devices from your Simlock gateway with its own agent token, and releases them when they close.",
@@ -20874,10 +21868,6 @@
   "077d64e015e09250": "Off",
   "05e6e47388245677": ["Needs a ", ["provider"], " key"],
   "a18a4d52ae2b7494": "Loaded",
-  "bf2da53a7af44cc5": ["Failed: ", ["message"]],
-  "ac4c67cabdb5eb0a": ["Downloading runtime ", ["progress"]],
-  "e8cf4cdc8d1c87c2": ["Downloading ", ["progress"]],
-  "29b17fcc29943445": "Waiting to download",
   "1c0904440e69bee1": "Downloads when turned on",
   "5dd0b1313d8216eb": "Downloaded",
   "1e4894569ffee27b": "Spoken replies",
@@ -20904,7 +21894,6 @@
   "57625397fb49833e": [["provider"], " API key"],
   "26c727bb2cfc0d38": "Key set",
   "4e297ca1a7d0ee06": "Paste key",
-  "04479d06b2b67d2c": "Could not retry the download",
   "9ff46e996c8d1938": ["Downloaded voice on ", ["environment"]],
   "8f93678518a6366e": "Downloaded voice",
   "e517d138fa0f1b80": "Could not remove the voice",
@@ -21017,6 +22006,49 @@
   "a899361f5deb3476": "Any local files",
   "8c92f29a2b29adb5": "Uncommitted changes",
   "deb572d6e83f3818": "Edited tracked files",
+  "e258fc2cc16d77b5": "Could not block the device",
+  "4f8d9e513ec80b29": "Could not unblock it",
+  "7a461dbdec618c79": "Tailscale devices",
+  "2820d18f2f1a612f": ["Tailscale devices on ", ["environmentLabel"]],
+  "10a8868bcf85e065": "Could not load Tailscale devices",
+  "65e8259344f4398d": "Loading Tailscale devices…",
+  "e2409a74e480d0c1": "Blocked",
+  "7a3fbaac3170fbda": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " session"],
+        "other": [["count"], " sessions"]
+      }
+    ]
+  ],
+  "a72a526f49d22921": "Block",
+  "5f293e810f55ad10": "Unblock",
+  "4d8c7987ad7c25b1": "Could not change Tailscale sign-in",
+  "c9782e611e6194cd": "The setting was not saved.",
+  "e4f717fb231ab66d": "Not available while WSL only is on. Turn off WSL only to use it.",
+  "d018d87432e2109e": "Devices your tailnet policy grants connect with no pairing code. While it grants no device here, so do your own untagged devices, unless grants are required.",
+  "f215dd30f3912516": "Let devices your tailnet policy grants connect with no pairing code. While it grants no device here, your own untagged devices can too, unless grants are required.",
+  "f4bdcabd6a4c3f2b": "Enable Tailscale sign-in",
+  "2e6c638bc4517deb": [
+    "Port ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " is in use, so T3 Code runs on ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    ". Other devices do not find it on their own; add it by name with :",
+    {
+      "i": 3,
+      "v": "v"
+    },
+    "."
+  ],
   "d359c0e820b71a1f": "Traces endpoint",
   "e3c9ceb7fbf1f7e7": "Metrics endpoint",
   "92331a279d905231": "Logs endpoint",
@@ -21423,7 +22455,6 @@
   "101fae6e491fcc9e": "Appended to the prompt for new and regenerated thread titles.",
   "c8d5543577ecec87": "Reset thread title instructions to default",
   "4a1a459e284d0d3e": "Keep titles to a few words. Lead with the main subject.",
-  "66029954dc3532cb": "MCP servers",
   "c5f83d20a9dc96d6": "MCP servers apply to the whole environment. Select All projects to change them.",
   "f0636125267e255b": ["Couldn't sign out of ", ["server"]],
   "7f29049c25857579": ["Signed out of ", ["server"]],
@@ -21638,7 +22669,6 @@
   "4aff6a945816a99f": "Names and terms to spell your way, saved on this device.",
   "745975a3581da25c": "Clean up transcripts",
   "5d9225bd1bc83965": "Off by default. Sends the transcript and nearby draft text, never audio, to the cleanup model.",
-  "0e41d5b23fff4d46": "Instructions",
   "ce53e96e7b145637": "Your own instructions for cleanup.",
   "0c21176a74dca79a": "Fix punctuation, numbers, lists, and spoken corrections.",
   "4ce02140c8e4c830": "Cleanup instructions",
@@ -21966,15 +22996,10 @@
   "d619bbb1d51bb16b": "Use devices",
   "3b5beae9541e613b": "device hub simulator emulator ios android install start version",
   "1b2f5a8deec6762f": "simulator support xcode android studio sdk avd runtime",
-  "60b330d6c0b5f65c": "Plugins",
   "f9dc96b933e7ce58": "extensions mods claude code mods views status toast band slash commands",
-  "737e62481be13763": "Dictation",
   "c12811d19139926e": "speech to text voice microphone transcribe local model",
-  "c1f0add87c4cdd3d": "Speech recognizer",
   "7c9d36c95f1e01da": "apple on-device siri macos parakeet engine no download",
-  "188a880762ac568d": "Dictation model",
   "dae9521fbec0e7d4": "download remove parakeet whisper moonshine speech model languages disk",
-  "3f7ea66514384614": "Dictation language",
   "f104c514514e4459": "speech transcription automatic detect english spoken",
   "d98aaead3dd3c834": "text to speech voice read aloud shift kokoro local talk",
   "060fd024ed9d75fb": "text to speech kokoro speaker voice shift",
@@ -22003,7 +23028,6 @@
   "d94420806147a40b": "repository pr pull request merge request change request description structure",
   "415cc4ee0699084f": "override generated commit change request pr titles descriptions branch bookmark",
   "fc1707f8516cd5fc": "pull request pr review triage rules instructions custom prompt reply tldr",
-  "663a7f1390ad4af9": "Review writing style",
   "e981dd8b065d212e": "pull request pr review findings writeup tone format adhd skimmable plain ste custom style",
   "832b284d4c15ebee": "Review guides (beta)",
   "6dcb9d27a381bc78": "pull request pr guided review guide tour beta experimental",
@@ -22081,6 +23105,12 @@
   ],
   "8e37da8f57090188": ["No machine can switch to ", ["label"], " now. This only saves the track."],
   "1591611d81463719": "This connection cannot test device hosts.",
+  "4fedd0dcbd99eec4": ["This app has no address for ", ["label"], "."],
+  "b2132f6b8379ddae": "This app has no machine of its own to connect back to.",
+  "e423c499f5cd95b2": [
+    ["label"],
+    " can't reach this machine. Turn on Tailscale or Local network under This Mac, then add it again."
+  ],
   "abf442f5d96ccc55": "Failed to save project actions",
   "6e3ed65e6d847101": "No available machine, or another action change is saving.",
   "6122526b8479a6bd": "Actions not saved",
@@ -22124,6 +23154,45 @@
   "975137f883225ea8": "Only folders can be added as projects",
   "b1334089f58d4000": "Drop files on a thread to attach them.",
   "ba96aa0a018ba351": "Drop folders to add projects",
+  "994985765c9d39a5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " chat"],
+        "other": [["count"], " chats"]
+      }
+    ]
+  ],
+  "28d23ca6a20f021e": [
+    ["title"],
+    ", group of ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " chat"],
+        "other": [["count"], " chats"]
+      }
+    ]
+  ],
+  "f30fbb238a477cc2": [
+    ["title"],
+    ", group of ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " chat"],
+        "other": [["count"], " chats"]
+      }
+    ],
+    ", ",
+    ["status"]
+  ],
+  "e889ecd4b86eec0d": ["Collapse ", ["title"]],
+  "75d04b62348c9c64": ["Expand ", ["title"]],
+  "630ea052e7a6321b": ["New chat in ", ["title"]],
   "48fd5559566d388a": "Dismiss notice",
   "8331636ba4228be0": [["agent"], " (shared)"],
   "c153f5c952ec25fd": [["count"], " machines need attention"],
@@ -22161,6 +23230,8 @@
   "47b0ec14afc8d78e": ", failed",
   "d65c42826207b5ea": ", done",
   "ed6d7d499e49f776": ", working",
+  "43f48ef8f912c1b9": [["name"], ", project"],
+  "f8040c6f1353c880": ["New chat in ", ["name"]],
   "e2d530b6975f1016": "Dismiss provider update notice",
   "3cef7762c22f5fb1": "Dismiss until provider status changes",
   "689aaab6a2ebc383": ["New thread (", ["shortcut"], ")"],
@@ -23612,5 +24683,221 @@
   "8a7fde7c3ead39fc": "Review guide ready",
   "6d7f7e9d1c304fbf": "Review guide failed",
   "3c0251c48f1b09b1": "Open guide",
-  "f105ebba00bd4f07": "Could not start a review guide"
+  "f105ebba00bd4f07": "Could not start a review guide",
+  "b4a89344d09253dc": "Could not start your review",
+  "17648ba7db578a8c": "Review workspace",
+  "44e40b43398e40b2": "Loading reviews…",
+  "6c1b993c14ab9aa1": "Preparing the review chat and isolated checkout…",
+  "4f285f5a8638fa61": "Run your review creates a review chat and starts an independent review.",
+  "ccfb8670c8f1d53c": "Review workspace",
+  "c93be33a22200ade": "Could not load reviews.",
+  "427179b654fe0699": "No reviews requested yet.",
+  "d86602d62953a62a": "Could not change the viewed mark",
+  "fd436336c4150f39": "Could not save the decision",
+  "95d9ea64545e0c6d": "Could not apply",
+  "532764b6803b2c40": "Could not prepare your pending review",
+  "bbefe65c7f3efbcd": "Could not continue the review",
+  "7c7adc993f0b4eea": "Unable to open the pull request",
+  "369745ce05879774": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["History · ", ["count"], " resolved round"],
+        "other": ["History · ", ["count"], " resolved rounds"]
+      }
+    ]
+  ],
+  "c2512cb1937263df": "Starting the apply in the review chat…",
+  "ac82d78d83357921": [["left"], " need a decision."],
+  "4f2ffd697fe0b9d5": "Puts your approved comments, +1s and follow-ups into a pending review on GitHub. You submit it there.",
+  "82b162f4260c12a8": "Apply approves the displayed Fix/Decline choices, posts your review, replies and resolves.",
+  "57384bba7d8017af": "Prepare pending review",
+  "f901f068d7f52e11": "Apply approved findings",
+  "61568abcf1b48038": "Open on GitHub",
+  "e1b4f8fe8d48971f": "Submit review…",
+  "0ef208797cf23f6d": "Re-review",
+  "3e533f6a3ac2d810": ["Prepare your pending review on PR #", ["pullRequestNumber"], "?"],
+  "be10963bafafbd18": ["Apply approved findings to PR #", ["pullRequestNumber"], "?"],
+  "baf5fc167fd320e1": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "You already have a pending review on GitHub with ",
+          ["count"],
+          " comment. Add these to it, or start fresh, which deletes that draft first."
+        ],
+        "other": [
+          "You already have a pending review on GitHub with ",
+          ["count"],
+          " comments. Add these to it, or start fresh, which deletes that draft first."
+        ]
+      }
+    ]
+  ],
+  "98b6863f61bb0e17": "It runs in the review chat, so you can watch it or stop it. You read and submit the review on GitHub.",
+  "624c82ff856cbf1c": "It runs in the review chat, so you can watch it or stop it. If a check fails, nothing is pushed and the agent says so there.",
+  "4945abc3318d213c": "Prepare review",
+  "3dae8a65e0436a00": "Apply",
+  "5fc35138b0ff1aea": "Start fresh",
+  "0fe4cec84c9fd8c2": "Add to my pending review",
+  "9e56a6b6a85e3427": ["Talk about ", ["name"], " again"],
+  "7673398d7ceb3c93": "Talk about no point",
+  "a025f60f2350ea09": "Messages are about no point",
+  "de1a0d4974abaeac": "Ask about this point, or tell me what to change",
+  "1098c7930831991f": "The chat has not reached this client yet",
+  "62ad40206006ce43": "Open it from the sidebar in a moment.",
+  "c08e997483267be5": "Could not open its own chat",
+  "f3e170b8723ae1f3": "More for this point",
+  "0232dbfde1cdada5": "Discuss in its own chat",
+  "37eda56a02f40787": "Being discussed in its own chat.",
+  "c24078b86eebc20f": "Open",
+  "4487773caa5e4078": ["Open #", ["number"], " in the Review tab"],
+  "48e84c07f2e20f79": [
+    [
+      "talked",
+      "plural",
+      {
+        "one": [["talked"], " message about this point"],
+        "other": [["talked"], " messages about this point"]
+      }
+    ]
+  ],
+  "c80755db3dd27872": "earlier commit · code changed",
+  "81db0c1a68cb040d": "earlier commit · not touched",
+  "8fd75eb5ac8bd335": ["Mark #", ["number"], " as viewed"],
+  "2ae1918fd11fde13": "No call yet.",
+  "fbcb1a091c0ac1b9": ["My call: ", ["decision"], "."],
+  "53405944fdd28cde": ["**Problem:** ", ["problem"]],
+  "cac86347a3bd899d": ["**Solution:** ", ["solution"]],
+  "8c53498e6edfc198": ["**Reason to decline:** ", ["reason"]],
+  "a11dd223001b4670": ["**Still needs:** ", ["reason"]],
+  "ce229a197524fa5b": ["**Why skip:** ", ["reason"]],
+  "199643536cffea94": ["What to do with #", ["number"]],
+  "58c28e1d93d4bc40": ["Decision for #", ["number"]],
+  "81605e3bf8930247": "Your messages about this point",
+  "19d2c04019b24807": "Viewed",
+  "3617f6bf40fb6a98": [
+    "Already fixed in #",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", in the same stack."
+  ],
+  "1ba3580a3678587b": "Open",
+  "88e2498a552df26a": "Raised by someone else, not by your review. Nothing for you to decide.",
+  "c5d1771a84191f08": "Decision",
+  "7ad16be4e5df0235": "Review progress",
+  "8544dd95cda42834": "Issues found per round",
+  "c35b19f0e6cc1bd0": [
+    "Round ",
+    ["number"],
+    " · ",
+    ["sha"],
+    ": ",
+    ["found"],
+    " found, ",
+    ["open"],
+    " open"
+  ],
+  "7f2814fad5fa9126": [
+    "Your goal · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "ca5dd1d6dca7b605": "Issues found each round",
+  "ca831c76a87f7d89": "Shorter",
+  "99e7686f698db009": "Friendlier",
+  "feeefd92ea659d6d": "Mention the commit",
+  "561994f5f179a227": "Could not save the reply",
+  "91bc303342b4a0f7": "Could not ask for a rewrite",
+  "ad45463b3417f1b7": "No reply drafted yet. Triage drafts one.",
+  "4dc2723400bdfaa6": "Nothing to reply to: this is a failing check. It's listed in your posted review.",
+  "b181ad6f140ca5e1": "Found by your review, so there's no thread to reply to. It's listed in your posted review.",
+  "120e9b46cc6d3107": ["Reply for #", ["number"]],
+  "21f72fce9572fbf5": "Rewriting…",
+  "653fcec05f23b347": "Rewrite",
+  "a116a0050b6be63d": ["Edit the reply for #", ["number"]],
+  "e2f5a3551c85ac34": "You",
+  "ef0a0cb79a7e92fe": [
+    "reply to ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · draft"
+  ],
+  "2792d9f82fba6063": "Could not rewrite",
+  "f3b0e4c1311ae9c0": "another style",
+  "c149dd8edb07a58e": "the old format",
+  "b5f67f25d8b9351a": "Writing style",
+  "6a6a4936334579e9": "Manage writing styles in Settings",
+  "1a7fdd6406cfe5b8": "Writing style for this review and later ones",
+  "821f048821f174dc": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " open point is in ", ["fromLabel"], "."],
+        "other": [["count"], " open points are in ", ["fromLabel"], "."]
+      }
+    ]
+  ],
+  "c37c1239d45ae595": ["Rewrite open points in ", ["label"]],
+  "8fd6cd4f66668db0": "Writing style",
+  "541376e5fae69110": "Edit",
+  "567a0fc5ac74ce42": "Could not start the triage",
+  "67442ee76ebb7898": "Applied work",
+  "e13c25fafb0f0fe1": "Triaging the reviews…",
+  "ed0e83be5c4c238b": "Show",
+  "b780bb7c5b026879": ["Review round ", ["number"]],
+  "bde84de9981d04c0": [["count"], " from an earlier commit · ", ["counts"]],
+  "60c47055216a5093": "code changed",
+  "a91aeb90a63ea373": "not touched",
+  "0246c7d90ab28e65": "resolved",
+  "19feed1166664e4e": "open",
+  "2b3cd89b35d568c6": "not posted",
+  "6c4a97606ebab359": "Failed · no review produced",
+  "e735841035e77cc2": [
+    "Round ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "017c99dd62318d8c": "Open points",
+  "f97369ad9dd7ba26": [
+    "Review round ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "b41dfb00fc023cd9": [["human"], " · review on GitHub"],
+  "f1bd393d223bf5d5": "Reading what it said…",
+  "5faf2717ea78c1c2": "Could not read this review.",
+  "3758702c4623a45b": "Your review's raw findings. Nothing is posted until you apply.",
+  "617e09924bc0ba39": "Exactly what it wrote. Triage decides what to do with each.",
+  "e7c4a273fabaf6aa": "Raised by",
+  "f73f0112ae73e143": "Your review",
+  "c8415f0f524da4b1": "Not run yet. A second, independent look.",
+  "d728129b9651b6ff": "Run your review",
+  "c7115b4249ac069d": "Style name",
+  "291fbb2a7080355a": "How findings read in this style",
+  "8b6a5cb11f0c5a11": "How should each finding read? For example: one line on what breaks, then the fix as a checklist. No jargon.",
+  "9d17484ded42e63e": [
+    "Start from ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "aba29e77e52bca46": "Delete",
+  "ecd1773fa9bab14b": "Example",
+  "9a59a520c4fc51ff": "Rules the agent follows"
 }

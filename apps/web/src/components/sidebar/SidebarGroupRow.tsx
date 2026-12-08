@@ -2,6 +2,7 @@ import type {
   EnvironmentThreadGroup,
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/models";
+import { msg, part, plural, T, useGT, useMessages } from "gt-react";
 import { ChevronRightIcon, LayersIcon, PlusIcon, SquarePenIcon } from "lucide-react";
 import {
   memo,
@@ -33,10 +34,10 @@ export const SIDEBAR_LIFTED_ROW_CLASS =
 
 // Same hues as the thread status pills (amber approval, indigo input, sky working).
 const STATUS_DOT: Partial<Record<SidebarThreadStatus, { label: string; className: string }>> = {
-  approval: { label: "Needs approval", className: "bg-amber-500 dark:bg-amber-300/90" },
-  input: { label: "Needs input", className: "bg-indigo-500 dark:bg-indigo-300/90" },
-  failed: { label: "Failed", className: "bg-error" },
-  working: { label: "Working", className: "bg-sky-500 dark:bg-sky-300/80" },
+  approval: { label: msg("Needs approval"), className: "bg-amber-500 dark:bg-amber-300/90" },
+  input: { label: msg("Needs input"), className: "bg-indigo-500 dark:bg-indigo-300/90" },
+  failed: { label: msg("Failed"), className: "bg-error" },
+  working: { label: msg("Working"), className: "bg-sky-500 dark:bg-sky-300/80" },
 };
 
 function relativeLabel(ms: number): string {
@@ -114,6 +115,7 @@ function GroupTitleInput(props: {
   onCancel: () => void;
 }) {
   const { groupKey, onCancel, onCommit } = props;
+  const gt = useGT();
   // Mounted only while renaming, so the draft seeds from the title once.
   const [draft, setDraft] = useState(props.title);
   const committedRef = useRef(false);
@@ -137,7 +139,7 @@ function GroupTitleInput(props: {
     <input
       autoFocus
       value={draft}
-      aria-label="Group title"
+      aria-label={gt`Group title`}
       onChange={(event) => setDraft(event.target.value)}
       onFocus={(event) => event.currentTarget.select()}
       onKeyDown={handleKeyDown}
@@ -177,8 +179,11 @@ export const SidebarGroupRow = memo(function SidebarGroupRow(props: {
   const { setNodeRef, style, listeners, isDragging } = useStaticSidebarSortable(props.sortableId, {
     draggable: props.draggable,
   });
+  const gt = useGT();
+  const messages = useMessages();
   const status = resolveThreadGroupStatus(members);
   const dot = status === null ? undefined : STATUS_DOT[status];
+  const dotLabel = dot ? messages(dot.label) : null;
   const newestActivityMs = members.reduce(
     (newest, member) => Math.max(newest, sidebarActivityMs(member)),
     Number.NEGATIVE_INFINITY,
@@ -190,7 +195,13 @@ export const SidebarGroupRow = memo(function SidebarGroupRow(props: {
       : props.section === "settled" && settleStampMs !== null
         ? relativeLabel(settleStampMs)
         : relativeLabel(newestActivityMs);
-  const countLabel = `${members.length} ${members.length === 1 ? "chat" : "chats"}`;
+  const count = members.length;
+  const title = group.title;
+  const countLabel = gt`${plural({ count }, { one: part`${{ count }} chat`, other: part`${{ count }} chats` })}`;
+  const rowLabel =
+    dotLabel === null
+      ? gt`${{ title }}, group of ${plural({ count }, { one: part`${{ count }} chat`, other: part`${{ count }} chats` })}`
+      : gt`${{ title }}, group of ${plural({ count }, { one: part`${{ count }} chat`, other: part`${{ count }} chats` })}, ${{ status: dotLabel }}`;
 
   const toggle = () => onToggle(groupKey, !expanded);
   // Opening shows the group too, so the chat it opens is visible in the list.
@@ -231,7 +242,7 @@ export const SidebarGroupRow = memo(function SidebarGroupRow(props: {
         {...listeners}
         role="button"
         tabIndex={0}
-        aria-label={`${group.title}, group of ${countLabel}${dot ? `, ${dot.label}` : ""}`}
+        aria-label={rowLabel}
         className={cn(
           "group/sidebar-group flex h-8 w-full cursor-pointer items-center gap-2 rounded-md px-1.5 text-left text-sm outline-none select-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           parked ? "text-secondary-label hover:text-sidebar-foreground" : "text-sidebar-foreground",
@@ -246,7 +257,7 @@ export const SidebarGroupRow = memo(function SidebarGroupRow(props: {
           type="button"
           tabIndex={-1}
           aria-expanded={expanded}
-          aria-label={expanded ? `Collapse ${group.title}` : `Expand ${group.title}`}
+          aria-label={expanded ? gt`Collapse ${{ title }}` : gt`Expand ${{ title }}`}
           onClick={(event) => {
             event.stopPropagation();
             toggle();
@@ -289,7 +300,7 @@ export const SidebarGroupRow = memo(function SidebarGroupRow(props: {
           {dot ? (
             <span
               role="img"
-              aria-label={dot.label}
+              aria-label={dotLabel ?? undefined}
               className="flex size-4 items-center justify-center"
             >
               <span className={cn("size-1.5 rounded-full", dot.className)} />
@@ -303,13 +314,14 @@ export const SidebarGroupRow = memo(function SidebarGroupRow(props: {
 
 /** The group header's "+": a new chat that joins this group on its first send. */
 export function SidebarGroupNewChatButton(props: { title: string; onClick: () => void }) {
+  const gt = useGT();
   return (
     <Tooltip>
       <TooltipTrigger
         render={
           <button
             type="button"
-            aria-label={`New chat in ${props.title}`}
+            aria-label={gt`New chat in ${{ title: props.title }}`}
             onClick={(event) => {
               event.stopPropagation();
               props.onClick();
@@ -323,7 +335,9 @@ export function SidebarGroupNewChatButton(props: { title: string; onClick: () =>
       >
         <PlusIcon aria-hidden className="size-3.5" />
       </TooltipTrigger>
-      <TooltipPopup side="top">New chat in group</TooltipPopup>
+      <TooltipPopup side="top">
+        <T>New chat in group</T>
+      </TooltipPopup>
     </Tooltip>
   );
 }
@@ -333,16 +347,19 @@ export function SidebarGroupNewChatButton(props: { title: string; onClick: () =>
  * so the composer's chat is plainly a new one in that group.
  */
 export function SidebarGroupDraftRow(props: { groupTitle: string }) {
+  const gt = useGT();
   return (
     <li data-thread-selection-safe className="list-none">
       <div
         aria-current="page"
-        aria-label={`New chat in ${props.groupTitle}`}
+        aria-label={gt`New chat in ${{ title: props.groupTitle }}`}
         className="flex h-9 w-full items-center rounded-md bg-sidebar-row-active px-2.5 pl-6 text-sm text-sidebar-foreground select-none"
       >
         <span className="flex h-full min-w-0 flex-1 items-center gap-2.5 border-l border-sidebar-border pl-5">
           <SquarePenIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-          <span className="truncate">New chat</span>
+          <span className="truncate">
+            <T>New chat</T>
+          </span>
         </span>
       </div>
     </li>

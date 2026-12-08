@@ -557,6 +557,8 @@ function usePullRequestSearch(input: {
 
 const SKILL_SOURCE_SYMBOL: Record<ProviderSkillSourceKind, string> = {
   app: "square.grid.2x2",
+  plugin: "square.grid.2x2",
+  synced: "person.crop.circle",
   repo: "folder",
   project: "folder",
   personal: "person.crop.circle",

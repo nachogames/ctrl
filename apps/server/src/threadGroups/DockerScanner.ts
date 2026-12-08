@@ -83,7 +83,7 @@ export class DockerScanner extends Context.Service<
   }
 >()("t3/threadGroups/DockerScanner") {}
 
-/** @public Service construction is part of the canonical Effect module API. */
+/** @public */
 export const make = Effect.gen(function* () {
   const processRunner = yield* ProcessRunner.ProcessRunner;
 

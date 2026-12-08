@@ -1,4 +1,5 @@
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
+import { part, plural, useGT } from "gt-react-native";
 import { memo, useEffectEvent, useState } from "react";
 import { Pressable, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -33,7 +34,9 @@ export const HomeProjectHeader = memo(function HomeProjectHeader(props: {
   readonly liftOffset?: number;
   readonly onHeight?: (height: number) => void;
 }) {
+  const gt = useGT();
   const sidebarPane = props.pane === "sidebar";
+  const count = props.count;
   const lifted = props.liftOffset !== undefined;
   // Gesture and measure callbacks fire outside render, so effect events give
   // them the latest props while the gesture object itself stays stable.
@@ -61,9 +64,11 @@ export const HomeProjectHeader = memo(function HomeProjectHeader(props: {
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${props.label}, ${props.count} ${props.count === 1 ? "thread" : "threads"}`}
+        accessibilityLabel={gt`${{ label: props.label }}, ${plural({ count }, { one: part`${{ count }} thread`, other: part`${{ count }} threads` })}`}
         accessibilityState={{ expanded: !props.collapsed }}
-        accessibilityHint={`${props.collapsed ? "Shows" : "Hides"} this project's threads.`}
+        accessibilityHint={
+          props.collapsed ? gt`Shows this project's threads.` : gt`Hides this project's threads.`
+        }
         onPress={() => props.onToggle(props.projectKey)}
         className={cn(
           "min-w-0 flex-1 flex-row items-center gap-2 py-2.5",
@@ -110,7 +115,7 @@ export const HomeProjectHeader = memo(function HomeProjectHeader(props: {
             collapsable={false}
             accessible
             accessibilityRole="adjustable"
-            accessibilityLabel={`Reorder ${props.label}`}
+            accessibilityLabel={gt`Reorder ${{ label: props.label }}`}
             style={{ width: 48, height: 40, alignItems: "center", justifyContent: "center" }}
           >
             <SymbolView

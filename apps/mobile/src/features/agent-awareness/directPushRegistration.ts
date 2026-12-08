@@ -194,6 +194,7 @@ export const layer = Layer.effectDiscard(
                 deviceId,
                 label:
                   Constants.deviceName?.trim() ||
+                  // oxlint-disable-next-line t3code/no-untranslated-copy -- fallback device name stored on the computer, like a user-typed name
                   (Platform.OS === "android" ? "Android device" : "iPhone"),
                 platform: Platform.OS === "android" ? "android" : "ios",
                 // With the relay, computers get only the send token, so Reset alerts

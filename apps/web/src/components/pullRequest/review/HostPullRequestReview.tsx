@@ -12,6 +12,7 @@ import type {
   PullRequestReviewDecision,
   ScopedThreadRef,
 } from "@t3tools/contracts";
+import { T, useGT, useMessages } from "gt-react";
 import { useEffect, useState } from "react";
 import { useEnvironmentQuery } from "~/state/query";
 import { reviewSessionEnvironment } from "~/state/reviewSessions";
@@ -37,6 +38,8 @@ export function HostPullRequestReview({
   active: boolean;
   onStarted: (thread: ScopedThreadRef) => void;
 }) {
+  const gt = useGT();
+  const m = useMessages();
   const query = useEnvironmentQuery(
     reviewSessionEnvironment.host({ environmentId, input: reference }),
   );
@@ -45,14 +48,16 @@ export function HostPullRequestReview({
   );
   const start = useReviewCommand(
     reviewSessionEnvironment.startFromPullRequest,
-    "Could not start your review",
+    gt`Could not start your review`,
   );
   const [starting, setStarting] = useState(false);
+  const refresh = query.refresh;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- holds a polling interval that refreshes the host reviews while the tab is active
   useEffect(() => {
     if (!active) return;
-    const timer = window.setInterval(() => query.refresh(), 30_000);
+    const timer = window.setInterval(() => refresh(), 30_000);
     return () => window.clearInterval(timer);
-  }, [active, query.refresh]);
+  }, [active, refresh]);
   const run = async () => {
     if (starting) return;
     setStarting(true);
@@ -66,40 +71,47 @@ export function HostPullRequestReview({
   const progress =
     data === null
       ? null
-      : reviewProgress({
-          role:
-            viewerLogin !== null &&
-            authorLogin !== null &&
-            viewerLogin.toLowerCase() !== authorLogin.toLowerCase()
-              ? "reviewer"
-              : "author",
-          viewerLogin,
-          authorLogin,
-          sources: data.sources,
-          items: data.items,
-          checks: detail.checks,
-          reviewDecision,
-          headSha: detail.headSha,
-        });
+      : reviewProgress(
+          {
+            role:
+              viewerLogin !== null &&
+              authorLogin !== null &&
+              viewerLogin.toLowerCase() !== authorLogin.toLowerCase()
+                ? "reviewer"
+                : "author",
+            viewerLogin,
+            authorLogin,
+            sources: data.sources,
+            items: data.items,
+            checks: detail.checks,
+            reviewDecision,
+            headSha: detail.headSha,
+          },
+          m,
+        );
   return (
     <div className="flex h-full flex-col gap-2.5 overflow-auto p-3">
       {progress === null ? null : <ReviewProgressCard progress={progress} />}
       <section
-        aria-label="Review workspace"
+        aria-label={gt`Review workspace`}
         className="flex flex-col gap-2 rounded-xl border border-border/70 bg-background p-2.5 shadow-sm"
       >
-        <h3 className="px-1 text-sm font-semibold">Review workspace</h3>
+        <h3 className="px-1 text-sm font-semibold">
+          <T>Review workspace</T>
+        </h3>
         {data === null ? (
           <div className="px-1 text-sm text-muted-foreground">
             {query.error ? (
               <>
-                <p>Could not load reviews.</p>
+                <p>
+                  <T>Could not load reviews.</T>
+                </p>
                 <Button size="sm" variant="outline" onClick={query.refresh}>
-                  Retry
+                  <T>Retry</T>
                 </Button>
               </>
             ) : (
-              "Loading reviews…"
+              gt`Loading reviews…`
             )}
           </div>
         ) : (
@@ -121,6 +133,7 @@ export function HostPullRequestReview({
                           ? reviewResolutionLabel(
                               group.items.filter((item) => item.sourceIds.includes(source.id)),
                               [source],
+                              m,
                             )
                           : undefined
                       }
@@ -130,7 +143,9 @@ export function HostPullRequestReview({
               </ReviewHistoryGroup>
             ))}
             {data.sources.length === 0 ? (
-              <p className="px-1 text-sm text-muted-foreground">No reviews requested yet.</p>
+              <p className="px-1 text-sm text-muted-foreground">
+                <T>No reviews requested yet.</T>
+              </p>
             ) : null}
           </>
         )}
@@ -142,8 +157,8 @@ export function HostPullRequestReview({
         </ul>
         <p className="px-1 text-xs text-muted-foreground">
           {starting
-            ? "Preparing the review chat and isolated checkout…"
-            : "Run your review creates a review chat and starts an independent review."}
+            ? gt`Preparing the review chat and isolated checkout…`
+            : gt`Run your review creates a review chat and starts an independent review.`}
         </p>
       </section>
     </div>

@@ -1,8 +1,10 @@
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
+import { msg, part, plural } from "gt-react-native";
 
 import * as Dialog from "../../components/ui/Dialog";
 import { discoverTailnetMachines } from "../../connection/onboarding";
 import { environmentCatalog } from "../../connection/catalog";
+import { m } from "../../i18n/messages";
 import { isAppActive, subscribeAppState } from "../../lib/appState";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { environmentPresentations } from "../../state/presentation";
@@ -32,11 +34,27 @@ export function installTailnetDiscovery(): () => void {
     if (result._tag !== "Success") return;
     const { added, conflicts } = result.value;
     if (added.length > 0) {
+      const count = added.length;
+      const names = added.map((machine) => machine.label).join(", ");
       Dialog.alert(
-        added.length === 1 ? `Added ${added[0]!.label}` : `Added ${added.length} machines`,
-        `${added.map((machine) => machine.label).join(", ")} ${
-          added.length === 1 ? "was" : "were"
-        } found on your tailnet. Remove a machine in Environments to stop adding it.`,
+        m(
+          msg`${plural(
+            { count },
+            {
+              "=1": part`Added ${{ label: added[0]!.label }}`,
+              other: part`Added ${{ count }} machines`,
+            },
+          )}`,
+        ),
+        m(
+          msg`${plural(
+            { count },
+            {
+              "=1": part`${{ names }} was found on your tailnet. Remove a machine in Environments to stop adding it.`,
+              other: part`${{ names }} were found on your tailnet. Remove a machine in Environments to stop adding it.`,
+            },
+          )}`,
+        ),
       );
     }
     for (const conflict of conflicts) {
@@ -44,8 +62,10 @@ export function installTailnetDiscovery(): () => void {
       if (warned.has(key)) continue;
       warned.add(key);
       Dialog.alert(
-        `${conflict.label} answered at a new address`,
-        `${conflict.address} is not one of its saved routes, so it was not added. Make sure that address is really this machine.`,
+        m(msg`${{ label: conflict.label }} answered at a new address`),
+        m(
+          msg`${{ address: conflict.address }} is not one of its saved routes, so it was not added. Make sure that address is really this machine.`,
+        ),
       );
     }
   };

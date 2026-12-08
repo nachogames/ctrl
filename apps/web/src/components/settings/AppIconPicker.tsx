@@ -1,5 +1,6 @@
 import { APP_ICONS, type AppIcon } from "@t3tools/contracts";
 import { APP_ICON_ARTWORK } from "@t3tools/shared/appIcons";
+import { useGT } from "gt-react";
 
 import { cn } from "../../lib/utils";
 import { AppIconMark } from "../AppIconMark";
@@ -11,8 +12,9 @@ export function AppIconPicker({
   readonly value: AppIcon;
   readonly onChange: (appIcon: AppIcon) => void;
 }) {
+  const gt = useGT();
   return (
-    <div role="radiogroup" aria-label="App icon" className="flex gap-1.5">
+    <div role="radiogroup" aria-label={gt`App icon`} className="flex gap-1.5">
       {APP_ICONS.map((design) => (
         <button
           key={design}

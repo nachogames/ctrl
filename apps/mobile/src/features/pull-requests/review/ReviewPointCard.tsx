@@ -16,6 +16,7 @@ import {
   type ReviewPostAs,
   type ReviewRoundState,
 } from "@t3tools/contracts";
+import { msg, T, useGT, useMessages, type M } from "gt-react-native";
 import { memo } from "react";
 import { Pressable, View } from "react-native";
 
@@ -28,17 +29,17 @@ import { ReviewPointExcerpt } from "./ReviewPointExcerpt";
 
 const SOURCE_NAMES: Record<string, string> = {
   copilot: "Copilot",
-  "local-review": "Your review",
+  "local-review": msg("Your review"),
   ci: "CI",
-  you: "You",
+  you: msg("You"),
 };
 
-const sourceNames = (sources: ReadonlyArray<string>) =>
+const sourceNames = (sources: ReadonlyArray<string>, resolve: M) =>
   sources
     .map((source) =>
       source.startsWith("human:")
         ? source.slice("human:".length)
-        : (SOURCE_NAMES[source] ?? source),
+        : resolve(SOURCE_NAMES[source] ?? source),
     )
     .join(", ");
 
@@ -109,19 +110,26 @@ export const ReviewPointCard = memo(function ReviewPointCard({
   onDecide,
   onOpenFile,
 }: ReviewPointCardProps) {
+  const gt = useGT();
+  const resolve = useMessages();
   const decision = effectiveDecision(item);
   const kind = reviewerRound === null ? null : reviewerPointKind(item, reviewerRound);
   // On someone else's pull request a choice is named by what it does to the point.
   const label = (choice: ReviewDecision) => {
     const action = reviewerRound === null ? null : reviewerAction(item, reviewerRound, choice);
-    return action === null ? reviewDecisionLabel(choice) : REVIEWER_ACTION_LABELS[action];
+    return action === null
+      ? reviewDecisionLabel(choice, resolve)
+      : resolve(REVIEWER_ACTION_LABELS[action]);
   };
-  const badges =
+  // Each badge in the language on screen, and in English to pick its tone.
+  const badgesIn = (resolveBadge?: M) =>
     roundState === "collecting"
       ? []
       : reviewerRound === null
-        ? reviewApplyBadges(item, roundState)
-        : reviewerApplyBadges(item, reviewerAction(item, reviewerRound), roundState);
+        ? reviewApplyBadges(item, roundState, resolveBadge)
+        : reviewerApplyBadges(item, reviewerAction(item, reviewerRound), roundState, resolveBadge);
+  const badges = badgesIn(resolve);
+  const englishBadges = badgesIn();
   const decidable = collecting && canDecide;
   // A pressed choice that is already shown hands the point back to Claude's call, as on desktop.
   const choose = (value: "fix" | "decline") => {
@@ -137,6 +145,7 @@ export const ReviewPointCard = memo(function ReviewPointCard({
     } else if (value === "decline") onDecide(item, "decline");
     else onDecide(item, "fix", value);
   };
+  const findingState = decision === null ? gt`needs a decision` : label(decision);
   const where = item.path === null ? null : item.path.split("/").at(-1);
   return (
     <View
@@ -148,7 +157,11 @@ export const ReviewPointCard = memo(function ReviewPointCard({
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        accessibilityLabel={`Finding ${item.number}: ${reviewFindingTitle(item.summary)}${decision === null ? ", needs a decision" : `, ${label(decision)}`}${item.viewed ? ", viewed" : ""}`}
+        accessibilityLabel={
+          item.viewed
+            ? gt`Finding ${{ number: item.number }}: ${{ title: reviewFindingTitle(item.summary) }}, ${{ state: findingState }}, viewed`
+            : gt`Finding ${{ number: item.number }}: ${{ title: reviewFindingTitle(item.summary) }}, ${{ state: findingState }}`
+        }
         onPress={() => onToggle(item)}
         className="flex-row items-start gap-2.5 px-3 py-2.5 active:opacity-70"
       >
@@ -165,11 +178,15 @@ export const ReviewPointCard = memo(function ReviewPointCard({
           </Text>
           <View className="flex-row flex-wrap items-center gap-1.5">
             <Text className="text-2xs text-foreground-muted" numberOfLines={1}>
-              {[sourceNames(item.sources), where].filter(Boolean).join(" · ")}
+              {[sourceNames(item.sources, resolve), where].filter(Boolean).join(" · ")}
             </Text>
             {item.stale ? (
               <Text className="text-2xs text-foreground-muted">
-                · earlier commit, {item.githubState === "outdated" ? "code changed" : "not touched"}
+                {item.githubState === "outdated" ? (
+                  <T>· earlier commit, code changed</T>
+                ) : (
+                  <T>· earlier commit, not touched</T>
+                )}
               </Text>
             ) : null}
             {item.viewed ? (
@@ -179,13 +196,20 @@ export const ReviewPointCard = memo(function ReviewPointCard({
         </View>
         <View className="items-end gap-1 pt-0.5">
           {badges.length > 0 ? (
-            badges.map((badge) => (
-              <Pill key={badge} label={badge} tone={BADGE_DONE.has(badge) ? "success" : "muted"} />
+            badges.map((badge, index) => (
+              <Pill
+                key={englishBadges[index] ?? badge}
+                label={badge}
+                tone={BADGE_DONE.has(englishBadges[index] ?? "") ? "success" : "muted"}
+              />
             ))
           ) : kind === "context" ? (
-            <Pill label="Context" tone="muted" />
+            <Pill
+              label={gt({ context: "a review point raised by someone else" })`Context`}
+              tone="muted"
+            />
           ) : decision === null ? (
-            <Pill label="Needs a call" tone="muted" />
+            <Pill label={gt`Needs a call`} tone="muted" />
           ) : (
             <Pill label={label(decision)} tone={decision === "fix" ? "info" : "muted"} />
           )}
@@ -195,7 +219,7 @@ export const ReviewPointCard = memo(function ReviewPointCard({
         <View className="gap-3 border-t border-border-subtle px-3 pt-3 pb-3.5">
           {item.alreadyFixedIn === null ? null : (
             <Text className="text-xs text-foreground-muted">
-              Already fixed in #{item.alreadyFixedIn.number}, in the same stack.
+              {gt`Already fixed in #${{ number: item.alreadyFixedIn.number }}, in the same stack.`}
             </Text>
           )}
           {kind === "context" ? null : (
@@ -204,8 +228,8 @@ export const ReviewPointCard = memo(function ReviewPointCard({
               <Text className="min-w-0 flex-1 text-sm">
                 <Text className="text-sm font-t3-semibold">
                   {item.suggestedDecision === null
-                    ? "No call yet."
-                    : `My call: ${label(item.suggestedDecision)}.`}
+                    ? gt`No call yet.`
+                    : gt`My call: ${{ call: label(item.suggestedDecision) }}.`}
                 </Text>
                 {item.recommendation === null ? null : ` ${item.recommendation}`}
               </Text>
@@ -242,26 +266,26 @@ export const ReviewPointCard = memo(function ReviewPointCard({
           ) : null}
           {kind === "context" ? (
             <Text className="text-xs text-foreground-muted">
-              Raised by someone else, not by your review. Nothing for you to decide.
+              <T>Raised by someone else, not by your review. Nothing for you to decide.</T>
             </Text>
           ) : (
             <View className="flex-row flex-wrap items-center gap-2">
               {kind === "overlap" ? (
                 <>
                   <Chip
-                    label={REVIEWER_ACTION_LABELS.reply}
+                    label={resolve(REVIEWER_ACTION_LABELS.reply)}
                     selected={decision === "fix" && (item.postAs ?? "reply") === "reply"}
                     disabled={!decidable}
                     onPress={() => chooseOverlap("reply")}
                   />
                   <Chip
-                    label={REVIEWER_ACTION_LABELS.comment}
+                    label={resolve(REVIEWER_ACTION_LABELS.comment)}
                     selected={decision === "fix" && item.postAs === "comment"}
                     disabled={!decidable}
                     onPress={() => chooseOverlap("comment")}
                   />
                   <Chip
-                    label={REVIEWER_ACTION_LABELS.skip}
+                    label={resolve(REVIEWER_ACTION_LABELS.skip)}
                     selected={decision === "decline"}
                     disabled={!decidable}
                     onPress={() => chooseOverlap("decline")}
@@ -287,7 +311,7 @@ export const ReviewPointCard = memo(function ReviewPointCard({
               )}
               {roundState === "collecting" ? (
                 <Chip
-                  label={item.viewed ? "Viewed" : "Mark viewed"}
+                  label={item.viewed ? gt`Viewed` : gt`Mark viewed`}
                   icon={item.viewed ? "checkmark.circle.fill" : "circle"}
                   selected={item.viewed}
                   // Viewing accepts Claude's call; with no call yet there is nothing to accept.

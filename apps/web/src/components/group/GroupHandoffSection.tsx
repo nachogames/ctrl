@@ -1,7 +1,8 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadGroup } from "@t3tools/client-runtime/state/models";
 import type { ThreadGroupHandoff, ThreadId } from "@t3tools/contracts";
-import { useMemo, useState } from "react";
+import { T, useMessages } from "gt-react";
+import { useState } from "react";
 
 import { cn } from "~/lib/utils";
 import { useThreadShell } from "~/state/entities";
@@ -30,15 +31,11 @@ export function GroupHandoffSection(props: {
   onOpen: (threadId: ThreadId) => void;
 }) {
   const { handoff } = props;
+  const messages = useMessages();
   const [expanded, setExpanded] = useState(false);
   const collapsible = handoffNeedsCollapse(handoff.summary);
-  const blocks = useMemo(() => parseHandoffSummary(handoff.summary), [handoff.summary]);
-  const source = useThreadShell(
-    useMemo(
-      () => scopeThreadRef(props.group.environmentId, handoff.fromThreadId),
-      [props.group.environmentId, handoff.fromThreadId],
-    ),
-  );
+  const blocks = parseHandoffSummary(handoff.summary);
+  const source = useThreadShell(scopeThreadRef(props.group.environmentId, handoff.fromThreadId));
   const sourceTitle = source !== null && source.deletedAt === null ? source.title : null;
 
   return (
@@ -60,7 +57,7 @@ export function GroupHandoffSection(props: {
                       block.warning ? "text-warning-foreground" : "text-foreground",
                     )}
                   >
-                    {block.label}
+                    {messages(block.label)}
                   </p>
                 );
               case "text":
@@ -93,7 +90,7 @@ export function GroupHandoffSection(props: {
           aria-expanded={expanded}
           onClick={() => setExpanded((value) => !value)}
         >
-          {expanded ? "Show less" : "Show more"}
+          {expanded ? <T>Show less</T> : <T>Show more</T>}
         </Button>
       ) : null}
       <p className="mt-2 text-muted-foreground text-xs">

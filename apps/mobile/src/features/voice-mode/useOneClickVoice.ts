@@ -10,9 +10,11 @@ import {
   type VoiceModePhase,
 } from "@t3tools/client-runtime/voice-mode";
 import { MessageId, type EnvironmentId, type ThreadId } from "@t3tools/contracts";
+import { msg } from "gt-react-native";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Alert } from "react-native";
 
+import { m } from "../../i18n/messages";
 import { uuidv4 } from "../../lib/uuid";
 import { useThreadShell } from "../../state/entities";
 import { threadEnvironment } from "../../state/threads";
@@ -72,7 +74,7 @@ export function useOneClickVoice(input: {
     }).then((result) => {
       if (result._tag === "Success") return;
       dropWait();
-      Alert.alert("Couldn't start voice");
+      Alert.alert(m(msg("Couldn't start voice")));
     });
     return true;
   };

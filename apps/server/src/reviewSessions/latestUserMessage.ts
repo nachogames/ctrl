@@ -3,15 +3,9 @@ import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
 
 /**
- * The text of the last message the user typed into `threadId`, or null.
- * None of these count, because each can carry text the user did not type:
- * - scheduled and webhook runs;
- * - pull request wake-ups;
- * - messages another chat or the server sent;
- * - the Review tab's own requests, sent as the system.
- *
- * Reads the orchestration projection directly to keep this Ctrl-only check out of the
- * upstream ProjectionStore.
+ * The text of the last message the user typed into `threadId`, or null. Skips scheduled, webhook
+ * and pull request wake-ups, messages from other chats or the server, and the Review tab's own
+ * requests: each can carry text the user did not type. Reads the projection to stay out of upstream.
  */
 export const latestUserMessageText = Effect.fn("ReviewSessions.latestUserMessageText")(function* (
   threadId: ThreadId,

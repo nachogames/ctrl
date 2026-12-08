@@ -21,8 +21,10 @@ import {
   TagIcon,
   XIcon,
 } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { msg, T, useGT, useMessages } from "gt-react";
+import { useEffect, useState, type ReactNode } from "react";
 
+import { m } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
 import { useEnvironmentScope } from "~/state/session";
 import { threadGroupCommands } from "~/state/threadGroups";
@@ -51,7 +53,7 @@ function errorToast(title: string, error: unknown) {
     stackedThreadToast({
       type: "error",
       title,
-      description: error instanceof Error ? error.message : "An error occurred.",
+      description: error instanceof Error ? error.message : m(msg("An error occurred.")),
     }),
   );
 }
@@ -75,11 +77,13 @@ export function GroupRunningSection(props: {
   chatTitles: ReadonlyMap<ThreadId, string>;
 }) {
   const { group, runner } = props;
+  const messages = useMessages();
   // The last scan lives in this state, not a ref: the updater runs during the next
   // render, when a ref written beside it would already hold this scan.
   const [tracking, setTracking] = useState(NO_STOPPED_TRACKING);
   const { stopped } = tracking;
   const [now, setNow] = useState(() => Date.now());
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- diffs each server port scan against the last and stamps it with the wall clock, which render cannot read
   useEffect(() => {
     const next = props.resources;
     if (next === null) return;
@@ -90,6 +94,7 @@ export function GroupRunningSection(props: {
   }, [props.resources]);
   const hasStopped = stopped.length > 0;
   // Ticks only while a stopped row is shown, to age its label and let it go.
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- an interval timer, cleared once no stopped row is shown or on unmount
   useEffect(() => {
     if (!hasStopped) return;
     const id = setInterval(() => {
@@ -99,26 +104,17 @@ export function GroupRunningSection(props: {
     }, 5_000);
     return () => clearInterval(id);
   }, [hasStopped]);
-  const view = useMemo(
-    () =>
-      runningView({
-        resources: props.resources ?? [],
-        stopped,
-        scripts: props.scripts,
-        manual: group.manualResources,
-        chatTitles: props.chatTitles,
-        currentThreadId: props.threadRef.threadId,
-        now,
-      }),
-    [
-      group.manualResources,
-      now,
-      props.chatTitles,
-      props.resources,
-      props.scripts,
-      props.threadRef.threadId,
+  const view = runningView(
+    {
+      resources: props.resources ?? [],
       stopped,
-    ],
+      scripts: props.scripts,
+      manual: group.manualResources,
+      chatTitles: props.chatTitles,
+      currentThreadId: props.threadRef.threadId,
+      now,
+    },
+    messages,
   );
   const [showFound, setShowFound] = useState(false);
 
@@ -177,10 +173,12 @@ export function GroupRunningSection(props: {
       {/* Before the first scan arrives nothing is known, so claim nothing. */}
       {props.resources === null ? (
         <p className="px-1.5 text-muted-foreground text-sm">
-          {props.error === null ? "Checking…" : "Could not check what is running"}
+          {props.error === null ? <T>Checking…</T> : <T>Could not check what is running</T>}
         </p>
       ) : empty ? (
-        <p className="px-1.5 text-muted-foreground text-sm">Nothing running</p>
+        <p className="px-1.5 text-muted-foreground text-sm">
+          <T>Nothing running</T>
+        </p>
       ) : (
         <>
           {view.known.length > 0 || view.start.length > 0 ? (
@@ -250,15 +248,17 @@ export function GroupRunningSection(props: {
                   aria-expanded={showFound}
                   onClick={() => setShowFound((shown) => !shown)}
                 >
-                  {showFound ? "Hide" : "Show"}
+                  {showFound ? <T>Hide</T> : <T>Show</T>}
                   <ChevronDownIcon aria-hidden className={cn(showFound && "rotate-180")} />
                 </Button>
               </div>
               {showFound ? (
                 <div className="mt-1 ml-3 border-border border-l pl-2">
                   <p className="px-1.5 py-1 text-muted-foreground text-xs">
-                    Not started by a chat or run script. Shown because they run inside this
-                    worktree.
+                    <T>
+                      Not started by a chat or run script. Shown because they run inside this
+                      worktree.
+                    </T>
                   </p>
                   <ul className="flex flex-col gap-0.5">
                     {found.rows.map((row) => (
@@ -339,6 +339,7 @@ function KnownRunRow(props: {
   onRestart: (() => void) | null;
 }) {
   const { row } = props;
+  const gt = useGT();
   const { openUrl, stopTerminal, port } = row;
   const canRename = row.canRename && props.canOrchestrate;
   const manualId = props.canOrchestrate ? row.manualId : null;
@@ -356,7 +357,7 @@ function KnownRunRow(props: {
           <Button
             size="icon-xs"
             variant="ghost-muted"
-            aria-label={`Open ${row.name}`}
+            aria-label={gt`Open ${{ name: row.name }}`}
             onClick={() => props.onOpen(openUrl)}
           >
             <ExternalLinkIcon />
@@ -366,7 +367,7 @@ function KnownRunRow(props: {
           <Button
             size="icon-xs"
             variant="ghost-muted"
-            aria-label={`Rename ${row.name}`}
+            aria-label={gt`Rename ${{ name: row.name }}`}
             onClick={() => setEditing(true)}
           >
             <PencilIcon />
@@ -376,7 +377,7 @@ function KnownRunRow(props: {
           <Button
             size="icon-xs"
             variant="ghost-muted"
-            aria-label={`Remove the name ${row.name}`}
+            aria-label={gt`Remove the name ${{ name: row.name }}`}
             onClick={() => props.onRemove(nameId)}
           >
             <TagIcon />
@@ -386,7 +387,7 @@ function KnownRunRow(props: {
           <Button
             size="icon-xs"
             variant="ghost-muted"
-            aria-label={`Stop ${row.name}`}
+            aria-label={gt`Stop ${{ name: row.name }}`}
             disabled={!props.canOperate}
             onClick={() => props.onStop(stopTerminal)}
           >
@@ -397,7 +398,7 @@ function KnownRunRow(props: {
           <Button
             size="icon-xs"
             variant="ghost-muted"
-            aria-label={`Remove ${row.name}`}
+            aria-label={gt`Remove ${{ name: row.name }}`}
             onClick={() => props.onRemove(manualId)}
           >
             <XIcon />
@@ -415,7 +416,7 @@ function KnownRunRow(props: {
       <StatusDot running={row.state === "running"} />
       {editing && port !== null ? (
         <GroupInlineEdit
-          label={`Name for ${row.name}`}
+          label={gt`Name for ${{ name: row.name }}`}
           initial={row.name}
           className="text-sm"
           onCommit={(draft) => {
@@ -455,7 +456,7 @@ function KnownRunRow(props: {
               onClick={props.onRestart}
             >
               <RotateCwIcon aria-hidden />
-              {props.restartState === "starting" ? "Starting…" : "Restart"}
+              {props.restartState === "starting" ? <T>Starting…</T> : <T>Restart</T>}
             </Button>
           ) : null}
         </>
@@ -471,6 +472,7 @@ function FoundRunRow(props: {
   onName: (port: number, draft: string) => void;
 }) {
   const { row } = props;
+  const gt = useGT();
   const { openUrl, port } = row;
   const [naming, setNaming] = useState(false);
   return (
@@ -478,7 +480,7 @@ function FoundRunRow(props: {
       <StatusDot running />
       {naming && port !== null ? (
         <GroupInlineEdit
-          label={`Name for ${row.name}`}
+          label={gt`Name for ${{ name: row.name }}`}
           initial={row.name}
           className="text-sm"
           onCommit={(draft) => {
@@ -493,7 +495,7 @@ function FoundRunRow(props: {
             <span className="min-w-0 truncate text-muted-foreground text-sm">{row.name}</span>
             {row.canNameIt && props.canOrchestrate ? (
               <Button size="xs" variant="ghost-muted" onClick={() => setNaming(true)}>
-                Name it
+                <T>Name it</T>
               </Button>
             ) : null}
           </span>
@@ -504,7 +506,7 @@ function FoundRunRow(props: {
                 <Button
                   size="icon-xs"
                   variant="ghost-muted"
-                  aria-label={`Open ${row.name}`}
+                  aria-label={gt`Open ${{ name: row.name }}`}
                   onClick={() => props.onOpen(openUrl)}
                 >
                   <ExternalLinkIcon />

@@ -7736,6 +7736,109 @@
   "8e52844c1ee827e5": [["host"], " connection failed unexpectedly."],
   "29896686c8f8f380": [["host"], " did not respond during connection setup."],
   "9d272cd97e977ff6": [["host"], " did not respond to a connection health check."],
+  "53494be9920c26ef": "Or pair this device with a code instead.",
+  "6ee6628606daf333": [
+    "Grant this device `",
+    ["capability"],
+    "` on ",
+    ["host"],
+    " in your tailnet policy at ",
+    ["url"],
+    "."
+  ],
+  "a100d79adf39cbfa": ["Tailscale sign-in is off on ", ["host"]],
+  "c0cf55adc9241673": [
+    "On ",
+    ["host"],
+    ", run `npx t3 up --tailscale`, or turn on Tailscale sign-in in Settings."
+  ],
+  "141c8879b4695d2d": [
+    ["host"],
+    " accepts Tailscale sign-in only from the desktop and mobile apps"
+  ],
+  "d60999faf344dc40": "Pair this browser with a code.",
+  "26e97a7837aa7a50": [["host"], " did not see this device on its Tailscale address"],
+  "5a787b97a4789f34": "Turn on Tailscale on this device, and log in to it again if it asks. Saved machines retry on their own.",
+  "7b7e677298715a76": [
+    "Add ",
+    ["host"],
+    " by its Tailscale name or 100.x address, not a LAN or HTTPS address."
+  ],
+  "10fc95a2bbdc69a6": [["host"], " could not ask Tailscale who this device is"],
+  "a055077e928a1980": [
+    "On ",
+    ["host"],
+    ", check that Tailscale runs, or run `t3 tailscale status`."
+  ],
+  "7a94690f3c53a0bb": [["host"], " runs a Tailscale too old for sign-in"],
+  "6105013dc0952fb2": ["Update Tailscale on ", ["host"], "."],
+  "bfaae84daca65b8c": [["host"], " does not know who owns it"],
+  "6d3e75a1729a0fb4": ["Or, on ", ["host"], ", run `npx t3 up --owner <your login>`."],
+  "7018d581a4abb99f": ["This device is tagged, and no grant lets it into ", ["host"]],
+  "222e0b316b489912": [
+    "This device is shared in from another tailnet, and no grant lets it into ",
+    ["host"]
+  ],
+  "8b4d13c66cf192ce": [
+    "This device belongs to another Tailscale user, and no grant lets it into ",
+    ["host"]
+  ],
+  "9294bb5fef18c788": ["This device is ", ["host"]],
+  "bfcc485800810c78": "Use this device's own T3 Code instead.",
+  "75ce165fd64470d0": "This device is a subnet router, so it cannot sign in",
+  "232e3fc69bb570e4": "Traffic it forwards could arrive as this device, so no grant lets it in. Stop advertising routes on it.",
+  "fcc76d4da3dd5381": [["host"], " lets in only devices its tailnet policy grants T3 Code"],
+  "1f4df100a7f938aa": [
+    "This device's T3 Code grant on ",
+    ["host"],
+    " names no scope T3 Code knows"
+  ],
+  "c708c8b5da67a89d": [
+    "In your tailnet policy at ",
+    ["url"],
+    ", fix the scopes in that grant. The list takes \"read\", \"standard\", \"admin\", or single scopes such as \"orchestration:read\"."
+  ],
+  "0bbbcc2117cb0f96": [
+    ["host"],
+    " cannot tell whether your tailnet policy grants T3 Code, so it lets in only granted devices"
+  ],
+  "5f2accfa46283e68": [
+    "On ",
+    ["host"],
+    ", run `t3 tailscale require-grant` to see why. Saved machines retry on their own."
+  ],
+  "04f48662062bde77": [["host"], " blocked this device"],
+  "6e4c38f3d450288d": [
+    "Unblock this device in Settings > Connections on ",
+    ["host"],
+    ", or in Settings > Environments on another device that can manage access there."
+  ],
+  "87626c6a7900ab86": [
+    "A device can manage access when it has access:write and orchestration:read on ",
+    ["host"],
+    ". Devices paired with a default t3 pair code have them, as do devices granted admin, and yours while nothing is granted and grants are not required."
+  ],
+  "129f94e155fd65af": "Then try again on this device: press Retry now (the reconnect button on mobile) for a saved machine, or submit the form again if you were adding it.",
+  "db5699f77c30939d": [
+    "Or run `t3 pair --scope orchestration:read --scope access:write` on ",
+    ["host"],
+    ". On this device, paste the link it prints into Add route under ",
+    ["host"],
+    " in Settings > Environments, or into Add environment if ",
+    ["host"],
+    " is not saved. If the link names a LAN address, enter its code at http://<Tailscale address of ",
+    ["host"],
+    ">:<port> instead (`tailscale ip -4` on ",
+    ["host"],
+    ", or its Tailscale menu, shows the address)."
+  ],
+  "dfb829bc8901f65a": [
+    "Then unblock this device, and revoke that pairing in Settings > Connections on ",
+    ["host"],
+    " so this device signs in through Tailscale again. On a headless host, run `t3 auth session list` and `t3 auth session revoke <id>` there, then restart T3 Code on this device."
+  ],
+  "cb668d6ae9d8c686": [["host"], " asked this device to slow down"],
+  "a3fabcd8be46db80": "Wait a minute, then try again. Saved machines retry on their own.",
   "be5dcef1ec279e2a": ["Screenshot capture failed (", ["status"], "). Try again."],
   "8bf1ca24166bd111": ["Device lease ended: ", ["reason"]],
   "6c373bba6ca49e44": "No video received from the device. Reconnect to try again.",
@@ -8233,6 +8336,428 @@
   "f35ed412353e4761": "The environment did not respond to the PR request.",
   "fbd8f6c6e68baa18": "The environment was removed.",
   "d08ccb18ce9f350f": "The environment HTTP connection is not ready.",
+  "d3c7d3d7c457c952": "you",
+  "61b5483c63643df1": "your self-review",
+  "ce5e870a347ccada": "No checks",
+  "5bf3ffe0e00953f0": [["failing"], " failing"],
+  "991b7e0e17e2f950": "Running",
+  "155639ced9e80fd5": "Passing",
+  "3f5f5af4bd643b76": ["Round ", ["round"], " found nothing new."],
+  "d51dc4ec02b4158c": ["Round ", ["round"], " found more than any round before it."],
+  "9c687584ed2c5526": [
+    "Settling down: ",
+    ["first"],
+    " in round 1, ",
+    ["found"],
+    " in round ",
+    ["round"],
+    "."
+  ],
+  "729d2ac473ce11dc": "The author",
+  "853f92ab742abcac": "Your review is running",
+  "23a6fed78b956d38": "Its findings come here for triage when it finishes.",
+  "d3509d030bae982f": [
+    "Triage ",
+    [
+      "untriaged",
+      "plural",
+      {
+        "one": [["untriaged"], " finding"],
+        "other": [["untriaged"], " findings"]
+      }
+    ],
+    " from your review"
+  ],
+  "082ec2bdb80d017a": "Decide what to post before anything reaches GitHub.",
+  "1f72e2f82ca80a46": "Submit your pending review on GitHub",
+  "7321902373f70615": "It stays invisible to the author until you submit it.",
+  "f398801cdffd7c63": "You approved",
+  "acaf6a87a5fdc004": [
+    "Nothing left to do. This comes back if ",
+    ["author"],
+    " asks again or pushes."
+  ],
+  "ba01d20a6ab58572": [
+    [
+      "openCount",
+      "plural",
+      {
+        "one": [["openCount"], " issue"],
+        "other": [["openCount"], " issues"]
+      }
+    ],
+    " left before you can approve"
+  ],
+  "7c6f9eeed30402d1": [
+    ["author"],
+    " asked you to look again, and changed the code under ",
+    ["changed"],
+    " of them."
+  ],
+  "2e9a042e5814d1c1": [["author"], " asked you to look again."],
+  "5f7c81ff1ecb0482": ["New commits since your review touch ", ["changed"], " of them."],
+  "bda327197cbe2ec5": "New commits since your review.",
+  "d9671f3a6db720f5": ["Waiting for ", ["author"], " to push fixes."],
+  "00c2e420ae1b1c30": "Everything you raised is resolved",
+  "ae4c0d3b5b2194d9": "New commits since your review: check them, then approve.",
+  "126dad0c8c16807c": "Approve on GitHub when you are happy with it.",
+  "975f8410e6a6f369": "Nothing raised yet",
+  "474de4c44b4a261c": "Run your review to get an independent first look.",
+  "7c6e721a5d5c2b39": "Your issues",
+  "bf26dd9fcca004e5": "None yet",
+  "14554ec18c200819": [["resolved"], " of ", ["total"], " resolved"],
+  "bdc3d3778903fccc": "Others' issues",
+  "257545202d21288b": "None",
+  "8af5b35314026355": "All resolved",
+  "598700b582b24afa": [["othersOpen"], " open"],
+  "ded90823af88d9c8": "Since your review",
+  "398de831db1fe3d8": "Not reviewed yet",
+  "52ae5bc7a6af72de": "New commits",
+  "ccec91e4682d8c06": "No new code",
+  "2aad3f6683942550": "Since review",
+  "375106f51a803f99": "Your self-review is running",
+  "c00a6d020460d2d2": [
+    "Triage ",
+    [
+      "untriaged",
+      "plural",
+      {
+        "one": [["untriaged"], " finding"],
+        "other": [["untriaged"], " findings"]
+      }
+    ],
+    " from your self-review"
+  ],
+  "65103b6af50947ac": "Decide what to fix before anything reaches GitHub.",
+  "13231d5e0616e276": [
+    [
+      "openCount",
+      "plural",
+      {
+        "one": [["openCount"], " comment"],
+        "other": [["openCount"], " comments"]
+      }
+    ],
+    " to answer"
+  ],
+  "b10449968f973e86": ["From ", ["names"], ". Then it needs an approval."],
+  "a433baef7d338048": ["From ", ["names"], "."],
+  "d332ae1c3d907196": "Fix the failing checks",
+  "695833572492f1d6": "Every comment is resolved.",
+  "6368f84d5212de03": "Waiting for an approval",
+  "cd5ecc149906cb2e": "Ready to merge",
+  "056570f930ccf927": "Approved, every comment resolved.",
+  "ac85c927dbc722f6": "Every comment is resolved",
+  "ace479613857714b": "Check its approval before merging.",
+  "3eb572c1caa7c6f7": "Open comments",
+  "bc9d6d1b8ea610ed": [["openCount"], " open"],
+  "a400c4040bb2a105": "Approval",
+  "2a83a266af3fbfe7": "Unknown",
+  "b18e3e588eda37c4": "Approved",
+  "6a9db27814224bf0": "Not yet",
+  "148c7afa243d20d3": "Resolved so far",
+  "c7ba47aaf791aff6": [
+    ["resolved"],
+    " across ",
+    [
+      "roundCount",
+      "plural",
+      {
+        "one": [["roundCount"], " round"],
+        "other": [["roundCount"], " rounds"]
+      }
+    ]
+  ],
+  "bf33f6bf840bb82d": "Needs a call",
+  "3091c49599294498": "Fix",
+  "b3b64259d6648e1d": "Decline",
+  "40929e8c086d5e8d": "Post",
+  "7d586422c067cc48": "+1 on their thread",
+  "96aae78b7776e003": "Post my own",
+  "fa70d2a49fb3a393": "Resolve",
+  "5ecf4ad2b003c0c6": "Keep open",
+  "c9b52596d9e065c0": "Skip",
+  "d772f512ef2285fd": "Commented",
+  "2efbf097cc555b4e": "Your review · posted",
+  "2552293e9219e511": "You",
+  "c453432b79af1fb3": "A reviewer",
+  "b9fb9b2ecf269ae1": "Failed",
+  "d68811ce81b1937b": "Pending",
+  "8796a4d349ef7058": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " finding"],
+        "other": [["count"], " findings"]
+      }
+    ]
+  ],
+  "06e345d813b4a419": "Running…",
+  "5f767fbd3b6602e8": "Reviewing…",
+  "e80378b7ab1afefd": "Requested",
+  "ac75e9afbd2002c9": "Not run",
+  "670d6ff73868c8c6": ["Could not review ", ["sha"]],
+  "a92771e7dd38d21d": "Running in its own chat",
+  "b36f63b225bded5c": [
+    "Ran in its own chat · ",
+    ["sha"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " finding"],
+        "other": [["count"], " findings"]
+      }
+    ]
+  ],
+  "500e1d45e96a170d": [
+    "Ran on ",
+    ["ranOn"],
+    " · ",
+    ["sha"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " finding"],
+        "other": [["count"], " findings"]
+      }
+    ]
+  ],
+  "6022385d627f21e3": [
+    "Pending on GitHub · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " comment"],
+        "other": [["count"], " comments"]
+      }
+    ],
+    " · open the pull request to submit"
+  ],
+  "366396c9b07fd4f4": [
+    "Reviewed ",
+    ["sha"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " comment"],
+        "other": [["count"], " comments"]
+      }
+    ],
+    " on GitHub"
+  ],
+  "233af95ef8f473c1": [
+    "Reviewed ",
+    ["sha"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " comment"],
+        "other": [["count"], " comments"]
+      }
+    ],
+    " on GitHub · ",
+    ["verdict"]
+  ],
+  "2598df1bacebc8ce": "Was asked, then the request was withdrawn",
+  "55a7843ba2da5d50": "Requested on GitHub",
+  "f53d497ca837f2c5": "Fixed",
+  "9e21a6f3577505f9": "Replied",
+  "6c1b0d0883013a8f": "Declined",
+  "4db3977c3633b79d": "Not applied",
+  "87893abf4dafabea": "Waiting",
+  "291e2eaefb72b8b4": "Fixing…",
+  "eea62745555b6c21": "Replying…",
+  "216bcaf6bb7f0366": "Resolved",
+  "701790f90acb8a76": [["first"], " and ", ["last"]],
+  "b7d852c1ffa6cf89": "your review",
+  "fba269e2c424e9dd": [
+    "Posted to your pending review · ",
+    [
+      "posted",
+      "plural",
+      {
+        "one": [["posted"], " comment"],
+        "other": [["posted"], " comments"]
+      }
+    ],
+    " · ",
+    ["resolved"],
+    " resolved"
+  ],
+  "4e4419f0264671db": [
+    "Applied · pushed ",
+    ["sha"],
+    " · ",
+    [
+      "replies",
+      "plural",
+      {
+        "one": [["replies"], " reply"],
+        "other": [["replies"], " replies"]
+      }
+    ],
+    " · ",
+    ["resolved"],
+    " resolved"
+  ],
+  "87a177ad81a0fece": "Preparing your pending review…",
+  "67e14d64cb266c47": ["Preparing your pending review: working on #", ["number"], "…"],
+  "553b6ca4dea977db": "Applying…",
+  "0535daf179aa678b": ["Applying: working on #", ["number"], "…"],
+  "5d20a0631dc21c06": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["who"], " is in."],
+        "other": [["who"], " are in."]
+      }
+    ]
+  ],
+  "06c7a6458d1a63e7": [["inLine"], " Waiting for ", ["names"], "…"],
+  "142b1aa0f0ad612b": [["inLine"], " Ready to triage."],
+  "af24a80790137b37": ["Triaged ", ["names"]],
+  "4ad92713896eb308": "Waiting for reviews",
+  "4cb8669947a092b2": "No reviews yet",
+  "4ea81b1ecf67ac29": "Triage",
+  "e866bde5be8c12c0": "Triage both",
+  "93f53574bebe9710": ["Triage all ", ["count"]],
+  "fb2b811ae2491926": [
+    [
+      "total",
+      "plural",
+      {
+        "one": [["total"], " point"],
+        "other": [["total"], " points"]
+      }
+    ],
+    " · ",
+    ["viewed"],
+    " viewed · ",
+    ["discussed"],
+    " discussed"
+  ],
+  "2fb11a254fd5c379": [
+    [
+      "awaitingTriage",
+      "plural",
+      {
+        "one": [["awaitingTriage"], " finding awaiting triage"],
+        "other": [["awaitingTriage"], " findings awaiting triage"]
+      }
+    ]
+  ],
+  "1e775e3422b6132f": "No findings",
+  "14ea61d45d7dc867": ["All resolved · ", ["resolved"], "/", ["total"]],
+  "e642af5a671c822e": [["open"], " open · ", ["resolved"], " resolved"],
+  "026e295d51c7d927": [
+    "Post ",
+    [
+      "comments",
+      "plural",
+      {
+        "one": [["comments"], " new comment"],
+        "other": [["comments"], " new comments"]
+      }
+    ],
+    "."
+  ],
+  "f4a5ce5da49ca353": [
+    "Reply +1 on ",
+    [
+      "replies",
+      "plural",
+      {
+        "one": [["replies"], " thread"],
+        "other": [["replies"], " threads"]
+      }
+    ],
+    " someone else already raised."
+  ],
+  "0f111569b6e5478d": [
+    "Follow up on ",
+    [
+      "followUps",
+      "plural",
+      {
+        "one": [["followUps"], " thread"],
+        "other": [["followUps"], " threads"]
+      }
+    ],
+    " of yours that still need work."
+  ],
+  "48edf9015fcaab2b": [
+    "Resolve ",
+    [
+      "resolves",
+      "plural",
+      {
+        "one": [["resolves"], " thread"],
+        "other": [["resolves"], " threads"]
+      }
+    ],
+    " of yours that are fixed."
+  ],
+  "78756f774f2701d9": "Everything goes into your pending review on GitHub. Nothing is submitted, and no code is changed.",
+  "0fbd7a42e82e0ac1": "Skipped",
+  "d0326f0cc4e49fa0": "Not posted",
+  "7329c84d85f4684e": "Resolving…",
+  "f44fdcacd03ce4ee": "Posting…",
+  "07a87e1883da3406": "+1 posted",
+  "33d10cde343490a7": "Followed up",
+  "2d07e1f90e5f3bbe": "Posted",
+  "927033e36b92b045": "Pending on GitHub",
+  "d66aff9e74b52ee1": "Posted to GitHub",
+  "7dd1e3a5e5057b5d": ["Posted to GitHub · ", ["verdict"]],
+  "3aeb7aa784fb0857": "the thread",
+  "c52fb484e925505d": "Updated from chat",
+  "c0dbb4cf593dc0d1": "Triaging…",
+  "994c85698320c7dc": ["Recheck ", ["recheck"], " against the new code"],
+  "9a615f571e7f587d": [
+    "Fix ",
+    ["numbers"],
+    ", run the checks, then commit and push. Never a force push."
+  ],
+  "2936998f186b6d4c": [
+    "Reply to ",
+    [
+      "replies",
+      "plural",
+      {
+        "one": [["replies"], " thread"],
+        "other": [["replies"], " threads"]
+      }
+    ],
+    " with the drafts you approved."
+  ],
+  "1b539c2402746951": [
+    "Post your review as a record: its ",
+    ["findings"],
+    " findings and what was decided for each."
+  ],
+  "f8d3fcf0b2272063": "Post your review as a record of what was decided.",
+  "4e4b8f00e27bfee0": [
+    "Resolve ",
+    [
+      "resolves",
+      "plural",
+      {
+        "one": [["resolves"], " thread"],
+        "other": [["resolves"], " threads"]
+      }
+    ],
+    " (yours, Copilot's and Claude's). Human threads only get a reply."
+  ],
   "bc5b3e98befaf0e5": ["Environment ", ["environmentId"], " is offline."],
   "a73d2c3ed489108b": ["Environment ", ["environmentId"], " is blocked."],
   "c1600e511e771dce": ["Environment ", ["environmentId"], " is not connected."],
@@ -8674,6 +9199,12 @@
   "83d4b58f3b272668": "Voice recordings are limited to five minutes.",
   "e5dd1bc7e06d05c5": "Could not send microphone audio.",
   "2aa7bc5b038bc9b2": "Could not finish live transcription.",
+  "e0587bbec55de44f": "Voice conversation moved to another window or device.",
+  "3c8aa837223a0d3a": "Voice conversation ended.",
+  "fb24c6ab849de336": ["Voice conversation ended: ", ["reason"], "."],
+  "d8b3760b9675b6d7": "Microphone access was denied.",
+  "e6a2290123ca60a0": "No microphone was found.",
+  "7856b6948aa7961b": "Voice conversation failed.",
   "35bce3e0c031e2f9": "Context compaction failed",
   "e6f8df86f9a695b1": "Context compaction stopped",
   "652d49a870f94e28": ["Context compacted ", ["before"], " → ", ["after"], " tokens"],
@@ -10942,6 +11473,9 @@
     " and try again."
   ],
   "aa738d5fa6a52e05": "This connection cannot change attachments.",
+  "92f24c78534c05e0": "That QR code is not a pairing link.",
+  "f08c1e1138f95ce8": "This phone can't reach the computer you scanned. Make sure both are on the same network or tailnet.",
+  "afb7f3ef6b6928e7": "That is the same computer. Pick a different one to connect.",
   "887ada5ce3e05577": "Remove attachments from the composer before editing this message.",
   "3326a14ee3ac5341": "Add to chat",
   "e3c66e03f487e479": "Copy URL",
@@ -11480,6 +12014,8 @@
   "5883004554464d02": "Close environments",
   "3f48a92617b7e6ce": "Pinned",
   "f505b62311ba6476": "Other environments",
+  "5fa550438c9bc146": ["Battery ", ["percent"], "%, plugged in"],
+  "874e952d7c3bdf18": ["Battery ", ["percent"], "%, on battery"],
   "83a931e05f64c696": ["Link several machines to ", ["environment"], "…"],
   "613383a88d730855": "Link several environments",
   "9a39c49efb0558f8": [
@@ -11553,9 +12089,74 @@
   "db1e3734340dd332": "Could not save pull request routing permission",
   "f7b7925a1f069786": "Try again before leaving this screen.",
   "126e9cbfa92cec84": "Choose environments you trust to share PR data and use each other's source control access. Enable both environments. This applies only to this client.",
+  "e258fc2cc16d77b5": "Could not block the device",
+  "4f8d9e513ec80b29": "Could not unblock it",
+  "0eb4428724019917": ["Block ", ["name"], "?"],
+  "3ceaa479c3ffa12f": [
+    "This is the device you are using, so it loses Tailscale access to ",
+    ["environment"],
+    " until it is unblocked. Its Tailscale sessions on ",
+    ["environment"],
+    " end now, and it cannot sign in through Tailscale until you unblock it. Sessions it made with a pairing code stay until you revoke them in Settings > Sharing & access on ",
+    ["environment"],
+    ". A device that rejoins Tailscale gets a new ID, so block it again or remove it from your tailnet."
+  ],
+  "d77da96915dc2155": [
+    "Its Tailscale sessions on ",
+    ["environment"],
+    " end now, and it cannot sign in through Tailscale until you unblock it. Sessions it made with a pairing code stay until you revoke them in Settings > Sharing & access on ",
+    ["environment"],
+    ". A device that rejoins Tailscale gets a new ID, so block it again or remove it from your tailnet."
+  ],
+  "ca0329462fbd34c3": "Block",
+  "895361de76017599": ["Tailscale devices on ", ["environment"]],
+  "f78d1a55e170cdb5": "Blocked",
+  "7a3fbaac3170fbda": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " session"],
+        "other": [["count"], " sessions"]
+      }
+    ]
+  ],
+  "531ac4434c370d16": ["This device · ", ["status"]],
+  "5e235da5c5200dd8": "Unblock",
   "98ea6718b81be04d": ["Permissions have changed for ", ["environment"]],
   "84e3d9146dd3e79f": "This connection still uses the old permissions, so some actions may no longer be available. Pair again using a new link with the permissions you need.",
   "c3aeaa45820bf6e8": "Got it",
+  "a7ce4d198886efc2": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": ["Added ", ["label"]],
+        "other": ["Added ", ["count"], " machines"]
+      }
+    ]
+  ],
+  "608c3b0257506e9d": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": [
+          ["names"],
+          " was found on your tailnet. Remove a machine in Environments to stop adding it."
+        ],
+        "other": [
+          ["names"],
+          " were found on your tailnet. Remove a machine in Environments to stop adding it."
+        ]
+      }
+    ]
+  ],
+  "f28c0ac2abdba82d": [["label"], " answered at a new address"],
+  "2711d51954cf462a": [
+    ["address"],
+    " is not one of its saved routes, so it was not added. Make sure that address is really this machine."
+  ],
   "31951cb0a84889e1": "Home",
   "a24a6ab86b80bbe6": "Maximize device",
   "fbe5b2ed4be9d1cc": "Hide device controls",
@@ -11689,6 +12290,62 @@
       ]
     }
   ],
+  "a2386644be4602f0": ["Reorder ", ["label"]],
+  "21242eaeca436426": "Arrange",
+  "7e4603a0d278fbd0": [
+    ["title"],
+    ", ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " chats"],
+        "other": [["count"], " chats"]
+      }
+    ],
+    ", ",
+    ["working"],
+    " working"
+  ],
+  "cf80736a068faad3": [
+    ["title"],
+    ", ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " chats"],
+        "other": [["count"], " chats"]
+      }
+    ]
+  ],
+  "cf9109beb58a1258": "Hides the group's chats",
+  "52b92c58af35034b": "Shows the group's chats",
+  "ffb204be3370e418": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " chats"],
+        "other": [["count"], " chats"]
+      }
+    ]
+  ],
+  "8511ecbee5bd9c22": ["· ", ["working"], " working"],
+  "a4ab7c290e8de524": [
+    ["label"],
+    ", ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread"],
+        "other": [["count"], " threads"]
+      }
+    ]
+  ],
+  "b8145e442013126a": "Shows this project's threads.",
+  "079edc06b3c5c8e7": "Hides this project's threads.",
   "4dff75c6cde64b6e": "T3 Code, Threads",
   "deb2ad52e865d723": "Could not reorder chats",
   "70a253d0203f483c": "Update the T3 Code server for this environment to arrange a group's chats.",
@@ -11702,6 +12359,10 @@
   "e0b74d6b4e32d3af": "Reset thread filters",
   "f046283284b14165": "Opens environment settings",
   "c690eb4cecfe1ee0": "Show threads from every environment",
+  "4b4347a583a51a97": "Needs you",
+  "2a768a42899c7300": "Pinned",
+  "387bf5558c69589e": "Other",
+  "4be338a6e3332dea": "Active",
   "c9490daa2b447b64": "Discard draft?",
   "002002033d8524aa": ["“", ["title"], "” will be removed."],
   "1abf6226cbbaa6cb": "Discard",
@@ -12309,6 +12970,27 @@
   "b42f1e77c4462130": "Everyone using it for dictation will lose access.",
   "ecfde332cd778baf": "Remove key",
   "a2f4d7c36423bbe5": "No transcription model matches.",
+  "52e1290b1fa91585": "Ready",
+  "a3ab706835520aae": "Not ready: update this server or add push keys",
+  "4f28ca1096e09df1": "Not available from this server",
+  "1b4955295a93b6c6": "Questions",
+  "a395d3d2ae2e3ea2": "An agent asks you something",
+  "0b5b324d08fb3331": "Approvals",
+  "8c6181d951f86893": "An agent needs permission to continue",
+  "3b2c10222363aaf2": "Finished",
+  "631a80694ef3d609": "An agent finishes its work",
+  "1631f284be42c86e": "Failed",
+  "d81008c60720f3ed": "An agent run fails",
+  "a7ba9fe02aa836f2": "Allow notifications for this app in Settings to receive agent alerts.",
+  "93ced4f995802be3": "From your servers",
+  "6c48f6fe349fea70": "Server Notifications",
+  "62abcd605c7058ef": "Your servers send alerts straight to this device. No T3 Connect account needed.",
+  "95b03400bf1e560d": "Waiting for connection",
+  "82077303353e4306": "Reset alerts",
+  "d3c05d8164d33eb8": "Get a new alert address. Computers you are not connected to right now stop reaching this phone.",
+  "840fb3fd8116a6fc": "Reset alerts?",
+  "779ae494e416e8a2": "Connected computers update automatically. Others stop alerting this phone until you connect them again.",
+  "29f7b1e85df8352d": "Reset",
   "13ae98076a9970ef": ["Remove ", ["route"], "?"],
   "78901263cee625c0": "Your permissions",
   "d1df54e97a50d299": [["scope"], ": Allowed"],
@@ -13820,6 +14502,7 @@
   "f9e2186b2d379f76": "Start voice conversation",
   "077f9ec884e17e9e": "Unmute microphone",
   "7777229329a92acb": "Mute microphone",
+  "d0e3a3e536618964": "Couldn't start voice",
   "8fdad399ca4ceaa7": "Muted",
   "a6ee015636021a15": "Listening",
   "a6f2224c5653b587": "Speaking",
@@ -13935,6 +14618,155 @@
   "8a79c29136eccfc5": "Questions to consider",
   "b626be04f15c5cbd": ["Open ", ["path"], " at line ", ["line"], " in full diff"],
   "a28a72ca7a62c2a7": "Could not start the review guide.",
+  "b5b6520b459dd3e9": "Loading the review…",
+  "6c1b993c14ab9aa1": "Preparing the review chat and isolated checkout…",
+  "87ffea089557415b": "This pull request has no review yet. Run your review creates a review chat and starts an independent review.",
+  "88030dd7f90dff21": "Run your review",
+  "623a01cb69f64e37": [
+    "You already have a pending review on GitHub with ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " comment"],
+        "other": [["count"], " comments"]
+      }
+    ],
+    ". Add these to it, or start fresh, which deletes that draft first."
+  ],
+  "cd894de43c1658ad": "It runs in the review chat on your computer. You read and submit the review on GitHub.",
+  "c0e433f7e1588a3f": "It runs in the review chat on your computer. If a check fails, nothing is pushed and the agent says so there.",
+  "4371cba9da8a0c52": ["Prepare your pending review on PR #", ["number"], "?"],
+  "da027c00c7fd5889": ["Apply approved findings to PR #", ["number"], "?"],
+  "4945abc3318d213c": "Prepare review",
+  "e39b84b5a06356fd": "Apply",
+  "f414a262d92484df": "Start fresh",
+  "9e926d5a44422a53": "Add to pending",
+  "c0632754a7f9a225": ["Round ", ["round"]],
+  "e13c25fafb0f0fe1": "Triaging the reviews…",
+  "f5741987290ec556": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " finding"],
+        "other": [["count"], " findings"]
+      }
+    ],
+    " · ",
+    ["viewed"],
+    " viewed"
+  ],
+  "c2512cb1937263df": "Starting the apply in the review chat…",
+  "689b86d2c3010e27": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " needs a decision."],
+        "other": [["count"], " need a decision."]
+      }
+    ]
+  ],
+  "4f2ffd697fe0b9d5": "Puts your approved comments, +1s and follow-ups into a pending review on GitHub. You submit it there.",
+  "16ea90889825e09d": "Fixes what you chose, posts your review, replies and resolves, from the review chat on your computer.",
+  "57384bba7d8017af": "Prepare pending review",
+  "669825919535e4f7": "Apply round",
+  "b86252610a5ce507": "Approve",
+  "25a4d16667d2bf41": "a review",
+  "6713e8835c00587f": [["author"], " asked for your review again."],
+  "312bb69efce36747": ["Waiting for ", ["author"], " to push fixes and ask again."],
+  "0a63237b0bc51e4b": ["You submitted: ", ["submittedVerdict"], ". ", ["next"]],
+  "61c4658c593cb75a": [
+    "Your pending review is on GitHub. Read it there and submit: ",
+    ["verdict"],
+    " suggested."
+  ],
+  "16a5684c9ab2c1d1": [
+    "Preparing your pending review… then submit it on GitHub: ",
+    ["verdict"],
+    " suggested."
+  ],
+  "0269f48b135d5ecc": [
+    "Nothing was posted this round. Submit your verdict on GitHub: ",
+    ["verdict"],
+    " suggested."
+  ],
+  "03ec711b0bd99f32": "Open on GitHub",
+  "e586bbfc4aaf9f70": "Next round",
+  "eee1f059cedb74b9": "Re-review the new code",
+  "946cf35bb37d1056": [
+    "History · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " round"],
+        "other": [["count"], " rounds"]
+      }
+    ]
+  ],
+  "6c4a97606ebab359": "Failed · no review produced",
+  "41a4333044b3daa0": "This review is finished. Its rounds are below.",
+  "d728129b9651b6ff": "Run your review",
+  "4dae4e011b74debf": "On your computer",
+  "702cd211c70494e9": "needs a decision",
+  "5cd6960b034f111d": ["Finding ", ["number"], ": ", ["title"], ", ", ["state"], ", viewed"],
+  "c2de9b4583f58c9a": ["Finding ", ["number"], ": ", ["title"], ", ", ["state"]],
+  "08055d7fd649a659": "Context",
+  "e75b66f678fcae23": ["Already fixed in #", ["number"], ", in the same stack."],
+  "2ae1918fd11fde13": "No call yet.",
+  "40feeb169f91eb57": ["My call: ", ["call"], "."],
+  "fa327bfae95210d9": "Viewed",
+  "83150eb1bbef0dc3": "Mark viewed",
+  "9288a41812a3be7c": "· earlier commit, code changed",
+  "7a5c795078c112e8": "· earlier commit, not touched",
+  "88e2498a552df26a": "Raised by someone else, not by your review. Nothing for you to decide.",
+  "ccc251946010f465": ["Open ", ["path"]],
+  "42858145984063af": ["Open ", ["path"], " at line ", ["line"]],
+  "7ad16be4e5df0235": "Review progress",
+  "089614183da7375b": [
+    "Your goal · ",
+    [
+      "goal",
+      "select",
+      {
+        "approve": "approve",
+        "merge": "merge",
+        "other": ""
+      }
+    ]
+  ],
+  "f3b0e4c1311ae9c0": "another style",
+  "c149dd8edb07a58e": "the old format",
+  "b5f67f25d8b9351a": "Writing style",
+  "55df8f5529501182": "Hide example",
+  "4b982025750ce2d1": "See example",
+  "128af72e29ab032c": "New style",
+  "9ec2c67ba14a841c": "New writing style",
+  "c7115b4249ac069d": "Style name",
+  "4d695749df89215b": "How should each finding read?",
+  "6ba429d57170a392": "How should each finding read? For example: one sentence on what breaks, then the fix as a checklist.",
+  "563674f570564f48": ["Start from ", ["style"]],
+  "a13a491c63877488": "Delete",
+  "c9753573c762705a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " open point is"],
+        "other": [["count"], " open points are"]
+      }
+    ],
+    " in ",
+    ["style"],
+    "."
+  ],
+  "b955a869b7427437": ["Rewrite open points in ", ["style"]],
+  "8fd6cd4f66668db0": "Writing style",
+  "676d691c3c24133c": "Edit",
+  "ecd1773fa9bab14b": "Example",
+  "9a59a520c4fc51ff": "Rules the agent follows",
   "74676ac4a7cd9524": "Branch prefix",
   "ea59a37d51ad7dd7": "Branch naming instructions",
   "2bc57a197d6e6d26": "Append instructions to the naming prompt.",
@@ -14048,6 +14880,9 @@
   "562eeedc0de805fe": "No other repositories",
   "e290137d462c8040": "The quick brown fox jumps over the lazy dog.",
   "db6e935f737ae3c0": "Messages, labels, and headings scale with this size.",
+  "9eceaac14de26931": "App icon",
+  "1515f68a1b1a21d9": "Changes the home screen icon too. iOS confirms each change.",
+  "826909845c713bd5": "Changes the home screen icon too. Your launcher may refresh briefly.",
   "742e09370bcf1022": "Render math",
   "9ff87c5ddac074d5": "Sets the light appearance only",
   "c27acfb3ef5aa68c": "Sets the dark appearance only",

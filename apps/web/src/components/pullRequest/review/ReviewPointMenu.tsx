@@ -2,8 +2,9 @@ import { useAtomValue } from "@effect/atom-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { useNavigate } from "@tanstack/react-router";
 import type { EnvironmentId, ReviewSessionId, ThreadId } from "@t3tools/contracts";
+import { T, useGT } from "gt-react";
 import { EllipsisIcon, SplitIcon } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 
 import { useThreadShell, waitForThreadShell } from "~/state/entities";
 import { reviewSessionEnvironment } from "~/state/reviewSessions";
@@ -15,31 +16,30 @@ import { useReviewCommand } from "./useReviewCommand";
 
 /** Opens a chat the review started, once it has reached this client. */
 function useGoToThread(environmentId: EnvironmentId) {
+  const gt = useGT();
   const navigate = useNavigate();
-  return useCallback(
-    async (threadId: ThreadId) => {
-      const ref = { environmentId, threadId };
-      if (!(await waitForThreadShell(ref))) {
-        toastManager.add(
-          stackedThreadToast({
-            type: "error",
-            title: "The chat has not reached this client yet",
-            description: "Open it from the sidebar in a moment.",
-          }),
-        );
-        return;
-      }
-      await navigate({ to: "/$environmentId/$threadId", params: buildThreadRouteParams(ref) });
-    },
-    [environmentId, navigate],
-  );
+  return async (threadId: ThreadId) => {
+    const ref = { environmentId, threadId };
+    if (!(await waitForThreadShell(ref))) {
+      toastManager.add(
+        stackedThreadToast({
+          type: "error",
+          title: gt`The chat has not reached this client yet`,
+          description: gt`Open it from the sidebar in a moment.`,
+        }),
+      );
+      return;
+    }
+    await navigate({ to: "/$environmentId/$threadId", params: buildThreadRouteParams(ref) });
+  };
 }
 
 /** Starts, or finds, the side chat about one point, and goes to it. */
 export function useOpenReviewSideChat(environmentId: EnvironmentId) {
+  const gt = useGT();
   const openSideChat = useReviewCommand(
     reviewSessionEnvironment.discussInSideChat,
-    "Could not open its own chat",
+    gt`Could not open its own chat`,
   );
   const goToThread = useGoToThread(environmentId);
   const [opening, setOpening] = useState(false);
@@ -63,20 +63,21 @@ export function ReviewPointMenu({
   onDiscuss: () => void;
   disabled: boolean;
 }) {
+  const gt = useGT();
   const canStart = useAtomValue(
     reviewSessionEnvironment.discussInSideChat.permissionAtom(environmentId),
   );
   return (
     <Menu>
       <MenuTrigger
-        render={<Button aria-label="More for this point" size="icon-xs" variant="ghost" />}
+        render={<Button aria-label={gt`More for this point`} size="icon-xs" variant="ghost" />}
       >
         <EllipsisIcon aria-hidden="true" />
       </MenuTrigger>
       <MenuPopup align="end">
         <MenuItem disabled={!canStart || disabled} onClick={onDiscuss}>
           <SplitIcon aria-hidden="true" />
-          Discuss in its own chat
+          <T>Discuss in its own chat</T>
         </MenuItem>
       </MenuPopup>
     </Menu>
@@ -101,9 +102,11 @@ export function ReviewSideChatBanner({
   return (
     <div className="flex items-center gap-2 rounded-lg border border-border/70 bg-muted/40 px-2.5 py-1.5 text-xs">
       <SplitIcon aria-hidden="true" className="size-3.5 shrink-0" />
-      <span className="min-w-0 flex-1">Being discussed in its own chat.</span>
+      <span className="min-w-0 flex-1">
+        <T>Being discussed in its own chat.</T>
+      </span>
       <Button size="xs" variant="ghost" onClick={onOpen}>
-        Open
+        <T context="verb, opens the side chat">Open</T>
       </Button>
     </div>
   );

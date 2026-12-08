@@ -14,9 +14,11 @@ import {
 } from "@t3tools/contracts";
 import { createModelSelection, modelSelectionCommandType } from "@t3tools/shared/model";
 import { useNavigate } from "@tanstack/react-router";
+import { msg, T, useGT } from "gt-react";
 import { useState } from "react";
 
 import { useOpenInPreferredEditor } from "../../editorPreferences";
+import { m } from "../../i18n/messages";
 import { useEnvironmentSettings } from "../../hooks/useSettings";
 import {
   getCustomModelOptionsByInstance,
@@ -58,6 +60,7 @@ const HOME_DESCRIPTION =
  * manages that machine's Shift.
  */
 export function HomeSettings() {
+  const gt = useGT();
   const searchableSetting = useSearchableSetting();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const { environments } = useEnvironments();
@@ -81,14 +84,14 @@ export function HomeSettings() {
         {machine === undefined || homeWorkspaceRoot === null ? (
           <SettingsRow
             {...searchableSetting("home")}
-            description="Shift runs in the desktop app."
+            description={gt`Shift runs in the desktop app.`}
           />
         ) : (
           <>
             {machines.length > 1 ? (
               <SettingsRow
-                title="Use Shift from"
-                description="The machine whose Shift this device opens. It thinks and talks there."
+                title={gt`Use Shift from`}
+                description={gt`The machine whose Shift this device opens. It thinks and talks there.`}
                 control={
                   <Select
                     value={machine.environmentId}
@@ -97,7 +100,7 @@ export function HomeSettings() {
                       setChoice(value === primaryEnvironmentId ? null : (value as EnvironmentId));
                     }}
                   >
-                    <SelectTrigger aria-label="Use Shift from" className="min-w-48" size="xs">
+                    <SelectTrigger aria-label={gt`Use Shift from`} className="min-w-48" size="xs">
                       <SelectValue>
                         {machineLabel(machine.environmentId, machine.label)}
                       </SelectValue>
@@ -129,7 +132,7 @@ function reportHomeFailure(title: string, error: unknown) {
   toastManager.add({
     type: "error",
     title,
-    description: error instanceof Error ? error.message : "An error occurred.",
+    description: error instanceof Error ? error.message : m(msg("An error occurred.")),
   });
 }
 
@@ -148,6 +151,7 @@ function useNavigateToThread() {
  * composer's picker would; while it is off, the pick is the model it starts with.
  */
 function HomeRows(props: { environmentId: EnvironmentId; homeWorkspaceRoot: string }) {
+  const gt = useGT();
   const searchableSetting = useSearchableSetting();
   const { environmentId, homeWorkspaceRoot } = props;
   const settings = useEnvironmentSettings(environmentId);
@@ -200,7 +204,7 @@ function HomeRows(props: { environmentId: EnvironmentId; homeWorkspaceRoot: stri
 
   const turnOn = async () => {
     if (selection === null) return;
-    const result = await run("Could not turn on Shift", () =>
+    const result = await run(gt`Could not turn on Shift`, () =>
       enable({ environmentId, input: { modelSelection: selection } }),
     );
     if (result._tag === "Success") await navigateToThread(environmentId, result.value.threadId);
@@ -211,7 +215,7 @@ function HomeRows(props: { environmentId: EnvironmentId; homeWorkspaceRoot: stri
       setPicked(next);
       return;
     }
-    void run("Could not change Shift's model", () =>
+    void run(gt`Could not change Shift's model`, () =>
       dispatch({
         environmentId,
         input: {
@@ -225,7 +229,7 @@ function HomeRows(props: { environmentId: EnvironmentId; homeWorkspaceRoot: stri
   };
 
   const newChat = async () => {
-    const result = await run("Could not start a new Shift chat", () =>
+    const result = await run(gt`Could not start a new Shift chat`, () =>
       startFresh({ environmentId, input: {} }),
     );
     if (result._tag === "Success") await navigateToThread(environmentId, result.value.threadId);
@@ -238,7 +242,7 @@ function HomeRows(props: { environmentId: EnvironmentId; homeWorkspaceRoot: stri
       `${homeWorkspaceRoot.replace(/[\\/]+$/, "")}${separator}AGENTS.md`,
     );
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
-      reportHomeFailure("Could not open instructions", squashAtomCommandFailure(result));
+      reportHomeFailure(gt`Could not open instructions`, squashAtomCommandFailure(result));
     }
   };
 
@@ -255,7 +259,7 @@ function HomeRows(props: { environmentId: EnvironmentId; homeWorkspaceRoot: stri
                 variant="outline"
                 onClick={() => void navigateToThread(environmentId, threadId)}
               >
-                Open Shift
+                <T>Open Shift</T>
               </Button>
             )}
             <Switch
@@ -264,7 +268,7 @@ function HomeRows(props: { environmentId: EnvironmentId; homeWorkspaceRoot: stri
               onCheckedChange={(checked) =>
                 void (checked
                   ? turnOn()
-                  : run("Could not turn off Shift", () => disable({ environmentId, input: {} })))
+                  : run(gt`Could not turn off Shift`, () => disable({ environmentId, input: {} })))
               }
               aria-label="Shift"
             />
@@ -272,15 +276,17 @@ function HomeRows(props: { environmentId: EnvironmentId; homeWorkspaceRoot: stri
         }
       />
       <SettingsRow
-        title="Model"
+        title={gt`Model`}
         description={
           threadId === null
-            ? "The model Shift starts with."
-            : "Changes Shift's model; its conversation carries over."
+            ? gt`The model Shift starts with.`
+            : gt`Changes Shift's model; its conversation carries over.`
         }
         control={
           selection === null ? (
-            <span className="text-sm text-muted-foreground">No providers available.</span>
+            <span className="text-sm text-muted-foreground">
+              <T>No providers available.</T>
+            </span>
           ) : (
             <ProviderModelPicker
               environmentId={environmentId}
@@ -305,20 +311,20 @@ function HomeRows(props: { environmentId: EnvironmentId; homeWorkspaceRoot: stri
       {threadId === null ? null : (
         <>
           <SettingsRow
-            title="New Shift chat"
-            description="Shift starts a clean conversation. The current one stays as a normal thread."
+            title={gt`New Shift chat`}
+            description={gt`Shift starts a clean conversation. The current one stays as a normal thread.`}
             control={
               <Button size="sm" variant="outline" disabled={pending} onClick={() => void newChat()}>
-                New chat
+                <T>New chat</T>
               </Button>
             }
           />
           <SettingsRow
-            title="Instructions"
-            description="AGENTS.md in the Shift folder."
+            title={gt`Instructions`}
+            description={gt`AGENTS.md in the Shift folder.`}
             control={
               <Button size="sm" variant="outline" onClick={() => void editInstructions()}>
-                Edit
+                <T context="verb, opens a file">Edit</T>
               </Button>
             }
           />

@@ -1,3 +1,4 @@
+import { useGT } from "gt-react";
 import { MessageSquareDotIcon, XIcon } from "lucide-react";
 import type { PointerEvent } from "react";
 
@@ -14,6 +15,7 @@ const keepComposerFocus = (event: PointerEvent) => event.preventDefault();
  * the dashed chip attaches it again.
  */
 export function ReviewPointComposerChip({ threadKey }: { threadKey: string }) {
+  const gt = useGT();
   const focus = useReviewPointFocusStore((state) =>
     state.reviewChats[threadKey] === undefined ? undefined : state.focus[threadKey],
   );
@@ -32,7 +34,7 @@ export function ReviewPointComposerChip({ threadKey }: { threadKey: string }) {
                 kind="review-comment"
                 state="unresolved"
                 render={<button type="button" />}
-                aria-label={`Talk about ${name} again`}
+                aria-label={gt`Talk about ${{ name }} again`}
                 onPointerDown={keepComposerFocus}
                 onClick={() => useReviewPointFocusStore.getState().attach(threadKey)}
               >
@@ -42,7 +44,7 @@ export function ReviewPointComposerChip({ threadKey }: { threadKey: string }) {
               <ContextChip kind="review-comment">
                 <ContextChipLabel>{name}</ContextChipLabel>
                 <ContextChipAction
-                  aria-label="Talk about no point"
+                  aria-label={gt`Talk about no point`}
                   onPointerDown={keepComposerFocus}
                   onClick={() => useReviewPointFocusStore.getState().detach(threadKey)}
                 >
@@ -52,8 +54,8 @@ export function ReviewPointComposerChip({ threadKey }: { threadKey: string }) {
             )}
             <span className="min-w-0 truncate text-muted-foreground">
               {focus.detached
-                ? "Messages are about no point"
-                : "Ask about this point, or tell me what to change"}
+                ? gt`Messages are about no point`
+                : gt`Ask about this point, or tell me what to change`}
             </span>
           </ComposerBanner.Content>
         </ComposerBanner.Row>

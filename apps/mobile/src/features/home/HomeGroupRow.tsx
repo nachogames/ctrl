@@ -1,4 +1,5 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
+import { part, plural, useGT } from "gt-react-native";
 import { memo } from "react";
 import { View } from "react-native";
 
@@ -25,16 +26,30 @@ export const HomeGroupRow = memo(function HomeGroupRow(props: {
   /** Long-press menu: Arrange puts the list in Arrange mode. */
   readonly onArrange: () => void;
 }) {
+  const gt = useGT();
   const sidebarPane = props.pane === "sidebar";
   const latest = props.threads[0]?.title;
   const count = props.threads.length;
-  const actions = [{ id: "arrange", title: "Arrange", image: "line.3.horizontal" }];
+  const working = props.workingCount;
+  const actions = [
+    {
+      id: "arrange",
+      title: gt({ context: "verb, reorder items" })`Arrange`,
+      image: "line.3.horizontal",
+    },
+  ];
   return (
     <Menu actions={actions} shouldOpenOnLongPress onPressAction={() => props.onArrange()}>
       <RowPressable
         accessibilityRole="button"
-        accessibilityLabel={`${props.title}, ${count} chats${props.workingCount > 0 ? `, ${props.workingCount} working` : ""}`}
-        accessibilityHint={props.expanded ? "Hides the group's chats" : "Shows the group's chats"}
+        accessibilityLabel={
+          working > 0
+            ? gt`${{ title: props.title }}, ${plural({ count }, { one: part`${{ count }} chats`, other: part`${{ count }} chats` })}, ${{ working }} working`
+            : gt`${{ title: props.title }}, ${plural({ count }, { one: part`${{ count }} chats`, other: part`${{ count }} chats` })}`
+        }
+        accessibilityHint={
+          props.expanded ? gt`Hides the group's chats` : gt`Shows the group's chats`
+        }
         accessibilityState={{ expanded: props.expanded }}
         className={sidebarPane ? "rounded-xl bg-drawer" : "bg-screen"}
         interactionClassName={sidebarPane ? "bg-thread-hover" : "bg-row-hover"}
@@ -48,10 +63,10 @@ export const HomeGroupRow = memo(function HomeGroupRow(props: {
               tintColorClassName="accent-foreground-tertiary"
               type="monochrome"
             />
-            <Text className="text-xs text-foreground-tertiary">{`${count} chats`}</Text>
+            <Text className="text-xs text-foreground-tertiary">{gt`${plural({ count }, { one: part`${{ count }} chats`, other: part`${{ count }} chats` })}`}</Text>
             {props.workingCount > 0 ? (
               <Text className="text-xs text-adaptive-sky-600-400">
-                {`· ${props.workingCount} working`}
+                {gt`· ${{ working }} working`}
               </Text>
             ) : null}
             <View className="flex-1" />

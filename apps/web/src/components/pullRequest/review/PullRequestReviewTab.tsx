@@ -29,9 +29,11 @@ import {
   type ReviewSessionSnapshot,
   type ScopedThreadRef,
 } from "@t3tools/contracts";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { part, plural, T, useGT, useMessages } from "gt-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useOpenLink } from "~/browser/useOpenLink";
+import { useStableCallback } from "~/hooks/useStableCallback";
 import { useThreadProjection } from "~/state/entities";
 import { useEnvironmentQuery } from "~/state/query";
 import { reviewSessionEnvironment } from "~/state/reviewSessions";
@@ -127,6 +129,8 @@ function GroupPullRequestReview({
   status?: PullRequestReviewStatus | undefined;
   onSubmitReview: (() => void) | null;
 }) {
+  const gt = useGT();
+  const m = useMessages();
   const sessionId = snapshot.session.id;
   // The open point belongs to the chat beside the panel, whichever chat in the group it is: the
   // composer chip and message tags read it under that chat's key.
@@ -139,18 +143,18 @@ function GroupPullRequestReview({
   const canDecide = useAtomValue(reviewSessionEnvironment.decide.permissionAtom(environmentId));
   const setViewed = useReviewCommand(
     reviewSessionEnvironment.setViewed,
-    "Could not change the viewed mark",
+    gt`Could not change the viewed mark`,
   );
-  const decide = useReviewCommand(reviewSessionEnvironment.decide, "Could not save the decision");
+  const decide = useReviewCommand(reviewSessionEnvironment.decide, gt`Could not save the decision`);
   const canRequest = useAtomValue(reviewSessionEnvironment.request.permissionAtom(environmentId));
-  const request = useReviewCommand(reviewSessionEnvironment.request, "Could not apply");
+  const request = useReviewCommand(reviewSessionEnvironment.request, gt`Could not apply`);
   const prepare = useReviewCommand(
     reviewSessionEnvironment.request,
-    "Could not prepare your pending review",
+    gt`Could not prepare your pending review`,
   );
   const continueReview = useReviewCommand(
     reviewSessionEnvironment.request,
-    "Could not continue the review",
+    gt`Could not continue the review`,
   );
   const sideChat = useOpenReviewSideChat(environmentId);
   const [confirmingApply, setConfirmingApply] = useState(false);
@@ -166,19 +170,11 @@ function GroupPullRequestReview({
   // Message counts come from the history of the chat beside the panel.
   const projection = useThreadProjection(threadRef);
   const messages = projection?.projection.messages ?? null;
-  const mentions = useMemo(
-    () => (messages === null ? NO_MENTIONS : reviewPointMentionCounts(messages)),
-    [messages],
-  );
+  const mentions = messages === null ? NO_MENTIONS : reviewPointMentionCounts(messages);
   // The current round's points, read by the row callbacks when they run so every row keeps the
   // same callbacks across subscription updates.
-  const liveItems = useMemo(
-    () =>
-      snapshot.session.phase === "done"
-        ? NO_ITEMS
-        : liveRoundItems(snapshot, snapshot.session.round),
-    [snapshot],
-  );
+  const liveItems =
+    snapshot.session.phase === "done" ? NO_ITEMS : liveRoundItems(snapshot, snapshot.session.round);
   // Points the panel lists, open from an earlier commit included; they open like any other.
   const listedItems =
     snapshot.session.phase === "done"
@@ -189,10 +185,6 @@ function GroupPullRequestReview({
             item.githubState !== "resolved" &&
             !isReviewOverview(item),
         );
-  const liveItemsRef = useRef(liveItems);
-  useEffect(() => {
-    liveItemsRef.current = liveItems;
-  }, [liveItems]);
 
   const session = snapshot.session;
   const applyKey: string | null = `${session.id}:${session.round}`;
@@ -201,6 +193,7 @@ function GroupPullRequestReview({
   if (applySent !== null && (applySent !== applyKey || currentRoundState !== "collecting")) {
     setApplySent(null);
   }
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- registers this chat's pull request in the focus store, outside React, so its message tags can open points here
   useEffect(() => {
     if (reviewThreadKey === null) return;
     useReviewPointFocusStore.getState().registerReviewChat(reviewThreadKey, {
@@ -214,84 +207,77 @@ function GroupPullRequestReview({
   }, [environmentId, reference.projectId, reviewThreadKey, session]);
   // A point is open only while this tab shows it: one that left the current round (applied,
   // moved on, gone stale) closes, and closing the panel takes the chip away too.
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps the focus store, which the composer chip outside this tab reads, in step with the points the subscription lists
   useEffect(() => {
     if (reviewThreadKey === null || openNumber === null) return;
     if (!listedItems.some((item) => item.number === openNumber)) {
       useReviewPointFocusStore.getState().closePoint(reviewThreadKey);
     }
   }, [listedItems, openNumber, reviewThreadKey]);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- holds the open point in the focus store until unmount, so closing the panel removes the composer chip
   useEffect(() => {
     if (reviewThreadKey === null) return;
     return () => useReviewPointFocusStore.getState().closePoint(reviewThreadKey);
   }, [reviewThreadKey]);
 
-  const focusPoint = useCallback(
-    (item: ReviewItem | null) => {
-      if (reviewThreadKey === null) return;
-      const store = useReviewPointFocusStore.getState();
-      if (item === null) store.closePoint(reviewThreadKey);
-      else store.openPoint(reviewThreadKey, { number: item.number, label: item.shortName });
-    },
-    [reviewThreadKey],
-  );
+  const focusPoint = (item: ReviewItem | null) => {
+    if (reviewThreadKey === null) return;
+    const store = useReviewPointFocusStore.getState();
+    if (item === null) store.closePoint(reviewThreadKey);
+    else store.openPoint(reviewThreadKey, { number: item.number, label: item.shortName });
+  };
   // A message tag asked for a point: open it if this round lists it, and drop the ask either way.
   const requestedPoint = useReviewPointFocusStore((state) =>
     reviewThreadKey === null ? undefined : state.requestedPoints[reviewThreadKey],
   );
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- answers an open request a message tag left in the focus store, outside React, once this tab lists the point
   useEffect(() => {
     if (reviewThreadKey === null || requestedPoint === undefined) return;
     const item = listedItems.find((candidate) => candidate.number === requestedPoint);
     if (item !== undefined) focusPoint(item);
     useReviewPointFocusStore.getState().takeRequestedPoint(reviewThreadKey);
   }, [focusPoint, listedItems, requestedPoint, reviewThreadKey]);
-  // Apply may be sent again for this round once it is back to collecting (a failed send).
-  useEffect(() => {
-    if (currentRoundState !== "collecting") applyInFlightRef.current = null;
-  }, [currentRoundState]);
-
-  const onOpenChange = useCallback(
-    (item: ReviewItem, open: boolean) => focusPoint(open ? item : null),
-    [focusPoint],
+  // The row callbacks keep one identity so the memoised rows skip subscription updates.
+  const onOpenChange = useStableCallback((item: ReviewItem, open: boolean) =>
+    focusPoint(open ? item : null),
   );
-  const onViewed = useCallback(
-    (item: ReviewItem, viewed: boolean) => {
-      void (async () => {
-        const result = await setViewed({
-          environmentId,
-          input: { sessionId, number: item.number, viewed },
-        });
-        if (result._tag === "Failure" || !viewed || reviewThreadKey === null) return;
-        // Ticking Viewed on the open point, or with none open, moves on to the next one not
-        // yet viewed. Ticking a closed row leaves another open point where it is.
-        const open = useReviewPointFocusStore.getState().focus[reviewThreadKey]?.number ?? null;
-        if (open !== null && open !== item.number) return;
-        const items = liveItemsRef.current.map((candidate) =>
-          candidate.number === item.number ? { ...candidate, viewed: true } : candidate,
-        );
-        const next = nextUnviewedNumber(items, item.number);
-        focusPoint(items.find((candidate) => candidate.number === next) ?? null);
-      })();
-    },
-    [environmentId, focusPoint, reviewThreadKey, sessionId, setViewed],
-  );
-  const onDecide = useCallback(
+  // Runs after the viewed mark lands, so it reads the points of the latest render.
+  const moveOnFrom = useStableCallback((item: ReviewItem) => {
+    if (reviewThreadKey === null) return;
+    // Ticking Viewed on the open point, or with none open, moves on to the next one not
+    // yet viewed. Ticking a closed row leaves another open point where it is.
+    const open = useReviewPointFocusStore.getState().focus[reviewThreadKey]?.number ?? null;
+    if (open !== null && open !== item.number) return;
+    const items = liveItems.map((candidate) =>
+      candidate.number === item.number ? { ...candidate, viewed: true } : candidate,
+    );
+    const next = nextUnviewedNumber(items, item.number);
+    focusPoint(items.find((candidate) => candidate.number === next) ?? null);
+  });
+  const onViewed = useStableCallback((item: ReviewItem, viewed: boolean) => {
+    void (async () => {
+      const result = await setViewed({
+        environmentId,
+        input: { sessionId, number: item.number, viewed },
+      });
+      if (result._tag === "Failure" || !viewed) return;
+      moveOnFrom(item);
+    })();
+  });
+  const onDecide = useStableCallback(
     (item: ReviewItem, decision: ReviewDecision, postAs?: ReviewPostAs) => {
       void decide({
         environmentId,
         input: { sessionId, number: item.number, decision, ...(postAs ? { postAs } : {}) },
       });
     },
-    [decide, environmentId, sessionId],
   );
-  const onOpenLink = useCallback(
-    (url: string) => {
-      void openLink(url).catch((error: unknown) => {
-        console.error(error);
-        toastManager.add({ type: "error", title: "Unable to open the pull request" });
-      });
-    },
-    [openLink],
-  );
+  const onOpenLink = useStableCallback((url: string) => {
+    void openLink(url).catch((error: unknown) => {
+      console.error(error);
+      toastManager.add({ type: "error", title: gt`Unable to open the pull request` });
+    });
+  });
 
   const reviewing = reviewRole(snapshot.session) === "reviewer";
   // GitHub keeps one pending review per person; the dialog asks whether to add to it.
@@ -303,10 +289,11 @@ function GroupPullRequestReview({
     : undefined;
   const startApply = async (pendingReview?: ReviewPendingChoice) => {
     // One request per round: a second click (the dialog's Apply while it animates out) would
-    // be refused and read as a failed apply.
+    // be refused and read as a failed apply. The ref covers a click before the next render.
     if (
       applyKey === null ||
       currentRoundState !== "collecting" ||
+      applySent === applyKey ||
       applyInFlightRef.current === applyKey
     ) {
       return;
@@ -323,8 +310,10 @@ function GroupPullRequestReview({
         request: { _tag: "apply", ...(pendingReview ? { pendingReview } : {}) },
       },
     });
+    // Once settled, applySent (cleared when the round leaves collecting) guards the round, so
+    // Apply can be sent again when a failed apply returns it to collecting.
+    if (applyInFlightRef.current === key) applyInFlightRef.current = null;
     if (result._tag === "Failure") {
-      if (applyInFlightRef.current === key) applyInFlightRef.current = null;
       setApplySent((current) => (current === key ? null : current));
       return;
     }
@@ -466,17 +455,20 @@ function GroupPullRequestReview({
   };
   const current = views.filter((view) => view.current);
 
-  const progress = reviewProgress({
-    role: reviewer ? "reviewer" : "author",
-    viewerLogin,
-    authorLogin: snapshot.session.authorLogin ?? null,
-    sources: snapshot.sources,
-    items: snapshot.items,
-    checks: status?.checks,
-    reviewDecision: status?.reviewDecision,
-    headSha: status?.headSha ?? snapshot.session.headSha,
-    reReview: reReviewReason(snapshot.session, snapshot.sources),
-  });
+  const progress = reviewProgress(
+    {
+      role: reviewer ? "reviewer" : "author",
+      viewerLogin,
+      authorLogin: snapshot.session.authorLogin ?? null,
+      sources: snapshot.sources,
+      items: snapshot.items,
+      checks: status?.checks,
+      reviewDecision: status?.reviewDecision,
+      headSha: status?.headSha ?? snapshot.session.headSha,
+      reReview: reReviewReason(snapshot.session, snapshot.sources),
+    },
+    m,
+  );
   return (
     <div className="flex h-full flex-col gap-2.5 overflow-y-auto p-3">
       <ReviewProgressCard progress={progress} />
@@ -484,7 +476,13 @@ function GroupPullRequestReview({
       {earlier.length === 0 ? null : (
         <details className="rounded-xl border border-border/70 px-3 py-2 text-sm">
           <summary className="cursor-pointer text-muted-foreground">
-            History · {earlier.length} resolved {earlier.length === 1 ? "round" : "rounds"}
+            {gt`${plural(
+              { count: earlier.length },
+              {
+                one: part`History · ${{ count: earlier.length }} resolved round`,
+                other: part`History · ${{ count: earlier.length }} resolved rounds`,
+              },
+            )}`}
           </summary>
           <div className="flex flex-col pt-1">
             <ReviewCommitHistory
@@ -507,9 +505,10 @@ function GroupPullRequestReview({
           !confirmingApply
             ? NO_LINES
             : reviewer
-              ? reviewerApplyLines(decidedItems, snapshot.session.round)
+              ? reviewerApplyLines(decidedItems, snapshot.session.round, m)
               : reviewApplyLines(
                   reviewApplySummary(decidedItems, snapshot.sources, snapshot.session.round),
+                  m,
                 )
         }
         onApply={(pendingReview) => void startApply(pendingReview)}
@@ -535,19 +534,20 @@ function ApplyRow({
   onApply: () => void;
   reviewer: boolean;
 }) {
+  const gt = useGT();
   return (
     <div className="flex items-center gap-2.5 px-1 pt-1.5">
       <span className="min-w-0 flex-1 text-xs text-muted-foreground">
         {sending
-          ? "Starting the apply in the review chat…"
+          ? gt`Starting the apply in the review chat…`
           : left > 0
-            ? `${left} need a decision.`
+            ? gt`${{ left }} need a decision.`
             : reviewer
-              ? "Puts your approved comments, +1s and follow-ups into a pending review on GitHub. You submit it there."
-              : "Apply approves the displayed Fix/Decline choices, posts your review, replies and resolves."}
+              ? gt`Puts your approved comments, +1s and follow-ups into a pending review on GitHub. You submit it there.`
+              : gt`Apply approves the displayed Fix/Decline choices, posts your review, replies and resolves.`}
       </span>
       <Button size="sm" disabled={disabled || sending || left > 0} onClick={onApply}>
-        {reviewer ? "Prepare pending review" : "Apply approved findings"}
+        {reviewer ? gt`Prepare pending review` : gt`Apply approved findings`}
       </Button>
     </div>
   );
@@ -614,11 +614,11 @@ function ReviewerSubmitRow({
     <div className="flex flex-wrap items-center gap-2 border-t border-border/60 px-1 pt-2">
       <span className="min-w-0 flex-1 text-xs text-muted-foreground">{line}</span>
       <Button size="sm" variant="outline" onClick={() => onOpenLink(pending?.url ?? session.url)}>
-        Open on GitHub
+        <T>Open on GitHub</T>
       </Button>
       {onSubmitReview !== null && submitted === null && roundState === "applied" ? (
         <Button size="sm" onClick={onSubmitReview}>
-          Submit review…
+          <T>Submit review…</T>
         </Button>
       ) : null}
       <Button
@@ -627,7 +627,7 @@ function ReviewerSubmitRow({
         disabled={disabled || roundState !== "applied" || reason === null}
         onClick={() => onRequest("re-review")}
       >
-        Re-review
+        <T>Re-review</T>
       </Button>
     </div>
   );

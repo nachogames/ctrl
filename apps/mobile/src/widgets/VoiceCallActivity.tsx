@@ -69,6 +69,7 @@ function VoiceCallActivity(
     <HStack spacing={10}>
       <Button
         target="mute"
+        // oxlint-disable-next-line t3code/no-untranslated-copy -- widget code is serialized into the native extension, so it cannot call GT
         label={props.muted ? "Unmute" : "Mute"}
         systemImage={props.muted ? "mic.fill" : "mic.slash.fill"}
         modifiers={[buttonStyle("bordered"), controlSize("large"), labelStyle("iconOnly")]}

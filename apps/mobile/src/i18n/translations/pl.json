@@ -8592,6 +8592,112 @@
   "8e52844c1ee827e5": ["Połączenie z ", ["host"], " nieoczekiwanie nie powiodło się."],
   "29896686c8f8f380": [["host"], " nie odpowiedział podczas konfigurowania połączenia."],
   "9d272cd97e977ff6": [["host"], " nie odpowiedział na kontrolę stanu połączenia."],
+  "53494be9920c26ef": "Albo sparuj to urządzenie za pomocą kodu.",
+  "6ee6628606daf333": [
+    "Przyznaj temu urządzeniu `",
+    ["capability"],
+    "` na ",
+    ["host"],
+    " w zasadach tailnetu pod adresem ",
+    ["url"],
+    "."
+  ],
+  "a100d79adf39cbfa": ["Logowanie przez Tailscale jest wyłączone na ", ["host"]],
+  "c0cf55adc9241673": [
+    "Na ",
+    ["host"],
+    " uruchom `npx t3 up --tailscale` albo włącz logowanie przez Tailscale w ustawieniach."
+  ],
+  "141c8879b4695d2d": [
+    ["host"],
+    " akceptuje logowanie przez Tailscale tylko z aplikacji desktopowej i mobilnej"
+  ],
+  "d60999faf344dc40": "Sparuj tę przeglądarkę za pomocą kodu.",
+  "26e97a7837aa7a50": [["host"], " nie widzi tego urządzenia pod jego adresem Tailscale"],
+  "5a787b97a4789f34": "Włącz Tailscale na tym urządzeniu i zaloguj się do niego ponownie, jeśli o to poprosi. Zapisane komputery ponowią próbę same.",
+  "7b7e677298715a76": [
+    "Dodaj ",
+    ["host"],
+    " po nazwie w Tailscale lub adresie 100.x, a nie po adresie LAN lub HTTPS."
+  ],
+  "10fc95a2bbdc69a6": [["host"], " nie mógł zapytać Tailscale, czym jest to urządzenie"],
+  "a055077e928a1980": [
+    "Na ",
+    ["host"],
+    " sprawdź, czy Tailscale działa, albo uruchom `t3 tailscale status`."
+  ],
+  "7a94690f3c53a0bb": [["host"], " ma zbyt starą wersję Tailscale, by obsłużyć logowanie"],
+  "6105013dc0952fb2": ["Zaktualizuj Tailscale na ", ["host"], "."],
+  "bfaae84daca65b8c": [["host"], " nie wie, kto jest jego właścicielem"],
+  "6d3e75a1729a0fb4": ["Albo na ", ["host"], " uruchom `npx t3 up --owner <your login>`."],
+  "7018d581a4abb99f": ["To urządzenie ma tag i żadne uprawnienie nie wpuszcza go na ", ["host"]],
+  "222e0b316b489912": [
+    "To urządzenie jest udostępnione z innego tailnetu i żadne uprawnienie nie wpuszcza go na ",
+    ["host"]
+  ],
+  "8b4d13c66cf192ce": [
+    "To urządzenie należy do innego użytkownika Tailscale i żadne uprawnienie nie wpuszcza go na ",
+    ["host"]
+  ],
+  "9294bb5fef18c788": ["To urządzenie to ", ["host"]],
+  "bfcc485800810c78": "Zamiast tego użyj własnego T3 Code tego urządzenia.",
+  "75ce165fd64470d0": "To urządzenie jest routerem podsieci, więc nie może się zalogować",
+  "232e3fc69bb570e4": "Przekazywany przez nie ruch mógłby wyglądać jak ruch z tego urządzenia, więc żadne uprawnienie go nie wpuszcza. Przestań ogłaszać na nim trasy.",
+  "fcc76d4da3dd5381": [
+    ["host"],
+    " wpuszcza tylko urządzenia, którym zasady tailnetu przyznają dostęp do T3 Code"
+  ],
+  "1f4df100a7f938aa": [
+    "Uprawnienie T3 Code dla tego urządzenia na ",
+    ["host"],
+    " nie zawiera żadnego zakresu znanego T3 Code"
+  ],
+  "c708c8b5da67a89d": [
+    "W zasadach tailnetu pod adresem ",
+    ["url"],
+    " popraw zakresy w tym uprawnieniu. Lista przyjmuje \"read\", \"standard\", \"admin\" lub pojedyncze zakresy, takie jak \"orchestration:read\"."
+  ],
+  "0bbbcc2117cb0f96": [
+    ["host"],
+    " nie może ustalić, czy zasady tailnetu przyznają dostęp do T3 Code, więc wpuszcza tylko urządzenia z uprawnieniem"
+  ],
+  "5f2accfa46283e68": [
+    "Na ",
+    ["host"],
+    " uruchom `t3 tailscale require-grant`, aby zobaczyć dlaczego. Zapisane komputery ponowią próbę same."
+  ],
+  "04f48662062bde77": [["host"], " zablokował to urządzenie"],
+  "6e4c38f3d450288d": [
+    "Odblokuj to urządzenie w Ustawienia > Połączenia na ",
+    ["host"],
+    " albo w Ustawienia > Środowiska na innym urządzeniu, które może tam zarządzać dostępem."
+  ],
+  "87626c6a7900ab86": [
+    "Urządzenie może zarządzać dostępem, gdy ma access:write i orchestration:read na ",
+    ["host"],
+    ". Mają je urządzenia sparowane domyślnym kodem t3 pair, urządzenia z uprawnieniami admin, a także twoje, dopóki nic nie przyznano i uprawnienia nie są wymagane."
+  ],
+  "129f94e155fd65af": "Następnie spróbuj ponownie na tym urządzeniu: naciśnij Ponów teraz (przycisk ponownego połączenia na telefonie) dla zapisanego komputera albo wyślij formularz ponownie, jeśli go dodawałeś.",
+  "db5699f77c30939d": [
+    "Albo uruchom `t3 pair --scope orchestration:read --scope access:write` na ",
+    ["host"],
+    ". Na tym urządzeniu wklej wypisany link w Dodaj trasę pod ",
+    ["host"],
+    " w Ustawienia > Środowiska albo w Dodaj środowisko, jeśli ",
+    ["host"],
+    " nie jest zapisany. Jeśli link zawiera adres LAN, wpisz jego kod na http://<Tailscale address of ",
+    ["host"],
+    ">:<port> (adres pokazuje `tailscale ip -4` na ",
+    ["host"],
+    " lub jego menu Tailscale)."
+  ],
+  "dfb829bc8901f65a": [
+    "Następnie odblokuj to urządzenie i cofnij to parowanie w Ustawienia > Połączenia na ",
+    ["host"],
+    ", aby to urządzenie znów logowało się przez Tailscale. Na hoście bez interfejsu uruchom tam `t3 auth session list` i `t3 auth session revoke <id>`, a potem uruchom ponownie T3 Code na tym urządzeniu."
+  ],
+  "cb668d6ae9d8c686": [["host"], " poprosił to urządzenie o zwolnienie tempa"],
+  "a3fabcd8be46db80": "Poczekaj minutę i spróbuj ponownie. Zapisane komputery ponowią próbę same.",
   "be5dcef1ec279e2a": [
     "Przechwycenie zrzutu ekranu nie powiodło się (",
     ["status"],
@@ -9131,6 +9237,469 @@
   "f35ed412353e4761": "Środowisko nie odpowiedziało na żądanie PR.",
   "fbd8f6c6e68baa18": "Środowisko zostało usunięte.",
   "d08ccb18ce9f350f": "Połączenie HTTP środowiska nie jest gotowe.",
+  "d3c7d3d7c457c952": "ty",
+  "61b5483c63643df1": "twój autoprzegląd",
+  "ce5e870a347ccada": "Brak sprawdzeń",
+  "5bf3ffe0e00953f0": ["Nieudane: ", ["failing"]],
+  "991b7e0e17e2f950": "W toku",
+  "155639ced9e80fd5": "Zaliczone",
+  "3f5f5af4bd643b76": ["Runda ", ["round"], " nie znalazła nic nowego."],
+  "d51dc4ec02b4158c": ["Runda ", ["round"], " znalazła więcej niż każda wcześniejsza."],
+  "9c687584ed2c5526": [
+    "Stabilizuje się: ",
+    ["first"],
+    " w rundzie 1, ",
+    ["found"],
+    " w rundzie ",
+    ["round"],
+    "."
+  ],
+  "729d2ac473ce11dc": "Autor",
+  "853f92ab742abcac": "Twój przegląd trwa",
+  "23a6fed78b956d38": "Gdy się zakończy, jego uwagi trafią tutaj do triażu.",
+  "d3509d030bae982f": [
+    "Przeprowadź triaż: ",
+    [
+      "untriaged",
+      "plural",
+      {
+        "one": [["untriaged"], " uwaga"],
+        "few": [["untriaged"], " uwagi"],
+        "many": [["untriaged"], " uwag"],
+        "other": [["untriaged"], " uwagi"]
+      }
+    ],
+    " z twojego przeglądu"
+  ],
+  "082ec2bdb80d017a": "Zdecyduj, co opublikować, zanim cokolwiek trafi na GitHub.",
+  "1f72e2f82ca80a46": "Wyślij oczekujący przegląd na GitHubie",
+  "7321902373f70615": "Autor go nie zobaczy, dopóki go nie wyślesz.",
+  "f398801cdffd7c63": "Zatwierdziłeś",
+  "acaf6a87a5fdc004": [
+    "Nic więcej do zrobienia. Wróci to, jeśli ",
+    ["author"],
+    " poprosi ponownie lub wypchnie zmiany."
+  ],
+  "ba01d20a6ab58572": [
+    [
+      "openCount",
+      "plural",
+      {
+        "one": ["Pozostał ", ["openCount"], " problem"],
+        "few": ["Pozostały ", ["openCount"], " problemy"],
+        "many": ["Pozostało ", ["openCount"], " problemów"],
+        "other": ["Pozostały ", ["openCount"], " problemy"]
+      }
+    ],
+    " przed zatwierdzeniem"
+  ],
+  "7c6f9eeed30402d1": [
+    ["author"],
+    " poprosił cię o ponowne spojrzenie i zmienił kod w ",
+    ["changed"],
+    " z nich."
+  ],
+  "2e9a042e5814d1c1": [["author"], " poprosił cię o ponowne spojrzenie."],
+  "5f7c81ff1ecb0482": ["Nowe commity od twojego przeglądu dotyczą ", ["changed"], " z nich."],
+  "bda327197cbe2ec5": "Nowe commity od twojego przeglądu.",
+  "d9671f3a6db720f5": ["Czekamy, aż ", ["author"], " wypchnie poprawki."],
+  "00c2e420ae1b1c30": "Wszystko, co zgłosiłeś, zostało rozwiązane",
+  "ae4c0d3b5b2194d9": "Nowe commity od twojego przeglądu: sprawdź je, a potem zatwierdź.",
+  "126dad0c8c16807c": "Zatwierdź na GitHubie, gdy wszystko ci odpowiada.",
+  "975f8410e6a6f369": "Nic jeszcze nie zgłoszono",
+  "474de4c44b4a261c": "Uruchom przegląd, aby uzyskać niezależne pierwsze spojrzenie.",
+  "7c6e721a5d5c2b39": "Twoje problemy",
+  "bf26dd9fcca004e5": "Jeszcze brak",
+  "14554ec18c200819": ["Rozwiązano ", ["resolved"], " z ", ["total"]],
+  "bdc3d3778903fccc": "Problemy innych",
+  "257545202d21288b": "Brak",
+  "8af5b35314026355": "Wszystko rozwiązane",
+  "598700b582b24afa": ["Otwarte: ", ["othersOpen"]],
+  "ded90823af88d9c8": "Od twojego przeglądu",
+  "398de831db1fe3d8": "Jeszcze nie przejrzano",
+  "52ae5bc7a6af72de": "Nowe commity",
+  "ccec91e4682d8c06": "Brak nowego kodu",
+  "2aad3f6683942550": "Od przeglądu",
+  "375106f51a803f99": "Twój autoprzegląd trwa",
+  "c00a6d020460d2d2": [
+    "Przeprowadź triaż: ",
+    [
+      "untriaged",
+      "plural",
+      {
+        "one": [["untriaged"], " uwaga"],
+        "few": [["untriaged"], " uwagi"],
+        "many": [["untriaged"], " uwag"],
+        "other": [["untriaged"], " uwagi"]
+      }
+    ],
+    " z twojego autoprzeglądu"
+  ],
+  "65103b6af50947ac": "Zdecyduj, co poprawić, zanim cokolwiek trafi na GitHub.",
+  "13231d5e0616e276": [
+    "Do odpowiedzi: ",
+    [
+      "openCount",
+      "plural",
+      {
+        "one": [["openCount"], " komentarz"],
+        "few": [["openCount"], " komentarze"],
+        "many": [["openCount"], " komentarzy"],
+        "other": [["openCount"], " komentarze"]
+      }
+    ]
+  ],
+  "b10449968f973e86": ["Od: ", ["names"], ". Potem potrzebne jest zatwierdzenie."],
+  "a433baef7d338048": ["Od: ", ["names"], "."],
+  "d332ae1c3d907196": "Napraw nieudane sprawdzenia",
+  "695833572492f1d6": "Każdy komentarz jest rozwiązany.",
+  "6368f84d5212de03": "Czeka na zatwierdzenie",
+  "cd5ecc149906cb2e": "Gotowe do scalenia",
+  "056570f930ccf927": "Zatwierdzone, każdy komentarz rozwiązany.",
+  "ac85c927dbc722f6": "Każdy komentarz jest rozwiązany",
+  "ace479613857714b": "Sprawdź zatwierdzenie przed scaleniem.",
+  "3eb572c1caa7c6f7": "Otwarte komentarze",
+  "bc9d6d1b8ea610ed": ["Otwarte: ", ["openCount"]],
+  "a400c4040bb2a105": "Zatwierdzenie",
+  "2a83a266af3fbfe7": "Nieznane",
+  "b18e3e588eda37c4": "Zatwierdzone",
+  "6a9db27814224bf0": "Jeszcze nie",
+  "148c7afa243d20d3": "Dotąd rozwiązane",
+  "c7ba47aaf791aff6": [
+    ["resolved"],
+    " w ",
+    [
+      "roundCount",
+      "plural",
+      {
+        "one": [["roundCount"], " rundzie"],
+        "few": [["roundCount"], " rundach"],
+        "many": [["roundCount"], " rundach"],
+        "other": [["roundCount"], " rundach"]
+      }
+    ]
+  ],
+  "bf33f6bf840bb82d": "Wymaga decyzji",
+  "3091c49599294498": "Napraw",
+  "b3b64259d6648e1d": "Odrzuć",
+  "40929e8c086d5e8d": "Opublikuj",
+  "7d586422c067cc48": "+1 w ich wątku",
+  "96aae78b7776e003": "Opublikuj własny",
+  "fa70d2a49fb3a393": "Rozwiąż",
+  "5ecf4ad2b003c0c6": "Zostaw otwarte",
+  "c9b52596d9e065c0": "Pomiń",
+  "d772f512ef2285fd": "Skomentowano",
+  "2efbf097cc555b4e": "Twój przegląd · opublikowany",
+  "2552293e9219e511": "Ty",
+  "c453432b79af1fb3": "Recenzent",
+  "b9fb9b2ecf269ae1": "Niepowodzenie",
+  "d68811ce81b1937b": "Oczekuje",
+  "8796a4d349ef7058": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " uwaga"],
+        "few": [["count"], " uwagi"],
+        "many": [["count"], " uwag"],
+        "other": [["count"], " uwagi"]
+      }
+    ]
+  ],
+  "06e345d813b4a419": "W toku…",
+  "5f767fbd3b6602e8": "Przeglądanie…",
+  "e80378b7ab1afefd": "Poproszono",
+  "ac75e9afbd2002c9": "Nie uruchomiono",
+  "670d6ff73868c8c6": ["Nie udało się przejrzeć ", ["sha"]],
+  "a92771e7dd38d21d": "Działa we własnym czacie",
+  "b36f63b225bded5c": [
+    "Uruchomiono we własnym czacie · ",
+    ["sha"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " uwaga"],
+        "few": [["count"], " uwagi"],
+        "many": [["count"], " uwag"],
+        "other": [["count"], " uwagi"]
+      }
+    ]
+  ],
+  "500e1d45e96a170d": [
+    "Uruchomiono na ",
+    ["ranOn"],
+    " · ",
+    ["sha"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " uwaga"],
+        "few": [["count"], " uwagi"],
+        "many": [["count"], " uwag"],
+        "other": [["count"], " uwagi"]
+      }
+    ]
+  ],
+  "6022385d627f21e3": [
+    "Oczekuje na GitHubie · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " komentarz"],
+        "few": [["count"], " komentarze"],
+        "many": [["count"], " komentarzy"],
+        "other": [["count"], " komentarze"]
+      }
+    ],
+    " · otwórz pull request, aby wysłać"
+  ],
+  "366396c9b07fd4f4": [
+    "Przejrzano ",
+    ["sha"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " komentarz"],
+        "few": [["count"], " komentarze"],
+        "many": [["count"], " komentarzy"],
+        "other": [["count"], " komentarze"]
+      }
+    ],
+    " na GitHubie"
+  ],
+  "233af95ef8f473c1": [
+    "Przejrzano ",
+    ["sha"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " komentarz"],
+        "few": [["count"], " komentarze"],
+        "many": [["count"], " komentarzy"],
+        "other": [["count"], " komentarze"]
+      }
+    ],
+    " na GitHubie · ",
+    ["verdict"]
+  ],
+  "2598df1bacebc8ce": "Poproszono, a potem prośbę wycofano",
+  "55a7843ba2da5d50": "Poproszono na GitHubie",
+  "f53d497ca837f2c5": "Naprawiono",
+  "9e21a6f3577505f9": "Odpowiedziano",
+  "6c1b0d0883013a8f": "Odrzucono",
+  "4db3977c3633b79d": "Nie zastosowano",
+  "87893abf4dafabea": "Oczekiwanie",
+  "291e2eaefb72b8b4": "Naprawianie…",
+  "eea62745555b6c21": "Odpowiadanie…",
+  "216bcaf6bb7f0366": "Rozwiązano",
+  "701790f90acb8a76": [["first"], " i ", ["last"]],
+  "b7d852c1ffa6cf89": "twój przegląd",
+  "fba269e2c424e9dd": [
+    "Dodano do oczekującego przeglądu · ",
+    [
+      "posted",
+      "plural",
+      {
+        "one": [["posted"], " komentarz"],
+        "few": [["posted"], " komentarze"],
+        "many": [["posted"], " komentarzy"],
+        "other": [["posted"], " komentarze"]
+      }
+    ],
+    " · rozwiązano: ",
+    ["resolved"]
+  ],
+  "4e4419f0264671db": [
+    "Zastosowano · wypchnięto ",
+    ["sha"],
+    " · ",
+    [
+      "replies",
+      "plural",
+      {
+        "one": [["replies"], " odpowiedź"],
+        "few": [["replies"], " odpowiedzi"],
+        "many": [["replies"], " odpowiedzi"],
+        "other": [["replies"], " odpowiedzi"]
+      }
+    ],
+    " · rozwiązano: ",
+    ["resolved"]
+  ],
+  "87a177ad81a0fece": "Przygotowywanie oczekującego przeglądu…",
+  "67e14d64cb266c47": ["Przygotowywanie oczekującego przeglądu: praca nad #", ["number"], "…"],
+  "553b6ca4dea977db": "Stosowanie…",
+  "0535daf179aa678b": ["Stosowanie: praca nad #", ["number"], "…"],
+  "5d20a0631dc21c06": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["who"], " jest gotowy."],
+        "few": [["who"], " są gotowi."],
+        "many": [["who"], " są gotowi."],
+        "other": [["who"], " są gotowi."]
+      }
+    ]
+  ],
+  "06c7a6458d1a63e7": [["inLine"], " Czekamy na: ", ["names"], "…"],
+  "142b1aa0f0ad612b": [["inLine"], " Gotowe do triażu."],
+  "af24a80790137b37": ["Po triażu: ", ["names"]],
+  "4ad92713896eb308": "Oczekiwanie na przeglądy",
+  "4cb8669947a092b2": "Brak przeglądów",
+  "4ea81b1ecf67ac29": "Triaż",
+  "e866bde5be8c12c0": "Triaż obu",
+  "93f53574bebe9710": ["Triaż wszystkich (", ["count"], ")"],
+  "fb2b811ae2491926": [
+    [
+      "total",
+      "plural",
+      {
+        "one": [["total"], " punkt"],
+        "few": [["total"], " punkty"],
+        "many": [["total"], " punktów"],
+        "other": [["total"], " punkty"]
+      }
+    ],
+    " · wyświetlone: ",
+    ["viewed"],
+    " · omówione: ",
+    ["discussed"]
+  ],
+  "2fb11a254fd5c379": [
+    [
+      "awaitingTriage",
+      "plural",
+      {
+        "one": [["awaitingTriage"], " uwaga czeka na triaż"],
+        "few": [["awaitingTriage"], " uwagi czekają na triaż"],
+        "many": [["awaitingTriage"], " uwag czeka na triaż"],
+        "other": [["awaitingTriage"], " uwagi czekają na triaż"]
+      }
+    ]
+  ],
+  "1e775e3422b6132f": "Brak uwag",
+  "14ea61d45d7dc867": ["Wszystko rozwiązane · ", ["resolved"], "/", ["total"]],
+  "e642af5a671c822e": ["Otwarte: ", ["open"], " · rozwiązane: ", ["resolved"]],
+  "026e295d51c7d927": [
+    "Opublikuj ",
+    [
+      "comments",
+      "plural",
+      {
+        "one": [["comments"], " nowy komentarz"],
+        "few": [["comments"], " nowe komentarze"],
+        "many": [["comments"], " nowych komentarzy"],
+        "other": [["comments"], " nowe komentarze"]
+      }
+    ],
+    "."
+  ],
+  "f4a5ce5da49ca353": [
+    "Odpowiedz +1 w ",
+    [
+      "replies",
+      "plural",
+      {
+        "one": [["replies"], " wątku"],
+        "few": [["replies"], " wątkach"],
+        "many": [["replies"], " wątkach"],
+        "other": [["replies"], " wątkach"]
+      }
+    ],
+    ", które ktoś już zgłosił."
+  ],
+  "0f111569b6e5478d": [
+    "Kontynuuj ",
+    [
+      "followUps",
+      "plural",
+      {
+        "one": [["followUps"], " swój wątek"],
+        "few": [["followUps"], " swoje wątki"],
+        "many": [["followUps"], " swoich wątków"],
+        "other": [["followUps"], " swoje wątki"]
+      }
+    ],
+    ", które wciąż wymagają pracy."
+  ],
+  "48edf9015fcaab2b": [
+    "Rozwiąż ",
+    [
+      "resolves",
+      "plural",
+      {
+        "one": [["resolves"], " swój wątek"],
+        "few": [["resolves"], " swoje wątki"],
+        "many": [["resolves"], " swoich wątków"],
+        "other": [["resolves"], " swoje wątki"]
+      }
+    ],
+    ", które są już naprawione."
+  ],
+  "78756f774f2701d9": "Wszystko trafia do oczekującego przeglądu na GitHubie. Nic nie jest wysyłane i kod się nie zmienia.",
+  "0fbd7a42e82e0ac1": "Pominięto",
+  "d0326f0cc4e49fa0": "Nie opublikowano",
+  "7329c84d85f4684e": "Rozwiązywanie…",
+  "f44fdcacd03ce4ee": "Publikowanie…",
+  "07a87e1883da3406": "Opublikowano +1",
+  "33d10cde343490a7": "Kontynuowano",
+  "2d07e1f90e5f3bbe": "Opublikowano",
+  "927033e36b92b045": "Oczekuje na GitHubie",
+  "d66aff9e74b52ee1": "Opublikowano na GitHubie",
+  "7dd1e3a5e5057b5d": ["Opublikowano na GitHubie · ", ["verdict"]],
+  "3aeb7aa784fb0857": "wątek",
+  "c52fb484e925505d": "Zaktualizowano z czatu",
+  "c0dbb4cf593dc0d1": "Triaż…",
+  "994c85698320c7dc": ["Sprawdź ponownie ", ["recheck"], " w nowym kodzie"],
+  "9a615f571e7f587d": [
+    "Napraw ",
+    ["numbers"],
+    ", uruchom sprawdzenia, a potem zrób commit i push. Nigdy force push."
+  ],
+  "2936998f186b6d4c": [
+    "Odpowiedz w ",
+    [
+      "replies",
+      "plural",
+      {
+        "one": [["replies"], " wątku"],
+        "few": [["replies"], " wątkach"],
+        "many": [["replies"], " wątkach"],
+        "other": [["replies"], " wątkach"]
+      }
+    ],
+    " zatwierdzonymi szkicami."
+  ],
+  "1b539c2402746951": [
+    "Opublikuj przegląd jako zapis: jego uwagi (",
+    ["findings"],
+    ") i decyzję dla każdej."
+  ],
+  "f8d3fcf0b2272063": "Opublikuj przegląd jako zapis podjętych decyzji.",
+  "4e4b8f00e27bfee0": [
+    "Rozwiąż ",
+    [
+      "resolves",
+      "plural",
+      {
+        "one": [["resolves"], " wątek"],
+        "few": [["resolves"], " wątki"],
+        "many": [["resolves"], " wątków"],
+        "other": [["resolves"], " wątki"]
+      }
+    ],
+    " (twoje, Copilota i Claude'a). W wątkach ludzi tylko odpowiedź."
+  ],
   "bc5b3e98befaf0e5": ["Środowisko ", ["environmentId"], " jest offline."],
   "a73d2c3ed489108b": ["Środowisko ", ["environmentId"], " jest zablokowane."],
   "c1600e511e771dce": ["Środowisko ", ["environmentId"], " nie jest połączone."],
@@ -9618,6 +10187,12 @@
   "83d4b58f3b272668": "Nagrania głosowe są ograniczone do pięciu minut.",
   "e5dd1bc7e06d05c5": "Nie udało się wysłać audio z mikrofonu.",
   "2aa7bc5b038bc9b2": "Nie udało się zakończyć transkrypcji na żywo.",
+  "e0587bbec55de44f": "Rozmowa głosowa została przeniesiona do innego okna lub na inne urządzenie.",
+  "3c8aa837223a0d3a": "Rozmowa głosowa zakończona.",
+  "fb24c6ab849de336": ["Rozmowa głosowa zakończona: ", ["reason"], "."],
+  "d8b3760b9675b6d7": "Odmówiono dostępu do mikrofonu.",
+  "e6a2290123ca60a0": "Nie znaleziono mikrofonu.",
+  "7856b6948aa7961b": "Rozmowa głosowa nie powiodła się.",
   "35bce3e0c031e2f9": "Kompaktowanie kontekstu nie powiodło się",
   "e6f8df86f9a695b1": "Kompaktowanie kontekstu zatrzymane",
   "652d49a870f94e28": ["Kontekst skompaktowany ", ["before"], " → ", ["after"], " tokenów"],
@@ -11935,6 +12510,9 @@
     " i spróbuj ponownie."
   ],
   "aa738d5fa6a52e05": "To połączenie nie może zmieniać załączników.",
+  "92f24c78534c05e0": "Ten kod QR nie jest linkiem parowania.",
+  "f08c1e1138f95ce8": "Ten telefon nie może połączyć się z zeskanowanym komputerem. Upewnij się, że oba są w tej samej sieci lub tailnecie.",
+  "afb7f3ef6b6928e7": "To ten sam komputer. Wybierz inny, aby się połączyć.",
   "887ada5ce3e05577": "Usuń załączniki z kompozytora przed edytowaniem tej wiadomości.",
   "3326a14ee3ac5341": "Dodaj do czatu",
   "e3c66e03f487e479": "Skopiuj URL",
@@ -12669,6 +13247,8 @@
   "5883004554464d02": "Zamknij środowiska",
   "3f48a92617b7e6ce": "Przypięte",
   "f505b62311ba6476": "Pozostałe środowiska",
+  "5fa550438c9bc146": ["Bateria ", ["percent"], "%, podłączono do zasilania"],
+  "874e952d7c3bdf18": ["Bateria ", ["percent"], "%, na baterii"],
   "83a931e05f64c696": ["Połącz kilka maszyn z ", ["environment"], "…"],
   "613383a88d730855": "Połącz kilka środowisk",
   "9a39c49efb0558f8": [
@@ -12746,9 +13326,96 @@
   "db1e3734340dd332": "Nie udało się zapisać uprawnienia routingu pull requestów",
   "f7b7925a1f069786": "Spróbuj ponownie przed opuszczeniem tego ekranu.",
   "126e9cbfa92cec84": "Wybieraj środowiska, którym ufasz, aby udostępniać dane PR i korzystać z dostępu do kontroli wersji drugiej strony. Włącz oba środowiska. Dotyczy to tylko tego klienta.",
+  "e258fc2cc16d77b5": "Nie udało się zablokować urządzenia",
+  "4f8d9e513ec80b29": "Nie udało się odblokować",
+  "0eb4428724019917": ["Zablokować ", ["name"], "?"],
+  "3ceaa479c3ffa12f": [
+    "To jest urządzenie, którego używasz, więc straci dostęp przez Tailscale do ",
+    ["environment"],
+    ", dopóki nie zostanie odblokowane. Jego sesje Tailscale na ",
+    ["environment"],
+    " kończą się teraz i nie może logować się przez Tailscale, dopóki go nie odblokujesz. Sesje utworzone kodem parowania pozostają, dopóki nie cofniesz ich w Ustawienia > Udostępnianie i dostęp na ",
+    ["environment"],
+    ". Urządzenie, które ponownie dołączy do Tailscale, dostaje nowy identyfikator, więc zablokuj je ponownie albo usuń je z tailnetu."
+  ],
+  "d77da96915dc2155": [
+    "Jego sesje Tailscale na ",
+    ["environment"],
+    " kończą się teraz i nie może logować się przez Tailscale, dopóki go nie odblokujesz. Sesje utworzone kodem parowania pozostają, dopóki nie cofniesz ich w Ustawienia > Udostępnianie i dostęp na ",
+    ["environment"],
+    ". Urządzenie, które ponownie dołączy do Tailscale, dostaje nowy identyfikator, więc zablokuj je ponownie albo usuń je z tailnetu."
+  ],
+  "ca0329462fbd34c3": "Zablokuj",
+  "895361de76017599": ["Urządzenia Tailscale na ", ["environment"]],
+  "f78d1a55e170cdb5": "Zablokowane",
+  "7a3fbaac3170fbda": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " sesja"],
+        "few": [["count"], " sesje"],
+        "many": [["count"], " sesji"],
+        "other": [["count"], " sesje"]
+      }
+    ]
+  ],
+  "531ac4434c370d16": ["To urządzenie · ", ["status"]],
+  "5e235da5c5200dd8": "Odblokuj",
   "98ea6718b81be04d": ["Uprawnienia dla ", ["environment"], " uległy zmianie"],
   "84e3d9146dd3e79f": "To połączenie nadal używa starych uprawnień, więc niektóre akcje mogą już być niedostępne. Sparuj ponownie nowym łączem z potrzebnymi Ci uprawnieniami.",
   "c3aeaa45820bf6e8": "Rozumiem",
+  "a7ce4d198886efc2": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": ["Dodano ", ["label"]],
+        "one": ["Dodano ", ["count"], " komputer"],
+        "few": ["Dodano ", ["count"], " komputery"],
+        "many": ["Dodano ", ["count"], " komputerów"],
+        "other": ["Dodano ", ["count"], " komputery"]
+      }
+    ]
+  ],
+  "608c3b0257506e9d": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": [
+          "Znaleziono w twoim tailnecie: ",
+          ["names"],
+          ". Usuń komputer w Środowiskach, aby przestać go dodawać."
+        ],
+        "one": [
+          "Znaleziono w twoim tailnecie: ",
+          ["names"],
+          ". Usuń komputer w Środowiskach, aby przestać go dodawać."
+        ],
+        "few": [
+          "Znaleziono w twoim tailnecie: ",
+          ["names"],
+          ". Usuń komputer w Środowiskach, aby przestać go dodawać."
+        ],
+        "many": [
+          "Znaleziono w twoim tailnecie: ",
+          ["names"],
+          ". Usuń komputer w Środowiskach, aby przestać go dodawać."
+        ],
+        "other": [
+          "Znaleziono w twoim tailnecie: ",
+          ["names"],
+          ". Usuń komputer w Środowiskach, aby przestać go dodawać."
+        ]
+      }
+    ]
+  ],
+  "f28c0ac2abdba82d": [["label"], " odpowiedział pod nowym adresem"],
+  "2711d51954cf462a": [
+    ["address"],
+    " nie jest jedną z jego zapisanych tras, więc nie został dodany. Upewnij się, że ten adres naprawdę należy do tego komputera."
+  ],
   "31951cb0a84889e1": "Ekran główny",
   "a24a6ab86b80bbe6": "Zmaksymalizuj urządzenie",
   "fbe5b2ed4be9d1cc": "Ukryj sterowanie urządzeniem",
@@ -12884,6 +13551,69 @@
       ]
     }
   ],
+  "a2386644be4602f0": ["Zmień kolejność: ", ["label"]],
+  "21242eaeca436426": "Uporządkuj",
+  "7e4603a0d278fbd0": [
+    ["title"],
+    ", ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " czat"],
+        "few": [["count"], " czaty"],
+        "many": [["count"], " czatów"],
+        "other": [["count"], " czaty"]
+      }
+    ],
+    ", pracuje: ",
+    ["working"]
+  ],
+  "cf80736a068faad3": [
+    ["title"],
+    ", ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " czat"],
+        "few": [["count"], " czaty"],
+        "many": [["count"], " czatów"],
+        "other": [["count"], " czaty"]
+      }
+    ]
+  ],
+  "cf9109beb58a1258": "Ukrywa czaty grupy",
+  "52b92c58af35034b": "Pokazuje czaty grupy",
+  "ffb204be3370e418": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " czat"],
+        "few": [["count"], " czaty"],
+        "many": [["count"], " czatów"],
+        "other": [["count"], " czaty"]
+      }
+    ]
+  ],
+  "8511ecbee5bd9c22": ["· pracuje: ", ["working"]],
+  "a4ab7c290e8de524": [
+    ["label"],
+    ", ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " wątek"],
+        "few": [["count"], " wątki"],
+        "many": [["count"], " wątków"],
+        "other": [["count"], " wątki"]
+      }
+    ]
+  ],
+  "b8145e442013126a": "Pokazuje wątki tego projektu.",
+  "079edc06b3c5c8e7": "Ukrywa wątki tego projektu.",
   "4dff75c6cde64b6e": "T3 Code, Wątki",
   "deb2ad52e865d723": "Could not reorder chats",
   "70a253d0203f483c": "Update the T3 Code server for this environment to arrange a group's chats.",
@@ -12897,6 +13627,10 @@
   "e0b74d6b4e32d3af": "Resetuj filtry wątków",
   "f046283284b14165": "Otwiera ustawienia środowiska",
   "c690eb4cecfe1ee0": "Pokazuj wątki z każdego środowiska",
+  "4b4347a583a51a97": "Potrzebuje ciebie",
+  "2a768a42899c7300": "Przypięte",
+  "387bf5558c69589e": "Inne",
+  "4be338a6e3332dea": "Aktywne",
   "c9490daa2b447b64": "Odrzucić szkic?",
   "002002033d8524aa": ["“", ["title"], "” zostanie usunięty."],
   "1abf6226cbbaa6cb": "Odrzuć",
@@ -13528,6 +14262,27 @@
   "b42f1e77c4462130": "Wszyscy, którzy używają go do dyktowania, stracą dostęp.",
   "ecfde332cd778baf": "Usuń klucz",
   "a2f4d7c36423bbe5": "Żaden model transkrypcji nie pasuje.",
+  "52e1290b1fa91585": "Gotowe",
+  "a3ab706835520aae": "Niegotowe: zaktualizuj ten serwer lub dodaj klucze push",
+  "4f28ca1096e09df1": "Niedostępne z tego serwera",
+  "1b4955295a93b6c6": "Pytania",
+  "a395d3d2ae2e3ea2": "Agent o coś cię pyta",
+  "0b5b324d08fb3331": "Zatwierdzenia",
+  "8c6181d951f86893": "Agent potrzebuje pozwolenia, by kontynuować",
+  "3b2c10222363aaf2": "Zakończone",
+  "631a80694ef3d609": "Agent kończy pracę",
+  "1631f284be42c86e": "Niepowodzenie",
+  "d81008c60720f3ed": "Uruchomienie agenta kończy się niepowodzeniem",
+  "a7ba9fe02aa836f2": "Zezwól na powiadomienia dla tej aplikacji w ustawieniach, aby otrzymywać alerty agentów.",
+  "93ced4f995802be3": "Z twoich serwerów",
+  "6c48f6fe349fea70": "Powiadomienia serwera",
+  "62abcd605c7058ef": "Twoje serwery wysyłają alerty prosto na to urządzenie. Konto T3 Connect nie jest potrzebne.",
+  "95b03400bf1e560d": "Oczekiwanie na połączenie",
+  "82077303353e4306": "Zresetuj alerty",
+  "d3c05d8164d33eb8": "Uzyskaj nowy adres alertów. Komputery, z którymi nie masz teraz połączenia, przestaną docierać do tego telefonu.",
+  "840fb3fd8116a6fc": "Zresetować alerty?",
+  "779ae494e416e8a2": "Połączone komputery zaktualizują się automatycznie. Pozostałe przestaną wysyłać alerty na ten telefon, dopóki ich ponownie nie połączysz.",
+  "29f7b1e85df8352d": "Zresetuj",
   "13ae98076a9970ef": ["Usunąć ", ["route"], "?"],
   "78901263cee625c0": "Twoje uprawnienia",
   "d1df54e97a50d299": [["scope"], ": Dozwolone"],
@@ -15116,6 +15871,7 @@
   "f9e2186b2d379f76": "Rozpocznij rozmowę głosową",
   "077f9ec884e17e9e": "Wyłącz wyciszenie mikrofonu",
   "7777229329a92acb": "Wycisz mikrofon",
+  "d0e3a3e536618964": "Nie udało się uruchomić głosu",
   "8fdad399ca4ceaa7": "Wyciszony",
   "a6ee015636021a15": "Słucha",
   "a6f2224c5653b587": "Mówi",
@@ -15231,6 +15987,164 @@
   "8a79c29136eccfc5": "Pytania do rozważenia",
   "b626be04f15c5cbd": ["Otwórz ", ["path"], " w wierszu ", ["line"], " w pełnym diffie"],
   "a28a72ca7a62c2a7": "Nie udało się uruchomić przewodnika przeglądu.",
+  "b5b6520b459dd3e9": "Wczytywanie przeglądu…",
+  "6c1b993c14ab9aa1": "Przygotowywanie czatu przeglądu i izolowanej kopii kodu…",
+  "87ffea089557415b": "Ten pull request nie ma jeszcze przeglądu. Uruchom przegląd tworzy czat przeglądu i rozpoczyna niezależny przegląd.",
+  "88030dd7f90dff21": "Uruchom przegląd",
+  "623a01cb69f64e37": [
+    "Masz już oczekujący przegląd na GitHubie z ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " komentarzem"],
+        "few": [["count"], " komentarzami"],
+        "many": [["count"], " komentarzami"],
+        "other": [["count"], " komentarzami"]
+      }
+    ],
+    ". Dodaj te do niego albo zacznij od nowa, co najpierw usunie tamten szkic."
+  ],
+  "cd894de43c1658ad": "Działa to w czacie przeglądu na twoim komputerze. Przegląd czytasz i wysyłasz na GitHubie.",
+  "c0e433f7e1588a3f": "Działa to w czacie przeglądu na twoim komputerze. Jeśli sprawdzenie się nie powiedzie, nic nie zostanie wypchnięte, a agent napisze o tym tam.",
+  "4371cba9da8a0c52": ["Przygotować oczekujący przegląd dla PR #", ["number"], "?"],
+  "da027c00c7fd5889": ["Zastosować zatwierdzone uwagi do PR #", ["number"], "?"],
+  "4945abc3318d213c": "Przygotuj przegląd",
+  "e39b84b5a06356fd": "Zastosuj",
+  "f414a262d92484df": "Zacznij od nowa",
+  "9e926d5a44422a53": "Dodaj do oczekującego",
+  "c0632754a7f9a225": ["Runda ", ["round"]],
+  "e13c25fafb0f0fe1": "Triaż przeglądów…",
+  "f5741987290ec556": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " uwaga"],
+        "few": [["count"], " uwagi"],
+        "many": [["count"], " uwag"],
+        "other": [["count"], " uwagi"]
+      }
+    ],
+    " · wyświetlone: ",
+    ["viewed"]
+  ],
+  "c2512cb1937263df": "Uruchamianie stosowania w czacie przeglądu…",
+  "689b86d2c3010e27": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " wymaga decyzji."],
+        "few": [["count"], " wymagają decyzji."],
+        "many": [["count"], " wymaga decyzji."],
+        "other": [["count"], " wymagają decyzji."]
+      }
+    ]
+  ],
+  "4f2ffd697fe0b9d5": "Umieszcza zatwierdzone komentarze, +1 i kontynuacje w oczekującym przeglądzie na GitHubie. Wysyłasz go tam.",
+  "16ea90889825e09d": "Naprawia to, co wybrałeś, publikuje twój przegląd, odpowiada i rozwiązuje wątki — z czatu przeglądu na twoim komputerze.",
+  "57384bba7d8017af": "Przygotuj oczekujący przegląd",
+  "669825919535e4f7": "Zastosuj rundę",
+  "b86252610a5ce507": "Zatwierdź",
+  "25a4d16667d2bf41": "przegląd",
+  "6713e8835c00587f": [["author"], " ponownie poprosił o twój przegląd."],
+  "312bb69efce36747": ["Czekamy, aż ", ["author"], " wypchnie poprawki i poprosi ponownie."],
+  "0a63237b0bc51e4b": ["Wysłałeś: ", ["submittedVerdict"], ". ", ["next"]],
+  "61c4658c593cb75a": [
+    "Twój oczekujący przegląd jest na GitHubie. Przeczytaj go tam i wyślij: sugerowane ",
+    ["verdict"],
+    "."
+  ],
+  "16a5684c9ab2c1d1": [
+    "Przygotowywanie oczekującego przeglądu… a potem wyślij go na GitHubie: sugerowane ",
+    ["verdict"],
+    "."
+  ],
+  "0269f48b135d5ecc": [
+    "W tej rundzie nic nie opublikowano. Wyślij werdykt na GitHubie: sugerowane ",
+    ["verdict"],
+    "."
+  ],
+  "03ec711b0bd99f32": "Otwórz na GitHubie",
+  "e586bbfc4aaf9f70": "Następna runda",
+  "eee1f059cedb74b9": "Przejrzyj ponownie nowy kod",
+  "946cf35bb37d1056": [
+    "Historia · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " runda"],
+        "few": [["count"], " rundy"],
+        "many": [["count"], " rund"],
+        "other": [["count"], " rundy"]
+      }
+    ]
+  ],
+  "6c4a97606ebab359": "Niepowodzenie · nie powstał przegląd",
+  "41a4333044b3daa0": "Ten przegląd jest zakończony. Jego rundy są poniżej.",
+  "d728129b9651b6ff": "Uruchom przegląd",
+  "4dae4e011b74debf": "Na twoim komputerze",
+  "702cd211c70494e9": "wymaga decyzji",
+  "5cd6960b034f111d": ["Uwaga ", ["number"], ": ", ["title"], ", ", ["state"], ", wyświetlona"],
+  "c2de9b4583f58c9a": ["Uwaga ", ["number"], ": ", ["title"], ", ", ["state"]],
+  "08055d7fd649a659": "Kontekst",
+  "e75b66f678fcae23": ["Już naprawione w #", ["number"], ", w tym samym stosie."],
+  "2ae1918fd11fde13": "Brak decyzji.",
+  "40feeb169f91eb57": ["Moja decyzja: ", ["call"], "."],
+  "fa327bfae95210d9": "Wyświetlone",
+  "83150eb1bbef0dc3": "Oznacz jako wyświetlone",
+  "9288a41812a3be7c": "· wcześniejszy commit, kod zmieniony",
+  "7a5c795078c112e8": "· wcześniejszy commit, nietknięty",
+  "88e2498a552df26a": "Zgłoszone przez kogoś innego, nie przez twój przegląd. Nie musisz tu nic decydować.",
+  "ccc251946010f465": ["Otwórz ", ["path"]],
+  "42858145984063af": ["Otwórz ", ["path"], " w wierszu ", ["line"]],
+  "7ad16be4e5df0235": "Postęp przeglądu",
+  "089614183da7375b": [
+    "Twój cel · ",
+    [
+      "goal",
+      "select",
+      {
+        "approve": "zatwierdzić",
+        "merge": "scalić",
+        "other": ""
+      }
+    ]
+  ],
+  "f3b0e4c1311ae9c0": "innym stylu",
+  "c149dd8edb07a58e": "starym formacie",
+  "b5f67f25d8b9351a": "Styl pisania",
+  "55df8f5529501182": "Ukryj przykład",
+  "4b982025750ce2d1": "Zobacz przykład",
+  "128af72e29ab032c": "Nowy styl",
+  "9ec2c67ba14a841c": "Nowy styl pisania",
+  "c7115b4249ac069d": "Nazwa stylu",
+  "4d695749df89215b": "Jak powinna wyglądać każda uwaga?",
+  "6ba429d57170a392": "Jak powinna wyglądać każda uwaga? Na przykład: jedno zdanie o tym, co się psuje, a potem poprawka jako lista kontrolna.",
+  "563674f570564f48": ["Zacznij od ", ["style"]],
+  "a13a491c63877488": "Usuń",
+  "c9753573c762705a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " otwarty punkt jest"],
+        "few": [["count"], " otwarte punkty są"],
+        "many": [["count"], " otwartych punktów jest"],
+        "other": [["count"], " otwarte punkty są"]
+      }
+    ],
+    " w stylu ",
+    ["style"],
+    "."
+  ],
+  "b955a869b7427437": ["Przepisz otwarte punkty w stylu ", ["style"]],
+  "8fd6cd4f66668db0": "Styl pisania",
+  "676d691c3c24133c": "Edytuj",
+  "ecd1773fa9bab14b": "Przykład",
+  "9a59a520c4fc51ff": "Zasady, których przestrzega agent",
   "74676ac4a7cd9524": "Prefiks gałęzi",
   "ea59a37d51ad7dd7": "Instrukcje nazewnictwa gałęzi",
   "2bc57a197d6e6d26": "Dołącz instrukcje do prompta nazewnictwa.",
@@ -15350,6 +16264,9 @@
   "562eeedc0de805fe": "Brak innych repozytoriów",
   "e290137d462c8040": "Pchnąć w tę łódź jeża lub ośm skrzyń fig.",
   "db6e935f737ae3c0": "Wiadomości, etykiety i nagłówki skalują się z tym rozmiarem.",
+  "9eceaac14de26931": "Ikona aplikacji",
+  "1515f68a1b1a21d9": "Zmienia też ikonę na ekranie głównym. iOS potwierdza każdą zmianę.",
+  "826909845c713bd5": "Zmienia też ikonę na ekranie głównym. Launcher może się na chwilę odświeżyć.",
   "742e09370bcf1022": "Renderowanie matematyki",
   "9ff87c5ddac074d5": "Ustawia tylko jasny wygląd",
   "c27acfb3ef5aa68c": "Ustawia tylko ciemny wygląd",

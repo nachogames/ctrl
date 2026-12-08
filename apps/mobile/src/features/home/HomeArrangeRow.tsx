@@ -1,3 +1,4 @@
+import { useGT } from "gt-react-native";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -36,6 +37,7 @@ export function HomeArrangeRow(props: {
   const onStart = useEffectEvent(() => props.handlers?.onStart(props.itemKey));
   const onMove = useEffectEvent((translation: number) => props.handlers?.onMove(translation));
   const onEnd = useEffectEvent((cancelled: boolean) => props.handlers?.onEnd(cancelled));
+  const gt = useGT();
   const [gesture] = useState(() =>
     Gesture.Pan()
       .minDistance(0)
@@ -79,7 +81,7 @@ export function HomeArrangeRow(props: {
             collapsable={false}
             accessible
             accessibilityRole="adjustable"
-            accessibilityLabel={`Reorder ${props.label}`}
+            accessibilityLabel={gt`Reorder ${{ label: props.label }}`}
             style={{
               width: 48,
               alignSelf: "stretch",

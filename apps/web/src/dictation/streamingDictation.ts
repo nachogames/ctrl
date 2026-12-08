@@ -1,3 +1,5 @@
+import { msg } from "gt-react";
+import { m } from "~/i18n/messages";
 import {
   type AtomCommand,
   runAtomCommand,
@@ -65,7 +67,7 @@ function failureMessage(result: Parameters<typeof squashAtomCommandFailure>[0]):
   const error = squashAtomCommandFailure(result);
   return error instanceof Error && error.message.trim().length > 0
     ? error.message
-    : "The environment did not respond.";
+    : m(msg("The environment did not respond."));
 }
 
 /**

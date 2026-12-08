@@ -7803,6 +7803,115 @@
   "8e52844c1ee827e5": ["Anslutningen till ", ["host"], " misslyckades oväntat."],
   "29896686c8f8f380": [["host"], " svarade inte när anslutningen konfigurerades."],
   "9d272cd97e977ff6": [["host"], " svarade inte på en hälsokontroll av anslutningen."],
+  "53494be9920c26ef": "Eller parkoppla den här enheten med en kod i stället.",
+  "6ee6628606daf333": [
+    "Ge den här enheten `",
+    ["capability"],
+    "` på ",
+    ["host"],
+    " i din tailnet-policy på ",
+    ["url"],
+    "."
+  ],
+  "a100d79adf39cbfa": ["Tailscale-inloggning är avstängd på ", ["host"]],
+  "c0cf55adc9241673": [
+    "Kör `npx t3 up --tailscale` på ",
+    ["host"],
+    ", eller slå på Tailscale-inloggning i Inställningar."
+  ],
+  "141c8879b4695d2d": [
+    ["host"],
+    " godtar Tailscale-inloggning bara från skrivbords- och mobilapparna"
+  ],
+  "d60999faf344dc40": "Parkoppla den här webbläsaren med en kod.",
+  "26e97a7837aa7a50": [["host"], " såg inte den här enheten på sin Tailscale-adress"],
+  "5a787b97a4789f34": "Slå på Tailscale på den här enheten och logga in igen om den ber om det. Sparade datorer försöker igen av sig själva.",
+  "7b7e677298715a76": [
+    "Lägg till ",
+    ["host"],
+    " med dess Tailscale-namn eller 100.x-adress, inte en LAN- eller HTTPS-adress."
+  ],
+  "10fc95a2bbdc69a6": [["host"], " kunde inte fråga Tailscale vilken enhet det här är"],
+  "a055077e928a1980": [
+    "Kontrollera att Tailscale körs på ",
+    ["host"],
+    ", eller kör `t3 tailscale status`."
+  ],
+  "7a94690f3c53a0bb": [["host"], " kör en för gammal Tailscale-version för inloggning"],
+  "6105013dc0952fb2": ["Uppdatera Tailscale på ", ["host"], "."],
+  "bfaae84daca65b8c": [["host"], " vet inte vem som äger den"],
+  "6d3e75a1729a0fb4": ["Eller kör `npx t3 up --owner <your login>` på ", ["host"], "."],
+  "7018d581a4abb99f": [
+    "Den här enheten är taggad, och ingen behörighet släpper in den i ",
+    ["host"]
+  ],
+  "222e0b316b489912": [
+    "Den här enheten är delad från ett annat tailnet, och ingen behörighet släpper in den i ",
+    ["host"]
+  ],
+  "8b4d13c66cf192ce": [
+    "Den här enheten tillhör en annan Tailscale-användare, och ingen behörighet släpper in den i ",
+    ["host"]
+  ],
+  "9294bb5fef18c788": ["Den här enheten är ", ["host"]],
+  "bfcc485800810c78": "Använd den här enhetens egen T3 Code i stället.",
+  "75ce165fd64470d0": "Den här enheten är en subnätsrouter och kan därför inte logga in",
+  "232e3fc69bb570e4": "Trafik som den vidarebefordrar kan komma fram som den här enheten, så ingen behörighet släpper in den. Sluta annonsera rutter på den.",
+  "fcc76d4da3dd5381": [
+    ["host"],
+    " släpper bara in enheter som dess tailnet-policy ger åtkomst till T3 Code"
+  ],
+  "1f4df100a7f938aa": [
+    "Den här enhetens T3 Code-behörighet på ",
+    ["host"],
+    " anger inget omfång som T3 Code känner till"
+  ],
+  "c708c8b5da67a89d": [
+    "Rätta omfången i den behörigheten i din tailnet-policy på ",
+    ["url"],
+    ". Listan tar \"read\", \"standard\", \"admin\" eller enskilda omfång som \"orchestration:read\"."
+  ],
+  "0bbbcc2117cb0f96": [
+    ["host"],
+    " kan inte avgöra om din tailnet-policy ger åtkomst till T3 Code, så den släpper bara in enheter med behörighet"
+  ],
+  "5f2accfa46283e68": [
+    "Kör `t3 tailscale require-grant` på ",
+    ["host"],
+    " för att se varför. Sparade datorer försöker igen av sig själva."
+  ],
+  "04f48662062bde77": [["host"], " blockerade den här enheten"],
+  "6e4c38f3d450288d": [
+    "Avblockera den här enheten under Inställningar > Anslutningar på ",
+    ["host"],
+    ", eller under Inställningar > Miljöer på en annan enhet som kan hantera åtkomst där."
+  ],
+  "87626c6a7900ab86": [
+    "En enhet kan hantera åtkomst när den har access:write och orchestration:read på ",
+    ["host"],
+    ". Enheter som parkopplats med en vanlig t3 pair-kod har dem, liksom enheter med admin-behörighet, och din egen så länge ingenting är beviljat och behörigheter inte krävs."
+  ],
+  "129f94e155fd65af": "Försök sedan igen på den här enheten: tryck på Försök igen nu (återanslutningsknappen i mobilen) för en sparad dator, eller skicka formuläret igen om du höll på att lägga till den.",
+  "db5699f77c30939d": [
+    "Eller kör `t3 pair --scope orchestration:read --scope access:write` på ",
+    ["host"],
+    ". Klistra på den här enheten in länken den skriver ut i Lägg till rutt under ",
+    ["host"],
+    " i Inställningar > Miljöer, eller i Lägg till miljö om ",
+    ["host"],
+    " inte är sparad. Om länken anger en LAN-adress anger du i stället dess kod på http://<Tailscale-adressen för ",
+    ["host"],
+    ">:<port> (`tailscale ip -4` på ",
+    ["host"],
+    ", eller dess Tailscale-meny, visar adressen)."
+  ],
+  "dfb829bc8901f65a": [
+    "Avblockera sedan den här enheten och återkalla den parkopplingen under Inställningar > Anslutningar på ",
+    ["host"],
+    " så att enheten loggar in via Tailscale igen. På en värd utan gränssnitt kör du `t3 auth session list` och `t3 auth session revoke <id>` där och startar sedan om T3 Code på den här enheten."
+  ],
+  "cb668d6ae9d8c686": [["host"], " bad den här enheten att sakta ner"],
+  "a3fabcd8be46db80": "Vänta en minut och försök sedan igen. Sparade datorer försöker igen av sig själva.",
   "be5dcef1ec279e2a": ["Skärmbilden kunde inte tas (", ["status"], "). Försök igen."],
   "8bf1ca24166bd111": ["Enhetslånet upphörde: ", ["reason"]],
   "6c373bba6ca49e44": "Ingen video togs emot från enheten. Återanslut för att försöka igen.",
@@ -8305,6 +8414,428 @@
   "f35ed412353e4761": "Miljön svarade inte på PR-begäran.",
   "fbd8f6c6e68baa18": "Miljön togs bort.",
   "d08ccb18ce9f350f": "Miljöns HTTP-anslutning är inte klar.",
+  "d3c7d3d7c457c952": "du",
+  "61b5483c63643df1": "din självgranskning",
+  "ce5e870a347ccada": "Inga kontroller",
+  "5bf3ffe0e00953f0": [["failing"], " misslyckas"],
+  "991b7e0e17e2f950": "Körs",
+  "155639ced9e80fd5": "Godkända",
+  "3f5f5af4bd643b76": ["Runda ", ["round"], " hittade inget nytt."],
+  "d51dc4ec02b4158c": ["Runda ", ["round"], " hittade mer än någon tidigare runda."],
+  "9c687584ed2c5526": [
+    "Lugnar sig: ",
+    ["first"],
+    " i runda 1, ",
+    ["found"],
+    " i runda ",
+    ["round"],
+    "."
+  ],
+  "729d2ac473ce11dc": "Författaren",
+  "853f92ab742abcac": "Din granskning körs",
+  "23a6fed78b956d38": "Dess fynd hamnar här för triagering när den är klar.",
+  "d3509d030bae982f": [
+    "Triagera ",
+    [
+      "untriaged",
+      "plural",
+      {
+        "one": [["untriaged"], " fynd"],
+        "other": [["untriaged"], " fynd"]
+      }
+    ],
+    " från din granskning"
+  ],
+  "082ec2bdb80d017a": "Bestäm vad som ska publiceras innan något når GitHub.",
+  "1f72e2f82ca80a46": "Skicka in din väntande granskning på GitHub",
+  "7321902373f70615": "Den är osynlig för författaren tills du skickar in den.",
+  "f398801cdffd7c63": "Du godkände",
+  "acaf6a87a5fdc004": [
+    "Inget kvar att göra. Det här kommer tillbaka om ",
+    ["author"],
+    " ber igen eller pushar."
+  ],
+  "ba01d20a6ab58572": [
+    [
+      "openCount",
+      "plural",
+      {
+        "one": [["openCount"], " problem"],
+        "other": [["openCount"], " problem"]
+      }
+    ],
+    " kvar innan du kan godkänna"
+  ],
+  "7c6f9eeed30402d1": [
+    ["author"],
+    " bad dig titta igen och ändrade koden under ",
+    ["changed"],
+    " av dem."
+  ],
+  "2e9a042e5814d1c1": [["author"], " bad dig titta igen."],
+  "5f7c81ff1ecb0482": ["Nya commits sedan din granskning rör ", ["changed"], " av dem."],
+  "bda327197cbe2ec5": "Nya commits sedan din granskning.",
+  "d9671f3a6db720f5": ["Väntar på att ", ["author"], " pushar rättningar."],
+  "00c2e420ae1b1c30": "Allt du tog upp är löst",
+  "ae4c0d3b5b2194d9": "Nya commits sedan din granskning: kontrollera dem och godkänn sedan.",
+  "126dad0c8c16807c": "Godkänn på GitHub när du är nöjd.",
+  "975f8410e6a6f369": "Inget har tagits upp ännu",
+  "474de4c44b4a261c": "Kör din granskning för att få en oberoende första titt.",
+  "7c6e721a5d5c2b39": "Dina problem",
+  "bf26dd9fcca004e5": "Inga ännu",
+  "14554ec18c200819": [["resolved"], " av ", ["total"], " lösta"],
+  "bdc3d3778903fccc": "Andras problem",
+  "257545202d21288b": "Inga",
+  "8af5b35314026355": "Alla lösta",
+  "598700b582b24afa": [["othersOpen"], " öppna"],
+  "ded90823af88d9c8": "Sedan din granskning",
+  "398de831db1fe3d8": "Inte granskad ännu",
+  "52ae5bc7a6af72de": "Nya commits",
+  "ccec91e4682d8c06": "Ingen ny kod",
+  "2aad3f6683942550": "Sedan granskningen",
+  "375106f51a803f99": "Din självgranskning körs",
+  "c00a6d020460d2d2": [
+    "Triagera ",
+    [
+      "untriaged",
+      "plural",
+      {
+        "one": [["untriaged"], " fynd"],
+        "other": [["untriaged"], " fynd"]
+      }
+    ],
+    " från din självgranskning"
+  ],
+  "65103b6af50947ac": "Bestäm vad som ska åtgärdas innan något når GitHub.",
+  "13231d5e0616e276": [
+    [
+      "openCount",
+      "plural",
+      {
+        "one": [["openCount"], " kommentar"],
+        "other": [["openCount"], " kommentarer"]
+      }
+    ],
+    " att besvara"
+  ],
+  "b10449968f973e86": ["Från ", ["names"], ". Sedan behövs ett godkännande."],
+  "a433baef7d338048": ["Från ", ["names"], "."],
+  "d332ae1c3d907196": "Åtgärda de misslyckade kontrollerna",
+  "695833572492f1d6": "Alla kommentarer är lösta.",
+  "6368f84d5212de03": "Väntar på ett godkännande",
+  "cd5ecc149906cb2e": "Redo att mergas",
+  "056570f930ccf927": "Godkänd, alla kommentarer lösta.",
+  "ac85c927dbc722f6": "Alla kommentarer är lösta",
+  "ace479613857714b": "Kontrollera dess godkännande innan du mergar.",
+  "3eb572c1caa7c6f7": "Öppna kommentarer",
+  "bc9d6d1b8ea610ed": [["openCount"], " öppna"],
+  "a400c4040bb2a105": "Godkännande",
+  "2a83a266af3fbfe7": "Okänt",
+  "b18e3e588eda37c4": "Godkänd",
+  "6a9db27814224bf0": "Inte än",
+  "148c7afa243d20d3": "Lösta hittills",
+  "c7ba47aaf791aff6": [
+    ["resolved"],
+    " över ",
+    [
+      "roundCount",
+      "plural",
+      {
+        "one": [["roundCount"], " runda"],
+        "other": [["roundCount"], " rundor"]
+      }
+    ]
+  ],
+  "bf33f6bf840bb82d": "Kräver ett beslut",
+  "3091c49599294498": "Åtgärda",
+  "b3b64259d6648e1d": "Avböj",
+  "40929e8c086d5e8d": "Publicera",
+  "7d586422c067cc48": "+1 i deras tråd",
+  "96aae78b7776e003": "Publicera min egen",
+  "fa70d2a49fb3a393": "Lös",
+  "5ecf4ad2b003c0c6": "Behåll öppen",
+  "c9b52596d9e065c0": "Hoppa över",
+  "d772f512ef2285fd": "Kommenterade",
+  "2efbf097cc555b4e": "Din granskning · publicerad",
+  "2552293e9219e511": "Du",
+  "c453432b79af1fb3": "En granskare",
+  "b9fb9b2ecf269ae1": "Misslyckades",
+  "d68811ce81b1937b": "Väntar",
+  "8796a4d349ef7058": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " fynd"],
+        "other": [["count"], " fynd"]
+      }
+    ]
+  ],
+  "06e345d813b4a419": "Körs…",
+  "5f767fbd3b6602e8": "Granskar…",
+  "e80378b7ab1afefd": "Begärd",
+  "ac75e9afbd2002c9": "Inte körd",
+  "670d6ff73868c8c6": ["Kunde inte granska ", ["sha"]],
+  "a92771e7dd38d21d": "Körs i en egen chatt",
+  "b36f63b225bded5c": [
+    "Kördes i en egen chatt · ",
+    ["sha"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " fynd"],
+        "other": [["count"], " fynd"]
+      }
+    ]
+  ],
+  "500e1d45e96a170d": [
+    "Kördes på ",
+    ["ranOn"],
+    " · ",
+    ["sha"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " fynd"],
+        "other": [["count"], " fynd"]
+      }
+    ]
+  ],
+  "6022385d627f21e3": [
+    "Väntar på GitHub · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " kommentar"],
+        "other": [["count"], " kommentarer"]
+      }
+    ],
+    " · öppna pull requesten för att skicka in"
+  ],
+  "366396c9b07fd4f4": [
+    "Granskade ",
+    ["sha"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " kommentar"],
+        "other": [["count"], " kommentarer"]
+      }
+    ],
+    " på GitHub"
+  ],
+  "233af95ef8f473c1": [
+    "Granskade ",
+    ["sha"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " kommentar"],
+        "other": [["count"], " kommentarer"]
+      }
+    ],
+    " på GitHub · ",
+    ["verdict"]
+  ],
+  "2598df1bacebc8ce": "Tillfrågades, sedan drogs begäran tillbaka",
+  "55a7843ba2da5d50": "Begärd på GitHub",
+  "f53d497ca837f2c5": "Åtgärdat",
+  "9e21a6f3577505f9": "Besvarat",
+  "6c1b0d0883013a8f": "Avböjt",
+  "4db3977c3633b79d": "Inte tillämpat",
+  "87893abf4dafabea": "Väntar",
+  "291e2eaefb72b8b4": "Åtgärdar…",
+  "eea62745555b6c21": "Svarar…",
+  "216bcaf6bb7f0366": "Löst",
+  "701790f90acb8a76": [["first"], " och ", ["last"]],
+  "b7d852c1ffa6cf89": "din granskning",
+  "fba269e2c424e9dd": [
+    "Publicerat i din väntande granskning · ",
+    [
+      "posted",
+      "plural",
+      {
+        "one": [["posted"], " kommentar"],
+        "other": [["posted"], " kommentarer"]
+      }
+    ],
+    " · ",
+    ["resolved"],
+    " lösta"
+  ],
+  "4e4419f0264671db": [
+    "Tillämpat · pushade ",
+    ["sha"],
+    " · ",
+    [
+      "replies",
+      "plural",
+      {
+        "one": [["replies"], " svar"],
+        "other": [["replies"], " svar"]
+      }
+    ],
+    " · ",
+    ["resolved"],
+    " lösta"
+  ],
+  "87a177ad81a0fece": "Förbereder din väntande granskning…",
+  "67e14d64cb266c47": ["Förbereder din väntande granskning: arbetar med #", ["number"], "…"],
+  "553b6ca4dea977db": "Tillämpar…",
+  "0535daf179aa678b": ["Tillämpar: arbetar med #", ["number"], "…"],
+  "5d20a0631dc21c06": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["who"], " är klar."],
+        "other": [["who"], " är klara."]
+      }
+    ]
+  ],
+  "06c7a6458d1a63e7": [["inLine"], " Väntar på ", ["names"], "…"],
+  "142b1aa0f0ad612b": [["inLine"], " Redo att triageras."],
+  "af24a80790137b37": ["Triagerade ", ["names"]],
+  "4ad92713896eb308": "Väntar på granskningar",
+  "4cb8669947a092b2": "Inga granskningar ännu",
+  "4ea81b1ecf67ac29": "Triagera",
+  "e866bde5be8c12c0": "Triagera båda",
+  "93f53574bebe9710": ["Triagera alla ", ["count"]],
+  "fb2b811ae2491926": [
+    [
+      "total",
+      "plural",
+      {
+        "one": [["total"], " punkt"],
+        "other": [["total"], " punkter"]
+      }
+    ],
+    " · ",
+    ["viewed"],
+    " visade · ",
+    ["discussed"],
+    " diskuterade"
+  ],
+  "2fb11a254fd5c379": [
+    [
+      "awaitingTriage",
+      "plural",
+      {
+        "one": [["awaitingTriage"], " fynd väntar på triagering"],
+        "other": [["awaitingTriage"], " fynd väntar på triagering"]
+      }
+    ]
+  ],
+  "1e775e3422b6132f": "Inga fynd",
+  "14ea61d45d7dc867": ["Alla lösta · ", ["resolved"], "/", ["total"]],
+  "e642af5a671c822e": [["open"], " öppna · ", ["resolved"], " lösta"],
+  "026e295d51c7d927": [
+    "Publicera ",
+    [
+      "comments",
+      "plural",
+      {
+        "one": [["comments"], " ny kommentar"],
+        "other": [["comments"], " nya kommentarer"]
+      }
+    ],
+    "."
+  ],
+  "f4a5ce5da49ca353": [
+    "Svara +1 i ",
+    [
+      "replies",
+      "plural",
+      {
+        "one": [["replies"], " tråd"],
+        "other": [["replies"], " trådar"]
+      }
+    ],
+    " som någon annan redan har tagit upp."
+  ],
+  "0f111569b6e5478d": [
+    "Följ upp ",
+    [
+      "followUps",
+      "plural",
+      {
+        "one": [["followUps"], " av dina trådar"],
+        "other": [["followUps"], " av dina trådar"]
+      }
+    ],
+    " som fortfarande behöver arbete."
+  ],
+  "48edf9015fcaab2b": [
+    "Lös ",
+    [
+      "resolves",
+      "plural",
+      {
+        "one": [["resolves"], " av dina trådar"],
+        "other": [["resolves"], " av dina trådar"]
+      }
+    ],
+    " som är åtgärdade."
+  ],
+  "78756f774f2701d9": "Allt hamnar i din väntande granskning på GitHub. Inget skickas in och ingen kod ändras.",
+  "0fbd7a42e82e0ac1": "Hoppades över",
+  "d0326f0cc4e49fa0": "Inte publicerad",
+  "7329c84d85f4684e": "Löser…",
+  "f44fdcacd03ce4ee": "Publicerar…",
+  "07a87e1883da3406": "+1 publicerad",
+  "33d10cde343490a7": "Följde upp",
+  "2d07e1f90e5f3bbe": "Publicerad",
+  "927033e36b92b045": "Väntar på GitHub",
+  "d66aff9e74b52ee1": "Publicerad på GitHub",
+  "7dd1e3a5e5057b5d": ["Publicerad på GitHub · ", ["verdict"]],
+  "3aeb7aa784fb0857": "tråden",
+  "c52fb484e925505d": "Uppdaterad från chatten",
+  "c0dbb4cf593dc0d1": "Triagerar…",
+  "994c85698320c7dc": ["Kontrollera ", ["recheck"], " igen mot den nya koden"],
+  "9a615f571e7f587d": [
+    "Åtgärda ",
+    ["numbers"],
+    ", kör kontrollerna och committa och pusha sedan. Aldrig en force push."
+  ],
+  "2936998f186b6d4c": [
+    "Svara i ",
+    [
+      "replies",
+      "plural",
+      {
+        "one": [["replies"], " tråd"],
+        "other": [["replies"], " trådar"]
+      }
+    ],
+    " med de utkast du godkände."
+  ],
+  "1b539c2402746951": [
+    "Publicera din granskning som ett protokoll: dess ",
+    ["findings"],
+    " fynd och vad som beslutades för vart och ett."
+  ],
+  "f8d3fcf0b2272063": "Publicera din granskning som ett protokoll över vad som beslutades.",
+  "4e4b8f00e27bfee0": [
+    "Lös ",
+    [
+      "resolves",
+      "plural",
+      {
+        "one": [["resolves"], " tråd"],
+        "other": [["resolves"], " trådar"]
+      }
+    ],
+    " (dina, Copilots och Claudes). Trådar från människor får bara ett svar."
+  ],
   "bc5b3e98befaf0e5": ["Miljön ", ["environmentId"], " är offline."],
   "a73d2c3ed489108b": ["Miljön ", ["environmentId"], " är blockerad."],
   "c1600e511e771dce": ["Miljön ", ["environmentId"], " är inte ansluten."],
@@ -8760,6 +9291,12 @@
   "83d4b58f3b272668": "Röstinspelningar är begränsade till fem minuter.",
   "e5dd1bc7e06d05c5": "Kunde inte skicka ljud från mikrofonen.",
   "2aa7bc5b038bc9b2": "Kunde inte slutföra livetranskriberingen.",
+  "e0587bbec55de44f": "Röstsamtalet flyttades till ett annat fönster eller en annan enhet.",
+  "3c8aa837223a0d3a": "Röstsamtalet avslutades.",
+  "fb24c6ab849de336": ["Röstsamtalet avslutades: ", ["reason"], "."],
+  "d8b3760b9675b6d7": "Åtkomst till mikrofonen nekades.",
+  "e6a2290123ca60a0": "Ingen mikrofon hittades.",
+  "7856b6948aa7961b": "Röstsamtalet misslyckades.",
   "35bce3e0c031e2f9": "Kontextkomprimeringen misslyckades",
   "e6f8df86f9a695b1": "Kontextkomprimeringen stoppades",
   "652d49a870f94e28": ["Kontexten komprimerades ", ["before"], " → ", ["after"], " token"],
@@ -11041,6 +11578,9 @@
     " och försök igen."
   ],
   "aa738d5fa6a52e05": "Den här anslutningen kan inte ändra bilagor.",
+  "92f24c78534c05e0": "Den QR-koden är inte en parkopplingslänk.",
+  "f08c1e1138f95ce8": "Telefonen når inte datorn du skannade. Se till att båda är på samma nätverk eller tailnet.",
+  "afb7f3ef6b6928e7": "Det är samma dator. Välj en annan att ansluta till.",
   "887ada5ce3e05577": "Ta bort bilagor från inmatningsfältet innan du redigerar meddelandet.",
   "3326a14ee3ac5341": "Lägg till i chatten",
   "e3c66e03f487e479": "Kopiera URL",
@@ -11580,6 +12120,8 @@
   "5883004554464d02": "Stäng miljöer",
   "3f48a92617b7e6ce": "Fästa",
   "f505b62311ba6476": "Andra miljöer",
+  "5fa550438c9bc146": ["Batteri ", ["percent"], " %, laddas"],
+  "874e952d7c3bdf18": ["Batteri ", ["percent"], " %, på batteri"],
   "83a931e05f64c696": ["Länka flera datorer till ", ["environment"], "…"],
   "613383a88d730855": "Länka flera miljöer",
   "9a39c49efb0558f8": [
@@ -11653,9 +12195,74 @@
   "db1e3734340dd332": "Kunde inte spara behörigheten för routning av pull requests",
   "f7b7925a1f069786": "Försök igen innan du lämnar den här skärmen.",
   "126e9cbfa92cec84": "Välj miljöer du litar på för att dela PR-data och använda varandras åtkomst till versionshantering. Aktivera båda miljöerna. Gäller bara den här klienten.",
+  "e258fc2cc16d77b5": "Kunde inte blockera enheten",
+  "4f8d9e513ec80b29": "Kunde inte avblockera den",
+  "0eb4428724019917": ["Blockera ", ["name"], "?"],
+  "3ceaa479c3ffa12f": [
+    "Det här är enheten du använder, så den förlorar Tailscale-åtkomsten till ",
+    ["environment"],
+    " tills den avblockeras. Dess Tailscale-sessioner på ",
+    ["environment"],
+    " avslutas nu, och den kan inte logga in via Tailscale förrän du avblockerar den. Sessioner som den skapade med en parkopplingskod finns kvar tills du återkallar dem under Inställningar > Delning och åtkomst på ",
+    ["environment"],
+    ". En enhet som går med i Tailscale igen får ett nytt ID, så blockera den igen eller ta bort den från ditt tailnet."
+  ],
+  "d77da96915dc2155": [
+    "Dess Tailscale-sessioner på ",
+    ["environment"],
+    " avslutas nu, och den kan inte logga in via Tailscale förrän du avblockerar den. Sessioner som den skapade med en parkopplingskod finns kvar tills du återkallar dem under Inställningar > Delning och åtkomst på ",
+    ["environment"],
+    ". En enhet som går med i Tailscale igen får ett nytt ID, så blockera den igen eller ta bort den från ditt tailnet."
+  ],
+  "ca0329462fbd34c3": "Blockera",
+  "895361de76017599": ["Tailscale-enheter på ", ["environment"]],
+  "f78d1a55e170cdb5": "Blockerad",
+  "7a3fbaac3170fbda": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " session"],
+        "other": [["count"], " sessioner"]
+      }
+    ]
+  ],
+  "531ac4434c370d16": ["Den här enheten · ", ["status"]],
+  "5e235da5c5200dd8": "Avblockera",
   "98ea6718b81be04d": ["Behörigheterna har ändrats för ", ["environment"]],
   "84e3d9146dd3e79f": "Den här anslutningen använder fortfarande de gamla behörigheterna, så vissa åtgärder kanske inte längre är tillgängliga. Parkoppla igen med en ny länk med de behörigheter du behöver.",
   "c3aeaa45820bf6e8": "Uppfattat",
+  "a7ce4d198886efc2": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": ["Lade till ", ["label"]],
+        "other": ["Lade till ", ["count"], " datorer"]
+      }
+    ]
+  ],
+  "608c3b0257506e9d": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": [
+          ["names"],
+          " hittades i ditt tailnet. Ta bort en dator under Miljöer för att sluta lägga till den."
+        ],
+        "other": [
+          ["names"],
+          " hittades i ditt tailnet. Ta bort en dator under Miljöer för att sluta lägga till den."
+        ]
+      }
+    ]
+  ],
+  "f28c0ac2abdba82d": [["label"], " svarade på en ny adress"],
+  "2711d51954cf462a": [
+    ["address"],
+    " är inte en av dess sparade rutter, så den lades inte till. Se till att adressen verkligen är den här datorn."
+  ],
   "31951cb0a84889e1": "Hem",
   "a24a6ab86b80bbe6": "Maximera enheten",
   "fbe5b2ed4be9d1cc": "Dölj enhetskontroller",
@@ -11789,6 +12396,62 @@
       ]
     }
   ],
+  "a2386644be4602f0": ["Ändra ordning på ", ["label"]],
+  "21242eaeca436426": "Ordna",
+  "7e4603a0d278fbd0": [
+    ["title"],
+    ", ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " chatt"],
+        "other": [["count"], " chattar"]
+      }
+    ],
+    ", ",
+    ["working"],
+    " arbetar"
+  ],
+  "cf80736a068faad3": [
+    ["title"],
+    ", ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " chatt"],
+        "other": [["count"], " chattar"]
+      }
+    ]
+  ],
+  "cf9109beb58a1258": "Döljer gruppens chattar",
+  "52b92c58af35034b": "Visar gruppens chattar",
+  "ffb204be3370e418": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " chatt"],
+        "other": [["count"], " chattar"]
+      }
+    ]
+  ],
+  "8511ecbee5bd9c22": ["· ", ["working"], " arbetar"],
+  "a4ab7c290e8de524": [
+    ["label"],
+    ", ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tråd"],
+        "other": [["count"], " trådar"]
+      }
+    ]
+  ],
+  "b8145e442013126a": "Visar projektets trådar.",
+  "079edc06b3c5c8e7": "Döljer projektets trådar.",
   "4dff75c6cde64b6e": "T3 Code, trådar",
   "deb2ad52e865d723": "Could not reorder chats",
   "70a253d0203f483c": "Update the T3 Code server for this environment to arrange a group's chats.",
@@ -11802,6 +12465,10 @@
   "e0b74d6b4e32d3af": "Återställ trådfilter",
   "f046283284b14165": "Öppnar miljöinställningar",
   "c690eb4cecfe1ee0": "Visa trådar från alla miljöer",
+  "4b4347a583a51a97": "Behöver dig",
+  "2a768a42899c7300": "Fästa",
+  "387bf5558c69589e": "Övrigt",
+  "4be338a6e3332dea": "Aktiva",
   "c9490daa2b447b64": "Kasta utkastet?",
   "002002033d8524aa": ["”", ["title"], "” tas bort."],
   "1abf6226cbbaa6cb": "Kasta",
@@ -12387,6 +13054,27 @@
   "b42f1e77c4462130": "Alla som använder den för diktering förlorar åtkomsten.",
   "ecfde332cd778baf": "Ta bort nyckel",
   "a2f4d7c36423bbe5": "Ingen transkriberingsmodell matchar.",
+  "52e1290b1fa91585": "Redo",
+  "a3ab706835520aae": "Inte redo: uppdatera den här servern eller lägg till push-nycklar",
+  "4f28ca1096e09df1": "Inte tillgängligt från den här servern",
+  "1b4955295a93b6c6": "Frågor",
+  "a395d3d2ae2e3ea2": "En agent frågar dig något",
+  "0b5b324d08fb3331": "Godkännanden",
+  "8c6181d951f86893": "En agent behöver behörighet för att fortsätta",
+  "3b2c10222363aaf2": "Klar",
+  "631a80694ef3d609": "En agent blir klar med sitt arbete",
+  "1631f284be42c86e": "Misslyckades",
+  "d81008c60720f3ed": "En agentkörning misslyckas",
+  "a7ba9fe02aa836f2": "Tillåt aviseringar för den här appen i Inställningar för att få agentaviseringar.",
+  "93ced4f995802be3": "Från dina servrar",
+  "6c48f6fe349fea70": "Serveraviseringar",
+  "62abcd605c7058ef": "Dina servrar skickar aviseringar direkt till den här enheten. Inget T3 Connect-konto behövs.",
+  "95b03400bf1e560d": "Väntar på anslutning",
+  "82077303353e4306": "Återställ aviseringar",
+  "d3c05d8164d33eb8": "Hämta en ny aviseringsadress. Datorer du inte är ansluten till just nu når inte längre den här telefonen.",
+  "840fb3fd8116a6fc": "Återställa aviseringar?",
+  "779ae494e416e8a2": "Anslutna datorer uppdateras automatiskt. Andra slutar skicka aviseringar till den här telefonen tills du ansluter dem igen.",
+  "29f7b1e85df8352d": "Återställ",
   "13ae98076a9970ef": ["Ta bort ", ["route"], "?"],
   "78901263cee625c0": "Dina behörigheter",
   "d1df54e97a50d299": [["scope"], ": Tillåtet"],
@@ -13881,6 +14569,7 @@
   "f9e2186b2d379f76": "Starta röstsamtal",
   "077f9ec884e17e9e": "Slå på mikrofonen",
   "7777229329a92acb": "Stäng av mikrofonen",
+  "d0e3a3e536618964": "Kunde inte starta röst",
   "8fdad399ca4ceaa7": "Ljud av",
   "a6ee015636021a15": "Lyssnar",
   "a6f2224c5653b587": "Talar",
@@ -13996,6 +14685,154 @@
   "8a79c29136eccfc5": "Frågor att fundera på",
   "b626be04f15c5cbd": ["Öppna ", ["path"], " på rad ", ["line"], " i hela diffen"],
   "a28a72ca7a62c2a7": "Kunde inte starta granskningsguiden.",
+  "b5b6520b459dd3e9": "Läser in granskningen…",
+  "6c1b993c14ab9aa1": "Förbereder granskningschatten och en isolerad utcheckning…",
+  "87ffea089557415b": "Den här pull requesten har ingen granskning än. Kör din granskning skapar en granskningschatt och startar en oberoende granskning.",
+  "88030dd7f90dff21": "Kör din granskning",
+  "623a01cb69f64e37": [
+    "Du har redan en väntande granskning på GitHub med ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " kommentar"],
+        "other": [["count"], " kommentarer"]
+      }
+    ],
+    ". Lägg till de här i den, eller börja om, vilket först tar bort det utkastet."
+  ],
+  "cd894de43c1658ad": "Den körs i granskningschatten på din dator. Du läser och skickar in granskningen på GitHub.",
+  "c0e433f7e1588a3f": "Den körs i granskningschatten på din dator. Om en kontroll misslyckas pushas ingenting och agenten säger det där.",
+  "4371cba9da8a0c52": ["Förbereda din väntande granskning på PR #", ["number"], "?"],
+  "da027c00c7fd5889": ["Tillämpa godkända fynd på PR #", ["number"], "?"],
+  "4945abc3318d213c": "Förbered granskning",
+  "e39b84b5a06356fd": "Tillämpa",
+  "f414a262d92484df": "Börja om",
+  "9e926d5a44422a53": "Lägg till i väntande",
+  "c0632754a7f9a225": ["Runda ", ["round"]],
+  "e13c25fafb0f0fe1": "Triagerar granskningarna…",
+  "f5741987290ec556": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " fynd"],
+        "other": [["count"], " fynd"]
+      }
+    ],
+    " · ",
+    ["viewed"],
+    " visade"
+  ],
+  "c2512cb1937263df": "Startar tillämpningen i granskningschatten…",
+  "689b86d2c3010e27": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " behöver ett beslut."],
+        "other": [["count"], " behöver ett beslut."]
+      }
+    ]
+  ],
+  "4f2ffd697fe0b9d5": "Lägger dina godkända kommentarer, +1:or och uppföljningar i en väntande granskning på GitHub. Du skickar in den där.",
+  "16ea90889825e09d": "Åtgärdar det du valde, publicerar din granskning, svarar och löser trådar, från granskningschatten på din dator.",
+  "57384bba7d8017af": "Förbered väntande granskning",
+  "669825919535e4f7": "Tillämpa rundan",
+  "b86252610a5ce507": "Godkänn",
+  "25a4d16667d2bf41": "en granskning",
+  "6713e8835c00587f": [["author"], " bad om din granskning igen."],
+  "312bb69efce36747": ["Väntar på att ", ["author"], " pushar rättningar och ber igen."],
+  "0a63237b0bc51e4b": ["Du skickade in: ", ["submittedVerdict"], ". ", ["next"]],
+  "61c4658c593cb75a": [
+    "Din väntande granskning finns på GitHub. Läs den där och skicka in: ",
+    ["verdict"],
+    " föreslås."
+  ],
+  "16a5684c9ab2c1d1": [
+    "Förbereder din väntande granskning… skicka sedan in den på GitHub: ",
+    ["verdict"],
+    " föreslås."
+  ],
+  "0269f48b135d5ecc": [
+    "Inget publicerades den här rundan. Skicka in ditt utlåtande på GitHub: ",
+    ["verdict"],
+    " föreslås."
+  ],
+  "03ec711b0bd99f32": "Öppna på GitHub",
+  "e586bbfc4aaf9f70": "Nästa runda",
+  "eee1f059cedb74b9": "Granska den nya koden igen",
+  "946cf35bb37d1056": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Historik · ", ["count"], " runda"],
+        "other": ["Historik · ", ["count"], " rundor"]
+      }
+    ]
+  ],
+  "6c4a97606ebab359": "Misslyckades · ingen granskning skapades",
+  "41a4333044b3daa0": "Den här granskningen är klar. Dess rundor finns nedan.",
+  "d728129b9651b6ff": "Kör din granskning",
+  "4dae4e011b74debf": "På din dator",
+  "702cd211c70494e9": "behöver ett beslut",
+  "5cd6960b034f111d": ["Fynd ", ["number"], ": ", ["title"], ", ", ["state"], ", visad"],
+  "c2de9b4583f58c9a": ["Fynd ", ["number"], ": ", ["title"], ", ", ["state"]],
+  "08055d7fd649a659": "Sammanhang",
+  "e75b66f678fcae23": ["Redan åtgärdat i #", ["number"], ", i samma stack."],
+  "2ae1918fd11fde13": "Inget beslut än.",
+  "40feeb169f91eb57": ["Mitt beslut: ", ["call"], "."],
+  "fa327bfae95210d9": "Visad",
+  "83150eb1bbef0dc3": "Markera som visad",
+  "9288a41812a3be7c": "· tidigare commit, koden ändrad",
+  "7a5c795078c112e8": "· tidigare commit, orörd",
+  "88e2498a552df26a": "Upptaget av någon annan, inte av din granskning. Inget för dig att besluta.",
+  "ccc251946010f465": ["Öppna ", ["path"]],
+  "42858145984063af": ["Öppna ", ["path"], " på rad ", ["line"]],
+  "7ad16be4e5df0235": "Granskningsförlopp",
+  "089614183da7375b": [
+    "Ditt mål · ",
+    [
+      "goal",
+      "select",
+      {
+        "approve": "godkänn",
+        "merge": "merga",
+        "other": ""
+      }
+    ]
+  ],
+  "f3b0e4c1311ae9c0": "en annan stil",
+  "c149dd8edb07a58e": "det gamla formatet",
+  "b5f67f25d8b9351a": "Skrivstil",
+  "55df8f5529501182": "Dölj exempel",
+  "4b982025750ce2d1": "Visa exempel",
+  "128af72e29ab032c": "Ny stil",
+  "9ec2c67ba14a841c": "Ny skrivstil",
+  "c7115b4249ac069d": "Stilnamn",
+  "4d695749df89215b": "Hur ska varje fynd formuleras?",
+  "6ba429d57170a392": "Hur ska varje fynd formuleras? Till exempel: en mening om vad som går sönder, sedan åtgärden som en checklista.",
+  "563674f570564f48": ["Utgå från ", ["style"]],
+  "a13a491c63877488": "Ta bort",
+  "c9753573c762705a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " öppen punkt är"],
+        "other": [["count"], " öppna punkter är"]
+      }
+    ],
+    " i ",
+    ["style"],
+    "."
+  ],
+  "b955a869b7427437": ["Skriv om öppna punkter i ", ["style"]],
+  "8fd6cd4f66668db0": "Skrivstil",
+  "676d691c3c24133c": "Redigera",
+  "ecd1773fa9bab14b": "Exempel",
+  "9a59a520c4fc51ff": "Regler som agenten följer",
   "74676ac4a7cd9524": "Grenprefix",
   "ea59a37d51ad7dd7": "Instruktioner för grennamngivning",
   "2bc57a197d6e6d26": "Lägg till instruktioner i namngivningsprompten.",
@@ -14109,6 +14946,9 @@
   "562eeedc0de805fe": "Inga andra repon",
   "e290137d462c8040": "Flygande bäckasiner söka hwila på mjuka tuvor.",
   "db6e935f737ae3c0": "Meddelanden, etiketter och rubriker skalas med den här storleken.",
+  "9eceaac14de26931": "Appikon",
+  "1515f68a1b1a21d9": "Ändrar även ikonen på hemskärmen. iOS bekräftar varje ändring.",
+  "826909845c713bd5": "Ändrar även ikonen på hemskärmen. Din startskärmsapp kan uppdateras kort.",
   "742e09370bcf1022": "Rendera matematik",
   "9ff87c5ddac074d5": "Anger bara det ljusa utseendet",
   "c27acfb3ef5aa68c": "Anger bara det mörka utseendet",

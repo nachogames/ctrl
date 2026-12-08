@@ -12,6 +12,7 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
+import { T, useGT, Var } from "gt-react";
 import { useEffect, useEffectEvent, useState } from "react";
 import { APP_BASE_NAME } from "../../branding";
 
@@ -90,16 +91,37 @@ function describeTransport(transport: CursorMcpServerTransport | null): string |
 }
 
 function StatusBadge({ server }: { readonly server: CursorMcpServer }) {
-  if (server.needsRelaunch) return <Badge variant="warning">Restart needed</Badge>;
+  if (server.needsRelaunch)
+    return (
+      <Badge variant="warning">
+        <T>Restart needed</T>
+      </Badge>
+    );
   switch (server.status) {
     case "ready":
-      return <Badge variant="success">Ready</Badge>;
+      return (
+        <Badge variant="success">
+          <T context="MCP server status">Ready</T>
+        </Badge>
+      );
     case "needs_sign_in":
-      return <Badge variant="warning">Needs sign-in</Badge>;
+      return (
+        <Badge variant="warning">
+          <T>Needs sign-in</T>
+        </Badge>
+      );
     case "error":
-      return <Badge variant="error">Error</Badge>;
+      return (
+        <Badge variant="error">
+          <T context="MCP server status">Error</T>
+        </Badge>
+      );
     case "unknown":
-      return <Badge variant="outline">Unknown</Badge>;
+      return (
+        <Badge variant="outline">
+          <T context="MCP server status">Unknown</T>
+        </Badge>
+      );
   }
 }
 
@@ -118,6 +140,7 @@ export function CursorMcpServersSection(props: {
   readonly projects: ReadonlyArray<CursorMcpProject>;
   readonly readOnly: boolean;
 }) {
+  const gt = useGT();
   const canRead = useEnvironmentScope(props.environmentId, AuthOrchestrationReadScope);
   const canManage =
     useEnvironmentScope(props.environmentId, AuthProvidersManageScope) && !props.readOnly;
@@ -159,7 +182,7 @@ export function CursorMcpServersSection(props: {
       return true;
     }
     // While the server restarts, failed checks are expected and retried.
-    if (restartingFrom === null) reportFailure("Could not check Cursor MCP servers", result);
+    if (restartingFrom === null) reportFailure(gt`Could not check Cursor MCP servers`, result);
     return false;
   });
   const giveUpOnRestart = useEffectEvent(() => {
@@ -207,7 +230,7 @@ export function CursorMcpServersSection(props: {
       setStatus({ key: statusKey, value: result.value });
       return;
     }
-    reportFailure(`Could not sign in to ${name}`, result);
+    reportFailure(gt`Could not sign in to ${{ name }}`, result);
   };
 
   const save = async () => {
@@ -230,12 +253,12 @@ export function CursorMcpServersSection(props: {
       void refresh();
       return;
     }
-    reportFailure("Could not save the MCP server", result);
+    reportFailure(gt`Could not save the MCP server`, result);
   };
 
   const remove = async (server: CursorMcpServer) => {
     const confirmed = await ensureLocalApi().dialogs.confirm(
-      `Remove "${server.name}" from ~/.cursor/mcp.json? Cursor and ${APP_BASE_NAME} both stop loading it.`,
+      gt`Remove "${{ name: server.name }}" from ~/.cursor/mcp.json? Cursor and ${{ appName: APP_BASE_NAME }} both stop loading it.`,
       { variant: "destructive" },
     );
     if (!confirmed) return;
@@ -247,7 +270,7 @@ export function CursorMcpServersSection(props: {
       void refresh();
       return;
     }
-    reportFailure("Could not remove the MCP server", result);
+    reportFailure(gt`Could not remove the MCP server`, result);
   };
 
   const status = checked?.key === statusKey ? checked.value : null;
@@ -258,13 +281,13 @@ export function CursorMcpServersSection(props: {
   return (
     <div className="grid gap-3">
       <SettingsRow
-        title="MCP servers"
-        description="Servers Cursor loads from ~/.cursor/mcp.json and each project's .cursor/mcp.json. Cursor saves sign-ins per folder, so status is for the selected project."
+        title={gt`MCP servers`}
+        description={gt`Servers Cursor loads from ~/.cursor/mcp.json and each project's .cursor/mcp.json. Cursor saves sign-ins per folder, so status is for the selected project.`}
         status={
           status === null
             ? undefined
             : !status.cliAvailable
-              ? `Install Cursor's command-line tool to see status and sign in: ${status.installCommand}`
+              ? gt`Install Cursor's command-line tool to see status and sign in: ${{ installCommand: status.installCommand }}`
               : (status.userConfigError ?? undefined)
         }
         control={
@@ -278,7 +301,7 @@ export function CursorMcpServersSection(props: {
                 }}
               >
                 <SelectTrigger
-                  aria-label="Project for Cursor MCP status"
+                  aria-label={gt`Project for Cursor MCP status`}
                   className="w-40"
                   size="sm"
                 >
@@ -300,7 +323,7 @@ export function CursorMcpServersSection(props: {
               disabled={!canRead || loading}
               onClick={() => void refresh()}
             >
-              {loading || (canRead && status === null) ? "Checking" : "Refresh"}
+              {loading || (canRead && status === null) ? gt`Checking` : gt`Refresh`}
             </Button>
             <Button
               type="button"
@@ -309,7 +332,7 @@ export function CursorMcpServersSection(props: {
               disabled={!canManage || draft !== null}
               onClick={() => setDraft(EMPTY_DRAFT)}
             >
-              Add server
+              <T>Add server</T>
             </Button>
           </div>
         }
@@ -317,8 +340,10 @@ export function CursorMcpServersSection(props: {
         {needsRelaunch ? (
           <div className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs text-muted-foreground">
             <span>
-              Cursor threads read new sign-ins for an already-open folder only after {APP_BASE_NAME}{" "}
-              restarts.
+              <T>
+                Cursor threads read new sign-ins for an already-open folder only after{" "}
+                <Var>{APP_BASE_NAME}</Var> restarts.
+              </T>
             </span>
             {status?.canRestartServer && restart.canMaintain ? (
               <Button
@@ -328,7 +353,7 @@ export function CursorMcpServersSection(props: {
                 disabled={restart.restarting}
                 onClick={() => void restart.restart(status?.serverRunId)}
               >
-                {restart.restarting ? "Restarting…" : `Restart ${APP_BASE_NAME}`}
+                {restart.restarting ? gt`Restarting…` : gt`Restart ${{ appName: APP_BASE_NAME }}`}
               </Button>
             ) : null}
           </div>
@@ -347,10 +372,10 @@ export function CursorMcpServersSection(props: {
                     <StatusBadge server={server} />
                     <span className="shrink-0 text-3xs text-muted-foreground">
                       {server.source === "user"
-                        ? "User"
+                        ? gt({ context: "where an MCP server is configured" })`User`
                         : server.source === "project"
-                          ? "Project"
-                          : "Managed by Cursor"}
+                          ? gt({ context: "where an MCP server is configured" })`Project`
+                          : gt`Managed by Cursor`}
                     </span>
                   </div>
                   <code className="block truncate text-3xs text-muted-foreground">
@@ -366,7 +391,7 @@ export function CursorMcpServersSection(props: {
                       disabled={!canManage || signingIn !== null}
                       onClick={() => void signInTo(server.name)}
                     >
-                      {signingIn === server.name ? "Signing in" : "Sign in"}
+                      {signingIn === server.name ? gt`Signing in` : gt`Sign in`}
                     </Button>
                   ) : null}
                   {server.source === "user" ? (
@@ -378,7 +403,7 @@ export function CursorMcpServersSection(props: {
                         disabled={!canManage || draft !== null}
                         onClick={() => setDraft(draftFor(server))}
                       >
-                        Edit
+                        <T context="verb, edits an MCP server">Edit</T>
                       </Button>
                       <Button
                         type="button"
@@ -387,7 +412,7 @@ export function CursorMcpServersSection(props: {
                         disabled={!canManage}
                         onClick={() => void remove(server)}
                       >
-                        Remove
+                        <T>Remove</T>
                       </Button>
                     </>
                   ) : null}
@@ -397,7 +422,7 @@ export function CursorMcpServersSection(props: {
           </div>
         ) : status !== null ? (
           <p className="py-2 text-xs text-muted-foreground">
-            No MCP servers configured for Cursor.
+            <T>No MCP servers configured for Cursor.</T>
           </p>
         ) : null}
 
@@ -406,8 +431,8 @@ export function CursorMcpServersSection(props: {
             <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_9rem]">
               <Input
                 size="sm"
-                aria-label="Server name"
-                placeholder="Name, e.g. linear"
+                aria-label={gt`Server name`}
+                placeholder={gt`Name, e.g. linear`}
                 value={draft.name}
                 disabled={saving}
                 onValueChange={(name) => setDraft({ ...draft, name })}
@@ -419,12 +444,18 @@ export function CursorMcpServersSection(props: {
                   if (kind === "url" || kind === "command") setDraft({ ...draft, kind });
                 }}
               >
-                <SelectTrigger aria-label="Server type" size="sm">
-                  <SelectValue>{draft.kind === "url" ? "Remote URL" : "Local command"}</SelectValue>
+                <SelectTrigger aria-label={gt`Server type`} size="sm">
+                  <SelectValue>
+                    {draft.kind === "url" ? gt`Remote URL` : gt`Local command`}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectPopup>
-                  <SelectItem value="url">Remote URL</SelectItem>
-                  <SelectItem value="command">Local command</SelectItem>
+                  <SelectItem value="url">
+                    <T>Remote URL</T>
+                  </SelectItem>
+                  <SelectItem value="command">
+                    <T>Local command</T>
+                  </SelectItem>
                 </SelectPopup>
               </Select>
             </div>
@@ -432,7 +463,7 @@ export function CursorMcpServersSection(props: {
               <Input
                 size="sm"
                 type="url"
-                aria-label="Server URL"
+                aria-label={gt`Server URL`}
                 placeholder="https://mcp.example.com/mcp"
                 value={draft.url}
                 disabled={saving}
@@ -442,7 +473,7 @@ export function CursorMcpServersSection(props: {
               <div className="grid gap-2">
                 <Input
                   size="sm"
-                  aria-label="Command"
+                  aria-label={gt`Command`}
                   placeholder="npx"
                   value={draft.command}
                   disabled={saving}
@@ -450,8 +481,8 @@ export function CursorMcpServersSection(props: {
                 />
                 <Textarea
                   size="sm"
-                  aria-label="Arguments, one per line"
-                  placeholder={"Arguments, one per line\n-y\n@modelcontextprotocol/server-example"}
+                  aria-label={gt`Arguments, one per line`}
+                  placeholder={`${gt`Arguments, one per line`}\n-y\n@modelcontextprotocol/server-example`}
                   value={draft.args}
                   disabled={saving}
                   onChange={(event) => setDraft({ ...draft, args: event.target.value })}
@@ -466,7 +497,7 @@ export function CursorMcpServersSection(props: {
                 disabled={saving}
                 onClick={() => setDraft(null)}
               >
-                Cancel
+                <T>Cancel</T>
               </Button>
               <Button
                 type="button"
@@ -477,7 +508,7 @@ export function CursorMcpServersSection(props: {
                 }
                 onClick={() => void save()}
               >
-                {saving ? "Saving" : draft.previousName === null ? "Add" : "Save"}
+                {saving ? gt`Saving` : draft.previousName === null ? gt`Add` : gt`Save`}
               </Button>
             </div>
           </div>

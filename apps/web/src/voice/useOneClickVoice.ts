@@ -1,3 +1,5 @@
+import { msg } from "gt-react";
+import { m } from "~/i18n/messages";
 import { deriveThreadTitleSeed } from "@t3tools/client-runtime/operations";
 import { threadRuntimeIsActive } from "@t3tools/client-runtime/state/models";
 import type { ScopedThreadRef } from "@t3tools/contracts";
@@ -65,7 +67,7 @@ export function useOneClickVoice(threadRef: ScopedThreadRef, availability: Voice
     }).then((result) => {
       if (result._tag === "Success") return;
       dropWait();
-      toastManager.add({ type: "error", title: "Couldn't start voice" });
+      toastManager.add({ type: "error", title: m(msg("Couldn't start voice")) });
     });
     return true;
   });

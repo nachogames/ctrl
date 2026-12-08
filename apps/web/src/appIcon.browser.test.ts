@@ -1,17 +1,17 @@
-// @vitest-environment jsdom
-
-import { beforeEach, describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 
 import { applyAppIconToDocument, resolveAppIconWebAssets } from "./appIcon";
 
-beforeEach(() => {
-  document.head.innerHTML =
+const makeDocument = () => {
+  const doc = document.implementation.createHTMLDocument();
+  doc.head.innerHTML =
     '<link rel="icon" href="/favicon.ico" sizes="48x48" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/manifest.webmanifest" />';
-  document.body.innerHTML = '<img id="boot-shell-logo" src="/apple-touch-icon.png" />';
-});
+  doc.body.innerHTML = '<img id="boot-shell-logo" src="/apple-touch-icon.png" />';
+  return doc;
+};
 
-const iconLinks = () =>
-  [...document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]')].map((link) => [
+const iconLinks = (doc: Document) =>
+  [...doc.querySelectorAll<HTMLLinkElement>('link[rel="icon"]')].map((link) => [
     link.getAttribute("sizes"),
     link.getAttribute("href"),
   ]);
@@ -26,24 +26,26 @@ describe("app icon document sync", () => {
   });
 
   it("swaps favicon links, the touch icon and the splash logo", () => {
-    applyAppIconToDocument(document, "mac");
-    expect(iconLinks()).toEqual([
+    const doc = makeDocument();
+    applyAppIconToDocument(doc, "mac");
+    expect(iconLinks(doc)).toEqual([
       ["32x32", "/app-icons/mac/favicon-32x32.png"],
       ["16x16", "/app-icons/mac/favicon-16x16.png"],
     ]);
-    expect(document.querySelector('link[rel="apple-touch-icon"]')?.getAttribute("href")).toBe(
+    expect(doc.querySelector('link[rel="apple-touch-icon"]')?.getAttribute("href")).toBe(
       "/app-icons/mac/apple-touch-icon.png",
     );
-    expect(document.getElementById("boot-shell-logo")?.getAttribute("src")).toBe(
+    expect(doc.getElementById("boot-shell-logo")?.getAttribute("src")).toBe(
       "/app-icons/mac/apple-touch-icon.png",
     );
-    expect(document.querySelector('link[rel="manifest"]')).not.toBeNull();
+    expect(doc.querySelector('link[rel="manifest"]')).not.toBeNull();
   });
 
   it("stays idempotent across repeated switches", () => {
-    applyAppIconToDocument(document, "outline");
-    applyAppIconToDocument(document, "solid");
-    expect(iconLinks()).toEqual([
+    const doc = makeDocument();
+    applyAppIconToDocument(doc, "outline");
+    applyAppIconToDocument(doc, "solid");
+    expect(iconLinks(doc)).toEqual([
       ["32x32", "/app-icons/solid/favicon-32x32.png"],
       ["16x16", "/app-icons/solid/favicon-16x16.png"],
     ]);

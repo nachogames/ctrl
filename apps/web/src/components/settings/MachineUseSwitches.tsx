@@ -9,6 +9,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { connectionRoutes, routeHttpBaseUrl } from "@t3tools/client-runtime/connection";
+import { T, useGT, Var } from "gt-react";
 import { useState } from "react";
 
 import { requestConfirmDialog } from "~/confirmDialog";
@@ -48,6 +49,7 @@ export function MachineUseSwitches({
   readonly agents: AgentsOnMachine | null;
   readonly signedInHere?: MachineSignedInHere | null;
 }) {
+  const gt = useGT();
   return (
     <div className="mt-2 divide-y divide-border/50 border-t border-border/50">
       {signedInHere ? (
@@ -55,14 +57,14 @@ export function MachineUseSwitches({
       ) : null}
       <label className="flex min-h-9 cursor-pointer items-center gap-3 py-1.5">
         <span className="min-w-0 flex-1 text-xs font-medium text-foreground">
-          Show its chats and projects here
+          <T>Show its chats and projects here</T>
         </span>
         <Switch
           size="sm"
           checked={chats.checked}
           disabled={chats.disabled}
           onCheckedChange={chats.onCheckedChange}
-          aria-label={`Show ${environment.label}'s chats and projects here`}
+          aria-label={gt`Show ${{ label: environment.label }}'s chats and projects here`}
         />
       </label>
       {agents ? <AgentsSwitch environment={environment} agents={agents} /> : null}
@@ -77,6 +79,7 @@ function SignedInHereLine({
   readonly environment: EnvironmentPresentation;
   readonly signedInHere: MachineSignedInHere;
 }) {
+  const gt = useGT();
   const nowMs = useNowSecond();
   const [busy, setBusy] = useState(false);
   const { session } = signedInHere;
@@ -98,11 +101,15 @@ function SignedInHereLine({
   return (
     <div className="flex min-h-9 items-center gap-3 py-1.5">
       <span className="min-w-0 flex-1 text-xs text-muted-foreground">
-        <span className="font-medium text-foreground">Signed in to this {thisMachineNoun()}</span> ·{" "}
-        {used}
+        <span className="font-medium text-foreground">
+          <T>
+            Signed in to this <Var>{thisMachineNoun()}</Var>
+          </T>
+        </span>{" "}
+        · {used}
       </span>
       <Button size="xs" variant="outline" disabled={busy} onClick={() => void signOut()}>
-        {busy ? "Signing out…" : "Sign out"}
+        {busy ? gt`Signing out…` : gt`Sign out`}
       </Button>
     </div>
   );
@@ -115,6 +122,7 @@ function AgentsSwitch({
   readonly environment: EnvironmentPresentation;
   readonly agents: AgentsOnMachine;
 }) {
+  const gt = useGT();
   const linkAgentsTo = useLinkAgentsTo();
   const unlink = useAtomCommand(peerLinkEnvironment.unlink, { reportFailure: false });
   const [busy, setBusy] = useState(false);
@@ -122,7 +130,7 @@ function AgentsSwitch({
     toastManager.add(
       stackedThreadToast({
         type: "error",
-        title: `Could not change what agents can do on ${environment.label}`,
+        title: gt`Could not change what agents can do on ${{ label: environment.label }}`,
         description,
       }),
     );
@@ -169,10 +177,12 @@ function AgentsSwitch({
     <label className="flex min-h-9 cursor-pointer items-center gap-3 py-1.5">
       <span className="min-w-0 flex-1">
         <span className="block text-xs font-medium text-foreground">
-          Agents here can run work there
+          <T>Agents here can run work there</T>
         </span>
         <span className="block text-2xs text-muted-foreground">
-          Each task asks for approval on {environment.label}.
+          <T>
+            Each task asks for approval on <Var>{environment.label}</Var>.
+          </T>
         </span>
       </span>
       <Switch
@@ -180,7 +190,7 @@ function AgentsSwitch({
         checked={agents.linked}
         disabled={busy || !agents.canChange}
         onCheckedChange={(next) => void change(next)}
-        aria-label={`Agents here can run work on ${environment.label}`}
+        aria-label={gt`Agents here can run work on ${{ label: environment.label }}`}
       />
     </label>
   );

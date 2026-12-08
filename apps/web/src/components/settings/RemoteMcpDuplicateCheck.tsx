@@ -5,6 +5,7 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import { msg, T, useGT, useMessages, Var } from "gt-react";
 
 import {
   useEnvironmentSettings,
@@ -18,8 +19,8 @@ import { toastManager } from "../ui/toast";
 import { findLikelyDuplicates, type DuplicateKind } from "./remoteMcpDuplicates";
 
 const KIND_LABELS: Record<DuplicateKind, string> = {
-  connectors: "connector",
-  mcpServers: "MCP server",
+  connectors: msg("connector"),
+  mcpServers: msg("MCP server"),
 };
 
 const providerLabel = (provider: ServerProvider) => provider.displayName ?? provider.driver;
@@ -44,12 +45,14 @@ export function RemoteMcpDuplicateCheck(props: {
   return (
     <div className="grid gap-2 border-t px-4 py-3 text-xs sm:px-5">
       <p className="text-muted-foreground">
-        Agents that already have one of these servers in their own setup see its tools twice.
-        Matches are a guess from the name and tool count, so check before switching anything off.
+        <T>
+          Agents that already have one of these servers in their own setup see its tools twice.
+          Matches are a guess from the name and tool count, so check before switching anything off.
+        </T>
       </p>
       {providers.length === 0 ? (
         <p className="text-muted-foreground">
-          None of this environment's agents can list their own connectors yet.
+          <T>None of this environment's agents can list their own connectors yet.</T>
         </p>
       ) : (
         providers.map((provider) => (
@@ -72,6 +75,8 @@ function ProviderDuplicates(props: {
   readonly servers: ReadonlyArray<RemoteMcpServer>;
   readonly disabled: ProviderDisabledInventory | undefined;
 }) {
+  const gt = useGT();
+  const m = useMessages();
   const label = providerLabel(props.provider);
   const persistProviderInstance = usePersistEnvironmentProviderInstanceMutation(
     props.environmentId,
@@ -91,35 +96,66 @@ function ProviderDuplicates(props: {
     ) : (
       <p className="flex items-center gap-2 text-muted-foreground">
         <Spinner size="xs" tone="muted" />
-        Checking {label}…
+        <T>
+          Checking <Var>{label}</Var>…
+        </T>
       </p>
     );
   }
 
   const duplicates = findLikelyDuplicates(props.servers, query.data);
   if (duplicates.length === 0) {
-    return <p className="text-muted-foreground">{label}: no duplicates found.</p>;
+    return (
+      <p className="text-muted-foreground">
+        <T>
+          <Var>{label}</Var>: no duplicates found.
+        </T>
+      </p>
+    );
   }
   return (
     <ul className="grid gap-2">
       {duplicates.map(({ kind, item, server, canDisable }) => {
         const enabledInT3 = !(props.disabled?.[kind] ?? []).includes(item.id);
+        const kindLabel = m(KIND_LABELS[kind]);
+        const toolCount =
+          item.toolCount === undefined ? "" : ` ${gt`(${{ count: item.toolCount }} tools)`}`;
         return (
           <li key={`${kind}:${item.id}`} className="flex items-start justify-between gap-3">
             <span className="min-w-0">
-              {label} also has the {KIND_LABELS[kind]} <strong>{item.name}</strong>
-              {item.toolCount === undefined ? "" : ` (${item.toolCount} tools)`}, which looks like{" "}
-              <strong>{server.name}</strong>.
-              {canDisable
-                ? ` Switch it off to have ${label} use only the copy added here.`
-                : ` ${label} can't hide it from T3, so remove it from ${label}'s own config to avoid duplicates.`}
+              {canDisable ? (
+                <T>
+                  <Var>{label}</Var> also has the <Var>{kindLabel}</Var>{" "}
+                  <strong>
+                    <Var>{item.name}</Var>
+                  </strong>
+                  <Var>{toolCount}</Var>, which looks like{" "}
+                  <strong>
+                    <Var>{server.name}</Var>
+                  </strong>
+                  . Switch it off to have <Var>{label}</Var> use only the copy added here.
+                </T>
+              ) : (
+                <T>
+                  <Var>{label}</Var> also has the <Var>{kindLabel}</Var>{" "}
+                  <strong>
+                    <Var>{item.name}</Var>
+                  </strong>
+                  <Var>{toolCount}</Var>, which looks like{" "}
+                  <strong>
+                    <Var>{server.name}</Var>
+                  </strong>
+                  . <Var>{label}</Var> can't hide it from T3, so remove it from <Var>{label}</Var>
+                  's own config to avoid duplicates.
+                </T>
+              )}
             </span>
             {canDisable && (
               <label className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
-                In T3
+                <T>In T3</T>
                 <Switch
                   checked={enabledInT3}
-                  aria-label={`Use ${label}'s ${item.name} in T3`}
+                  aria-label={gt`Use ${{ label }}'s ${{ name: item.name }} in T3`}
                   onCheckedChange={async (checked) => {
                     const result = await persistProviderInstance({
                       operation: "set-inventory-item",
@@ -133,9 +169,9 @@ function ProviderDuplicates(props: {
                       const error = squashAtomCommandFailure(result);
                       toastManager.add({
                         type: "error",
-                        title: `Could not update ${label}`,
+                        title: gt`Could not update ${{ label }}`,
                         description:
-                          error instanceof Error ? error.message : "The settings update failed.",
+                          error instanceof Error ? error.message : gt`The settings update failed.`,
                       });
                     }
                   }}

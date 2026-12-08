@@ -11,7 +11,8 @@ import type {
   ReviewSource,
   ReviewSourceComment,
 } from "@t3tools/contracts";
-import { BotIcon, ChevronRightIcon, CircleXIcon, SparklesIcon } from "lucide-react";
+import { T, useGT, useMessages } from "gt-react";
+import { BotIcon, ChevronRightIcon, CircleXIcon, LaptopIcon } from "lucide-react";
 import { memo, useState } from "react";
 
 import ChatMarkdown from "../../ChatMarkdown";
@@ -31,7 +32,7 @@ function ReviewSourceAvatar({ kind, author }: Pick<ReviewSource, "kind" | "autho
       {kind === "copilot" ? (
         <BotIcon className="size-3.5" />
       ) : kind === "local" ? (
-        <SparklesIcon className="size-3" />
+        <LaptopIcon className="size-3" />
       ) : (
         <span className="text-2xs font-semibold">{(author ?? "?").charAt(0).toUpperCase()}</span>
       )}
@@ -55,9 +56,12 @@ const SOURCE_TIPS: Record<string, string> = {
 
 /** The small icons on a point row naming who raised it. */
 export function ReviewItemSourceIcons({ sources }: { sources: ReadonlyArray<ReviewItemSource> }) {
+  const gt = useGT();
   return (
     <span className="flex min-w-10 shrink-0 gap-0.5">
-      <span className="sr-only">Raised by</span>
+      <span className="sr-only">
+        <T>Raised by</T>
+      </span>
       {sources.map((name) => {
         const human = name.startsWith("human:") ? name.slice("human:".length) : null;
         return (
@@ -70,7 +74,7 @@ export function ReviewItemSourceIcons({ sources }: { sources: ReadonlyArray<Revi
               {name === "copilot" ? (
                 <BotIcon aria-hidden="true" className="size-3" />
               ) : name === "local-review" ? (
-                <SparklesIcon aria-hidden="true" className="size-2.5" />
+                <LaptopIcon aria-hidden="true" className="size-2.5" />
               ) : name === "ci" ? (
                 <CircleXIcon aria-hidden="true" className="size-3" />
               ) : (
@@ -81,7 +85,7 @@ export function ReviewItemSourceIcons({ sources }: { sources: ReadonlyArray<Revi
               <span className="sr-only">{human ?? SOURCE_NAMES[name] ?? name}</span>
             </TooltipTrigger>
             <TooltipPopup side="top">
-              {human === null ? (SOURCE_TIPS[name] ?? name) : `${human} · review on GitHub`}
+              {human === null ? (SOURCE_TIPS[name] ?? name) : gt`${{ human }} · review on GitHub`}
             </TooltipPopup>
           </Tooltip>
         );
@@ -113,6 +117,8 @@ export const ReviewSourceRow = memo(function ReviewSourceRow({
   /** The model a local review ran on, as `ranOnLabel` names it. */
   ranOn: string | null;
 }) {
+  const gt = useGT();
+  const m = useMessages();
   const [open, setOpen] = useState(false);
   const readable =
     (source.state === "done" || source.state === "pending") && source.commentCount > 0;
@@ -136,17 +142,17 @@ export const ReviewSourceRow = memo(function ReviewSourceRow({
         />
         <ReviewSourceAvatar kind={source.kind} author={source.author} />
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-sm font-medium">{reviewSourceTitle(source, viewerLogin)}</span>
+          <span className="text-sm font-medium">{reviewSourceTitle(source, viewerLogin, m)}</span>
           <span className="truncate text-xs text-muted-foreground">
-            {reviewSourceDetail(source, ranOn)}
-            {posted === undefined ? "" : ` · ${postedReviewNote(posted)}`}
+            {reviewSourceDetail(source, ranOn, m)}
+            {posted === undefined ? "" : ` · ${postedReviewNote(posted, m)}`}
             {source.submittedAt ? ` · ${new Date(source.submittedAt).toLocaleString()}` : ""}
           </span>
         </span>
         <span className="shrink-0 text-xs text-muted-foreground">
           {source.failed
-            ? "Failed · no review produced"
-            : (resolution ?? reviewSourceStateLabel(source))}
+            ? gt`Failed · no review produced`
+            : (resolution ?? reviewSourceStateLabel(source, m))}
         </span>
       </button>
       {expanded ? (
@@ -181,12 +187,13 @@ function ReviewSourceComments({
           input: { sessionId, sourceId: source.id },
         }),
   );
+  const gt = useGT();
   const comments = providedComments ?? query.data?.comments ?? [];
   return (
     <div className="flex flex-col gap-2 ps-14 pe-2.5 pb-2.5">
       {providedComments === undefined && query.data === null ? (
         <p className="text-xs text-muted-foreground">
-          {query.error === null ? "Reading what it said…" : "Could not read this review."}
+          {query.error === null ? gt`Reading what it said…` : gt`Could not read this review.`}
         </p>
       ) : (
         comments.map((comment) => (
@@ -196,7 +203,7 @@ function ReviewSourceComments({
           >
             <span className="font-mono text-muted-foreground">
               {comment.path === null
-                ? "Review summary"
+                ? gt`Review summary`
                 : `${comment.path.split("/").at(-1)}${comment.line === null ? "" : `:${comment.line}`}`}
             </span>
             <ChatMarkdown
@@ -210,8 +217,8 @@ function ReviewSourceComments({
       )}
       <p className="text-xs text-muted-foreground">
         {source.kind === "local"
-          ? "Your review's raw findings. Nothing is posted until you apply."
-          : "Exactly what it wrote. Triage decides what to do with each."}
+          ? gt`Your review's raw findings. Nothing is posted until you apply.`
+          : gt`Exactly what it wrote. Triage decides what to do with each.`}
       </p>
     </div>
   );
@@ -224,13 +231,15 @@ export function ReviewLocalOfferRow({ disabled, onRun }: { disabled: boolean; on
       <span className="size-3 shrink-0" aria-hidden="true" />
       <ReviewSourceAvatar kind="local" author={null} />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-sm font-medium">Your review</span>
+        <span className="text-sm font-medium">
+          <T>Your review</T>
+        </span>
         <span className="truncate text-xs text-muted-foreground">
-          Not run yet. A second, independent look.
+          <T>Not run yet. A second, independent look.</T>
         </span>
       </span>
       <Button size="xs" variant="outline" disabled={disabled} onClick={onRun}>
-        Run your review
+        <T>Run your review</T>
       </Button>
     </li>
   );

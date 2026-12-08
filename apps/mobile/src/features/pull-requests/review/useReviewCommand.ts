@@ -4,8 +4,10 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import { msg } from "gt-react-native";
 
 import * as Dialog from "../../../components/ui/Dialog";
+import { m } from "../../../i18n/messages";
 import { useAtomCommand } from "../../../state/use-atom-command";
 
 /**
@@ -24,7 +26,9 @@ export function useReviewCommand<W, A, E>(
       const failure = squashAtomCommandFailure(result);
       Dialog.alert(
         failureTitle,
-        failure instanceof Error && failure.message.length > 0 ? failure.message : "Try again.",
+        failure instanceof Error && failure.message.length > 0
+          ? failure.message
+          : m(msg("Try again.")),
       );
     }
     return result;

@@ -98,6 +98,7 @@ const makeCatalog = Effect.gen(function* () {
 type TargetOperation =
   | "list-targets"
   | "list-disabled-targets"
+  | "list-dismissed-environments"
   | "list-pinned-targets"
   | "register-connection"
   | "set-connection-routes"
@@ -125,6 +126,10 @@ export const layer = Layer.effectContext(
       listDisabled: catalog.read.pipe(
         Effect.map((document) => document.disabledEnvironmentIds),
         Effect.mapError(targetError("list-disabled-targets")),
+      ),
+      listDismissed: catalog.read.pipe(
+        Effect.map((document) => document.dismissedEnvironmentIds),
+        Effect.mapError(targetError("list-dismissed-environments")),
       ),
       listRemoved: catalog.read.pipe(
         Effect.map((document) => document.removedEnvironmentIds ?? []),

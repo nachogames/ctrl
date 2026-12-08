@@ -20,6 +20,7 @@ import {
   saveReviewStyleDraft,
 } from "@t3tools/shared/reviewWritingStyles";
 import { useNavigate } from "@tanstack/react-router";
+import { part, plural, T, useGT } from "gt-react";
 import { PlusIcon, Settings2Icon } from "lucide-react";
 import { useState } from "react";
 
@@ -76,11 +77,12 @@ export function ReviewWritingStyleCard({
   /** The current round, when there is one. */
   view: ReviewRoundView | undefined;
 }) {
+  const gt = useGT();
   const searchableSetting = useSearchableSetting();
   const { styles, selected, custom, supported } = useReviewWritingStyles(environmentId);
   const saveSettings = useAtomCommand(serverEnvironment.updateSettings, { reportFailure: true });
   const canSave = useAtomValue(serverEnvironment.updateSettings.permissionAtom(environmentId));
-  const request = useReviewCommand(reviewSessionEnvironment.request, "Could not rewrite");
+  const request = useReviewCommand(reviewSessionEnvironment.request, gt`Could not rewrite`);
   const canRequest = useAtomValue(reviewSessionEnvironment.request.permissionAtom(environmentId));
   const navigate = useNavigate();
   const [showExample, setShowExample] = useState(false);
@@ -94,10 +96,10 @@ export function ReviewWritingStyleCard({
   const from = new Set(stale.map((item) => item.writeupStyle ?? null));
   const fromLabel =
     from.size !== 1
-      ? "another style"
+      ? gt`another style`
       : from.has(null)
-        ? "the old format"
-        : (styles.find((style) => from.has(style.id))?.label ?? "another style");
+        ? gt`the old format`
+        : (styles.find((style) => from.has(style.id))?.label ?? gt`another style`);
   const saveStyles = async (next: ReviewWritingStyleSettings) => {
     const result = await saveSettings({
       environmentId,
@@ -118,12 +120,12 @@ export function ReviewWritingStyleCard({
   };
   return (
     <section
-      aria-label="Writing style"
+      aria-label={gt`Writing style`}
       className="flex flex-col gap-2.5 rounded-xl border border-border/70 bg-background p-3 shadow-sm"
     >
       <div className="flex items-center gap-2">
         <p className="flex-1 text-2xs font-medium tracking-wider text-muted-foreground uppercase">
-          Writing style
+          <T>Writing style</T>
         </p>
         {selected.builtIn || draft !== null ? null : (
           <Button
@@ -138,14 +140,14 @@ export function ReviewWritingStyleCard({
               })
             }
           >
-            Edit
+            <T context="verb, edits the writing style">Edit</T>
           </Button>
         )}
         <Button
           size="icon-xs"
           variant="ghost-muted"
-          aria-label="Manage writing styles in Settings"
-          title="Manage writing styles in Settings"
+          aria-label={gt`Manage writing styles in Settings`}
+          title={gt`Manage writing styles in Settings`}
           onClick={() =>
             void navigate({
               to: "/settings/source-control",
@@ -157,11 +159,11 @@ export function ReviewWritingStyleCard({
           <Settings2Icon aria-hidden="true" />
         </Button>
         <Button size="xs" variant="ghost-muted" onClick={() => setShowExample((open) => !open)}>
-          {showExample ? "Hide example" : "See example"}
+          {showExample ? gt`Hide example` : gt`See example`}
         </Button>
       </div>
       <ToggleGroup
-        aria-label="Writing style for this review and later ones"
+        aria-label={gt`Writing style for this review and later ones`}
         className="flex-wrap"
         value={[selected.id]}
         disabled={!canSave}
@@ -189,7 +191,7 @@ export function ReviewWritingStyleCard({
           onClick={() => setDraft({ editing: null, name: "", instructions: "" })}
         >
           <PlusIcon aria-hidden="true" />
-          New style
+          <T>New style</T>
         </Button>
       ) : (
         <ReviewStyleEditor
@@ -209,11 +211,16 @@ export function ReviewWritingStyleCard({
       {stale.length === 0 ? null : (
         <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-2.5">
           <span className="min-w-0 flex-1 text-xs text-muted-foreground">
-            {stale.length === 1 ? "1 open point is" : `${stale.length} open points are`} in{" "}
-            {fromLabel}.
+            {gt`${plural(
+              { count: stale.length },
+              {
+                one: part`${{ count: stale.length }} open point is in ${{ fromLabel }}.`,
+                other: part`${{ count: stale.length }} open points are in ${{ fromLabel }}.`,
+              },
+            )}`}
           </span>
           <Button size="xs" disabled={!canRequest || sending} onClick={() => void rewrite()}>
-            {sending ? "Rewriting…" : `Rewrite open points in ${selected.label}`}
+            {sending ? gt`Rewriting…` : gt`Rewrite open points in ${{ label: selected.label }}`}
           </Button>
         </div>
       )}

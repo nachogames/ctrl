@@ -1,3 +1,4 @@
+import { useGT } from "gt-react";
 import { useRef } from "react";
 import { AuthSettingsWriteScope, type EnvironmentId, type ServerConfig } from "@t3tools/contracts";
 
@@ -17,6 +18,7 @@ export function EnvironmentDisplayNameSetting({
   readonly environmentId: EnvironmentId;
   readonly serverConfig: Omit<ServerConfig, "providers"> | null;
 }) {
+  const gt = useGT();
   const updateSettings = useUpdateEnvironmentSettings(environmentId);
   const canWrite = useEnvironmentScope(environmentId, AuthSettingsWriteScope);
   const edited = useRef(false);
@@ -26,12 +28,12 @@ export function EnvironmentDisplayNameSetting({
 
   return (
     <SettingsRow
-      title="Display name"
-      description="What Ctrl calls this machine on every device. Leave empty to use the name each device saved for it."
+      title={gt`Display name`}
+      description={gt`What Ctrl calls this machine on every device. Leave empty to use the name each device saved for it.`}
       resetAction={
         current !== null && canWrite ? (
           <SettingResetButton
-            ariaLabel="Reset display name to default"
+            ariaLabel={gt`Reset display name to default`}
             onClick={() => updateSettings({ environmentLabel: null })}
           />
         ) : null
@@ -39,10 +41,10 @@ export function EnvironmentDisplayNameSetting({
       control={
         <Input
           key={current ?? ""}
-          aria-label="Display name"
+          aria-label={gt`Display name`}
           maxLength={64}
           disabled={!canWrite}
-          placeholder="Not set"
+          placeholder={gt`Not set`}
           defaultValue={current ?? ""}
           onChange={() => {
             edited.current = true;

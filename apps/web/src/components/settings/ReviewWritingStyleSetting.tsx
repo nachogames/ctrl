@@ -8,6 +8,7 @@ import {
   reviewWritingStyles,
   saveReviewStyleDraft,
 } from "@t3tools/shared/reviewWritingStyles";
+import { T, useGT } from "gt-react";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -26,6 +27,7 @@ import {
 
 /** How review findings are written: pick a style, and add, edit or delete your own. */
 export function ReviewWritingStyleSetting() {
+  const gt = useGT();
   const searchableSetting = useSearchableSetting();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
@@ -65,11 +67,11 @@ export function ReviewWritingStyleSetting() {
       settingKeys={["reviewWritingStyle"]}
       mixed={mixed}
       {...searchableSetting("review-writing-style")}
-      description="How each finding reads in the Review tab and in the comments posted on GitHub, for every review. You can also change it from the Review tab."
+      description={gt`How each finding reads in the Review tab and in the comments posted on GitHub, for every review. You can also change it from the Review tab.`}
       resetAction={
         mixed || setting.selected !== DEFAULT_REVIEW_WRITING_STYLE ? (
           <SettingResetButton
-            ariaLabel="Reset review writing style to default"
+            ariaLabel={gt`Reset review writing style to default`}
             onClick={() =>
               updateSettings({ reviewWritingStyle: { selected: DEFAULT_REVIEW_WRITING_STYLE } })
             }
@@ -80,7 +82,7 @@ export function ReviewWritingStyleSetting() {
       <div className="mt-3 flex max-w-2xl flex-col gap-3 pb-3.5">
         <div className="flex flex-wrap items-center gap-2">
           <ToggleGroup
-            aria-label="Review writing style"
+            aria-label={gt`Review writing style`}
             className="flex-wrap"
             value={mixed ? [] : [selected.id]}
             onValueChange={(next) => {
@@ -97,7 +99,7 @@ export function ReviewWritingStyleSetting() {
           </ToggleGroup>
           {mixed ? null : (
             <Button size="xs" variant="ghost-muted" onClick={() => setShowDetails((open) => !open)}>
-              {showDetails ? "Hide example" : "See example"}
+              {showDetails ? gt`Hide example` : gt`See example`}
             </Button>
           )}
         </div>
@@ -106,7 +108,9 @@ export function ReviewWritingStyleSetting() {
         ) : null}
         {mixed || setting.custom.length === 0 ? null : (
           <div className="flex flex-col gap-1.5">
-            <p className="text-xs font-medium text-muted-foreground">Your styles</p>
+            <p className="text-xs font-medium text-muted-foreground">
+              <T>Your styles</T>
+            </p>
             <ul className="flex flex-col divide-y divide-border/60 rounded-lg border border-border/60">
               {setting.custom.map((style) =>
                 draft?.editing === style.name ? (
@@ -128,7 +132,7 @@ export function ReviewWritingStyleSetting() {
                         })
                       }
                     >
-                      Edit
+                      <T context="verb, edits a writing style">Edit</T>
                     </Button>
                     <Button
                       size="xs"
@@ -136,7 +140,7 @@ export function ReviewWritingStyleSetting() {
                       disabled={draft !== null}
                       onClick={() => save(deleteReviewStyle(setting, style.name))}
                     >
-                      Delete
+                      <T context="verb, deletes a writing style">Delete</T>
                     </Button>
                   </li>
                 ),
@@ -155,7 +159,7 @@ export function ReviewWritingStyleSetting() {
             onClick={() => setDraft({ editing: null, name: "", instructions: "" })}
           >
             <PlusIcon aria-hidden="true" />
-            New style
+            <T>New style</T>
           </Button>
         )}
       </div>

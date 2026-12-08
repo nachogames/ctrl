@@ -3,6 +3,7 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import { T, useGT, Var } from "gt-react";
 import { useId, useState } from "react";
 
 import { pairEnvironmentAgain } from "~/connection/onboarding";
@@ -23,6 +24,7 @@ export function SignedOutEnvironmentPanel({
   readonly environmentId: EnvironmentId;
   readonly hostLabel: string;
 }) {
+  const gt = useGT();
   const inputId = useId();
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -38,23 +40,28 @@ export function SignedOutEnvironmentPanel({
     setPairing(false);
     if (result._tag === "Success") {
       setCode("");
-      toastManager.add({ type: "success", title: `Signed in to ${hostLabel} again` });
+      toastManager.add({ type: "success", title: gt`Signed in to ${{ hostLabel }} again` });
       return;
     }
     if (isAtomCommandInterrupted(result)) return;
     const failure = squashAtomCommandFailure(result);
-    setError(failure instanceof Error ? failure.message : "Pairing failed. Check the code.");
+    setError(failure instanceof Error ? failure.message : gt`Pairing failed. Check the code.`);
   };
 
   return (
     <div className="mt-2 grid gap-3 rounded-lg border border-warning/30 bg-warning-surface p-3 text-xs">
       <div>
         <p className="text-sm font-medium text-warning-foreground">
-          This {noun}'s sign-in to {hostLabel} expired
+          <T>
+            This <Var>{noun}</Var>'s sign-in to <Var>{hostLabel}</Var> expired
+          </T>
         </p>
         <p className="mt-0.5 text-muted-foreground">
-          {hostLabel} is running and answered, but its sign-in for this {noun} ran out. Pair again
-          to get your chats and projects back. The address and switches stay as they are.
+          <T>
+            <Var>{hostLabel}</Var> is running and answered, but its sign-in for this{" "}
+            <Var>{noun}</Var> ran out. Pair again to get your chats and projects back. The address
+            and switches stay as they are.
+          </T>
         </p>
       </div>
       <form
@@ -65,7 +72,9 @@ export function SignedOutEnvironmentPanel({
         }}
       >
         <label htmlFor={inputId} className="font-medium text-foreground">
-          Code from {hostLabel}
+          <T>
+            Code from <Var>{hostLabel}</Var>
+          </T>
         </label>
         <div className="flex flex-wrap gap-2">
           <div className="w-52">
@@ -76,18 +85,20 @@ export function SignedOutEnvironmentPanel({
               value={code}
               autoComplete="off"
               spellCheck={false}
-              placeholder="Pairing code or link"
+              placeholder={gt`Pairing code or link`}
               disabled={pairing}
               onChange={(event) => setCode(event.target.value)}
             />
           </div>
           <Button type="submit" size="xs" disabled={pairing || code.trim() === ""}>
-            {pairing ? "Pairing…" : "Pair again"}
+            {pairing ? gt`Pairing…` : gt`Pair again`}
           </Button>
         </div>
         {error ? <p className="text-destructive">{error}</p> : null}
         <p className="text-muted-foreground">
-          On {hostLabel}: Settings &gt; Connections &gt; Add a device.
+          <T>
+            On <Var>{hostLabel}</Var>: Settings &gt; Connections &gt; Add a device.
+          </T>
         </p>
       </form>
     </div>

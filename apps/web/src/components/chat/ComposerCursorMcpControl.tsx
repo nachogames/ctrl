@@ -12,10 +12,12 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
+import { msg, T, useGT, Var } from "gt-react";
 import { PlugIcon, RotateCwIcon } from "lucide-react";
 import { useEffect, useEffectEvent, useState } from "react";
 
 import { APP_BASE_NAME } from "~/branding";
+import { m } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
 import { serverEnvironment } from "~/state/server";
 import { useEnvironmentScope } from "~/state/session";
@@ -84,11 +86,11 @@ export function useRestartServerForCursorMcp(environmentId: EnvironmentId | null
       setRestartingFrom({ runId: previousRunId });
       toastManager.add({
         type: "info",
-        title: `Restarting ${APP_BASE_NAME}`,
-        description: "It reconnects on its own in a few seconds.",
+        title: m(msg`Restarting ${{ app: APP_BASE_NAME }}`),
+        description: m(msg("It reconnects on its own in a few seconds.")),
       });
     } else {
-      reportFailure(`Could not restart ${APP_BASE_NAME}`, result);
+      reportFailure(m(msg`Could not restart ${{ app: APP_BASE_NAME }}`), result);
     }
   };
   return {
@@ -200,7 +202,7 @@ export function useCursorMcpStatus(input: {
     const result = await signIn({ environmentId, input: { ...folder, name } });
     setSigningIn(null);
     if (result._tag === "Success") remember(folderKey, result.value);
-    else reportFailure(`Could not sign in to ${name}`, result);
+    else reportFailure(m(msg`Could not sign in to ${{ name }}`), result);
   };
 
   return {
@@ -230,17 +232,18 @@ function ServerIcon({ server }: { readonly server: CursorMcpServer }) {
 }
 
 function ServerStatus({ server }: { readonly server: CursorMcpServer }) {
+  const gt = useGT();
   const action = cursorMcpServerAction(server);
   const [label, tone] =
     action === "restart"
-      ? ["Restart to use", "text-warning"]
+      ? [gt`Restart to use`, "text-warning"]
       : action === "sign_in"
-        ? ["Sign in", "text-warning"]
+        ? [gt`Sign in`, "text-warning"]
         : server.status === "ready"
-          ? ["Ready", "text-success"]
+          ? [gt({ context: "MCP server status" })`Ready`, "text-success"]
           : server.status === "error"
-            ? ["Error", "text-destructive-foreground"]
-            : ["Unknown", "text-muted-foreground"];
+            ? [gt({ context: "MCP server status" })`Error`, "text-destructive-foreground"]
+            : [gt({ context: "MCP server status" })`Unknown`, "text-muted-foreground"];
   return (
     <span className={cn("ms-auto flex items-center gap-1.5 text-xs", tone)}>
       <span aria-hidden className="size-1.5 rounded-full bg-current" />
@@ -252,16 +255,24 @@ function ServerStatus({ server }: { readonly server: CursorMcpServer }) {
 /** The server list and actions, shared by the inline dropdown and the overflow menu. */
 export function CursorMcpMenuContent(props: { readonly mcp: CursorMcpControlState }) {
   const { status, canManage, signingIn, signInTo, restart } = props.mcp;
+  const gt = useGT();
   const [confirmingRestart, setConfirmingRestart] = useState(false);
   const needsRestart = status.servers.some((server) => cursorMcpServerAction(server) === "restart");
   return (
     <>
       <MenuGroup>
-        <MenuGroupLabel>Cursor MCP servers</MenuGroupLabel>
+        <MenuGroupLabel>
+          <T>Cursor MCP servers</T>
+        </MenuGroupLabel>
         {!status.cliAvailable ? (
           <p className="max-w-72 px-2 pb-1.5 text-muted-foreground text-xs">
-            Install Cursor's command-line tool on the machine running {APP_BASE_NAME} to check
-            sign-ins: <code className="font-mono">{status.installCommand}</code>
+            <T>
+              Install Cursor's command-line tool on the machine running <Var>{APP_BASE_NAME}</Var>{" "}
+              to check sign-ins:{" "}
+              <code className="font-mono">
+                <Var>{status.installCommand}</Var>
+              </code>
+            </T>
           </p>
         ) : null}
         {status.servers.map((server) => {
@@ -278,7 +289,7 @@ export function CursorMcpMenuContent(props: { readonly mcp: CursorMcpControlStat
               <span className="truncate">{server.name}</span>
               {canSignIn ? (
                 <Button render={<span />} size="xs" variant="outline" className="ms-auto">
-                  {signingIn === server.name ? "Signing in…" : "Sign in"}
+                  {signingIn === server.name ? gt`Signing in…` : gt`Sign in`}
                 </Button>
               ) : (
                 <ServerStatus server={server} />
@@ -289,7 +300,9 @@ export function CursorMcpMenuContent(props: { readonly mcp: CursorMcpControlStat
       </MenuGroup>
       {signingIn !== null ? (
         <p className="whitespace-nowrap px-2 pb-1.5 text-muted-foreground text-xs">
-          Finish in the browser on the machine running {APP_BASE_NAME}.
+          <T>
+            Finish in the browser on the machine running <Var>{APP_BASE_NAME}</Var>.
+          </T>
         </p>
       ) : null}
       {needsRestart ? (
@@ -308,14 +321,16 @@ export function CursorMcpMenuContent(props: { readonly mcp: CursorMcpControlStat
             >
               <RotateCwIcon />
               {restart.restarting
-                ? "Restarting…"
+                ? gt`Restarting…`
                 : confirmingRestart
-                  ? "Restart now? Running turns stop"
-                  : `Restart ${APP_BASE_NAME} to use new sign-ins`}
+                  ? gt`Restart now? Running turns stop`
+                  : gt`Restart ${{ app: APP_BASE_NAME }} to use new sign-ins`}
             </MenuItem>
           ) : (
             <p className="whitespace-nowrap px-2 py-1.5 text-muted-foreground text-xs">
-              Restart the {APP_BASE_NAME} server on that machine to use new sign-ins.
+              <T>
+                Restart the <Var>{APP_BASE_NAME}</Var> server on that machine to use new sign-ins.
+              </T>
             </p>
           )}
         </>
@@ -332,6 +347,7 @@ export function ComposerCursorMcpControl(props: {
 }) {
   const menuProps = useComposerMenuProps();
   const [open, setOpen] = useComposerMenuState(props.hidden);
+  const gt = useGT();
   const attention = props.mcp.needingAction.length;
   return (
     <Menu open={open} onOpenChange={setOpen}>
@@ -339,7 +355,9 @@ export function ComposerCursorMcpControl(props: {
         render={
           <ComposerControl
             size={props.size}
-            aria-label={attention > 0 ? `MCP servers, ${attention} need attention` : "MCP servers"}
+            aria-label={
+              attention > 0 ? gt`MCP servers, ${{ attention }} need attention` : gt`MCP servers`
+            }
           />
         }
       >

@@ -6,6 +6,9 @@ import type {
 } from "@t3tools/contracts";
 import { projectScriptTerminalId } from "@t3tools/shared/projectScripts";
 import { loopbackPort } from "@t3tools/shared/threadGroups";
+import { msg, part, plural } from "gt-react";
+
+import { m, type MessageResolver } from "../../i18n/messages";
 
 import { isRunnableScript, webUrl } from "./GroupGlanceCards.logic";
 
@@ -187,16 +190,19 @@ function restartOf(resource: Resource, runnable: ReadonlySet<string>): KnownRow[
     : null;
 }
 
-export function runningView(input: {
-  readonly resources: ReadonlyArray<Resource>;
-  readonly stopped: ReadonlyArray<StoppedRow>;
-  readonly scripts: ReadonlyArray<ProjectScript>;
-  /** The group's registered resources, which name servers on their ports. */
-  readonly manual: ReadonlyArray<ThreadGroupManualResource>;
-  readonly chatTitles: ReadonlyMap<ThreadId, string>;
-  readonly currentThreadId: ThreadId;
-  readonly now: number;
-}): RunningView {
+export function runningView(
+  input: {
+    readonly resources: ReadonlyArray<Resource>;
+    readonly stopped: ReadonlyArray<StoppedRow>;
+    readonly scripts: ReadonlyArray<ProjectScript>;
+    /** The group's registered resources, which name servers on their ports. */
+    readonly manual: ReadonlyArray<ThreadGroupManualResource>;
+    readonly chatTitles: ReadonlyMap<ThreadId, string>;
+    readonly currentThreadId: ThreadId;
+    readonly now: number;
+  },
+  resolve: MessageResolver = m,
+): RunningView {
   const manualResources = input.manual;
   const runnable = input.scripts.filter(isRunnableScript);
   const runnableIds = new Set(runnable.map((script) => script.id));
@@ -240,7 +246,9 @@ export function runningView(input: {
     }));
   const stoppedPorts = new Set(stopped.flatMap((row) => (row.port === null ? [] : [row.port])));
   const foundResources = input.resources.filter((resource) => resource.tier === "found");
-  const names = [...new Set(foundResources.map((resource) => resource.name))];
+  const names = [...new Set(foundResources.map((resource) => resource.name))]
+    .slice(0, 3)
+    .join(", ");
   const count = foundResources.length;
   const scriptIds = new Set(
     input.resources.flatMap((resource) => (resource.scriptId === null ? [] : [resource.scriptId])),
@@ -261,7 +269,15 @@ export function runningView(input: {
       count === 0
         ? null
         : {
-            label: `${count} other ${count === 1 ? "process" : "processes"} in this worktree · ${names.slice(0, 3).join(", ")}`,
+            label: resolve(
+              msg`${plural(
+                { count },
+                {
+                  one: part`${{ count }} other process in this worktree · ${{ names }}`,
+                  other: part`${{ count }} other processes in this worktree · ${{ names }}`,
+                },
+              )}`,
+            ),
             rows: foundResources.map((resource) => ({
               id: resource.id,
               name: resource.name,

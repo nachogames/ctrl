@@ -695,7 +695,7 @@ export function presentConnectionDiagnosis(
 
   const verdict =
     refusal !== undefined
-      ? tailnetRefusalVerdict(host, refusal)
+      ? tailnetRefusalVerdict(host, refusal, resolve)
       : tailnet
         ? tailnetVerdict(input, tailnetRoutes, now, resolve)
         : null;

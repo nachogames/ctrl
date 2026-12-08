@@ -14,8 +14,10 @@ import {
   projectScriptTerminalId,
 } from "@t3tools/shared/projectScripts";
 import { loopbackPort } from "@t3tools/shared/threadGroups";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { msg } from "gt-react";
+import { useEffect, useState } from "react";
 
+import { m } from "~/i18n/messages";
 import { useEnvironmentScope } from "~/state/session";
 import { terminalEnvironment } from "~/state/terminal";
 import { useKnownTerminalSessions } from "~/state/terminalSessions";
@@ -64,12 +66,13 @@ export function useGroupScriptRunner(
   const writeTerminal = useAtomCommand(terminalEnvironment.write, { reportFailure: false });
 
   const [pending, setPending] = useState<ReadonlyArray<PendingStart>>([]);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- settles "Starting…" against the server's port scan and the wall clock; Date.now() cannot run in render
   useEffect(() => {
     const now = Date.now();
     // oxlint-disable-next-line react/set-state-in-effect -- A scan that shows the server ends its "Starting…".
     setPending((current) => settlePendingStarts(current, resources, now));
   }, [resources]);
-  // Wakes once, when the oldest "Starting…" runs out.
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a timer that wakes when the oldest "Starting…" expires; cleared on change or unmount
   useEffect(() => {
     if (pending.length === 0) return;
     const oldest = Math.min(...pending.map((entry) => entry.at));
@@ -88,93 +91,72 @@ export function useGroupScriptRunner(
     environmentId: group.environmentId,
     threadId: null,
   });
-  const busy = useMemo(
-    () =>
-      busyScriptIds(
-        (terminals ?? []).map((session) => ({
-          threadId: session.target.threadId,
-          terminalId: session.target.terminalId,
-          hasRunningSubprocess: session.state.hasRunningSubprocess,
-        })),
-        new Set(group.threadIds),
-        scripts.map((script) => script.id),
-      ),
-    [group.threadIds, scripts, terminals],
+  const busy = busyScriptIds(
+    (terminals ?? []).map((session) => ({
+      threadId: session.target.threadId,
+      terminalId: session.target.terminalId,
+      hasRunningSubprocess: session.state.hasRunningSubprocess,
+    })),
+    new Set(group.threadIds),
+    scripts.map((script) => script.id),
   );
-  const startState = useCallback(
-    (scriptId: string) => scriptStartState(scriptId, pending, busy),
-    [busy, pending],
-  );
+  const startState = (scriptId: string) => scriptStartState(scriptId, pending, busy);
 
-  const start = useCallback(
-    async (script: ProjectScript, threadId: ThreadId) => {
-      if (!canOperate || projectRoot === null) return;
-      // A second click would type the command into the script that is already starting.
-      if (startState(script.id) !== "idle") return;
-      const at = Date.now();
-      const port = script.previewUrl === undefined ? null : loopbackPort(script.previewUrl);
-      setPending((current) => [
-        ...current.filter((entry) => entry.scriptId !== script.id),
-        { scriptId: script.id, port, at },
-      ]);
-      const settle = () => setPending((current) => current.filter((entry) => entry.at !== at));
-      const project = { cwd: projectRoot };
-      const terminalId = projectScriptTerminalId(script.id);
-      const report = (interrupted: boolean, error: unknown) => {
-        if (interrupted) return;
-        toastManager.add(
-          stackedThreadToast({
-            type: "error",
-            title: `Could not start ${script.name}`,
-            description: error instanceof Error ? error.message : "An error occurred.",
-          }),
-        );
-      };
-      const opened = await openTerminal({
-        environmentId: group.environmentId,
-        input: {
-          threadId,
-          terminalId,
-          cwd: projectScriptCwd({ project, worktreePath: group.worktreePath }),
-          worktreePath: group.worktreePath,
-          env: projectScriptRuntimeEnv({ project, worktreePath: group.worktreePath }),
-          ...SCRIPT_TERMINAL_SIZE,
-        },
-      });
-      if (opened._tag === "Failure") {
-        settle();
-        return report(isAtomCommandInterrupted(opened), squashAtomCommandFailure(opened));
-      }
-      const written = await writeTerminal({
-        environmentId: group.environmentId,
-        input: { threadId, terminalId, data: `${script.command}\r` },
-      });
-      if (written._tag === "Failure") {
-        settle();
-        report(isAtomCommandInterrupted(written), squashAtomCommandFailure(written));
-      }
-    },
-    [
-      canOperate,
-      group.environmentId,
-      group.worktreePath,
-      openTerminal,
-      projectRoot,
-      startState,
-      writeTerminal,
-    ],
-  );
+  const start = async (script: ProjectScript, threadId: ThreadId) => {
+    if (!canOperate || projectRoot === null) return;
+    // A second click would type the command into the script that is already starting.
+    if (startState(script.id) !== "idle") return;
+    const at = Date.now();
+    const port = script.previewUrl === undefined ? null : loopbackPort(script.previewUrl);
+    setPending((current) => [
+      ...current.filter((entry) => entry.scriptId !== script.id),
+      { scriptId: script.id, port, at },
+    ]);
+    const settle = () => setPending((current) => current.filter((entry) => entry.at !== at));
+    const project = { cwd: projectRoot };
+    const terminalId = projectScriptTerminalId(script.id);
+    const report = (interrupted: boolean, error: unknown) => {
+      if (interrupted) return;
+      toastManager.add(
+        stackedThreadToast({
+          type: "error",
+          title: m(msg`Could not start ${{ name: script.name }}`),
+          description: error instanceof Error ? error.message : m(msg("An error occurred.")),
+        }),
+      );
+    };
+    const opened = await openTerminal({
+      environmentId: group.environmentId,
+      input: {
+        threadId,
+        terminalId,
+        cwd: projectScriptCwd({ project, worktreePath: group.worktreePath }),
+        worktreePath: group.worktreePath,
+        env: projectScriptRuntimeEnv({ project, worktreePath: group.worktreePath }),
+        ...SCRIPT_TERMINAL_SIZE,
+      },
+    });
+    if (opened._tag === "Failure") {
+      settle();
+      return report(isAtomCommandInterrupted(opened), squashAtomCommandFailure(opened));
+    }
+    const written = await writeTerminal({
+      environmentId: group.environmentId,
+      input: { threadId, terminalId, data: `${script.command}\r` },
+    });
+    if (written._tag === "Failure") {
+      settle();
+      report(isAtomCommandInterrupted(written), squashAtomCommandFailure(written));
+    }
+  };
 
-  const stop = useCallback(
-    async (terminal: { readonly threadId: ThreadId; readonly terminalId: string }) => {
-      if (!canOperate) return;
-      await writeTerminal({
-        environmentId: group.environmentId,
-        input: { threadId: terminal.threadId, terminalId: terminal.terminalId, data: "\x03" },
-      });
-    },
-    [canOperate, group.environmentId, writeTerminal],
-  );
+  const stop = async (terminal: { readonly threadId: ThreadId; readonly terminalId: string }) => {
+    if (!canOperate) return;
+    await writeTerminal({
+      environmentId: group.environmentId,
+      input: { threadId: terminal.threadId, terminalId: terminal.terminalId, data: "\x03" },
+    });
+  };
 
   return { canOperate, startState, start, stop };
 }

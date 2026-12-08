@@ -1,11 +1,13 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { sortInboxThreadsByReturn } from "@t3tools/client-runtime/state/thread-inbox";
+import { msg } from "gt-react-native";
 
 import {
   resolveThreadListV2Status,
   type ThreadListV2ListItem,
   type ThreadListV2ThreadListItem,
 } from "../threads/threadListV2";
+import { m, type MessageResolver } from "../../i18n/messages";
 
 export interface HomeSectionListItem {
   readonly type: "home-section";
@@ -160,7 +162,10 @@ type ProjectRow =
  * section per project. A project's groups and threads share one order, as on desktop;
  * a group of two or more chats collapses into one row where its first chat would be.
  */
-export function buildHomeProjectSections(input: HomeProjectSectionsInput): HomeProjectSections {
+export function buildHomeProjectSections(
+  input: HomeProjectSectionsInput,
+  resolve: MessageResolver = m,
+): HomeProjectSections {
   let leadEnd = 0;
   while (leadEnd < input.items.length) {
     const entry = input.items[leadEnd]!;
@@ -194,7 +199,7 @@ export function buildHomeProjectSections(input: HomeProjectSectionsInput): HomeP
     result.push({
       type: "home-section",
       key: "home-section:needs",
-      label: "Needs you",
+      label: resolve(msg("Needs you")),
       tone: "attention",
     });
     result.push(...needs);
@@ -204,7 +209,7 @@ export function buildHomeProjectSections(input: HomeProjectSectionsInput): HomeP
       result.push({
         type: "home-section",
         key: "home-section:pinned",
-        label: "Pinned",
+        label: resolve(msg({ context: "home section heading" })`Pinned`),
         tone: "default",
       });
     }
@@ -217,7 +222,12 @@ export function buildHomeProjectSections(input: HomeProjectSectionsInput): HomeP
     const key = project?.key ?? "";
     let bucket = buckets.get(key);
     if (bucket === undefined) {
-      bucket = { title: project?.title ?? "Other", entries: [] };
+      bucket = {
+        title:
+          project?.title ??
+          resolve(msg({ context: "project bucket for threads without one" })`Other`),
+        entries: [],
+      };
       buckets.set(key, bucket);
     }
     bucket.entries.push(entry);
@@ -239,7 +249,9 @@ export function buildHomeProjectSections(input: HomeProjectSectionsInput): HomeP
       result.push({
         type: "home-section",
         key: `home-section:project:${project.key}`,
-        label: input.showProjectHeaders ? project.title : "Active",
+        label: input.showProjectHeaders
+          ? project.title
+          : resolve(msg({ context: "home section heading" })`Active`),
         tone: "default",
         ...(input.showProjectHeaders
           ? { projectKey: project.key, collapsed, count: project.entries.length }

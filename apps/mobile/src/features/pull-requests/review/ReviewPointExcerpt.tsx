@@ -1,4 +1,5 @@
 import { trimReviewExcerpt } from "@t3tools/client-runtime/state/review-sessions";
+import { useGT } from "gt-react-native";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
@@ -25,6 +26,7 @@ export function ReviewPointExcerpt({
   readonly excerpt: string | null;
   readonly onOpen: (() => void) | undefined;
 }) {
+  const gt = useGT();
   const { nativeReviewDiffStyle, codeWordBreak } = useAppearanceCodeSurface();
   const { themeAppearance } = useAppearancePreferences();
   const shown = excerpt ? trimReviewExcerpt(excerpt.trimStart()) : "";
@@ -59,7 +61,9 @@ export function ReviewPointExcerpt({
       {path ? (
         <Pressable
           accessibilityRole={onOpen ? "button" : undefined}
-          accessibilityLabel={`Open ${path}${line === null ? "" : ` at line ${line}`}`}
+          accessibilityLabel={
+            line === null ? gt`Open ${{ path }}` : gt`Open ${{ path }} at line ${{ line }}`
+          }
           disabled={!onOpen}
           onPress={onOpen}
           className="min-h-10 flex-row items-center gap-3 border-b border-border-subtle px-3 py-2 active:opacity-60"

@@ -14,7 +14,8 @@ import type {
   ServerProvider,
   ThreadId,
 } from "@t3tools/contracts";
-import { ChevronRightIcon, SparklesIcon } from "lucide-react";
+import { T, useGT, useMessages, Var } from "gt-react";
+import { BotIcon, ChevronRightIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 import { reviewSessionEnvironment } from "~/state/reviewSessions";
@@ -68,6 +69,8 @@ export function ReviewRoundCard({
   /** The current card's reviewed commits: the latest, and earlier ones with anything open. */
   openRounds?: ReadonlyArray<ReviewHistoryRound> | undefined;
 }) {
+  const gt = useGT();
+  const m = useMessages();
   const [collapsed, setCollapsed] = useState(!view.current);
   // Only while the click's request is on its way; the server's pending request takes over.
   const [sendingTriage, setSendingTriage] = useState(false);
@@ -76,15 +79,19 @@ export function ReviewRoundCard({
   const canRunLocal = useAtomValue(
     reviewSessionEnvironment.runLocalReview.permissionAtom(environmentId),
   );
-  const request = useReviewCommand(reviewSessionEnvironment.request, "Could not start the triage");
+  const request = useReviewCommand(
+    reviewSessionEnvironment.request,
+    gt`Could not start the triage`,
+  );
   const runLocal = useReviewCommand(
     reviewSessionEnvironment.runLocalReview,
-    "Could not start your review",
+    gt`Could not start your review`,
   );
   const triageButtonState = triageButton(
     view,
     view.sessionItems ?? view.items,
     view.pendingRequest,
+    m,
   );
   const offerLocal = offersLocalReview(view);
   // Open points from an earlier commit wait here with the rest until a recheck brings them back.
@@ -123,23 +130,26 @@ export function ReviewRoundCard({
         <ReviewWritingStyleCard environmentId={environmentId} sessionId={sessionId} view={view} />
       ) : null}
       <section
-        aria-label="Review workspace"
+        aria-label={gt`Review workspace`}
         className="flex flex-col gap-2 rounded-xl border border-border/70 bg-background p-2.5 shadow-sm"
       >
         <header className="flex items-center gap-2.5 px-1">
           <h3 className="text-sm font-semibold">
-            {view.current ? "Review workspace" : "Applied work"}
+            {view.current ? gt`Review workspace` : gt`Applied work`}
           </h3>
           <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
             {triageButtonState?.busy
-              ? "Triaging the reviews…"
-              : reviewRoundStatusLine({
-                  round: view.round,
-                  sources: view.sources,
-                  items: view.items,
-                  allItems: view.sessionItems,
-                  reviewer,
-                })}
+              ? gt`Triaging the reviews…`
+              : reviewRoundStatusLine(
+                  {
+                    round: view.round,
+                    sources: view.sources,
+                    items: view.items,
+                    allItems: view.sessionItems,
+                    reviewer,
+                  },
+                  m,
+                )}
           </p>
           {triageButtonState === null ? null : (
             <Button
@@ -147,7 +157,7 @@ export function ReviewRoundCard({
               disabled={!canRequest || !triageButtonState.ready || sendingTriage}
               onClick={() => void startTriage()}
             >
-              <SparklesIcon aria-hidden="true" />
+              <BotIcon aria-hidden="true" />
               {triageButtonState.label}
             </Button>
           )}
@@ -158,7 +168,7 @@ export function ReviewRoundCard({
               aria-expanded={!collapsed}
               onClick={() => setCollapsed((value) => !value)}
             >
-              {collapsed ? "Show" : "Hide"}
+              {collapsed ? gt`Show` : gt`Hide`}
             </Button>
           )}
         </header>
@@ -168,18 +178,22 @@ export function ReviewRoundCard({
               ? (openRounds ?? []).map((group) => (
                   <section
                     key={group.number}
-                    aria-label={`Review round ${group.number}`}
+                    aria-label={gt`Review round ${{ number: group.number }}`}
                     className="flex flex-col gap-0.5 border-t border-border/60 pt-2 first:border-t-0 first:pt-0"
                   >
                     <h4 className="flex items-center gap-2 px-1 text-xs">
-                      <span className="font-semibold">Round {group.number}</span>
+                      <span className="font-semibold">
+                        <T>
+                          Round <Var>{group.number}</Var>
+                        </T>
+                      </span>
                       {group.commitSha === null ? null : (
                         <span className="font-mono text-muted-foreground">
                           {group.commitSha.slice(0, 7)}
                         </span>
                       )}
                       <span className="ml-auto text-muted-foreground">
-                        {reviewResolutionLabel(group.items, group.sources)}
+                        {reviewResolutionLabel(group.items, group.sources, m)}
                       </span>
                     </h4>
                     <ul className="flex flex-col gap-0.5">
@@ -205,6 +219,7 @@ export function ReviewRoundCard({
                                       item.sourceIds.includes(source.id),
                                     ),
                                     [source],
+                                    m,
                                   )
                                 : undefined
                             }
@@ -239,6 +254,7 @@ export function ReviewRoundCard({
                                       item.sourceIds.includes(source.id),
                                     ),
                                     [source],
+                                    m,
                                   )
                                 : undefined
                             }
@@ -258,11 +274,14 @@ export function ReviewRoundCard({
             {view.items.length === 0 && recheck.length === 0 ? null : (
               <>
                 <div className="flex items-center gap-2.5 border-t border-border/60 px-1 pt-2">
-                  <p className={SECTION_LABEL}>Open points</p>
+                  <p className={SECTION_LABEL}>
+                    <T>Open points</T>
+                  </p>
                   <span className="flex-1" />
                   <span className="text-xs text-muted-foreground">
-                    {recheck.length > 0 ? `${recheck.length} from an earlier commit · ` : ""}
-                    {reviewPointCounts({ total: view.items.length, viewed, discussed })}
+                    {recheck.length > 0
+                      ? gt`${{ count: recheck.length }} from an earlier commit · ${{ counts: reviewPointCounts({ total: view.items.length, viewed, discussed }, m) }}`
+                      : reviewPointCounts({ total: view.items.length, viewed, discussed }, m)}
                   </span>
                 </div>
                 <ul className="flex flex-col gap-1.5">
@@ -289,6 +308,7 @@ function ReviewHistoryItem({
   environmentId: EnvironmentId;
 }) {
   // Open from an earlier commit: whether the new code touched it, until a recheck.
+  const gt = useGT();
   const recheck = item.stale && isOpenReviewPoint(item);
   const [open, setOpen] = useState(false);
   return (
@@ -298,14 +318,14 @@ function ReviewHistoryItem({
           #{item.number} · {reviewFindingTitle(item.summary)} ·{" "}
           <span className="text-muted-foreground">
             {item.githubState === "outdated"
-              ? "code changed"
+              ? gt`code changed`
               : recheck
-                ? "not touched"
+                ? gt`not touched`
                 : item.githubState === "resolved"
-                  ? "resolved"
+                  ? gt({ context: "review thread state" })`resolved`
                   : item.githubState === "open"
-                    ? "open"
-                    : "not posted"}
+                    ? gt({ context: "review thread state" })`open`
+                    : gt`not posted`}
           </span>
         </summary>
         {open ? (
@@ -359,10 +379,12 @@ export function ReviewHistoryGroup({
           !source.triaged &&
           source.commentCount > 0),
     );
+  const gt = useGT();
+  const m = useMessages();
   const open = expanded ?? !fullyResolved;
   return (
     <section
-      aria-label={`Review round ${group.number}`}
+      aria-label={gt`Review round ${{ number: group.number }}`}
       className="flex flex-col gap-1 border-t border-border/60 pt-2"
     >
       <h4>
@@ -377,7 +399,9 @@ export function ReviewHistoryGroup({
             className={open ? "size-3 shrink-0 rotate-90" : "size-3 shrink-0"}
           />
           <span className="font-semibold">
-            Review round {group.number}
+            <T>
+              Review round <Var>{group.number}</Var>
+            </T>
             {group.commitSha === null ? null : (
               <span className="font-mono font-normal text-muted-foreground">
                 {" "}
@@ -387,8 +411,8 @@ export function ReviewHistoryGroup({
           </span>
           <span className="ml-auto">
             {group.sources.every((source) => source.failed)
-              ? "Failed · no review produced"
-              : reviewResolutionLabel(group.items, group.sources)}
+              ? gt`Failed · no review produced`
+              : reviewResolutionLabel(group.items, group.sources, m)}
           </span>
         </button>
       </h4>
@@ -411,6 +435,7 @@ export function ReviewCommitHistory({
   providers: ReadonlyArray<ServerProvider>;
   viewerLogin: string | null;
 }) {
+  const m = useMessages();
   return (
     <>
       {groups.toReversed().map((group) => {
@@ -434,6 +459,7 @@ export function ReviewCommitHistory({
                         ? reviewResolutionLabel(
                             group.items.filter((item) => item.sourceIds.includes(source.id)),
                             [source],
+                            m,
                           )
                         : undefined
                     }

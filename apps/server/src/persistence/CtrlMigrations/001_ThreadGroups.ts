@@ -30,12 +30,10 @@ export default Effect.gen(function* () {
     ON projection_thread_groups(project_id)
   `;
 
-  // Thread group events join the application log. Replay reads it with
-  // INDEXED BY this partial index, so it must cover the new kind and
-  // OrchestrationEventStore's filter must repeat this WHERE term for term.
-  // The old idx_orchestration_events_application_high_water stays as it was:
-  // older builds name it with INDEXED BY and its original WHERE, and SQLite
-  // fails their queries ("no query solution") if its predicate changes.
+  // Replay reads with INDEXED BY this index; OrchestrationEventStore's filter
+  // must repeat this WHERE term for term. The old _high_water index stays as
+  // is: older builds name it with INDEXED BY, and SQLite fails their queries
+  // ("no query solution") if its predicate changes.
   yield* sql`
     CREATE INDEX IF NOT EXISTS idx_orchestration_events_application_high_water_v2
     ON orchestration_events(sequence)

@@ -3,6 +3,7 @@ import type {
   ReviewProgress,
   ReviewProgressRound,
 } from "@t3tools/client-runtime/state/review-sessions";
+import { T, useGT, Var } from "gt-react";
 
 import { cn } from "~/lib/utils";
 
@@ -15,14 +16,17 @@ const TONE_DOT: Record<ReviewGateTone, string> = {
 
 /** Where the pull request stands against its goal: approval when reviewing, merge when yours. */
 export function ReviewProgressCard({ progress }: { progress: ReviewProgress }) {
+  const gt = useGT();
   return (
     <section
-      aria-label="Review progress"
+      aria-label={gt`Review progress`}
       className="flex flex-col gap-3 rounded-xl border border-border/70 bg-background p-3 shadow-sm"
     >
       <div>
         <p className="text-2xs font-medium tracking-wider text-muted-foreground uppercase">
-          Your goal · {progress.goal}
+          <T>
+            Your goal · <Var>{progress.goal}</Var>
+          </T>
         </p>
         <h3 className="text-base font-semibold">{progress.headline}</h3>
         <p className="text-xs text-muted-foreground">{progress.detail}</p>
@@ -55,12 +59,15 @@ function RoundBars({
   rounds: ReadonlyArray<ReviewProgressRound>;
   trend: string | null;
 }) {
+  const gt = useGT();
   // A floor keeps one or two issues from drawing a full-height bar.
   const peak = Math.max(5, ...rounds.map((round) => round.found));
   return (
     <div className="flex flex-col gap-1">
       <p className="flex items-baseline justify-between gap-2 text-xs">
-        <span className="font-medium">Issues found each round</span>
+        <span className="font-medium">
+          <T>Issues found each round</T>
+        </span>
         <span className="flex gap-2.5 text-2xs text-muted-foreground">
           <span className="flex items-center gap-1">
             <span aria-hidden="true" className="size-2 rounded-sm bg-success" />
@@ -75,7 +82,7 @@ function RoundBars({
       <ol
         className="flex items-end gap-1 overflow-x-auto pt-1"
         style={{ height: CHART_HEIGHT + 44 }}
-        aria-label="Issues found per round"
+        aria-label={gt`Issues found per round`}
       >
         {rounds.map((round) => {
           const resolved = round.found - round.open;
@@ -84,7 +91,7 @@ function RoundBars({
             <li
               key={round.number}
               className="flex w-9 shrink-0 flex-col items-center justify-end gap-0.5"
-              aria-label={`Round ${round.number} · ${round.commitSha?.slice(0, 7) ?? ""}: ${round.found} found, ${round.open} open`}
+              aria-label={gt`Round ${{ number: round.number }} · ${{ sha: round.commitSha?.slice(0, 7) ?? "" }}: ${{ found: round.found }} found, ${{ open: round.open }} open`}
             >
               <span className="text-2xs tabular-nums">{round.found}</span>
               <span className="flex w-6 flex-col overflow-hidden rounded-sm">

@@ -1,3 +1,5 @@
+import { msg } from "gt-react";
+import { m } from "~/i18n/messages";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
@@ -146,7 +148,10 @@ voiceMode.subscribe((state) => {
     toastManager.add(
       stackedThreadToast({
         type: "error",
-        title: previousPhase === "active" ? "Voice conversation ended" : "Couldn't start voice",
+        title:
+          previousPhase === "active"
+            ? m(msg("Voice conversation ended"))
+            : m(msg("Couldn't start voice")),
         description: state.error,
         data: { threadRef },
       }),
@@ -154,7 +159,7 @@ voiceMode.subscribe((state) => {
   } else if (state.endedReason !== null) {
     toastManager.add({
       type: "info",
-      title: describeVoiceEnd(state.endedReason),
+      title: describeVoiceEnd(state.endedReason, m),
       data: { threadRef },
     });
   }
