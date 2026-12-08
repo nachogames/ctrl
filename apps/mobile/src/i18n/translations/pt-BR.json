@@ -8484,10 +8484,12 @@
   "155639ced9e80fd5": "Passando",
   "3f5f5af4bd643b76": ["A rodada ", ["round"], " não encontrou nada novo."],
   "d51dc4ec02b4158c": ["A rodada ", ["round"], " encontrou mais do que qualquer rodada anterior."],
-  "9c687584ed2c5526": [
+  "5300a6e463fd9cfb": [
     "Estabilizando: ",
     ["first"],
-    " na rodada 1, ",
+    " na rodada ",
+    ["firstRound"],
+    ", ",
     ["found"],
     " na rodada ",
     ["round"],
@@ -14822,6 +14824,11 @@
   "6c1b993c14ab9aa1": "Preparando o chat de revisão e o checkout isolado…",
   "87ffea089557415b": "Este pull request ainda não tem revisão. Executar sua revisão cria um chat de revisão e inicia uma revisão independente.",
   "88030dd7f90dff21": "Executar sua revisão",
+  "24beea6f2f2375ba": "Não foi possível reabrir a revisão",
+  "491eb5454e497e8a": "Esta revisão terminou. As rodadas dela estão abaixo.",
+  "fb59b1b713b9b75d": "Esta revisão foi concluída. Reabra-a para continuar trabalhando na sua revisão.",
+  "e4d23e1b4136502d": "Esta revisão foi concluída. Reabra-a para iniciar uma nova rodada no commit mais recente.",
+  "23b5cd0e9d68b93f": "Reabrir revisão",
   "623a01cb69f64e37": [
     "Você já tem uma revisão pendente no GitHub com ",
     [
@@ -14910,7 +14917,6 @@
     ]
   ],
   "6c4a97606ebab359": "Falhou · nenhuma revisão gerada",
-  "41a4333044b3daa0": "Esta revisão terminou. As rodadas dela estão abaixo.",
   "d728129b9651b6ff": "Executar sua revisão",
   "4dae4e011b74debf": "No seu computador",
   "702cd211c70494e9": "precisa de uma decisão",

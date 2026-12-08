@@ -275,9 +275,19 @@ it.effect("keeps one live review per pull request across groups", () => {
       headSha: "abc123",
       finish: true,
     });
-    const reopened = yield* reviews.open(openInput);
-    assert.isTrue(reopened.created);
-    assert.notEqual(reopened.snapshot.session.id, first.snapshot.session.id);
+    // Opening a finished review brings it back with its rounds; the applied round makes way
+    // for the next one on the latest head.
+    const reopened = yield* reviews.open({ ...openInput, headSha: "def456" });
+    assert.isFalse(reopened.created);
+    assert.equal(reopened.snapshot.session.id, first.snapshot.session.id);
+    assert.equal(reopened.snapshot.session.phase, "self-review");
+    assert.deepEqual(
+      reopened.snapshot.rounds.map((round) => [round.round, round.state, round.headSha]),
+      [
+        [2, "collecting", "def456"],
+        [1, "applied", openInput.headSha],
+      ],
+    );
   }).pipe(Effect.provide(makeReviewServiceLayer(harness)));
 });
 

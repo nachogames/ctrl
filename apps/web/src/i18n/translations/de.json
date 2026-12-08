@@ -3884,10 +3884,12 @@
   "155639ced9e80fd5": "Bestanden",
   "3f5f5af4bd643b76": ["Runde ", ["round"], " hat nichts Neues gefunden."],
   "d51dc4ec02b4158c": ["Runde ", ["round"], " hat mehr gefunden als jede Runde davor."],
-  "9c687584ed2c5526": [
+  "5300a6e463fd9cfb": [
     "Es beruhigt sich: ",
     ["first"],
-    " in Runde 1, ",
+    " in Runde ",
+    ["firstRound"],
+    ", ",
     ["found"],
     " in Runde ",
     ["round"],
@@ -25074,12 +25076,17 @@
       }
     ]
   ],
+  "24beea6f2f2375ba": "Das Review konnte nicht wieder geöffnet werden",
+  "0b919da45efec581": "Review wird wieder geöffnet…",
+  "fb59b1b713b9b75d": "Dieses Review ist abgeschlossen. Öffne es wieder, um an deinem Review weiterzuarbeiten.",
+  "e4d23e1b4136502d": "Dieses Review ist abgeschlossen. Öffne es wieder, um eine neue Runde auf dem neuesten Commit zu starten.",
   "c2512cb1937263df": "Anwenden wird im Review-Chat gestartet…",
   "ac82d78d83357921": [["left"], " brauchen eine Entscheidung."],
   "4f2ffd697fe0b9d5": "Legt deine genehmigten Kommentare, +1s und Nachfragen in ein ausstehendes Review auf GitHub. Dort reichst du es ein.",
   "82b162f4260c12a8": "Anwenden bestätigt die angezeigten Beheben/Ablehnen-Entscheidungen, postet dein Review, antwortet und löst auf.",
   "57384bba7d8017af": "Ausstehendes Review vorbereiten",
   "f901f068d7f52e11": "Genehmigte Befunde anwenden",
+  "9c6df04f819965be": "Review wieder öffnen",
   "61568abcf1b48038": "Auf GitHub öffnen",
   "e1b4f8fe8d48971f": "Review einreichen…",
   "0ef208797cf23f6d": "Erneut prüfen",

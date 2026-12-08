@@ -8344,10 +8344,12 @@
   "155639ced9e80fd5": "Passing",
   "3f5f5af4bd643b76": ["Round ", ["round"], " found nothing new."],
   "d51dc4ec02b4158c": ["Round ", ["round"], " found more than any round before it."],
-  "9c687584ed2c5526": [
+  "5300a6e463fd9cfb": [
     "Settling down: ",
     ["first"],
-    " in round 1, ",
+    " in round ",
+    ["firstRound"],
+    ", ",
     ["found"],
     " in round ",
     ["round"],
@@ -14622,6 +14624,11 @@
   "6c1b993c14ab9aa1": "Preparing the review chat and isolated checkout…",
   "87ffea089557415b": "This pull request has no review yet. Run your review creates a review chat and starts an independent review.",
   "88030dd7f90dff21": "Run your review",
+  "24beea6f2f2375ba": "Could not reopen the review",
+  "491eb5454e497e8a": "This review is finished. Its rounds are below.",
+  "fb59b1b713b9b75d": "This review is finished. Reopen it to keep working on your review.",
+  "e4d23e1b4136502d": "This review is finished. Reopen it to start a new round on the latest commit.",
+  "23b5cd0e9d68b93f": "Reopen review",
   "623a01cb69f64e37": [
     "You already have a pending review on GitHub with ",
     [
@@ -14710,7 +14717,6 @@
     ]
   ],
   "6c4a97606ebab359": "Failed · no review produced",
-  "41a4333044b3daa0": "This review is finished. Its rounds are below.",
   "d728129b9651b6ff": "Run your review",
   "4dae4e011b74debf": "On your computer",
   "702cd211c70494e9": "needs a decision",

@@ -1,5 +1,4 @@
 import { useAtomValue } from "@effect/atom-react";
-import { isOpenReviewPoint } from "@t3tools/shared/reviewPoints";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
   effectiveDecision,
@@ -9,6 +8,7 @@ import {
   reviewApplySummary,
   reviewerApplyLines,
   reviewHistoryRounds,
+  reviewWorkspaceRounds,
   reviewProgress,
   suggestedReviewVerdict,
 } from "@t3tools/client-runtime/state/review-sessions";
@@ -64,6 +64,8 @@ export interface PullRequestReviewStatus {
   readonly headSha?: string | null | undefined;
   /** The pull request lets you request reviewers, for Re-request. */
   readonly requestReviewers?: boolean | undefined;
+  /** False once the pull request is merged or closed: a finished review stays finished. */
+  readonly open?: boolean | undefined;
 }
 
 /**
@@ -330,28 +332,11 @@ function GroupPullRequestReview({
     ...item,
     decision: effectiveDecision(item) ?? ("needs-call" as const),
   }));
-  // History is every reviewed commit before the one the current card shows.
-  const commits = reviewHistoryRounds(snapshot.sources, snapshot.items);
-  // The workspace shows the latest reviewed commit and every earlier one with anything still
-  // open; History keeps the rounds where everything is resolved.
-  // Settled: nothing open, nothing still reviewing, and no finished review waiting for triage.
-  // A round whose reviews found nothing is settled too.
-  const settled = (group: (typeof commits)[number]) =>
-    group.items.every((item) => !isOpenReviewPoint(item)) &&
-    group.sources.every(
-      (source) =>
-        source.state !== "reviewing" &&
-        source.state !== "requested" &&
-        source.state !== "pending" &&
-        !(source.kind === "local" && source.state === "done" && !source.triaged),
-    );
-  const latestCommit = views.some((view) => view.current) ? commits.at(-1) : undefined;
-  // A finished review has no workspace: every round is history.
-  const openRounds =
-    latestCommit === undefined
-      ? []
-      : commits.filter((group) => group === latestCommit || !settled(group));
-  const earlier = commits.filter((group) => !openRounds.includes(group));
+  // History is every reviewed commit the workspace no longer shows.
+  const { open: openRounds, earlier } = reviewWorkspaceRounds(
+    reviewHistoryRounds(snapshot.sources, snapshot.items),
+    views.some((view) => view.current),
+  );
   const renderView = (view: (typeof views)[number]) => {
     const collecting = view.current && view.round.state === "collecting";
     return (
@@ -477,6 +462,9 @@ function GroupPullRequestReview({
   return (
     <div className="flex h-full flex-col gap-2.5 overflow-y-auto p-3">
       <ReviewProgressCard progress={progress} />
+      {snapshot.session.phase === "done" && status?.open !== false ? (
+        <ReviewAgainRow environmentId={environmentId} reference={reference} reviewer={reviewer} />
+      ) : null}
       {current.map(renderView)}
       {earlier.length === 0 ? null : (
         <details className="rounded-xl border border-border/70 px-3 py-2 text-sm">
@@ -522,6 +510,46 @@ function GroupPullRequestReview({
         }
       />
     </div>
+  );
+}
+
+/** A finished review comes back with its rounds and points; on your own pull request a new round starts. */
+function ReviewAgainRow({
+  environmentId,
+  reference,
+  reviewer,
+}: {
+  environmentId: EnvironmentId;
+  reference: PullRequestRef;
+  reviewer: boolean;
+}) {
+  const gt = useGT();
+  const canStart = useAtomValue(
+    reviewSessionEnvironment.startFromPullRequest.permissionAtom(environmentId),
+  );
+  const start = useReviewCommand(
+    reviewSessionEnvironment.startFromPullRequest,
+    gt`Could not reopen the review`,
+  );
+  const [starting, setStarting] = useState(false);
+  const run = async () => {
+    setStarting(true);
+    await start({ environmentId, input: reference });
+    setStarting(false);
+  };
+  return (
+    <section className="flex items-center gap-2.5 rounded-xl border border-border/70 bg-background px-3 py-2.5">
+      <p className="min-w-0 flex-1 text-xs text-muted-foreground">
+        {starting
+          ? gt`Reopening the review…`
+          : reviewer
+            ? gt`This review is finished. Reopen it to keep working on your review.`
+            : gt`This review is finished. Reopen it to start a new round on the latest commit.`}
+      </p>
+      <Button size="sm" disabled={!canStart || starting} onClick={() => void run()}>
+        <T>Reopen review</T>
+      </Button>
+    </section>
   );
 }
 

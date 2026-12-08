@@ -51,6 +51,7 @@ const item = (number: number, fields: Partial<ReviewItem> = {}) =>
     githubThreadIds: ["T1"],
     sources: ["copilot"],
     sourceKeys: ["gh:T1"],
+    sourceIds: [],
     ...fields,
   }) as ReviewItem;
 
@@ -389,5 +390,72 @@ describe("reRequestReviewer", () => {
     expect(
       reRequestReviewer(source({ kind: "copilot", author: "Copilot", isBot: true }), base),
     ).not.toBeNull();
+  });
+});
+
+describe("review rounds after applies", () => {
+  const pass = (id: string, round: number, fields: Partial<ReviewSource> = {}) =>
+    source({
+      id,
+      round,
+      submittedAt: `2026-10-1${round}T10:00:00.000Z`,
+      commitSha: `sha${round}`,
+      ...fields,
+    });
+
+  it("numbers each commit by its review round, and keeps the next round's waiting reviews apart", () => {
+    const rounds = reviewHistoryRounds(
+      [
+        pass("r2", 2),
+        pass("r6", 6),
+        pass("waiting", 7, { kind: "local", state: "not-run", commitSha: null }),
+      ],
+      [],
+    );
+    expect(rounds.map((round) => [round.number, round.commitSha])).toEqual([
+      [2, "sha2"],
+      [6, "sha6"],
+      [7, null],
+    ]);
+    expect(rounds[1]!.sources.map((source) => source.id)).toEqual(["r6"]);
+  });
+
+  it("numbers commits read together from GitHub one after another", () => {
+    const rounds = reviewHistoryRounds(
+      [pass("a", 1), pass("b", 2, { round: 1 }), pass("c", 3)],
+      [],
+    );
+    expect(rounds.map((round) => round.number)).toEqual([1, 2, 3]);
+  });
+
+  it("keeps a review still running in its own round with that round's commit", () => {
+    const rounds = reviewHistoryRounds(
+      [pass("r3", 3), pass("running", 3, { state: "reviewing", commitSha: null })],
+      [],
+    );
+    expect(rounds.map((round) => round.sources.map((source) => source.id))).toEqual([
+      ["r3", "running"],
+    ]);
+  });
+
+  it("counts applied and declined points without a thread as done", () => {
+    const local = { githubThreadIds: [], githubState: null, sources: ["local-review"] } as const;
+    expect(
+      reviewResolutionLabel([
+        item(1, { ...local, decision: "fix", applyState: "fixed" }),
+        item(2, { ...local, decision: "decline" }),
+        item(3, { githubState: "open" }),
+      ]),
+    ).toBe("1 open · 2 resolved");
+  });
+
+  it("stops waiting on triage once everything a local review raised is done", () => {
+    const local = source({ id: "local:1", kind: "local", commentCount: 2 });
+    expect(
+      reviewResolutionLabel(
+        [item(1, { sourceIds: ["local:1"], githubState: "resolved" })],
+        [local],
+      ),
+    ).toBe("All resolved · 1/1");
   });
 });

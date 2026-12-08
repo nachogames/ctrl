@@ -11,6 +11,7 @@ import {
   reviewApplySummary,
   reviewerApplyLines,
   reviewHistoryRounds,
+  reviewWorkspaceRounds,
   type ReviewHistoryRound,
   reviewProgress,
   reviewResolutionLabel,
@@ -154,6 +155,57 @@ function NoReview({
   );
 }
 
+/** A finished review comes back with its rounds and points; on your own pull request a new round starts. */
+function ReopenReview({
+  params,
+  environmentId,
+  pr,
+  reviewer,
+}: {
+  readonly params: PullRequestParams;
+  readonly environmentId: EnvironmentId;
+  readonly pr: PullRequestDetail | null;
+  readonly reviewer: boolean;
+}) {
+  const gt = useGT();
+  const canStart = useAtomValue(
+    reviewSessionEnvironment.startFromPullRequest.permissionAtom(environmentId),
+  );
+  const start = useReviewCommand(
+    reviewSessionEnvironment.startFromPullRequest,
+    gt`Could not reopen the review`,
+  );
+  const [starting, setStarting] = useState(false);
+  const run = async () => {
+    setStarting(true);
+    await start(pullRequestTarget(params));
+    setStarting(false);
+  };
+  const open = pr === null || pr.state === "open";
+  return (
+    <View className="gap-3">
+      <Text className="text-sm text-foreground-muted">
+        {!open
+          ? gt`This review is finished. Its rounds are below.`
+          : reviewer
+            ? gt`This review is finished. Reopen it to keep working on your review.`
+            : gt`This review is finished. Reopen it to start a new round on the latest commit.`}
+      </Text>
+      {open ? (
+        <Button
+          tone="secondary"
+          fullWidth
+          icon="arrow.clockwise"
+          label={gt`Reopen review`}
+          loading={starting}
+          disabled={!canStart}
+          onPress={() => void run()}
+        />
+      ) : null}
+    </View>
+  );
+}
+
 function ReviewSession({
   params,
   environmentId,
@@ -218,23 +270,10 @@ function ReviewSession({
 
   const views = reviewRoundViews(snapshot);
   const current = views.find((view) => view.current);
-  const commits = reviewHistoryRounds(snapshot.sources, snapshot.items);
-  // Settled: nothing open, nothing still reviewing, and no finished review waiting for triage.
-  const settled = (group: ReviewHistoryRound) =>
-    group.items.every((item) => !isOpenReviewPoint(item)) &&
-    group.sources.every(
-      (source) =>
-        source.state !== "reviewing" &&
-        source.state !== "requested" &&
-        source.state !== "pending" &&
-        !(source.kind === "local" && source.state === "done" && !source.triaged),
-    );
-  const latestCommit = current === undefined ? undefined : commits.at(-1);
-  const openRounds =
-    latestCommit === undefined
-      ? []
-      : commits.filter((group) => group === latestCommit || !settled(group));
-  const earlier = commits.filter((group) => !openRounds.includes(group));
+  const { open: openRounds, earlier } = reviewWorkspaceRounds(
+    reviewHistoryRounds(snapshot.sources, snapshot.items),
+    current !== undefined,
+  );
 
   const progress = reviewProgress(
     {
@@ -372,9 +411,7 @@ function ReviewSession({
       <ReviewProgressCard progress={progress} />
       <ReviewWritingStyleCard environmentId={environmentId} sessionId={sessionId} view={current} />
       {current === undefined ? (
-        <Text className="text-sm text-foreground-muted">
-          <T>This review is finished. Its rounds are below.</T>
-        </Text>
+        <ReopenReview params={params} environmentId={environmentId} pr={pr} reviewer={reviewer} />
       ) : (
         <RoundSection
           view={current}
@@ -441,12 +478,7 @@ function ReviewSession({
           ) : null}
         </RoundSection>
       )}
-      {(current === undefined ? commits : earlier).length === 0 ? null : (
-        <ReviewHistory
-          groups={current === undefined ? commits : earlier}
-          viewerLogin={viewerLogin}
-        />
-      )}
+      {earlier.length === 0 ? null : <ReviewHistory groups={earlier} viewerLogin={viewerLogin} />}
     </View>
   );
 }
@@ -754,7 +786,10 @@ function ReviewHistory(props: {
       </Pressable>
       {open
         ? [...props.groups].reverse().map((group) => (
-            <View key={group.number} className="gap-1 border-t border-border-subtle px-4 py-2.5">
+            <View
+              key={group.commitSha ?? `round-${group.number}`}
+              className="gap-1 border-t border-border-subtle px-4 py-2.5"
+            >
               <View className="flex-row items-center gap-2">
                 <Text className="text-xs font-t3-semibold">
                   {gt`Round ${{ round: group.number }}`}

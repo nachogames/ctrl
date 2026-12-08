@@ -47,9 +47,9 @@ const reviewing: ReviewProgressInput = {
   sources: [
     review("copilot", 13, "aaa", { kind: "copilot", author: "copilot", isBot: true }),
     review("r1", 14, "aaa"),
-    review("r2", 16, "bbb"),
-    review("r3", 19, "ccc"),
-    review("r4", 20, "ddd"),
+    review("r2", 16, "bbb", { round: 2 }),
+    review("r3", 19, "ccc", { round: 3 }),
+    review("r4", 20, "ddd", { round: 4 }),
   ],
   items: [
     issue(1, "copilot", { sources: ["copilot"] }),

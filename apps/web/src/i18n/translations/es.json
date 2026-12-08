@@ -3853,10 +3853,12 @@
   "155639ced9e80fd5": "Pasando",
   "3f5f5af4bd643b76": ["La ronda ", ["round"], " no encontró nada nuevo."],
   "d51dc4ec02b4158c": ["La ronda ", ["round"], " encontró más que cualquier ronda anterior."],
-  "9c687584ed2c5526": [
+  "5300a6e463fd9cfb": [
     "Estabilizándose: ",
     ["first"],
-    " en la ronda 1, ",
+    " en la ronda ",
+    ["firstRound"],
+    ", ",
     ["found"],
     " en la ronda ",
     ["round"],
@@ -25009,12 +25011,17 @@
       }
     ]
   ],
+  "24beea6f2f2375ba": "No se pudo reabrir la revisión",
+  "0b919da45efec581": "Reabriendo la revisión…",
+  "fb59b1b713b9b75d": "Esta revisión ha terminado. Reábrela para seguir trabajando en tu revisión.",
+  "e4d23e1b4136502d": "Esta revisión ha terminado. Reábrela para empezar una nueva ronda en el último commit.",
   "c2512cb1937263df": "Iniciando la aplicación en el chat de revisión…",
   "ac82d78d83357921": [["left"], " necesitan una decisión."],
   "4f2ffd697fe0b9d5": "Pone tus comentarios aprobados, +1 y seguimientos en una revisión pendiente en GitHub. Tú la envías allí.",
   "82b162f4260c12a8": "Aplicar aprueba las opciones Corregir/Rechazar mostradas, publica tu revisión, responde y resuelve.",
   "57384bba7d8017af": "Preparar revisión pendiente",
   "f901f068d7f52e11": "Aplicar los hallazgos aprobados",
+  "9c6df04f819965be": "Reabrir revisión",
   "61568abcf1b48038": "Abrir en GitHub",
   "e1b4f8fe8d48971f": "Enviar revisión…",
   "0ef208797cf23f6d": "Volver a revisar",

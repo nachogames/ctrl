@@ -565,6 +565,36 @@ const make = Effect.gen(function* () {
     return { session, item };
   });
 
+  /**
+   * Opening a finished review brings it back with its rounds and points instead of starting over
+   * at round 1. A round that was applied makes way for the next one; otherwise the review returns
+   * to the round it ended on. A merged or closed pull request is finished again by the sync.
+   */
+  const reopenFinished = Effect.fn("ReviewSessionService.reopenFinished")(function* (
+    key: ReviewSession["pullRequest"],
+    projectId: ReviewSession["projectId"],
+    headSha: string | null,
+  ) {
+    const latest = yield* repo.findLatestSessionForPullRequest(key);
+    if (
+      Option.isNone(latest) ||
+      latest.value.phase !== "done" ||
+      latest.value.projectId !== projectId ||
+      latest.value.pullRequest.host !== key.host
+    )
+      return Option.none<ReviewSession>();
+    const session = latest.value;
+    const at = yield* now;
+    const round = yield* loadRound(session);
+    const nextHead = headSha ?? session.headSha;
+    if (round.state !== "applied" || nextHead === null) {
+      const reopened: ReviewSession = { ...session, phase: "self-review", updatedAt: at };
+      yield* repo.updateSession(reopened);
+      return Option.some(reopened);
+    }
+    return Option.some(yield* openNextRound({ ...session, phase: "self-review" }, nextHead, at));
+  });
+
   const open: ReviewSessionService["Service"]["open"] = Effect.fn("ReviewSessionService.open")(
     function* (input) {
       // Stored and looked up in one case, so `Owner/Repo` and `owner/repo` are one review.
@@ -572,11 +602,14 @@ const make = Effect.gen(function* () {
       const result = yield* writeLock.withPermits(1)(
         sql.withTransaction(
           Effect.gen(function* () {
-            const existing = yield* repo.findLiveSession({
+            const live = yield* repo.findLiveSession({
               key,
               projectId: input.projectId,
               groupId: input.groupId,
             });
+            const existing = Option.isSome(live)
+              ? live
+              : yield* reopenFinished(key, input.projectId, input.headSha);
             if (Option.isSome(existing)) {
               const session = existing.value;
               // A pull request has one review per project. Opened from another group, it moves to the chat

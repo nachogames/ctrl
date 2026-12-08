@@ -3849,10 +3849,12 @@
   "155639ced9e80fd5": "Passando",
   "3f5f5af4bd643b76": ["A rodada ", ["round"], " não encontrou nada novo."],
   "d51dc4ec02b4158c": ["A rodada ", ["round"], " encontrou mais do que qualquer rodada anterior."],
-  "9c687584ed2c5526": [
+  "5300a6e463fd9cfb": [
     "Estabilizando: ",
     ["first"],
-    " na rodada 1, ",
+    " na rodada ",
+    ["firstRound"],
+    ", ",
     ["found"],
     " na rodada ",
     ["round"],
@@ -25009,12 +25011,17 @@
       }
     ]
   ],
+  "24beea6f2f2375ba": "Não foi possível reabrir a revisão",
+  "0b919da45efec581": "Reabrindo a revisão…",
+  "fb59b1b713b9b75d": "Esta revisão foi concluída. Reabra-a para continuar trabalhando na sua revisão.",
+  "e4d23e1b4136502d": "Esta revisão foi concluída. Reabra-a para iniciar uma nova rodada no commit mais recente.",
   "c2512cb1937263df": "Iniciando a aplicação no chat de revisão…",
   "ac82d78d83357921": [["left"], " precisam de uma decisão."],
   "4f2ffd697fe0b9d5": "Coloca seus comentários aprovados, +1 e seguimentos em uma revisão pendente no GitHub. Você a envia lá.",
   "82b162f4260c12a8": "Aplicar aprova as escolhas Corrigir/Recusar exibidas, publica sua revisão, responde e resolve.",
   "57384bba7d8017af": "Preparar revisão pendente",
   "f901f068d7f52e11": "Aplicar apontamentos aprovados",
+  "9c6df04f819965be": "Reabrir revisão",
   "61568abcf1b48038": "Abrir no GitHub",
   "e1b4f8fe8d48971f": "Enviar revisão…",
   "0ef208797cf23f6d": "Revisar de novo",

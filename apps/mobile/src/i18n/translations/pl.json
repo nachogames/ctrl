@@ -9245,10 +9245,12 @@
   "155639ced9e80fd5": "Zaliczone",
   "3f5f5af4bd643b76": ["Runda ", ["round"], " nie znalazła nic nowego."],
   "d51dc4ec02b4158c": ["Runda ", ["round"], " znalazła więcej niż każda wcześniejsza."],
-  "9c687584ed2c5526": [
+  "5300a6e463fd9cfb": [
     "Stabilizuje się: ",
     ["first"],
-    " w rundzie 1, ",
+    " w rundzie ",
+    ["firstRound"],
+    ", ",
     ["found"],
     " w rundzie ",
     ["round"],
@@ -15991,6 +15993,11 @@
   "6c1b993c14ab9aa1": "Przygotowywanie czatu przeglądu i izolowanej kopii kodu…",
   "87ffea089557415b": "Ten pull request nie ma jeszcze przeglądu. Uruchom przegląd tworzy czat przeglądu i rozpoczyna niezależny przegląd.",
   "88030dd7f90dff21": "Uruchom przegląd",
+  "24beea6f2f2375ba": "Nie udało się ponownie otworzyć recenzji",
+  "491eb5454e497e8a": "Ten przegląd jest zakończony. Jego rundy są poniżej.",
+  "fb59b1b713b9b75d": "Ta recenzja jest zakończona. Otwórz ją ponownie, aby dalej pracować nad swoją recenzją.",
+  "e4d23e1b4136502d": "Ta recenzja jest zakończona. Otwórz ją ponownie, aby rozpocząć nową rundę na najnowszym commicie.",
+  "23b5cd0e9d68b93f": "Otwórz recenzję ponownie",
   "623a01cb69f64e37": [
     "Masz już oczekujący przegląd na GitHubie z ",
     [
@@ -16086,7 +16093,6 @@
     ]
   ],
   "6c4a97606ebab359": "Niepowodzenie · nie powstał przegląd",
-  "41a4333044b3daa0": "Ten przegląd jest zakończony. Jego rundy są poniżej.",
   "d728129b9651b6ff": "Uruchom przegląd",
   "4dae4e011b74debf": "Na twoim komputerze",
   "702cd211c70494e9": "wymaga decyzji",
