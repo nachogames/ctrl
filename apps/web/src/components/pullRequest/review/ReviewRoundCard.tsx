@@ -27,6 +27,7 @@ import { Button } from "../../ui/button";
 import {
   foldPostedReviews,
   offersLocalReview,
+  latestReviewBy,
   ranOnLabel,
   reRequestReviewer,
   type ReviewRoundView,
@@ -55,12 +56,15 @@ export function ReviewRoundCard({
   openRounds,
   reference,
   sessionSources,
+  canRequestReviewers = false,
 }: {
   view: ReviewRoundView;
   /** The pull request, so a finished reviewer can be asked to look again. */
   reference: PullRequestRef;
   /** Every source of the session, to tell who is already asked. */
   sessionSources: ReadonlyArray<ReviewSource>;
+  /** The pull request lets you request reviewers. */
+  canRequestReviewers?: boolean;
   sessionId: ReviewSessionId;
   targetThreadId: ThreadId;
   environmentId: EnvironmentId;
@@ -101,17 +105,28 @@ export function ReviewRoundCard({
     pullRequestEnvironment.requestReviewers.permissionAtom(environmentId),
   );
   const [reRequesting, setReRequesting] = useState<ReadonlySet<string>>(new Set());
+  // Asked here: the session shows a new request only once the reviewer answers or a round opens.
+  const [reRequested, setReRequested] = useState<ReadonlyMap<string, string | null>>(new Map());
   const reRequestFor = (source: ReviewSource) => {
     const target = reRequestReviewer(source, { viewerLogin, reviewer, sources: sessionSources });
-    if (target === null || !canReRequest) return undefined;
+    const answered = latestReviewBy(source, sessionSources);
+    if (
+      target === null ||
+      !canReRequest ||
+      !canRequestReviewers ||
+      (reRequested.has(target.id) && reRequested.get(target.id) === answered)
+    )
+      return undefined;
     return {
       sending: reRequesting.has(target.id),
       send: async () => {
         setReRequesting((current) => new Set(current).add(target.id));
-        await requestReviewers({
+        const result = await requestReviewers({
           environmentId,
           input: { ...reference, reviewers: [target], requested: true },
         });
+        if (result._tag === "Success")
+          setReRequested((current) => new Map(current).set(target.id, answered));
         setReRequesting((current) => {
           const next = new Set(current);
           next.delete(target.id);

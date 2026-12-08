@@ -62,6 +62,8 @@ export interface PullRequestReviewStatus {
   readonly checks?: ReadonlyArray<PullRequestCheck> | undefined;
   readonly reviewDecision?: PullRequestReviewDecision | null | undefined;
   readonly headSha?: string | null | undefined;
+  /** The pull request lets you request reviewers, for Re-request. */
+  readonly requestReviewers?: boolean | undefined;
 }
 
 /**
@@ -366,6 +368,7 @@ function GroupPullRequestReview({
         openRounds={view.current ? openRounds : undefined}
         reference={reference}
         sessionSources={snapshot.sources}
+        canRequestReviewers={status?.requestReviewers === true}
         actions={
           reviewer && view.current && view.round.state !== "collecting" ? (
             <ReviewerSubmitRow

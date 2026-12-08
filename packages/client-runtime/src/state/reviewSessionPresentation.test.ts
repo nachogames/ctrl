@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   effectiveDecision,
+  latestReviewBy,
   reRequestReviewer,
   liveRoundItems,
   reviewHistoryRounds,
@@ -373,5 +374,20 @@ describe("reRequestReviewer", () => {
     expect(reRequestReviewer(source({ kind: "local", author: null }), base)).toBeNull();
     expect(reRequestReviewer(source({ state: "requested" }), base)).toBeNull();
     expect(reRequestReviewer(source({}), { ...base, reviewer: true })).toBeNull();
+  });
+
+  it("names the reviewer's newest finished review, so a re-request ends when they answer", () => {
+    const first = source({ id: "r1", submittedAt: "2026-12-01T00:00:00.000Z" });
+    const again = source({ id: "r2", author: "Dan", submittedAt: "2026-12-02T00:00:00.000Z" });
+    const other = source({ id: "x", author: "eve", submittedAt: "2026-12-03T00:00:00.000Z" });
+    expect(latestReviewBy(first, [first, other])).toBe("r1");
+    expect(latestReviewBy(first, [first, again, other])).toBe("r2");
+  });
+
+  it("offers nothing for review bots GitHub cannot request, only Copilot", () => {
+    expect(reRequestReviewer(source({ author: "coderabbitai", isBot: true }), base)).toBeNull();
+    expect(
+      reRequestReviewer(source({ kind: "copilot", author: "Copilot", isBot: true }), base),
+    ).not.toBeNull();
   });
 });

@@ -7,6 +7,7 @@ import { getDisplayModelName } from "../../chat/providerIconUtils";
 export {
   draftUpdateLabel,
   foldPostedReviews,
+  latestReviewBy,
   offersLocalReview,
   replyTarget,
   reRequestReviewer,

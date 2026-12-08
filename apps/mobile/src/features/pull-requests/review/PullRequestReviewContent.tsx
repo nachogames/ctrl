@@ -17,6 +17,7 @@ import {
   reviewRoundStatusLine,
   reviewRoundViews,
   type ReviewRoundView,
+  latestReviewBy,
   reRequestReviewer,
   reviewSourceStateLabel,
   reviewSourceTitle,
@@ -389,6 +390,7 @@ function ReviewSession({
           params={params}
           environmentId={environmentId}
           sessionSources={snapshot.sources}
+          canRequestReviewers={pr?.viewerPermissions.requestReviewers === true}
         >
           {[
             ...(current.history ?? []).filter((item) => item.stale && isOpenReviewPoint(item)),
@@ -464,6 +466,8 @@ function RoundSection(props: {
   readonly environmentId: EnvironmentId;
   /** Every source of the session, to tell who is already asked. */
   readonly sessionSources: ReadonlyArray<ReviewSource>;
+  /** The pull request lets you request reviewers. */
+  readonly canRequestReviewers: boolean;
   readonly children: ReactNode;
 }) {
   const gt = useGT();
@@ -477,13 +481,16 @@ function RoundSection(props: {
     gt`Could not ask for another review`,
   );
   const [reRequesting, setReRequesting] = useState<ReadonlySet<string>>(new Set());
-  const reRequest = async (id: string) => {
+  // Asked here: the session shows a new request only once the reviewer answers or a round opens.
+  const [reRequested, setReRequested] = useState<ReadonlyMap<string, string | null>>(new Map());
+  const reRequest = async (id: string, answered: string | null) => {
     setReRequesting((current) => new Set(current).add(id));
     const target = pullRequestTarget(props.params);
-    await requestReviewers({
+    const result = await requestReviewers({
       ...target,
       input: { ...target.input, reviewers: [{ id, kind: "user" }], requested: true },
     });
+    if (result._tag === "Success") setReRequested((current) => new Map(current).set(id, answered));
     setReRequesting((current) => {
       const next = new Set(current);
       next.delete(id);
@@ -546,13 +553,19 @@ function RoundSection(props: {
       {shownSources.length === 0 && !props.offerLocal ? null : (
         <PullRequestCardGroup>
           {shownSources.map((source, index) => {
-            const target = canReRequest
-              ? reRequestReviewer(source, {
-                  viewerLogin: props.viewerLogin,
-                  reviewer: props.reviewer,
-                  sources: props.sessionSources,
-                })
-              : null;
+            const found =
+              canReRequest && props.canRequestReviewers
+                ? reRequestReviewer(source, {
+                    viewerLogin: props.viewerLogin,
+                    reviewer: props.reviewer,
+                    sources: props.sessionSources,
+                  })
+                : null;
+            const answered = latestReviewBy(source, props.sessionSources);
+            const target =
+              found !== null && reRequested.has(found.id) && reRequested.get(found.id) === answered
+                ? null
+                : found;
             return (
               <View
                 key={source.id}
@@ -571,7 +584,7 @@ function RoundSection(props: {
                     label={gt`Re-request`}
                     accessibilityLabel={gt`Ask ${{ name: source.kind === "copilot" ? "Copilot" : (source.author ?? "") }} to review again`}
                     loading={reRequesting.has(target.id)}
-                    onPress={() => void reRequest(target.id)}
+                    onPress={() => void reRequest(target.id, answered)}
                   />
                 )}
               </View>

@@ -2421,6 +2421,7 @@ export function PullRequestDetailPanel({
                     checks: detail.checks,
                     reviewDecision: sharedSummary?.reviewDecision,
                     headSha: detail.headSha,
+                    requestReviewers: detail.viewerPermissions.requestReviewers,
                   }}
                   onSubmitReview={
                     detail.capabilities.review.verdicts.some((verdict) =>
