@@ -4,6 +4,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, TailnetDevice } from "@t3tools/contracts";
+import { part, plural, useGT } from "gt-react";
 import { useState } from "react";
 
 import { requestConfirmDialog } from "~/confirmDialog";
@@ -32,6 +33,7 @@ export function TailnetDevicesSettings({
   readonly environmentId: EnvironmentId;
   readonly environmentLabel?: string;
 }) {
+  const gt = useGT();
   const canManage = useAtomValue(tailnetEnvironment.blockDevice.permissionAtom(environmentId));
   const listed = useEnvironmentQuery(
     canManage ? tailnetEnvironment.devices({ environmentId, input: {} }) : null,
@@ -60,7 +62,8 @@ export function TailnetDevicesSettings({
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: device.blockedAt === null ? "Could not block the device" : "Could not unblock it",
+          title:
+            device.blockedAt === null ? gt`Could not block the device` : gt`Could not unblock it`,
           description: failureMessage(result),
         }),
       );
@@ -72,14 +75,14 @@ export function TailnetDevicesSettings({
       {...(environmentLabel === undefined ? { id: "tailscale-devices" } : {})}
       title={
         environmentLabel === undefined
-          ? "Tailscale devices"
-          : `Tailscale devices on ${environmentLabel}`
+          ? gt`Tailscale devices`
+          : gt`Tailscale devices on ${{ environmentLabel }}`
       }
     >
       {listed.error !== null ? (
-        <SettingsRow title="Could not load Tailscale devices" description={listed.error} />
+        <SettingsRow title={gt`Could not load Tailscale devices`} description={listed.error} />
       ) : devices === null ? (
-        <SettingsRow title="Loading Tailscale devices…" role="status" />
+        <SettingsRow title={gt`Loading Tailscale devices…`} role="status" />
       ) : (
         devices.map((device) => (
           <div key={device.stableNodeId} className={ITEM_ROW_CLASSNAME}>
@@ -89,12 +92,16 @@ export function TailnetDevicesSettings({
                   {device.label ?? device.stableNodeId}
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  {device.current ? "This device · " : ""}
+                  {device.current ? `${gt`This device`} · ` : ""}
                   {device.blockedAt !== null
-                    ? "Blocked"
-                    : device.activeSessionCount === 1
-                      ? "1 session"
-                      : `${device.activeSessionCount} sessions`}
+                    ? gt`Blocked`
+                    : gt`${plural(
+                        { count: device.activeSessionCount },
+                        {
+                          one: part`${{ count: device.activeSessionCount }} session`,
+                          other: part`${{ count: device.activeSessionCount }} sessions`,
+                        },
+                      )}`}
                 </p>
               </div>
               <Button
@@ -103,7 +110,7 @@ export function TailnetDevicesSettings({
                 disabled={busyId === device.stableNodeId}
                 onClick={() => void toggle(device)}
               >
-                {device.blockedAt === null ? "Block" : "Unblock"}
+                {device.blockedAt === null ? gt`Block` : gt`Unblock`}
               </Button>
             </div>
           </div>

@@ -1,8 +1,10 @@
 import { RegistryContext } from "@effect/atom-react";
+import { msg } from "gt-react";
 import { useContext, useEffect, useEffectEvent, useRef } from "react";
 
 import { environmentCatalog } from "~/connection/catalog";
 import { discoverTailnetMachines } from "~/connection/onboarding";
+import { m } from "~/i18n/messages";
 import { environmentSummaries } from "~/state/presentation";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { toastManager } from "../ui/toast";
@@ -33,8 +35,8 @@ export function TailnetDiscoveryCoordinator() {
     for (const machine of result.value.added) {
       toastManager.add({
         type: "success",
-        title: `Added ${machine.label}`,
-        description: "Found on your tailnet. Remove it in Settings to stop adding it.",
+        title: m(msg`Added ${{ label: machine.label }}`),
+        description: m(msg("Found on your tailnet. Remove it in Settings to stop adding it.")),
       });
     }
     for (const conflict of result.value.conflicts) {
@@ -43,8 +45,10 @@ export function TailnetDiscoveryCoordinator() {
       warned.current.add(key);
       toastManager.add({
         type: "warning",
-        title: `${conflict.label} answered at a new address`,
-        description: `${conflict.address} is not one of its saved routes, so it was not added. Make sure that address is really this machine before you add it as a route.`,
+        title: m(msg`${{ label: conflict.label }} answered at a new address`),
+        description: m(
+          msg`${{ address: conflict.address }} is not one of its saved routes, so it was not added. Make sure that address is really this machine before you add it as a route.`,
+        ),
       });
     }
   });

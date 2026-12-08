@@ -1,5 +1,6 @@
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { ScopedThreadRef } from "@t3tools/contracts";
+import { useGT } from "gt-react";
 
 import { useRightPanelStore } from "~/rightPanelStore";
 import { InlineButton } from "../../ui/button";
@@ -16,6 +17,7 @@ export function ReviewPointMessageTag({
   threadRef: ScopedThreadRef | null;
   tag: { readonly number: number; readonly label: string };
 }) {
+  const gt = useGT();
   const threadKey = threadRef === null ? null : scopedThreadKey(threadRef);
   const target = useReviewPointFocusStore((state) =>
     threadKey === null ? undefined : state.reviewChats[threadKey],
@@ -36,7 +38,7 @@ export function ReviewPointMessageTag({
     <p className="me-1 text-2xs" data-review-point-tag={tag.number}>
       <InlineButton
         tone="muted"
-        aria-label={`Open #${tag.number} in the Review tab`}
+        aria-label={gt`Open #${{ number: tag.number }} in the Review tab`}
         onClick={() => {
           // The Review tab opens the point once it sees it is live; nothing attaches before.
           useReviewPointFocusStore.getState().requestOpen(threadKey, tag.number);

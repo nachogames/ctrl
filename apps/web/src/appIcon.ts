@@ -35,6 +35,7 @@ export function applyAppIconToDocument(doc: Document, design: AppIcon): void {
 
 export function useAppIconDocumentSync(): void {
   const appIcon = useClientSettings(selectAppIcon);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- writes the chosen icon into the document head's link tags, outside React
   useEffect(() => {
     applyAppIconToDocument(document, appIcon);
   }, [appIcon]);

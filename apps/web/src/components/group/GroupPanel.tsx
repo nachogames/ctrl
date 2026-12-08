@@ -11,11 +11,13 @@ import {
 import type { ScopedThreadRef, ThreadGroupId, ThreadId } from "@t3tools/contracts";
 import { resolveProjectScripts } from "@t3tools/shared/projectScripts";
 import { useNavigate } from "@tanstack/react-router";
+import { msg, part, plural, T, useGT, useMessages } from "gt-react";
 import { LayersIcon, PencilIcon, PlusIcon, SendIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useEnvironmentSettings } from "~/hooks/useSettings";
 import { canHandOffThread, useThreadGroupActions } from "~/hooks/useThreadGroupActions";
+import { m } from "~/i18n/messages";
 import { cn, newThreadGroupId } from "~/lib/utils";
 import {
   type GroupPanelSection,
@@ -139,7 +141,7 @@ function failureToast(title: string, result: AtomCommandResult<unknown, unknown>
     stackedThreadToast({
       type: "error",
       title,
-      description: error instanceof Error ? error.message : "An error occurred.",
+      description: error instanceof Error ? error.message : m(msg("An error occurred.")),
     }),
   );
 }
@@ -150,6 +152,7 @@ function GroupPanelContent(props: {
   surface: GroupSurface;
 }) {
   const { group } = props;
+  const gt = useGT();
   // Members and handoff sources share the group's project, so only that project's
   // chats can change what this panel shows.
   const threadsById = useProjectThreadsById(group.environmentId, group.projectId);
@@ -194,12 +197,12 @@ function GroupPanelContent(props: {
       <section data-group-section="header" className="border-border border-b px-4 py-3">
         <PanelHeader
           title={group.title}
-          titleLabel="Group title"
-          renameLabel="Rename group"
+          titleLabel={gt`Group title`}
+          renameLabel={gt`Rename group`}
           status={groupStatusPill(resolveThreadGroupStatus(members))}
           goal={group.goal}
-          goalLabel="Group goal"
-          goalPlaceholder="What is this group working towards?"
+          goalLabel={gt`Group goal`}
+          goalPlaceholder={gt`What is this group working towards?`}
           onRename={(draft) => void renameGroup(group, draft)}
           onSaveGoal={(goal) => void saveGoal(goal)}
         />
@@ -215,7 +218,7 @@ function GroupPanelContent(props: {
           runner={runner}
         />
       </section>
-      <GroupSection section="running" title="Running">
+      <GroupSection section="running" title={gt`Running`}>
         <GroupRunningSection
           group={group}
           ensureGroup={ensureGroup}
@@ -227,7 +230,7 @@ function GroupPanelContent(props: {
           chatTitles={chatTitles}
         />
       </GroupSection>
-      <GroupSection section="chats" title={`Chats · ${members.length}`}>
+      <GroupSection section="chats" title={gt`Chats · ${{ count: members.length }}`}>
         <ul className="flex flex-col gap-0.5">
           {members.map((member) => (
             <GroupChatRow
@@ -243,18 +246,22 @@ function GroupPanelContent(props: {
           <Button
             size="xs"
             variant="ghost-muted"
-            aria-label="New chat in group"
+            aria-label={gt`New chat in group`}
             onClick={() => void newChatInGroup(group)}
           >
             <PlusIcon aria-hidden />
-            <span className="@max-[440px]/group-panel:hidden">New chat in group</span>
-            <span className="hidden @max-[440px]/group-panel:inline">New chat</span>
+            <span className="@max-[440px]/group-panel:hidden">
+              <T>New chat in group</T>
+            </span>
+            <span className="hidden @max-[440px]/group-panel:inline">
+              <T>New chat</T>
+            </span>
           </Button>
           {currentThread !== undefined ? <HandOffButton thread={currentThread} /> : null}
         </div>
       </GroupSection>
       {handoff !== null ? (
-        <GroupSection section="handoff" title="Last handoff">
+        <GroupSection section="handoff" title={gt`Last handoff`}>
           <GroupHandoffSection handoff={handoff} group={group} onOpen={openChat} />
         </GroupSection>
       ) : null}
@@ -274,6 +281,7 @@ function SoloPanelContent(props: {
   surface: GroupSurface;
 }) {
   const { thread, hiddenGroup } = props;
+  const gt = useGT();
   const threadsById = useProjectThreadsById(thread.environmentId, thread.projectId);
   const { project, scripts } = useProjectScripts(thread.environmentId, thread.projectId);
   const workspace = soloGroupView(thread, hiddenGroup, project);
@@ -362,7 +370,7 @@ function SoloPanelContent(props: {
   const rename = async (draft: string) => {
     const resolution = resolveRenameCommit({ title: draft, originalTitle: thread.title });
     if (resolution.action === "reject-empty") {
-      toastManager.add({ type: "warning", title: "Thread title cannot be empty" });
+      toastManager.add({ type: "warning", title: m(msg("Thread title cannot be empty")) });
       return;
     }
     if (resolution.action === "noop") return;
@@ -433,12 +441,12 @@ function SoloPanelContent(props: {
       <section data-group-section="header" className="border-border border-b px-4 py-3">
         <PanelHeader
           title={thread.title}
-          titleLabel="Chat title"
-          renameLabel="Rename chat"
+          titleLabel={gt`Chat title`}
+          renameLabel={gt`Rename chat`}
           status={groupStatusPill(resolveThreadGroupStatus(members))}
           goal={hiddenGroup?.goal ?? null}
-          goalLabel="Chat goal"
-          goalPlaceholder="What is this chat working towards?"
+          goalLabel={gt`Chat goal`}
+          goalPlaceholder={gt`What is this chat working towards?`}
           onRename={(draft) => void rename(draft)}
           onSaveGoal={(goal) => void saveGoal(goal)}
         />
@@ -455,7 +463,7 @@ function SoloPanelContent(props: {
         />
       </section>
       {resourcesAtom !== null ? (
-        <GroupSection section="running" title="Running">
+        <GroupSection section="running" title={gt`Running`}>
           <GroupRunningSection
             group={{
               id: workspace.id,
@@ -472,7 +480,7 @@ function SoloPanelContent(props: {
           />
         </GroupSection>
       ) : null}
-      <GroupSection section="chats" title="Chats · 1">
+      <GroupSection section="chats" title={gt`Chats · 1`}>
         <ul className="flex flex-col gap-0.5">
           <GroupChatRow
             member={thread}
@@ -486,9 +494,13 @@ function SoloPanelContent(props: {
         </div>
         {suggestedIds.length > 0 ? (
           <p className="mt-1.5 flex flex-wrap items-center gap-1 px-1.5 text-muted-foreground text-xs">
-            {suggestedIds.length === 1
-              ? "1 other chat uses this worktree"
-              : `${suggestedIds.length} other chats use this worktree`}
+            {gt`${plural(
+              { count: suggestedIds.length },
+              {
+                one: part`${{ count: suggestedIds.length }} other chat uses this worktree`,
+                other: part`${{ count: suggestedIds.length }} other chats use this worktree`,
+              },
+            )}`}
             <span aria-hidden>·</span>
             <Button
               size="xs"
@@ -496,13 +508,13 @@ function SoloPanelContent(props: {
               disabled={grouping}
               onClick={() => void groupSuggested()}
             >
-              Group them
+              <T>Group them</T>
             </Button>
           </p>
         ) : null}
       </GroupSection>
       {handoff !== null && hiddenGroup !== null ? (
-        <GroupSection section="handoff" title="Last handoff">
+        <GroupSection section="handoff" title={gt`Last handoff`}>
           <GroupHandoffSection handoff={handoff} group={hiddenGroup} onOpen={openChat} />
         </GroupSection>
       ) : null}
@@ -521,6 +533,7 @@ function useThreadGroupsById(environmentId: EnvironmentThreadShell["environmentI
 }
 
 function HandOffButton(props: { thread: EnvironmentThreadShell }) {
+  const gt = useGT();
   const { handOffThread } = useThreadGroupActions();
   const canHandOff = canHandOffThread(props.thread);
   return (
@@ -530,13 +543,17 @@ function HandOffButton(props: { thread: EnvironmentThreadShell }) {
         <Button
           size="xs"
           variant="ghost-muted"
-          aria-label="Hand off to new chat"
+          aria-label={gt`Hand off to new chat`}
           disabled={!canHandOff}
           onClick={() => void handOffThread(props.thread)}
         >
           <SendIcon aria-hidden />
-          <span className="@max-[440px]/group-panel:hidden">Hand off to new chat</span>
-          <span className="hidden @max-[440px]/group-panel:inline">Hand off</span>
+          <span className="@max-[440px]/group-panel:hidden">
+            <T>Hand off to new chat</T>
+          </span>
+          <span className="hidden @max-[440px]/group-panel:inline">
+            <T>Hand off</T>
+          </span>
         </Button>
       </TooltipTrigger>
       <TooltipPopup>{THREAD_HANDOFF_BUSY_HINT}</TooltipPopup>
@@ -559,6 +576,7 @@ function GroupSection(props: { section: GroupPanelSection; title: string; childr
 }
 
 function StatusPill(props: { pill: GroupStatusPill }) {
+  const messages = useMessages();
   return (
     <span
       className={cn(
@@ -566,7 +584,7 @@ function StatusPill(props: { pill: GroupStatusPill }) {
         props.pill.colorClass,
       )}
     >
-      {props.pill.label}
+      {messages(props.pill.label)}
     </span>
   );
 }
@@ -640,7 +658,7 @@ function PanelHeader(props: {
           )}
           onClick={() => setEditing("goal")}
         >
-          {props.goal ?? "Add a goal"}
+          {props.goal ?? <T>Add a goal</T>}
         </button>
       )}
     </div>

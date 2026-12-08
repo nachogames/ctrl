@@ -1,6 +1,9 @@
+import { msg } from "gt-react";
+
 export type HandoffBlock =
   | {
       readonly kind: "heading";
+      /** A `msg()` string; render it through `useMessages()`. */
       readonly label: string;
       readonly warning: boolean;
       readonly key: number;
@@ -9,11 +12,11 @@ export type HandoffBlock =
   | { readonly kind: "list"; readonly items: ReadonlyArray<string>; readonly key: number };
 
 const HEADINGS = [
-  { pattern: "goal", label: "Goal", warning: false },
-  { pattern: "current state", label: "Current state", warning: false },
-  { pattern: "next steps", label: "Next steps", warning: false },
-  { pattern: "don['’]t touch", label: "Don't touch", warning: true },
-  { pattern: "must not touch", label: "Must not touch", warning: true },
+  { pattern: "goal", label: msg("Goal"), warning: false },
+  { pattern: "current state", label: msg("Current state"), warning: false },
+  { pattern: "next steps", label: msg("Next steps"), warning: false },
+  { pattern: "don['’]t touch", label: msg("Don't touch"), warning: true },
+  { pattern: "must not touch", label: msg("Must not touch"), warning: true },
 ] as const;
 
 const HEADING_PATTERNS = HEADINGS.map((heading) => ({
@@ -42,7 +45,7 @@ export function parseHandoffSummary(summary: string): ReadonlyArray<HandoffBlock
         ? undefined
         : HEADING_PATTERNS.find((entry) => entry.exact.test(heading[1]!));
     if (heading !== null && match !== undefined) {
-      section = match.label;
+      section = match.pattern;
       blocks.push({ kind: "heading", label: match.label, warning: match.warning, key });
       const rest = heading[2]?.trim() ?? "";
       if (rest.length > 0) blocks.push({ kind: "text", text: rest, key: key + 1 });
@@ -50,7 +53,7 @@ export function parseHandoffSummary(summary: string): ReadonlyArray<HandoffBlock
     }
     if (line.trim().length === 0) continue;
     const last = blocks.at(-1);
-    const bullet = section === "Next steps" ? BULLET.exec(line) : null;
+    const bullet = section === "next steps" ? BULLET.exec(line) : null;
     if (bullet !== null) {
       if (last?.kind === "list") {
         blocks[blocks.length - 1] = { ...last, items: [...last.items, bullet[1]!] };

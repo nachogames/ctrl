@@ -3215,6 +3215,112 @@
   "8e52844c1ee827e5": ["Die Verbindung zu ", ["host"], " ist unerwartet fehlgeschlagen."],
   "29896686c8f8f380": [["host"], " hat während der Verbindungseinrichtung nicht geantwortet."],
   "9d272cd97e977ff6": [["host"], " hat auf eine Verbindungsprüfung nicht geantwortet."],
+  "53494be9920c26ef": "Oder kopple dieses Gerät stattdessen mit einem Code.",
+  "6ee6628606daf333": [
+    "Gewähre diesem Gerät in deiner Tailnet-Richtlinie unter ",
+    ["url"],
+    " `",
+    ["capability"],
+    "` auf ",
+    ["host"],
+    "."
+  ],
+  "a100d79adf39cbfa": ["Tailscale-Anmeldung ist auf ", ["host"], " aus"],
+  "c0cf55adc9241673": [
+    "Führe auf ",
+    ["host"],
+    " `npx t3 up --tailscale` aus oder aktiviere die Tailscale-Anmeldung in den Einstellungen."
+  ],
+  "141c8879b4695d2d": [
+    ["host"],
+    " akzeptiert die Tailscale-Anmeldung nur von den Desktop- und Mobil-Apps"
+  ],
+  "d60999faf344dc40": "Kopple diesen Browser mit einem Code.",
+  "26e97a7837aa7a50": [["host"], " hat dieses Gerät nicht an seiner Tailscale-Adresse gesehen"],
+  "5a787b97a4789f34": "Aktiviere Tailscale auf diesem Gerät und melde dich erneut an, falls es danach fragt. Gespeicherte Rechner versuchen es von selbst erneut.",
+  "7b7e677298715a76": [
+    "Füge ",
+    ["host"],
+    " über seinen Tailscale-Namen oder seine 100.x-Adresse hinzu, nicht über eine LAN- oder HTTPS-Adresse."
+  ],
+  "10fc95a2bbdc69a6": [["host"], " konnte Tailscale nicht fragen, wer dieses Gerät ist"],
+  "a055077e928a1980": [
+    "Prüfe auf ",
+    ["host"],
+    ", ob Tailscale läuft, oder führe `t3 tailscale status` aus."
+  ],
+  "7a94690f3c53a0bb": [["host"], " nutzt eine Tailscale-Version, die für die Anmeldung zu alt ist"],
+  "6105013dc0952fb2": ["Aktualisiere Tailscale auf ", ["host"], "."],
+  "bfaae84daca65b8c": [["host"], " weiß nicht, wem es gehört"],
+  "6d3e75a1729a0fb4": ["Oder führe auf ", ["host"], " `npx t3 up --owner <your login>` aus."],
+  "7018d581a4abb99f": ["Dieses Gerät ist getaggt, und keine Berechtigung lässt es auf ", ["host"]],
+  "222e0b316b489912": [
+    "Dieses Gerät ist aus einem anderen Tailnet geteilt, und keine Berechtigung lässt es auf ",
+    ["host"]
+  ],
+  "8b4d13c66cf192ce": [
+    "Dieses Gerät gehört einem anderen Tailscale-Nutzer, und keine Berechtigung lässt es auf ",
+    ["host"]
+  ],
+  "9294bb5fef18c788": ["Dieses Gerät ist ", ["host"]],
+  "bfcc485800810c78": "Nutze stattdessen das eigene T3 Code dieses Geräts.",
+  "75ce165fd64470d0": "Dieses Gerät ist ein Subnetz-Router und kann sich daher nicht anmelden",
+  "232e3fc69bb570e4": "Von ihm weitergeleiteter Verkehr könnte als dieses Gerät ankommen, daher lässt keine Berechtigung es herein. Hör auf, Routen darauf anzukündigen.",
+  "fcc76d4da3dd5381": [
+    ["host"],
+    " lässt nur Geräte herein, denen seine Tailnet-Richtlinie T3 Code gewährt"
+  ],
+  "1f4df100a7f938aa": [
+    "Die T3-Code-Berechtigung dieses Geräts auf ",
+    ["host"],
+    " nennt keinen Scope, den T3 Code kennt"
+  ],
+  "c708c8b5da67a89d": [
+    "Korrigiere in deiner Tailnet-Richtlinie unter ",
+    ["url"],
+    " die Scopes in dieser Berechtigung. Die Liste akzeptiert \"read\", \"standard\", \"admin\" oder einzelne Scopes wie \"orchestration:read\"."
+  ],
+  "0bbbcc2117cb0f96": [
+    ["host"],
+    " kann nicht erkennen, ob deine Tailnet-Richtlinie T3 Code gewährt, und lässt daher nur berechtigte Geräte herein"
+  ],
+  "5f2accfa46283e68": [
+    "Führe auf ",
+    ["host"],
+    " `t3 tailscale require-grant` aus, um den Grund zu sehen. Gespeicherte Rechner versuchen es von selbst erneut."
+  ],
+  "04f48662062bde77": [["host"], " hat dieses Gerät blockiert"],
+  "6e4c38f3d450288d": [
+    "Gib dieses Gerät unter Einstellungen > Verbindungen auf ",
+    ["host"],
+    " frei oder unter Einstellungen > Umgebungen auf einem anderen Gerät, das dort den Zugriff verwalten kann."
+  ],
+  "87626c6a7900ab86": [
+    "Ein Gerät kann den Zugriff verwalten, wenn es access:write und orchestration:read auf ",
+    ["host"],
+    " hat. Geräte, die mit einem Standard-Kopplungscode von t3 pair gekoppelt wurden, haben sie, ebenso Geräte mit admin-Berechtigung, und deines, solange nichts gewährt und keine Berechtigungen erforderlich sind."
+  ],
+  "129f94e155fd65af": "Versuche es dann auf diesem Gerät erneut: Drücke bei einem gespeicherten Rechner auf Jetzt erneut versuchen (auf Mobilgeräten die Schaltfläche zum Neuverbinden) oder sende das Formular erneut ab, falls du ihn gerade hinzugefügt hast.",
+  "db5699f77c30939d": [
+    "Oder führe `t3 pair --scope orchestration:read --scope access:write` auf ",
+    ["host"],
+    " aus. Füge auf diesem Gerät den ausgegebenen Link unter Einstellungen > Umgebungen bei ",
+    ["host"],
+    " in Route hinzufügen ein, oder in Umgebung hinzufügen, falls ",
+    ["host"],
+    " nicht gespeichert ist. Nennt der Link eine LAN-Adresse, gib seinen Code stattdessen unter http://<Tailscale-Adresse von ",
+    ["host"],
+    ">:<port> ein (`tailscale ip -4` auf ",
+    ["host"],
+    " oder sein Tailscale-Menü zeigt die Adresse)."
+  ],
+  "dfb829bc8901f65a": [
+    "Gib dann dieses Gerät frei und widerrufe diese Kopplung unter Einstellungen > Verbindungen auf ",
+    ["host"],
+    ", damit sich dieses Gerät wieder über Tailscale anmeldet. Führe auf einem Host ohne Oberfläche dort `t3 auth session list` und `t3 auth session revoke <id>` aus und starte dann T3 Code auf diesem Gerät neu."
+  ],
+  "cb668d6ae9d8c686": [["host"], " hat dieses Gerät gebeten, langsamer zu machen"],
+  "a3fabcd8be46db80": "Warte eine Minute und versuche es dann erneut. Gespeicherte Rechner versuchen es von selbst erneut.",
   "be5dcef1ec279e2a": ["Bildschirmfoto fehlgeschlagen (", ["status"], "). Versuche es erneut."],
   "8bf1ca24166bd111": ["Gerätereservierung beendet: ", ["reason"]],
   "6c373bba6ca49e44": "Kein Video vom Gerät empfangen. Verbinde neu, um es erneut zu versuchen.",
@@ -3770,6 +3876,432 @@
   "f35ed412353e4761": "Die Umgebung hat nicht auf die PR-Anfrage geantwortet.",
   "fbd8f6c6e68baa18": "Die Umgebung wurde entfernt.",
   "d08ccb18ce9f350f": "Die HTTP-Verbindung der Umgebung ist nicht bereit.",
+  "d3c7d3d7c457c952": "du",
+  "61b5483c63643df1": "dein Selbst-Review",
+  "ce5e870a347ccada": "Keine Checks",
+  "5bf3ffe0e00953f0": [["failing"], " fehlgeschlagen"],
+  "991b7e0e17e2f950": "Läuft",
+  "155639ced9e80fd5": "Bestanden",
+  "3f5f5af4bd643b76": ["Runde ", ["round"], " hat nichts Neues gefunden."],
+  "d51dc4ec02b4158c": ["Runde ", ["round"], " hat mehr gefunden als jede Runde davor."],
+  "9c687584ed2c5526": [
+    "Es beruhigt sich: ",
+    ["first"],
+    " in Runde 1, ",
+    ["found"],
+    " in Runde ",
+    ["round"],
+    "."
+  ],
+  "729d2ac473ce11dc": "Der Autor",
+  "853f92ab742abcac": "Dein Review läuft",
+  "23a6fed78b956d38": "Seine Befunde landen zur Triage hier, wenn es fertig ist.",
+  "d3509d030bae982f": [
+    [
+      "untriaged",
+      "plural",
+      {
+        "one": [["untriaged"], " Befund"],
+        "other": [["untriaged"], " Befunde"]
+      }
+    ],
+    " aus deinem Review sichten"
+  ],
+  "082ec2bdb80d017a": "Entscheide, was gepostet wird, bevor etwas GitHub erreicht.",
+  "1f72e2f82ca80a46": "Reiche dein ausstehendes Review auf GitHub ein",
+  "7321902373f70615": "Für den Autor bleibt es unsichtbar, bis du es einreichst.",
+  "f398801cdffd7c63": "Du hast genehmigt",
+  "acaf6a87a5fdc004": [
+    "Nichts mehr zu tun. Das kommt zurück, wenn ",
+    ["author"],
+    " erneut fragt oder pusht."
+  ],
+  "ba01d20a6ab58572": [
+    [
+      "openCount",
+      "plural",
+      {
+        "one": ["Noch ", ["openCount"], " Problem"],
+        "other": ["Noch ", ["openCount"], " Probleme"]
+      }
+    ],
+    ", bevor du genehmigen kannst"
+  ],
+  "7c6f9eeed30402d1": [
+    ["author"],
+    " hat dich gebeten, erneut draufzuschauen, und den Code unter ",
+    ["changed"],
+    " davon geändert."
+  ],
+  "2e9a042e5814d1c1": [["author"], " hat dich gebeten, erneut draufzuschauen."],
+  "5f7c81ff1ecb0482": ["Neue Commits seit deinem Review betreffen ", ["changed"], " davon."],
+  "bda327197cbe2ec5": "Neue Commits seit deinem Review.",
+  "d9671f3a6db720f5": ["Warte darauf, dass ", ["author"], " Korrekturen pusht."],
+  "00c2e420ae1b1c30": "Alles, was du angemerkt hast, ist gelöst",
+  "ae4c0d3b5b2194d9": "Neue Commits seit deinem Review: Prüfe sie und genehmige dann.",
+  "126dad0c8c16807c": "Genehmige auf GitHub, wenn du zufrieden bist.",
+  "975f8410e6a6f369": "Noch nichts angemerkt",
+  "474de4c44b4a261c": "Starte dein Review für einen unabhängigen ersten Blick.",
+  "7c6e721a5d5c2b39": "Deine Probleme",
+  "bf26dd9fcca004e5": "Noch keine",
+  "14554ec18c200819": [["resolved"], " von ", ["total"], " gelöst"],
+  "bdc3d3778903fccc": "Probleme anderer",
+  "257545202d21288b": "Keine",
+  "8af5b35314026355": "Alle gelöst",
+  "598700b582b24afa": [["othersOpen"], " offen"],
+  "ded90823af88d9c8": "Seit deinem Review",
+  "398de831db1fe3d8": "Noch nicht geprüft",
+  "52ae5bc7a6af72de": "Neue Commits",
+  "ccec91e4682d8c06": "Kein neuer Code",
+  "2aad3f6683942550": "Seit dem Review",
+  "375106f51a803f99": "Dein Selbst-Review läuft",
+  "c00a6d020460d2d2": [
+    [
+      "untriaged",
+      "plural",
+      {
+        "one": [["untriaged"], " Befund"],
+        "other": [["untriaged"], " Befunde"]
+      }
+    ],
+    " aus deinem Selbst-Review sichten"
+  ],
+  "65103b6af50947ac": "Entscheide, was behoben wird, bevor etwas GitHub erreicht.",
+  "13231d5e0616e276": [
+    [
+      "openCount",
+      "plural",
+      {
+        "one": [["openCount"], " Kommentar"],
+        "other": [["openCount"], " Kommentare"]
+      }
+    ],
+    " zu beantworten"
+  ],
+  "b10449968f973e86": ["Von ", ["names"], ". Danach braucht es eine Genehmigung."],
+  "a433baef7d338048": ["Von ", ["names"], "."],
+  "d332ae1c3d907196": "Fehlgeschlagene Checks beheben",
+  "695833572492f1d6": "Jeder Kommentar ist gelöst.",
+  "6368f84d5212de03": "Wartet auf eine Genehmigung",
+  "cd5ecc149906cb2e": "Bereit zum Mergen",
+  "056570f930ccf927": "Genehmigt, jeder Kommentar gelöst.",
+  "ac85c927dbc722f6": "Jeder Kommentar ist gelöst",
+  "ace479613857714b": "Prüfe die Genehmigung vor dem Mergen.",
+  "3eb572c1caa7c6f7": "Offene Kommentare",
+  "bc9d6d1b8ea610ed": [["openCount"], " offen"],
+  "a400c4040bb2a105": "Genehmigung",
+  "2a83a266af3fbfe7": "Unbekannt",
+  "b18e3e588eda37c4": "Genehmigt",
+  "b2278352631abb42": "Änderungen angefordert",
+  "6a9db27814224bf0": "Noch nicht",
+  "148c7afa243d20d3": "Bisher gelöst",
+  "c7ba47aaf791aff6": [
+    ["resolved"],
+    " über ",
+    [
+      "roundCount",
+      "plural",
+      {
+        "one": [["roundCount"], " Runde"],
+        "other": [["roundCount"], " Runden"]
+      }
+    ]
+  ],
+  "bf33f6bf840bb82d": "Braucht eine Entscheidung",
+  "3091c49599294498": "Beheben",
+  "b3b64259d6648e1d": "Ablehnen",
+  "40929e8c086d5e8d": "Posten",
+  "7d586422c067cc48": "+1 in ihrem Thread",
+  "96aae78b7776e003": "Eigenen posten",
+  "fa70d2a49fb3a393": "Auflösen",
+  "5ecf4ad2b003c0c6": "Offen lassen",
+  "c9b52596d9e065c0": "Überspringen",
+  "d772f512ef2285fd": "Kommentiert",
+  "b5f2037327e4dd8b": "Dein Review",
+  "2efbf097cc555b4e": "Dein Review · gepostet",
+  "2552293e9219e511": "Du",
+  "c453432b79af1fb3": "Ein Reviewer",
+  "b9fb9b2ecf269ae1": "Fehlgeschlagen",
+  "d68811ce81b1937b": "Ausstehend",
+  "8796a4d349ef7058": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Befund"],
+        "other": [["count"], " Befunde"]
+      }
+    ]
+  ],
+  "0d98ad687ea383e8": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Kommentar"],
+        "other": [["count"], " Kommentare"]
+      }
+    ]
+  ],
+  "06e345d813b4a419": "Läuft…",
+  "5f767fbd3b6602e8": "Wird geprüft…",
+  "e80378b7ab1afefd": "Angefragt",
+  "ac75e9afbd2002c9": "Nicht ausgeführt",
+  "670d6ff73868c8c6": [["sha"], " konnte nicht geprüft werden"],
+  "a92771e7dd38d21d": "Läuft in einem eigenen Chat",
+  "b36f63b225bded5c": [
+    "Lief in einem eigenen Chat · ",
+    ["sha"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Befund"],
+        "other": [["count"], " Befunde"]
+      }
+    ]
+  ],
+  "500e1d45e96a170d": [
+    "Lief auf ",
+    ["ranOn"],
+    " · ",
+    ["sha"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Befund"],
+        "other": [["count"], " Befunde"]
+      }
+    ]
+  ],
+  "6022385d627f21e3": [
+    "Ausstehend auf GitHub · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Kommentar"],
+        "other": [["count"], " Kommentare"]
+      }
+    ],
+    " · öffne den Pull Request zum Einreichen"
+  ],
+  "366396c9b07fd4f4": [
+    ["sha"],
+    " geprüft · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Kommentar"],
+        "other": [["count"], " Kommentare"]
+      }
+    ],
+    " auf GitHub"
+  ],
+  "233af95ef8f473c1": [
+    ["sha"],
+    " geprüft · ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Kommentar"],
+        "other": [["count"], " Kommentare"]
+      }
+    ],
+    " auf GitHub · ",
+    ["verdict"]
+  ],
+  "2598df1bacebc8ce": "Wurde angefragt, dann wurde die Anfrage zurückgezogen",
+  "55a7843ba2da5d50": "Auf GitHub angefragt",
+  "f53d497ca837f2c5": "Behoben",
+  "9e21a6f3577505f9": "Beantwortet",
+  "6c1b0d0883013a8f": "Abgelehnt",
+  "4db3977c3633b79d": "Nicht angewendet",
+  "87893abf4dafabea": "Wartet",
+  "291e2eaefb72b8b4": "Wird behoben…",
+  "eea62745555b6c21": "Wird beantwortet…",
+  "216bcaf6bb7f0366": "Gelöst",
+  "701790f90acb8a76": [["first"], " und ", ["last"]],
+  "b7d852c1ffa6cf89": "dein Review",
+  "fba269e2c424e9dd": [
+    "In dein ausstehendes Review gepostet · ",
+    [
+      "posted",
+      "plural",
+      {
+        "one": [["posted"], " Kommentar"],
+        "other": [["posted"], " Kommentare"]
+      }
+    ],
+    " · ",
+    ["resolved"],
+    " gelöst"
+  ],
+  "4e4419f0264671db": [
+    "Angewendet · ",
+    ["sha"],
+    " gepusht · ",
+    [
+      "replies",
+      "plural",
+      {
+        "one": [["replies"], " Antwort"],
+        "other": [["replies"], " Antworten"]
+      }
+    ],
+    " · ",
+    ["resolved"],
+    " gelöst"
+  ],
+  "87a177ad81a0fece": "Dein ausstehendes Review wird vorbereitet…",
+  "67e14d64cb266c47": ["Dein ausstehendes Review wird vorbereitet: arbeite an #", ["number"], "…"],
+  "553b6ca4dea977db": "Wird angewendet…",
+  "0535daf179aa678b": ["Wird angewendet: arbeite an #", ["number"], "…"],
+  "5d20a0631dc21c06": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["who"], " ist da."],
+        "other": [["who"], " sind da."]
+      }
+    ]
+  ],
+  "06c7a6458d1a63e7": [["inLine"], " Warte auf ", ["names"], "…"],
+  "142b1aa0f0ad612b": [["inLine"], " Bereit zur Triage."],
+  "af24a80790137b37": [["names"], " gesichtet"],
+  "4ad92713896eb308": "Warte auf Reviews",
+  "4cb8669947a092b2": "Noch keine Reviews",
+  "4ea81b1ecf67ac29": "Triage",
+  "e866bde5be8c12c0": "Beide sichten",
+  "93f53574bebe9710": ["Alle ", ["count"], " sichten"],
+  "fb2b811ae2491926": [
+    [
+      "total",
+      "plural",
+      {
+        "one": [["total"], " Punkt"],
+        "other": [["total"], " Punkte"]
+      }
+    ],
+    " · ",
+    ["viewed"],
+    " angesehen · ",
+    ["discussed"],
+    " besprochen"
+  ],
+  "2fb11a254fd5c379": [
+    [
+      "awaitingTriage",
+      "plural",
+      {
+        "one": [["awaitingTriage"], " Befund wartet auf Triage"],
+        "other": [["awaitingTriage"], " Befunde warten auf Triage"]
+      }
+    ]
+  ],
+  "1e775e3422b6132f": "Keine Befunde",
+  "14ea61d45d7dc867": ["Alle gelöst · ", ["resolved"], "/", ["total"]],
+  "e642af5a671c822e": [["open"], " offen · ", ["resolved"], " gelöst"],
+  "026e295d51c7d927": [
+    [
+      "comments",
+      "plural",
+      {
+        "one": [["comments"], " neuen Kommentar"],
+        "other": [["comments"], " neue Kommentare"]
+      }
+    ],
+    " posten."
+  ],
+  "f4a5ce5da49ca353": [
+    "+1 auf ",
+    [
+      "replies",
+      "plural",
+      {
+        "one": [["replies"], " Thread"],
+        "other": [["replies"], " Threads"]
+      }
+    ],
+    ", die schon jemand anderes eröffnet hat."
+  ],
+  "0f111569b6e5478d": [
+    "Bei ",
+    [
+      "followUps",
+      "plural",
+      {
+        "one": [["followUps"], " deiner Threads"],
+        "other": [["followUps"], " deiner Threads"]
+      }
+    ],
+    " nachhaken, die noch Arbeit brauchen."
+  ],
+  "48edf9015fcaab2b": [
+    [
+      "resolves",
+      "plural",
+      {
+        "one": [["resolves"], " deiner Threads"],
+        "other": [["resolves"], " deiner Threads"]
+      }
+    ],
+    " auflösen, die behoben sind."
+  ],
+  "78756f774f2701d9": "Alles landet in deinem ausstehenden Review auf GitHub. Nichts wird eingereicht und kein Code geändert.",
+  "0fbd7a42e82e0ac1": "Übersprungen",
+  "d0326f0cc4e49fa0": "Nicht gepostet",
+  "7329c84d85f4684e": "Wird aufgelöst…",
+  "f44fdcacd03ce4ee": "Wird gepostet…",
+  "07a87e1883da3406": "+1 gepostet",
+  "33d10cde343490a7": "Nachgehakt",
+  "2d07e1f90e5f3bbe": "Gepostet",
+  "927033e36b92b045": "Ausstehend auf GitHub",
+  "d66aff9e74b52ee1": "Auf GitHub gepostet",
+  "7dd1e3a5e5057b5d": ["Auf GitHub gepostet · ", ["verdict"]],
+  "3aeb7aa784fb0857": "den Thread",
+  "c52fb484e925505d": "Aus dem Chat aktualisiert",
+  "c0dbb4cf593dc0d1": "Wird gesichtet…",
+  "994c85698320c7dc": [["recheck"], " gegen den neuen Code erneut prüfen"],
+  "9a615f571e7f587d": [
+    ["numbers"],
+    " beheben, die Checks ausführen, dann committen und pushen. Niemals ein Force-Push."
+  ],
+  "2936998f186b6d4c": [
+    "Mit den genehmigten Entwürfen auf ",
+    [
+      "replies",
+      "plural",
+      {
+        "one": [["replies"], " Thread"],
+        "other": [["replies"], " Threads"]
+      }
+    ],
+    " antworten."
+  ],
+  "1b539c2402746951": [
+    "Dein Review als Protokoll posten: seine ",
+    ["findings"],
+    " Befunde und was zu jedem entschieden wurde."
+  ],
+  "f8d3fcf0b2272063": "Dein Review als Protokoll der Entscheidungen posten.",
+  "4e4b8f00e27bfee0": [
+    [
+      "resolves",
+      "plural",
+      {
+        "one": [["resolves"], " Thread"],
+        "other": [["resolves"], " Threads"]
+      }
+    ],
+    " auflösen (deine, die von Copilot und die von Claude). Threads von Menschen bekommen nur eine Antwort."
+  ],
   "bc5b3e98befaf0e5": ["Umgebung ", ["environmentId"], " ist offline."],
   "a73d2c3ed489108b": ["Umgebung ", ["environmentId"], " ist blockiert."],
   "c1600e511e771dce": ["Umgebung ", ["environmentId"], " ist nicht verbunden."],
@@ -4254,6 +4786,12 @@
   "83d4b58f3b272668": "Sprachaufnahmen sind auf fünf Minuten begrenzt.",
   "e5dd1bc7e06d05c5": "Mikrofonaudio konnte nicht gesendet werden.",
   "2aa7bc5b038bc9b2": "Die Live-Transkription konnte nicht abgeschlossen werden.",
+  "e0587bbec55de44f": "Sprachgespräch in ein anderes Fenster oder auf ein anderes Gerät verschoben.",
+  "3c8aa837223a0d3a": "Sprachgespräch beendet.",
+  "fb24c6ab849de336": ["Sprachgespräch beendet: ", ["reason"], "."],
+  "d8b3760b9675b6d7": "Der Mikrofonzugriff wurde verweigert.",
+  "e6a2290123ca60a0": "Kein Mikrofon gefunden.",
+  "7856b6948aa7961b": "Sprachgespräch fehlgeschlagen.",
   "35bce3e0c031e2f9": "Komprimieren des Kontexts fehlgeschlagen",
   "e6f8df86f9a695b1": "Komprimieren des Kontexts gestoppt",
   "9993eae2878cea04": "Kontext wird komprimiert",
@@ -6807,7 +7345,6 @@
   "83a00a8b00f571db": "Aktueller Checkout",
   "a54a9f0d562e75b2": "Rekursiv",
   "6da640c1bb806b85": "Nur oberste Ebene",
-  "c9b52596d9e065c0": "Überspringen",
   "3156e97be5954f86": "Aktueller Worktree",
   "cd3933c4d1740135": "Worktree",
   "beb2286a4d9c291d": "Lokaler Checkout",
@@ -7255,6 +7792,15 @@
   "72291148e8383f9f": "Das Gerät konnte nicht genehmigt werden",
   "1b724aa461039271": "Ablehnen",
   "2d761e289538592f": "Das Gerät konnte nicht abgelehnt werden",
+  "d632699919bff373": ["Nur in eine Richtung mit ", ["label"], " verbunden"],
+  "6e7b13e85e075f50": ["Mit ", ["label"], " verbunden"],
+  "2c5efbe9a3117f10": ["Dein Telefon hat diesen Rechner mit ", ["label"], " verbunden."],
+  "afcaa28ec3b500d0": [
+    ["label"],
+    " hat diesen Rechner hinzugefügt, er ist jetzt in beide Richtungen verbunden."
+  ],
+  "52508b14ebe6c027": ["Rückverbindung zu ", ["label"], " fehlgeschlagen"],
+  "17a7a66591638cc7": "Füge ihn unter Verbindungen mit einem Code von diesem Rechner hinzu.",
   "e1406cb6c1428090": "Wähle ein gültiges Datum und eine Uhrzeit in der Zukunft.",
   "578d93cf12c118e9": "Gib eine positive Dauer ein.",
   "a7e9f255bcf28417": "Zeitplantyp",
@@ -7409,6 +7955,9 @@
   "bc426d9d8f686f71": "Noch keine abgeschlossenen Runden.",
   "2c7dd1701c1e4878": "Der Anbieter hat Dateiinhalt ohne Diff aufgezeichnet.",
   "7af7238975f15a8f": "Code wird geladen...",
+  "d9b51c7a050fe6ba": [["percent"], " % · Am Netz"],
+  "47d0bc2e1e90d573": [["percent"], " % · Akkubetrieb"],
+  "363e1ee4bd469c5d": ["Akku ", ["label"]],
   "0b9f7b7a24d4faf3": ["Rechner, ", ["label"]],
   "6d1ddb14a32cd331": "T3-Code-Umgebung",
   "6f06b922ea9c03e7": "Rechner nicht in dieser App",
@@ -8139,7 +8688,6 @@
   "875970433cb2726c": "Name des Geräte-Tabs",
   "7ce4f5a680529296": [["title"], ", ", ["state"]],
   "21eea487049664c8": "In Hauptansicht öffnen",
-  "5ecf4ad2b003c0c6": "Geöffnet lassen",
   "c8f1a564df775b96": "Umbenennen",
   "59ae8adc37d6edc8": "Duplizieren",
   "0d1065ad89bd06ba": "Ausgewählte Tabs schließen",
@@ -8963,6 +9511,8 @@
   "bb8efb117b692fd9": "Update heruntergeladen",
   "cfd874b32f0c1855": "Mehr erfahren",
   "9592253e7bd2bc04": "Starte die App über die Update-Schaltfläche neu, um es zu installieren.",
+  "c15e52da0ef2e91b": "In Gruppe verschieben…",
+  "78b96e6088c4cb45": "Aus Gruppe entfernen",
   "362ca5bee5cf5cb4": "In Projekt verschieben (Ende des Durchlaufs abwarten)",
   "37217296b2d03faf": "In ein Projekt verschieben…",
   "d79fec3060cebf1f": "Abspielen",
@@ -9053,6 +9603,11 @@
   "53f81ff92ff07943": "Thread-ID",
   "875235e18aff9e7e": "Thread archivieren",
   "22cdd22bba830acc": "Löschen",
+  "64771e4da8a15f3c": "Neuer Chat in Gruppe",
+  "73d28359cd450c43": "Umbenennen…",
+  "b80d4088a9e0ca6b": "Gruppe wieder öffnen",
+  "6e8a03b314b28718": "Gruppe erledigen",
+  "84e1483fbce55114": "Gruppierung aufheben",
   "6ac6617c5cc58099": "Titelerzeugung fehlgeschlagen.",
   "9c3335ce1b33fac4": "Thread-Titel konnte nicht neu erzeugt werden",
   "c08c99c7d9ab54c8": [
@@ -9159,6 +9714,12 @@
   "95f022c48452dc26": "Unbekannter IndexedDB-Fehler beim Entfernen",
   "209af684ae725118": "Unbekannter IndexedDB-Cursorfehler",
   "3d972ff4e82a7a4a": "Der sichere Desktop-Speicher ist in diesem Systemkontext nicht verfügbar.",
+  "490641ef4ee27cee": "Der Mikrofonzugriff wurde verweigert. Erlaube ihn in deinem Browser oder den Systemeinstellungen und versuche es dann erneut.",
+  "f359170ec69951f0": "Das Mikrofon wird von einer anderen App verwendet.",
+  "3877bf7ce14f072a": "Das Mikrofon konnte nicht geöffnet werden.",
+  "71d24b056249f125": "Diese Seite kann das Mikrofon nicht verwenden. Öffne T3 Code über HTTPS oder localhost.",
+  "74cd1e3bbbd6174f": "Spracheingabe wurde abgebrochen.",
+  "6ff181c10c324478": "Die Umgebung hat nicht geantwortet.",
   "fc37d0dc21caa8aa": [
     [
       "count",
@@ -9529,6 +10090,24 @@
   "f61766fb193b1c87": "Loslösen konnte nicht rückgängig gemacht werden",
   "94a54b6af4ff09a7": "Erledigen konnte nicht rückgängig gemacht werden",
   "d87195520fdeccd9": "Thread „dieser Thread“ löschen?",
+  "f9f4baca60b133a1": "Chatgruppen nicht verfügbar",
+  "9055be7198755956": "Der Server dieser Umgebung unterstützt keine Chatgruppen. Aktualisiere ihn zuerst.",
+  "a129cdb6d9c896eb": "Chat nicht verfügbar",
+  "322d9fba3c894467": "Diese Verbindung kann in dieser Gruppe keine Chats starten.",
+  "3b93660a36003e27": "Chat nicht verschoben",
+  "5ca0141dd6df1913": "Zum Verschieben ist eine Bestätigung nötig, die dieses Fenster nicht anzeigen kann.",
+  "7f9dbccc5a8261a0": "Wiederöffnen konnte nicht rückgängig gemacht werden",
+  "6510fc696a22793b": "Diese Verbindung kann in diesem Projekt keine Chats starten.",
+  "77c0e84cae0ddb35": "Diese Gruppe existiert nicht mehr",
+  "32a0c1cbe5a24694": "Übergabe nicht verfügbar",
+  "8ad56b89d802690a": "Diese Verbindung kann keine Nachrichten an diesen Chat senden.",
+  "2ead4e5a6dff3b95": "Warte, bis der Durchlauf endet, und übergib dann",
+  "c6831405bda886df": "Der Gruppentitel darf nicht leer sein",
+  "d325950d82979cd6": [
+    "Gruppierung von „",
+    ["title"],
+    "“ aufheben? Ihre Chats bleiben, wo sie sind."
+  ],
   "73ea724d46b688d0": "Seitenleiste eingeblendet",
   "1ed74c01ee24f8c4": "Seitenleiste ausgeblendet",
   "6df8a4887307f8cb": "Zu groß zum Kopieren.",
@@ -9808,6 +10387,8 @@
   "516ba3b741c07f77": "Ungültige Eingabe zum Starten des Terminals",
   "49413c094f376c9d": "Diese Umgebung konnte keine Nutzung melden.",
   "78a3c5c5e2ef4710": "Diese Verbindung kann keine Threads oder Projekte ändern.",
+  "d0e3a3e536618964": "Sprache konnte nicht gestartet werden",
+  "04d009b65d979dc5": "Sprachgespräch beendet",
   "6299380f954608f7": "Diese Umgebung ist nicht erreichbar. Versuche es erneut.",
   "697606d455431465": "Dieser Anmeldelink ist unvollständig",
   "f3232d0fa98c4014": "Schließe diese Seite und starte die Anmeldung erneut über deinen Agenten.",
@@ -10106,6 +10687,20 @@
     },
     " über eine verknüpfte Umgebung gestartet."
   ],
+  "85bfaaee4c77780e": ["Gruppe: ", ["title"]],
+  "d44437ad53bc8e4f": ["Branch ", ["branch"], ", Gruppen-Arbeitsbereich öffnen"],
+  "41c1a6e28ae33a56": [["chats"], ", Gruppenchats öffnen"],
+  "747108575f6b441b": ["Pull Request #", ["number"], ", Gruppen-Arbeitsbereich öffnen"],
+  "bdd07cd57eeae9b1": [
+    "Pull Request #",
+    ["number"],
+    ", Checks ",
+    ["checksState"],
+    ", Gruppen-Arbeitsbereich öffnen"
+  ],
+  "cc14f7fd3ff30f8e": "Neuer Chat in Gruppe",
+  "bcdc5450047c19dc": "An neuen Chat übergeben",
+  "22c67d0ae3c43e95": "Gruppenbereich öffnen",
   "01b498bc46bc79d1": ["Vorschau von ", ["name"]],
   "8efcc803cb1c777c": "Bildvorschau",
   "83d23a73a0803165": "Audio nicht verfügbar",
@@ -10214,6 +10809,56 @@
   "c073826b4a985c97": "Kein passender Befehl.",
   "4d6e99a8f2d89906": "Anbietereinstellungen öffnen",
   "4a2910e1cc245da8": "Kein Anbieter verfügbar",
+  "dd9f973a218c1b67": [["app"], " wird neu gestartet"],
+  "9df38792b056a64c": "Es verbindet sich in wenigen Sekunden von selbst neu.",
+  "d64a5a3374fb75d6": [["app"], " konnte nicht neu gestartet werden"],
+  "984058a4d0ef0978": ["Anmeldung bei ", ["name"], " fehlgeschlagen"],
+  "0468ca5b540aeb78": "Zum Verwenden neu starten",
+  "d2c60c72dce56502": "Anmelden",
+  "1e9ed14cb57df266": "Bereit",
+  "ecbb49de43d5f5fd": "Fehler",
+  "c2d247cbb33108cb": "Unbekannt",
+  "557ead7700d4205f": "Anmeldung läuft…",
+  "c4388f63f84bb46e": "Jetzt neu starten? Laufende Durchläufe werden beendet",
+  "b1c61344f1722c8d": [["app"], " neu starten, um neue Anmeldungen zu nutzen"],
+  "226506f2d5f89a7d": ["MCP-Server, ", ["attention"], " brauchen Aufmerksamkeit"],
+  "66029954dc3532cb": "MCP-Server",
+  "ce0d2fff44090dfb": "Cursor-MCP-Server",
+  "ab19ee8e0589cdef": [
+    "Installiere das Kommandozeilen-Tool von Cursor auf dem Rechner, auf dem ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " läuft,",
+    " ",
+    "um Anmeldungen zu prüfen:",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": {
+        "i": 3,
+        "v": "v"
+      }
+    }
+  ],
+  "795ab1bdba5e06bc": [
+    "Schließe den Vorgang im Browser auf dem Rechner ab, auf dem ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " läuft."
+  ],
+  "a14ffc5cb4613c05": [
+    "Starte den ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "-Server auf diesem Rechner neu, um neue Anmeldungen zu nutzen."
+  ],
   "bfe31dadc9126bc6": "Die Zwischenablage-API ist beim Kopieren der Codex-Feedback-Thread-ID nicht verfügbar.",
   "d76cb55304e8b30c": "Die Codex-Feedback-Thread-ID konnte nicht in die Zwischenablage kopiert werden.",
   "868c5460ca1ae356": "Thread-ID konnte nicht kopiert werden",
@@ -10589,7 +11234,6 @@
   "02a9a9ff42e37247": "einer verknüpften Umgebung",
   "4004d4b5a854dac4": ["Auf ", ["label"], " über ", ["via"], " · Arbeitet"],
   "bff148052d4f9ff3": ["Auf ", ["label"], " über ", ["via"]],
-  "6e7b13e85e075f50": ["Mit ", ["label"], " verbunden"],
   "1c2c38af6c109fe0": "Dieses Gerät ist damit gekoppelt und kann seine Threads verwenden.",
   "e92cc2a7387f69a1": ["Verbindung mit ", ["label"], " wird hergestellt…"],
   "46825d7858411a48": [["label"], " ist von diesem Gerät aus nicht erreichbar"],
@@ -11161,16 +11805,6 @@
     " weitere anzeigen"
   ],
   "35e3215e8ad8e268": ["Issue ", ["key"], ": ", ["title"]],
-  "0d98ad687ea383e8": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Kommentar"],
-        "other": [["count"], " Kommentare"]
-      }
-    ]
-  ],
   "0d10fae8b000d03a": ["Zugewiesene Personen: ", ["names"]],
   "42f634397f3960aa": "In Thread-Details anzeigen",
   "e3738ef0423ddfe7": "Auf Standard zurücksetzen",
@@ -12724,6 +13358,13 @@
     " verlangt. T3 Code gibt deine Antwort an den lokalen SSH-Prozess weiter und hält sie im Arbeitsspeicher, um sie für diesen Host wiederzuverwenden. T3 Code schreibt sie nicht auf die Festplatte."
   ],
   "1c26f62937f27d39": "SSH-Schlüssel können ein Passwort ersetzen, aber dein Server kann trotzdem einen Verifizierungscode verlangen.",
+  "9300b3acb4a37d57": [["label"], " hinzugefügt"],
+  "ce4670953656bb6e": "In deinem Tailnet gefunden. Entferne ihn in den Einstellungen, damit er nicht mehr hinzugefügt wird.",
+  "f28c0ac2abdba82d": [["label"], " hat unter einer neuen Adresse geantwortet"],
+  "fcd8683614af508e": [
+    ["address"],
+    " ist keine seiner gespeicherten Routen und wurde daher nicht hinzugefügt. Stelle sicher, dass diese Adresse wirklich dieser Rechner ist, bevor du sie als Route hinzufügst."
+  ],
   "542ef10ed251b050": "Zeitüberschreitung beim Faltbefehl.",
   "f3e4e502366e1243": "Faltzustand konnte nicht geändert werden.",
   "0529864c1b04faee": "Android-Faltsteuerung",
@@ -13450,6 +14091,75 @@
   "ba30c99f384b47e2": ["'", ["path"], "' existiert nicht."],
   "889dc706634b035f": "Ordner kann nicht geladen werden.",
   "5b1c5de444b1e917": "Datei konnte nicht heruntergeladen werden",
+  "babcd4b974e6ebd8": "Pull Request öffnen",
+  "7d1fabb347b6637d": "Ticket verknüpfen",
+  "35957559ee451de9": "Frontend in Vorschau öffnen",
+  "9966426f1cacb7ae": "Im Dateimanager anzeigen",
+  "23809ce1204d735b": ["Verknüpfung mit ", ["label"], " aufheben"],
+  "4ce45b661bfcacaf": [["hidden"], " weitere Tickets anzeigen"],
+  "5a7cf722dbcc6a03": "Keine Webadresse",
+  "117006c3e51276a1": "Ticket-URL",
+  "0a6de1420f5dc7b6": "Füge eine Linear- oder GitHub-Issue-URL ein",
+  "4ed27bf946e504db": "Einrichten",
+  "bba1e3a22505b87f": "Wird gestartet…",
+  "7a4e5e17bc86fd03": "Starten",
+  "711e38ba667d0a99": "Wird neu erstellt…",
+  "0d625e0d8d0c93f6": "Worktree neu erstellen",
+  "498919a0542a5d2b": "Ziel",
+  "f9039535129177a3": "Aktueller Stand",
+  "fb2d5977fa6e2ee3": "Nächste Schritte",
+  "b9571b0ea747c140": "Nicht anfassen",
+  "121af6281a0ad256": "Darf nicht angefasst werden",
+  "58a56cb3f0905132": "Mehr anzeigen",
+  "ab3eb29c2afd79f9": "Braucht Eingabe",
+  "8a2bea1df682031d": "Nutzungslimit",
+  "9c705153a19ca67a": "Gruppentitel",
+  "e383e5fef833243b": "Gruppe umbenennen",
+  "78081c97e680eb7d": "Gruppenziel",
+  "f067123cc720299a": "Worauf arbeitet diese Gruppe hin?",
+  "0ae9150963e1fdd9": ["Chats · ", ["count"]],
+  "46575cb8e0663e56": "Letzte Übergabe",
+  "91476e5113922511": "Chattitel",
+  "3fbfdc98bcf7e351": "Chat umbenennen",
+  "c245f70cc0e189e0": "Chatziel",
+  "1f157a1960ff086a": "Worauf arbeitet dieser Chat hin?",
+  "9197e35f897adc4e": "Chats · 1",
+  "fc9ec720ef3bd616": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " anderer Chat nutzt diesen Worktree"],
+        "other": [["count"], " andere Chats nutzen diesen Worktree"]
+      }
+    ]
+  ],
+  "da9ea5b042584463": "Neuer Chat",
+  "d53ac6313cff5666": "Gruppieren",
+  "377cbe3baa1ea4de": "Übergeben",
+  "cf3681bca04e89de": "Ziel hinzufügen",
+  "23f8de3db9f7dc2a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " anderer Prozess in diesem Worktree · ", ["names"]],
+        "other": [["count"], " andere Prozesse in diesem Worktree · ", ["names"]]
+      }
+    ]
+  ],
+  "12ba7656499a5d7b": [["name"], " umbenennen"],
+  "638b8049262016a8": ["Namen ", ["name"], " entfernen"],
+  "b046cf2fdc25a77c": ["Name für ", ["name"]],
+  "fc05a3512bf05489": "Wird geprüft…",
+  "a621a2db3be1898f": "Konnte nicht prüfen, was läuft",
+  "80dfb3287e18cb1f": "Nichts läuft",
+  "d95c0ec500affcbd": "Ausblenden",
+  "85dce58cc95211df": "Anzeigen",
+  "61ea1dd51cf49c97": "Nicht von einem Chat oder Run-Skript gestartet. Angezeigt, weil sie in diesem Worktree laufen.",
+  "bd90fd96c98e9c6f": "Neu starten",
+  "17e5d3ce74f995f6": "Benennen",
+  "96d7afe3cc320bd9": [["name"], " konnte nicht gestartet werden"],
   "d498e8e9a32fe62b": "Der Server ist nicht erreichbar.",
   "0f6d03b1323bca27": "Etwas ist schiefgelaufen. Versuche es erneut.",
   "7227c80299491e90": "Gesendet",
@@ -13662,7 +14372,6 @@
   "8da8a448c6efc2b2": "Erwähnt mich",
   "5e187b57c02408b8": "Mir zugewiesene Issues",
   "ee07a37a7d4fa36f": "Die nächste Seite konnte nicht geladen werden.",
-  "7c6e721a5d5c2b39": "Your issues",
   "161fb77e8553a881": "Could not open a chat in this project.",
   "d10b9053652c352a": "App",
   "e97ae06dbdd1bb66": "Zugriff",
@@ -13890,7 +14599,6 @@
   "0c9ac171477867e2": "Dein Code",
   "38d0ce562f196c74": "Code kopieren",
   "2eb756ce7da7d95d": "Bereit",
-  "4ed27bf946e504db": "Einrichten",
   "c89526a757823139": "Dieser Server kann es nicht für dich installieren. Installiere es hier in einem Terminal.",
   "245104e37f2b1ee4": "Melde dich hier in einem Terminal an. Diese Seite aktualisiert sich, wenn du fertig bist.",
   "6a33b3b66c6e7b3a": "Neu starten",
@@ -13948,7 +14656,6 @@
   "1c91c20dd24869e1": [["agent"], " konnte nicht aktiviert werden"],
   "3389f948f6b748a9": [["action"], ": ", ["agent"]],
   "1f0fe4c400e5f57d": ["Aktivieren: ", ["agent"]],
-  "d2c60c72dce56502": "Anmelden",
   "c3d8d2c3bec5635f": "Einrichten",
   "5efc72c86adec3f5": "Diese Verbindung kann keine Terminals steuern.",
   "441292fac46ad155": "Diese Verbindung kann keine Agenten verwalten.",
@@ -14122,7 +14829,6 @@
   "7b10d40dd15938e5": "Dein Smartphone kann diesen Computer erreichen. Melde dich in der App mit demselben Konto an.",
   "8330812e7b81f020": "T3 Connect ist für diesen Computer aktiv. Melde dich in der App mit demselben Konto an.",
   "b625d6ba3be34a56": "Melde dich hier bei T3 Connect an und dann in der App mit demselben Konto.",
-  "fc05a3512bf05489": "Wird geprüft…",
   "8ea6b18a95b11d41": [
     "Führe",
     " ",
@@ -15281,7 +15987,6 @@
   "497c9e51db9e4bce": "Nur Entwürfe",
   "2d1a5f9429b12bf0": "Entwürfe ausblenden",
   "76182af1ca82e194": "Genehmigt",
-  "b2278352631abb42": "Änderungen angefordert",
   "b2ba395d5f642f3f": "Review erforderlich",
   "dc7b9a7105f8a050": "Keine Reviews",
   "7b3f43b0c3409434": "Bestanden",
@@ -15362,7 +16067,6 @@
   "5bbcf39f010d35cd": [["reaction"], ", ", ["count"]],
   "4a0fe16bbac8d9cf": "Reaktion hinzufügen",
   "0a1e46afca4b6be6": "Wieder öffnen",
-  "fa70d2a49fb3a393": "Auflösen",
   "704006c1c712ddb9": "Diesen Kommentar verwerfen",
   "7df673527a70fc21": [
     [
@@ -15752,7 +16456,6 @@
     }
   ],
   "5a1271fb492ed596": "Kommentiert",
-  "d68811ce81b1937b": "Ausstehend",
   "bffbde386696893e": "Die Beschreibung konnte nicht gespeichert werden",
   "0ef3723cf80d8aa9": "Der Kommentar konnte nicht gespeichert werden",
   "ee7d53813ea9aa39": "Kommentar auf dem Host öffnen",
@@ -16621,6 +17324,7 @@
   "b35256ca61016104": "Quelle hinzufügen",
   "52814dd6f7d0a15c": "Hub hinzufügen",
   "27b770d3402abfa2": "Erweitert",
+  "9eceaac14de26931": "App-Symbol",
   "2f0c483a5aea8b35": "Artwork",
   "e1ade8e1d15f6e0d": "Nightly-Artwork",
   "e37677a15b1dc4dc": "Dev-Artwork",
@@ -17499,6 +18203,56 @@
   "82af9c66caf2f40c": "HTTPS-Endpunkt",
   "3f48a92617b7e6ce": "Angeheftet",
   "f505b62311ba6476": "Andere Umgebungen",
+  "965516faa12da501": "Cursor-MCP-Server konnten nicht geprüft werden",
+  "c21ea9b4b3f6639c": "Der MCP-Server konnte nicht gespeichert werden",
+  "4c1f76712fd5143f": [
+    "\"",
+    ["name"],
+    "\" aus ~/.cursor/mcp.json entfernen? Cursor und ",
+    ["appName"],
+    " laden ihn dann beide nicht mehr."
+  ],
+  "f39d3edaef4ab167": "Der MCP-Server konnte nicht entfernt werden",
+  "3d215b6d19091a00": "Server, die Cursor aus ~/.cursor/mcp.json und der .cursor/mcp.json jedes Projekts lädt. Cursor speichert Anmeldungen pro Ordner, daher gilt der Status für das ausgewählte Projekt.",
+  "d83ea6fa1f2fd7e8": [
+    "Installiere das Kommandozeilen-Tool von Cursor, um den Status zu sehen und dich anzumelden: ",
+    ["installCommand"]
+  ],
+  "d4b6353a19a10506": "Projekt für den Cursor-MCP-Status",
+  "851798a4c85015c2": "Wird geprüft",
+  "4317dc2204342568": [["appName"], " neu starten"],
+  "3548a4f59a20220c": "Benutzer",
+  "c12a8426d65a168c": "Projekt",
+  "e4f15097d7200160": "Von Cursor verwaltet",
+  "cacf49672421011a": "Anmeldung läuft",
+  "87f675585aa3c65e": "Servername",
+  "005f8d13cbf6ab2e": "Name, z. B. linear",
+  "39046d0f8df4ef6b": "Servertyp",
+  "54e672ad8f6dd692": "Remote-URL",
+  "100e50358fc96dc1": "Lokaler Befehl",
+  "a1ec7bc698dcd42b": "Server-URL",
+  "23cc5aaa9124554a": "Befehl",
+  "9650d94f88468623": "Argumente, eines pro Zeile",
+  "64b8b8982ac0c5cb": "Neustart nötig",
+  "f93e6e803ac00a55": "Bereit",
+  "52c2449d46a630b4": "Anmeldung nötig",
+  "9552b647faa44e38": "Fehler",
+  "c000c7b081fe8712": "Unbekannt",
+  "27b44316eab62b46": "Server hinzufügen",
+  "af7e52a3fe472315": [
+    "Cursor-Threads lesen neue Anmeldungen für einen bereits geöffneten Ordner erst, nachdem",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " neu gestartet wurde."
+  ],
+  "2bff570a4eee70f3": "Bearbeiten",
+  "111a44209dc6e701": "Entfernen",
+  "99371b0a5bf2d3b1": "Keine MCP-Server für Cursor konfiguriert.",
+  "8eec8bb6f8aaab9c": "Remote-URL",
+  "bfd5daf9e0b68fa6": "Lokaler Befehl",
   "7925ae502ce5cf55": "Wert",
   "ed9c8f4da4edf8e3": "Auswahlwert",
   "05464c1206795a4e": "Auswahlbezeichnung",
@@ -17763,6 +18517,40 @@
   "90bdd3b254b5264a": "Span",
   "6b3e8bc1f3ded083": "Nachricht",
   "e638ba944fde98c2": "Trace",
+  "bf2da53a7af44cc5": ["Fehlgeschlagen: ", ["message"]],
+  "4486924acba168ab": ["Apples Sprachdaten werden geladen ", ["progress"]],
+  "ad0b499314efa593": "Apples Sprachdaten werden geladen",
+  "5d91deb6e6c5cb88": "Bereit",
+  "693ea2b78c273b2a": "Installiert",
+  "e0bb27abb0ee0f2c": "Nichts herunterzuladen",
+  "7d1d12ea19388c66": "Warte auf macOS",
+  "ea16491818ddb535": "Unbekanntes Modell",
+  "ac4c67cabdb5eb0a": ["Runtime wird heruntergeladen ", ["progress"]],
+  "e8cf4cdc8d1c87c2": ["Wird heruntergeladen ", ["progress"]],
+  "d4497b250ae2d2e1": "Wird geladen, wenn Diktat aktiv ist",
+  "29b17fcc29943445": "Warten auf Download",
+  "efd22160d2a11d99": "Geladen",
+  "3d505b9c30df37a2": "Heruntergeladen",
+  "2bf4a47937791d44": "Nicht unterstützt",
+  "30744965b7824336": "Aus",
+  "723bcfd17d835c87": "Apple auf dem Gerät (kein Download)",
+  "737e62481be13763": "Dictation",
+  "d3701cac4a9dd8b3": "Aktualisiere T3 Code auf diesem Rechner, um Diktat zu nutzen.",
+  "90ff415a9fad2cde": "Die Plattform dieser Umgebung hat kein unterstütztes Sprachmodell.",
+  "90f6b527253e1277": "Diktat in dieser Umgebung auf dem Gerät transkribieren. Audio wird an keinen anderen Dienst gesendet.",
+  "2c3d71b278b2d1e8": "In macOS integriert, nichts herunterzuladen. Kennt deine Projektnamen.",
+  "18c4e0c1e81ede05": "Lädt ein Sprachmodell in diese Umgebung herunter.",
+  "c1f0add87c4cdd3d": "Speech recognizer",
+  "188a880762ac568d": "Dictation model",
+  "7649181bd2173f19": "Automatisch",
+  "3f7ea66514384614": "Dictation language",
+  "04479d06b2b67d2c": "Download konnte nicht wiederholt werden",
+  "f60cb5b7b3e94529": ["Weitere heruntergeladene Modelle auf ", ["label"]],
+  "1773da5c4034014b": "Weitere heruntergeladene Modelle",
+  "c9fb0f938044ac99": [["label"], " konnte nicht entfernt werden"],
+  "fa77602609992a29": "Diktat-Umgebung",
+  "5f35cdb6701a255d": "Automatisch",
+  "17a29aad8efefd0d": "Der Rechner, der das Diktat dieses Geräts in Text umwandelt. Automatisch nutzt den Rechner, dem der Thread gehört, wenn sein Diktat bereit ist, sonst einen anderen bereiten Rechner. Modelle lädst du unter Integrationen herunter. Gilt nur für dieses Gerät.",
   "b7081d2139dc9690": [
     "Angemeldet als ",
     ["account"],
@@ -17793,6 +18581,10 @@
   "a0115a6c72e4a254": "Sitzungen werden über das Expo-Konto des Projekts abgerechnet. „Aus dem Projekt des Threads“ liest extra.eas.projectId aus der App-Konfiguration des Projekts.",
   "0e195fc3051aab63": "Expo-Simulatoren erfordern ein kostenpflichtiges Expo-Konto. Eine Sitzung läuft bis zu 115 Minuten und endet früher, wenn sie für die Leerlaufminuten inaktiv ist. Daher müssen die Leerlaufminuten kleiner als die Sitzungsminuten sein.",
   "51871067d54921fa": "Speichern startet diesen Host neu und beendet seine laufenden Sitzungen.",
+  "c2beebce85252a36": "Anzeigename",
+  "2f3f6ff41aac42ac": "Wie Ctrl diesen Rechner auf jedem Gerät nennt. Leer lassen, um den Namen zu verwenden, den jedes Gerät dafür gespeichert hat.",
+  "b5497b05902fc0a9": "Anzeigenamen auf Standard zurücksetzen",
+  "baae238d32303934": "Nicht festgelegt",
   "36e52cafc2686202": "Verbinde dich mit dieser Umgebung, um ihr Symbol zu ändern.",
   "3668294eefc55e68": "Deine Sitzung in dieser Umgebung kann ihre Einstellungen nicht ändern.",
   "9296fad97c2a6585": "erkannt",
@@ -18126,6 +18918,24 @@
   "6a328224de0502b9": "Standard",
   "3a6db4ed8fb7bb53": "Schriften suchen…",
   "ea08337bcadd35b4": "Keine Schriften gefunden.",
+  "0fe410862b696fa9": "Shift läuft in der Desktop-App.",
+  "24b502d0b1122d2f": "Shift verwenden von",
+  "01cfd4b3b1c20731": "Der Rechner, dessen Shift dieses Gerät öffnet. Dort denkt und spricht es.",
+  "81efe7a155028bdc": "Shift konnte nicht eingeschaltet werden",
+  "0767e26b32d9afe8": "Das Modell von Shift konnte nicht geändert werden",
+  "c9da9dde5bc381b5": "Neuer Shift-Chat konnte nicht gestartet werden",
+  "a63a0194eb393028": "Anweisungen konnten nicht geöffnet werden",
+  "a73df2de11bf199d": "Shift konnte nicht ausgeschaltet werden",
+  "c64ab020a8d1c210": "Modell",
+  "f3b4c4ea131f1e9e": "Das Modell, mit dem Shift startet.",
+  "f1e2a9f001b648eb": "Ändert das Modell von Shift; das Gespräch wird übernommen.",
+  "bb9dead381c5d936": "Neuer Shift-Chat",
+  "8ea9778c87a34029": "Shift beginnt ein neues Gespräch. Das aktuelle bleibt als normaler Thread erhalten.",
+  "0e41d5b23fff4d46": "Anweisungen",
+  "5a9b5f21ef9eb416": "AGENTS.md im Shift-Ordner.",
+  "3e5513dd18ac74d5": "Shift öffnen",
+  "406daf0c62f87b56": "Keine Anbieter verfügbar.",
+  "4b7d66ab8a038f02": "Bearbeiten",
   "552e844450a93349": "Es sind keine Browser-Profildaten zum Löschen verfügbar.",
   "80015361e96c9fa9": "System",
   "a5e20701f9d2dcdd": "Hell",
@@ -18185,7 +18995,6 @@
   "0b433751692060bb": "Verbinde dich mit einer Umgebung, bevor du dieses Profil entfernst.",
   "57b2f819950c1dde": "Profildaten konnten nicht gelöscht werden. Versuch es erneut.",
   "92644435a810d293": "Profile trennen Cookies und Anmeldungen. Inkognito-Daten werden beim Schließen der App gelöscht.",
-  "12ba7656499a5d7b": [["name"], " umbenennen"],
   "45c58c290029a7fc": "Standard",
   "dffcdfb797dc8a95": ["Optionen für ", ["name"]],
   "0a50dcfccedd6ac3": "Verbinde dich mit einer Umgebung, um Profildaten zu löschen",
@@ -18380,7 +19189,6 @@
   "d5c70a1cfaa5abc5": "Zuweisung aufheben",
   "86f7e91122095bfc": "Entfernen",
   "89da12a8eaf7b246": ["When-Klausel für ", ["command"], " bearbeiten"],
-  "23cc5aaa9124554a": "Befehl",
   "a0fc44bac27fef26": "Suchen",
   "81675c35f60dde97": "Tastenkürzel für neue Tastenzuweisung",
   "4db91e06263028d3": "When-Bedingung für neue Tastenzuweisung bearbeiten",
@@ -18403,9 +19211,7 @@
   "d3866ead082d14e5": "Tastenkürzel hinzufügen",
   "d4345c90894a3220": "keybindings.json öffnen",
   "e56a8d51219efaa0": "Keine Tastenkürzel entsprechen deiner Suche.",
-  "30744965b7824336": "Aus",
   "67b629d0f2dcabdb": "Wenn ich darum bitte",
-  "7649181bd2173f19": "Automatisch",
   "a0027242afc82925": "Agenten senden kein Feedback an das T3-Team.",
   "a5660eb857f3a3e2": "Wenn du darum bittest, zeigen Agenten dir einen kurzen Bericht über T3 Code und senden ihn mit deiner Zustimmung an das T3-Team.",
   "f3bab99c3035d8e4": "Agenten melden auch selbstständig Probleme mit T3 Code, auf die sie stoßen, etwa ein fehlgeschlagenes T3-Tool.",
@@ -18615,6 +19421,25 @@
   "e23483a27292247a": "T3 Code startet neu und führt wieder einen Server auf diesem Computer aus.",
   "ad4c0dc7cb149010": "Neu starten und ausschalten",
   "6cf55bab5d92fa90": "Neu starten und einschalten",
+  "11312e114e815d61": ["Chats und Projekte von ", ["label"], " hier anzeigen"],
+  "0459a73c691d2240": ["Konnte nicht ändern, was Agenten auf ", ["label"], " tun dürfen"],
+  "e0acb399576223d1": ["Agenten hier können Arbeit auf ", ["label"], " ausführen"],
+  "0535269b471da3e6": [
+    "Bei diesem ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " angemeldet"
+  ],
+  "1279a94bd94cb805": [
+    "Jede Aufgabe fragt auf ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " nach Freigabe."
+  ],
   "46d479d1b152442f": [["server"], " gespeichert"],
   "d4a54e392cc7b9aa": [["server"], " hinzugefügt"],
   "f59c4eab59b5c8dd": "MCP-Server hinzufügen",
@@ -18650,7 +19475,6 @@
     ", um einen Wert aus den Variablen der Umgebung zu lesen, statt ihn hier zu speichern."
   ],
   "8bc4b2121710b2ea": "Client-Registrierung",
-  "5f35cdb6701a255d": "Automatisch",
   "503855211a14e0ae": "Manuell",
   "f119b08bc6441449": "Nutze einen Client, den du beim Server registriert hast, für Server wie die von Google, bei denen T3 Code keinen registrieren kann.",
   "86e96d05466345ab": "T3 Code registriert selbst einen Client, wenn sich der Server per OAuth anmeldet und das erlaubt.",
@@ -18658,7 +19482,6 @@
   "c684ff9c409fc8c0": "Client-Secret",
   "2645be659a9140fb": "Aussteller, falls nicht der des Servers",
   "7cdd2d273988c65d": "Token-Endpunkt, falls nicht unter der Adresse des Ausstellers",
-  "27b44316eab62b46": "Server hinzufügen",
   "47ad995f980033f7": "T3 Code hat bereits einen Server mit diesem Namen.",
   "d5ae1220fef464ca": "Verwende Kleinbuchstaben, Ziffern, - und _, beginnend mit einem Buchstaben.",
   "b8f689eb90bde889": "Gib den Befehl ein, der den Server startet.",
@@ -18764,6 +19587,17 @@
   "dfabc4c20ab78d41": "Keine Lizenzen entsprechen dieser Suche.",
   "a6f0345697704afa": "Open-Source-Hinweise werden geladen…",
   "b52370a0dcac31a2": "Vorschau der Panel-Animation erneut abspielen",
+  "769641aaac84c83e": "Neustart nach einem Absturz",
+  "c4257b3f0ca27e64": "Laden fehlgeschlagen",
+  "60b330d6c0b5f65c": "Plugins",
+  "8d33206836d58c05": "Plugin-Ordner",
+  "c068821775d55f46": [
+    "Plugins fügen Ansichten, Thread-Status, Toasts, Eingabefeld-Leisten und /-Befehle hinzu. Jedes ist hier ein Ordner mit einer t3-plugin.json; bitte einen Agenten, eines zu schreiben. ",
+    ["pluginsDir"]
+  ],
+  "c09b10afcd60b236": "Verbinde dich mit einer Umgebung, um ihre Plugins zu sehen.",
+  "5cf1737e87d06b02": [["name"], " ausschalten"],
+  "c269cf26fce2b675": [["name"], " einschalten"],
   "1ecf552066a9867c": [["signal"], " senden"],
   "7048eb1a797cac72": [
     {
@@ -18789,7 +19623,6 @@
   "ac497701853768ee": [["provider"], " ist ausgeschaltet."],
   "200ff55eaf23c2f1": [["provider"], " ist nicht verfügbar."],
   "97c143e17621f8a1": "Standardmodell nicht gespeichert",
-  "c64ab020a8d1c210": "Modell",
   "3ff3dc70aa94787d": "Modell für neue Threads in diesem Projekt.",
   "d7aedaf2fd73c419": "Standardmodell für neue Threads, automatisch ausgewählt. Projekte können es überschreiben.",
   "da6b32170d640ab8": "Standardmodell für neue Threads. Projekte können es überschreiben.",
@@ -18870,7 +19703,6 @@
   "ef0e6fc93fbefb08": [["name"], " zum Projekt hinzufügen"],
   "6d08f0285e2bbf34": "Ordner hinzufügen",
   "b7820a37d8ff1918": "Repositorys in diesem Ordner gehören zum Projekt, sobald sie dort liegen. Füge einen Ordner hinzu, um eines von woanders einzubinden.",
-  "111a44209dc6e701": "Entfernen",
   "daafb41c2b3c066f": "In Arbeitsbereichsdatei",
   "2c5c798252f91fdc": "Hinzufügen",
   "7e4d1ce9725c2327": "Verfolge ein Repository oder einen Ordner an beliebiger Stelle auf dem Rechner dieses Projekts.",
@@ -19073,7 +19905,6 @@
   "46d65943e4f39c17": [["provider"], " aktivieren"],
   "edf15df3ca3a5494": ["Instanz ", ["instanceId"], " löschen"],
   "6b841ed86e53896b": "Treiber",
-  "c2beebce85252a36": "Anzeigename",
   "502e1de56ce98af5": "Instanzbezeichnung",
   "9cd256a649ccf009": "Nutzungszugriff",
   "8b47a54db7cec7b7": ["Nutzungszugriff für ", ["provider"]],
@@ -19105,6 +19936,23 @@
     ", das in diesem Build nicht verfügbar ist. Die Konfiguration bleibt erhalten."
   ],
   "b534d4cd528ede39": "Modelleinstellungen und benutzerdefinierte Modelle werden in der ausgewählten Umgebung gespeichert und mit verbundenen Geräten geteilt.",
+  "aca65c58e0097e90": "Konnektoren",
+  "c9c8ffa71bb76ec4": "Anbietereinstellungen konnten nicht gespeichert werden",
+  "ce1f5bb0c6d853de": "T3 kann die Konnektoren dieses Anbieters noch nicht auflisten.",
+  "2886b1762e162551": "Ausschalten ändert nur T3. Änderungen gelten, wenn der Anbieter untätig ist; laufende Arbeit behält ihre aktuellen Tools.",
+  "bbf0f3b0380146e9": [["name"], " in T3 verwenden"],
+  "27f1c3111a6eb305": "Konnektoren, Plugins & Skills",
+  "163d1fd0a42360fb": [["offCount"], " in T3 aus"],
+  "47173c06a0cbb2f7": "Anbieter wird gestartet, um zu sehen, was er lädt…",
+  "b8b26290a04b55c0": [
+    "Auf ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " verwalten"
+  ],
+  "a87212dee280b4c9": "Keine",
   "7a011c17a2c1423b": "Schnellmodus",
   "5d6fbee1bb17357c": "Kein Reasoning",
   "b04661ee57be5a4b": "Gib einen Modell-Slug ein.",
@@ -19160,7 +20008,6 @@
   "ab30616d31f823d5": "Registry-Agent-ID",
   "4e2a2bf842db5e74": "Ausführbare Datei überschreiben",
   "5a12444804ce2cf4": "Authentifizierungsmethode",
-  "a1ec7bc698dcd42b": "Server-URL",
   "2f6d5cdc3188d0ea": "Server-Passwort",
   "68ef4fc97532f710": "Zugriffstoken",
   "2d451f6a5f3aa80f": "E-Mail des Atlassian-Kontos",
@@ -19203,7 +20050,6 @@
   "961b28144c57c466": "Nie",
   "03061f8b23d9e122": "Google-Konto",
   "acb057fb20f6832a": "Gemini-API-Schlüssel",
-  "100e50358fc96dc1": "Lokaler Befehl",
   "f22bc7b2110bce2c": "Programm",
   "b3cc9547be2143e3": "Programmname oder Pfad in dieser Umgebung.",
   "179f379d4573d10f": "z. B. dsh",
@@ -19472,6 +20318,106 @@
   "6793112a0a873441": "Schlüssel verwalten",
   "172bd168010e1783": "Kein Sprachmodell passt.",
   "15cf1e5f6faf65ee": "Keine Stimme passt.",
+  "4227df79030e106f": "Konnektor",
+  "4bbcf45a5431af18": "MCP-Server",
+  "f336f1433e202092": ["(", ["count"], " Tools)"],
+  "f769d44a8bbc5dba": [["name"], " von ", ["label"], " in T3 verwenden"],
+  "1bbedba14e3e6261": [["label"], " konnte nicht aktualisiert werden"],
+  "7044c5d8a4681308": "Agenten, die einen dieser Server schon in ihrer eigenen Konfiguration haben, sehen seine Tools doppelt. Treffer sind anhand von Name und Tool-Anzahl geraten, prüfe also, bevor du etwas ausschaltest.",
+  "58ae5c8f1879a1f1": "Keiner der Agenten dieser Umgebung kann seine eigenen Konnektoren bisher auflisten.",
+  "42737366f5a05aac": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ": keine Duplikate gefunden."
+  ],
+  "5ce76900c290a9d2": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " hat außerdem ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " ",
+    {
+      "t": "strong",
+      "i": 3,
+      "c": {
+        "i": 4,
+        "v": "v"
+      }
+    },
+    {
+      "i": 5,
+      "v": "v"
+    },
+    ", das",
+    " ",
+    {
+      "t": "strong",
+      "i": 6,
+      "c": {
+        "i": 7,
+        "v": "v"
+      }
+    },
+    " ähnelt. Schalte es aus, damit ",
+    {
+      "i": 8,
+      "v": "v"
+    },
+    " nur die hier hinzugefügte Kopie nutzt."
+  ],
+  "76d38c6d48823f23": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " hat außerdem ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " ",
+    {
+      "t": "strong",
+      "i": 3,
+      "c": {
+        "i": 4,
+        "v": "v"
+      }
+    },
+    {
+      "i": 5,
+      "v": "v"
+    },
+    ", das",
+    " ",
+    {
+      "t": "strong",
+      "i": 6,
+      "c": {
+        "i": 7,
+        "v": "v"
+      }
+    },
+    " ähnelt. ",
+    {
+      "i": 8,
+      "v": "v"
+    },
+    " kann es nicht vor T3 verbergen, entferne es also aus der eigenen Konfiguration von ",
+    {
+      "i": 9,
+      "v": "v"
+    },
+    ", um Duplikate zu vermeiden."
+  ],
+  "0aed45eff8d8322a": "In T3",
   "add9fe899cdbb545": "Verbinde dich mit dieser Umgebung, um sie umzubenennen.",
   "b628f596e7e9e45d": "Aktualisiere T3 Code in dieser Umgebung, um sie umzubenennen.",
   "d9b307729a2ddeaf": "Rechnername",
@@ -19634,6 +20580,15 @@
   ],
   "e3f32bcf2e8f7f4e": "Logische Bytes nach Vorgang",
   "1f9cf5bf4b81c465": "Native Zähler zeigen, welcher Prozess liest oder schreibt. Diese Zähler auf Anwendungsebene identifizieren bekannte T3-Vorgänge, sodass sich Prozessspitzen bestimmten Persistenz- und Logging-Pfaden zuordnen lassen.",
+  "b94ff4f822f9e835": "Wie jeder Befund im Review-Tab und in den auf GitHub geposteten Kommentaren klingt, für jedes Review. Du kannst ihn auch im Review-Tab ändern.",
+  "799cef38e5b5cdf0": "Review-Schreibstil auf Standard zurücksetzen",
+  "663a7f1390ad4af9": "Review writing style",
+  "55df8f5529501182": "Beispiel ausblenden",
+  "4b982025750ce2d1": "Beispiel ansehen",
+  "82c30da68f19a5b5": "Deine Stile",
+  "676d691c3c24133c": "Bearbeiten",
+  "a9d18494f7a4ca5a": "Löschen",
+  "c07b8d327ea20a60": "Neuer Stil",
   "e3349eb2353ee27c": "Die Genehmigung neuer Geräte ist aus, daher kann sich ein widerrufenes Gerät, das bei deinem T3-Connect-Konto angemeldet ist, von selbst wieder verbinden.",
   "080160002915c666": "Genehmigung für neue Geräte verlangen",
   "73dd0f86f5363431": "Das Gerät muss hier genehmigt werden, bevor es sich erneut verbinden kann.",
@@ -19907,7 +20862,6 @@
   "a64cd4ce499fb678": "Aktiviert",
   "a8fad08ceff4e04f": "Deaktivierte Aufgaben bleiben gespeichert, werden aber nicht ausgeführt.",
   "defe064067aaf23a": "Gespeichertes Geheimnis, gib einen neuen Wert ein, um es zu ersetzen",
-  "baae238d32303934": "Nicht festgelegt",
   "7b421fa00833aeca": "Gib einen Namen ein.",
   "ee817488b5716bc0": "Gib das 1Password-Konto ein.",
   "75302d75e5939d6a": "Ein Geheimnisanbieter mit diesem Namen existiert bereits.",
@@ -20098,7 +21052,6 @@
   "660d62a2c17be79f": "Design",
   "0acdabe0cc54abe7": "System folgen",
   "a0e2f0f6d62630a3": "Design-Mischung",
-  "9eceaac14de26931": "App icon",
   "7be755d463d8e89c": "Diff-Farben",
   "8093a166374c3111": "Panel-Animationen",
   "4289aa2fe13992f5": "Sprache",
@@ -20544,6 +21497,52 @@
   "fa7abddc6635a0c7": "Vorschau",
   "25432b92f63341de": "Zufällig",
   "819b8358f449c6c2": "Zeilenhöhe",
+  "a8caf358c158ad27": ["Wieder bei ", ["hostLabel"], " angemeldet"],
+  "4de2b5fd4d394e12": "Kopplung fehlgeschlagen. Prüfe den Code.",
+  "e1e12294bc0b1b5b": "Kopplungscode oder Link",
+  "ef47854ab3206640": "Wird gekoppelt…",
+  "db4804c2122ac711": "Erneut koppeln",
+  "34d20a923230d4b7": [
+    "Die Anmeldung dieses ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " bei ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " ist abgelaufen"
+  ],
+  "d93c2f459bca6abc": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " läuft und hat geantwortet, aber seine Anmeldung für dieses",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " ist abgelaufen. Kopple erneut, um deine Chats und Projekte zurückzubekommen. Adresse und Schalter bleiben unverändert."
+  ],
+  "e5cfc98a1dd5d751": [
+    "Code von ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "d9e3e8947dc852b8": [
+    "Auf ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ": Einstellungen > Verbindungen > Gerät hinzufügen."
+  ],
   "c29d5f2a4c4e6870": "Simlock-Host hinzufügen",
   "7e36fa960692e061": "Simlock-Host bearbeiten",
   "f605747d4ffbc063": "Der Server jeder ausgewählten Umgebung leiht Geräte mit seinem eigenen Agent-Token von deinem Simlock-Gateway und gibt sie beim Schließen frei.",
@@ -21163,10 +22162,6 @@
   "077d64e015e09250": "Aus",
   "05e6e47388245677": ["Benötigt einen ", ["provider"], "-Schlüssel"],
   "a18a4d52ae2b7494": "Geladen",
-  "bf2da53a7af44cc5": ["Fehlgeschlagen: ", ["message"]],
-  "ac4c67cabdb5eb0a": ["Runtime wird heruntergeladen ", ["progress"]],
-  "e8cf4cdc8d1c87c2": ["Wird heruntergeladen ", ["progress"]],
-  "29b17fcc29943445": "Warten auf Download",
   "1c0904440e69bee1": "Wird beim Aktivieren heruntergeladen",
   "5dd0b1313d8216eb": "Heruntergeladen",
   "1e4894569ffee27b": "Spoken replies",
@@ -21193,7 +22188,6 @@
   "57625397fb49833e": [["provider"], "-API-Schlüssel"],
   "26c727bb2cfc0d38": "Schlüssel gesetzt",
   "4e297ca1a7d0ee06": "Schlüssel einfügen",
-  "04479d06b2b67d2c": "Download konnte nicht wiederholt werden",
   "9ff46e996c8d1938": ["Heruntergeladene Stimme auf ", ["environment"]],
   "8f93678518a6366e": "Heruntergeladene Stimme",
   "e517d138fa0f1b80": "Stimme konnte nicht entfernt werden",
@@ -21313,6 +22307,49 @@
   "a899361f5deb3476": "Beliebige lokale Dateien",
   "8c92f29a2b29adb5": "Nicht committete Änderungen",
   "deb572d6e83f3818": "Bearbeitete versionierte Dateien",
+  "e258fc2cc16d77b5": "Das Gerät konnte nicht blockiert werden",
+  "4f8d9e513ec80b29": "Konnte nicht freigegeben werden",
+  "7a461dbdec618c79": "Tailscale-Geräte",
+  "2820d18f2f1a612f": ["Tailscale-Geräte auf ", ["environmentLabel"]],
+  "10a8868bcf85e065": "Tailscale-Geräte konnten nicht geladen werden",
+  "65e8259344f4398d": "Tailscale-Geräte werden geladen…",
+  "e2409a74e480d0c1": "Blockiert",
+  "7a3fbaac3170fbda": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Sitzung"],
+        "other": [["count"], " Sitzungen"]
+      }
+    ]
+  ],
+  "a72a526f49d22921": "Blockieren",
+  "5f293e810f55ad10": "Freigeben",
+  "4d8c7987ad7c25b1": "Tailscale-Anmeldung konnte nicht geändert werden",
+  "c9782e611e6194cd": "Die Einstellung wurde nicht gespeichert.",
+  "e4f717fb231ab66d": "Nicht verfügbar, solange Nur WSL aktiv ist. Schalte Nur WSL aus, um es zu nutzen.",
+  "d018d87432e2109e": "Geräte, denen deine Tailnet-Richtlinie Zugriff gewährt, verbinden sich ohne Kopplungscode. Solange sie hier keinem Gerät Zugriff gewährt, gilt das auch für deine eigenen ungetaggten Geräte, sofern Berechtigungen nicht erforderlich sind.",
+  "f215dd30f3912516": "Geräte, denen deine Tailnet-Richtlinie Zugriff gewährt, ohne Kopplungscode verbinden lassen. Solange sie hier keinem Gerät Zugriff gewährt, können das auch deine eigenen ungetaggten Geräte, sofern Berechtigungen nicht erforderlich sind.",
+  "f4bdcabd6a4c3f2b": "Tailscale-Anmeldung aktivieren",
+  "2e6c638bc4517deb": [
+    "Port ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ist belegt, daher läuft T3 Code auf ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    ". Andere Geräte finden es nicht von selbst; füge es über den Namen mit :",
+    {
+      "i": 3,
+      "v": "v"
+    },
+    " hinzu."
+  ],
   "d359c0e820b71a1f": "Traces-Endpunkt",
   "e3c9ceb7fbf1f7e7": "Metriken-Endpunkt",
   "92331a279d905231": "Logs-Endpunkt",
@@ -21736,7 +22773,6 @@
   "101fae6e491fcc9e": "Wird an den Prompt für neue und neu generierte Thread-Titel angehängt.",
   "c8d5543577ecec87": "Anweisungen für Thread-Titel auf Standard zurücksetzen",
   "4a1a459e284d0d3e": "Titel auf wenige Wörter beschränken. Mit dem Hauptthema beginnen.",
-  "66029954dc3532cb": "MCP-Server",
   "c5f83d20a9dc96d6": "MCP-Server gelten für die gesamte Umgebung. Wähle „Alle Projekte“, um sie zu ändern.",
   "f0636125267e255b": ["Abmelden fehlgeschlagen: ", ["server"]],
   "7f29049c25857579": ["Abgemeldet von ", ["server"]],
@@ -21961,7 +22997,6 @@
   "4aff6a945816a99f": "Namen und Begriffe in deiner Schreibweise, auf diesem Gerät gespeichert.",
   "745975a3581da25c": "Transkripte bereinigen",
   "5d9225bd1bc83965": "Standardmäßig aus. Sendet das Transkript und angrenzenden Entwurfstext, nie Audio, an das Bereinigungsmodell.",
-  "0e41d5b23fff4d46": "Anweisungen",
   "ce53e96e7b145637": "Deine eigenen Anweisungen für die Bereinigung.",
   "0c21176a74dca79a": "Zeichensetzung, Zahlen, Listen und gesprochene Korrekturen beheben.",
   "4ce02140c8e4c830": "Bereinigungsanweisungen",
@@ -22295,15 +23330,10 @@
   "d619bbb1d51bb16b": "Geräte nutzen",
   "3b5beae9541e613b": "geräte-hub simulator emulator ios android installieren starten version",
   "1b2f5a8deec6762f": "simulator unterstützung xcode android studio sdk avd laufzeit",
-  "60b330d6c0b5f65c": "Plugins",
   "f9dc96b933e7ce58": "extensions mods claude code mods views status toast band slash commands",
-  "737e62481be13763": "Dictation",
   "c12811d19139926e": "speech to text voice microphone transcribe local model",
-  "c1f0add87c4cdd3d": "Speech recognizer",
   "7c9d36c95f1e01da": "apple on-device siri macos parakeet engine no download",
-  "188a880762ac568d": "Dictation model",
   "dae9521fbec0e7d4": "download remove parakeet whisper moonshine speech model languages disk",
-  "3f7ea66514384614": "Dictation language",
   "f104c514514e4459": "speech transcription automatic detect english spoken",
   "d98aaead3dd3c834": "text to speech voice read aloud shift kokoro local talk",
   "060fd024ed9d75fb": "text to speech kokoro speaker voice shift",
@@ -22332,7 +23362,6 @@
   "d94420806147a40b": "repository pr pull request merge request änderungsanfrage beschreibung struktur",
   "415cc4ee0699084f": "überschreiben generiert commit änderungsanfrage pr titel beschreibungen branch bookmark",
   "fc1707f8516cd5fc": "pull request pr review triage rules instructions custom prompt reply tldr",
-  "663a7f1390ad4af9": "Review writing style",
   "e981dd8b065d212e": "pull request pr review findings writeup tone format adhd skimmable plain ste custom style",
   "832b284d4c15ebee": "Review-Leitfäden (Beta)",
   "6dcb9d27a381bc78": "pull request pr geführtes review leitfaden tour beta experimentell",
@@ -22424,6 +23453,12 @@
     " wechseln. Es wird nur der Kanal gespeichert."
   ],
   "1591611d81463719": "Diese Verbindung kann keine Geräte-Hosts testen.",
+  "4fedd0dcbd99eec4": ["Diese App hat keine Adresse für ", ["label"], "."],
+  "b2132f6b8379ddae": "Diese App hat keinen eigenen Rechner, zu dem sie zurückverbinden kann.",
+  "e423c499f5cd95b2": [
+    ["label"],
+    " kann diesen Rechner nicht erreichen. Aktiviere Tailscale oder Lokales Netzwerk unter Dieser Mac und füge ihn dann erneut hinzu."
+  ],
   "abf442f5d96ccc55": "Projektaktionen konnten nicht gespeichert werden",
   "6e3ed65e6d847101": "Kein Rechner verfügbar, oder eine andere Aktionsänderung wird gerade gespeichert.",
   "6122526b8479a6bd": "Aktionen nicht gespeichert",
@@ -22467,6 +23502,45 @@
   "975137f883225ea8": "Nur Ordner können als Projekte hinzugefügt werden",
   "b1334089f58d4000": "Lege Dateien auf einem Thread ab, um sie anzuhängen.",
   "ba96aa0a018ba351": "Ordner ablegen, um Projekte hinzuzufügen",
+  "994985765c9d39a5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Chat"],
+        "other": [["count"], " Chats"]
+      }
+    ]
+  ],
+  "28d23ca6a20f021e": [
+    ["title"],
+    ", Gruppe mit ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Chat"],
+        "other": [["count"], " Chats"]
+      }
+    ]
+  ],
+  "f30fbb238a477cc2": [
+    ["title"],
+    ", Gruppe mit ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Chat"],
+        "other": [["count"], " Chats"]
+      }
+    ],
+    ", ",
+    ["status"]
+  ],
+  "e889ecd4b86eec0d": [["title"], " einklappen"],
+  "75d04b62348c9c64": [["title"], " ausklappen"],
+  "630ea052e7a6321b": ["Neuer Chat in ", ["title"]],
   "48fd5559566d388a": "Hinweis ausblenden",
   "8331636ba4228be0": [["agent"], " (geteilt)"],
   "c153f5c952ec25fd": [["count"], " Rechner brauchen Aufmerksamkeit"],
@@ -22505,6 +23579,8 @@
   "47b0ec14afc8d78e": ", fehlgeschlagen",
   "d65c42826207b5ea": ", fertig",
   "ed6d7d499e49f776": ", arbeitet",
+  "43f48ef8f912c1b9": [["name"], ", Projekt"],
+  "f8040c6f1353c880": ["Neuer Chat in ", ["name"]],
   "e2d530b6975f1016": "Hinweis zum Anbieter-Update schließen",
   "3cef7762c22f5fb1": "Ausblenden, bis sich der Anbieterstatus ändert",
   "689aaab6a2ebc383": ["Neuer Thread (", ["shortcut"], ")"],
@@ -23973,5 +25049,221 @@
   "8a7fde7c3ead39fc": "Review-Leitfaden bereit",
   "6d7f7e9d1c304fbf": "Review-Leitfaden fehlgeschlagen",
   "3c0251c48f1b09b1": "Leitfaden öffnen",
-  "f105ebba00bd4f07": "Review-Leitfaden konnte nicht gestartet werden"
+  "f105ebba00bd4f07": "Review-Leitfaden konnte nicht gestartet werden",
+  "b4a89344d09253dc": "Dein Review konnte nicht gestartet werden",
+  "17648ba7db578a8c": "Review-Arbeitsbereich",
+  "44e40b43398e40b2": "Reviews werden geladen…",
+  "6c1b993c14ab9aa1": "Review-Chat und isolierter Checkout werden vorbereitet…",
+  "4f285f5a8638fa61": "„Review starten“ erstellt einen Review-Chat und startet ein unabhängiges Review.",
+  "ccfb8670c8f1d53c": "Review-Arbeitsbereich",
+  "c93be33a22200ade": "Reviews konnten nicht geladen werden.",
+  "427179b654fe0699": "Noch keine Reviews angefragt.",
+  "d86602d62953a62a": "Die Angesehen-Markierung konnte nicht geändert werden",
+  "fd436336c4150f39": "Die Entscheidung konnte nicht gespeichert werden",
+  "95d9ea64545e0c6d": "Anwenden fehlgeschlagen",
+  "532764b6803b2c40": "Dein ausstehendes Review konnte nicht vorbereitet werden",
+  "bbefe65c7f3efbcd": "Das Review konnte nicht fortgesetzt werden",
+  "7c7adc993f0b4eea": "Der Pull Request kann nicht geöffnet werden",
+  "369745ce05879774": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Verlauf · ", ["count"], " gelöste Runde"],
+        "other": ["Verlauf · ", ["count"], " gelöste Runden"]
+      }
+    ]
+  ],
+  "c2512cb1937263df": "Anwenden wird im Review-Chat gestartet…",
+  "ac82d78d83357921": [["left"], " brauchen eine Entscheidung."],
+  "4f2ffd697fe0b9d5": "Legt deine genehmigten Kommentare, +1s und Nachfragen in ein ausstehendes Review auf GitHub. Dort reichst du es ein.",
+  "82b162f4260c12a8": "Anwenden bestätigt die angezeigten Beheben/Ablehnen-Entscheidungen, postet dein Review, antwortet und löst auf.",
+  "57384bba7d8017af": "Ausstehendes Review vorbereiten",
+  "f901f068d7f52e11": "Genehmigte Befunde anwenden",
+  "61568abcf1b48038": "Auf GitHub öffnen",
+  "e1b4f8fe8d48971f": "Review einreichen…",
+  "0ef208797cf23f6d": "Erneut prüfen",
+  "3e533f6a3ac2d810": ["Dein ausstehendes Review für PR #", ["pullRequestNumber"], " vorbereiten?"],
+  "be10963bafafbd18": ["Genehmigte Befunde auf PR #", ["pullRequestNumber"], " anwenden?"],
+  "baf5fc167fd320e1": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Du hast auf GitHub schon ein ausstehendes Review mit ",
+          ["count"],
+          " Kommentar. Füge diese hinzu oder fang neu an, wodurch dieser Entwurf zuerst gelöscht wird."
+        ],
+        "other": [
+          "Du hast auf GitHub schon ein ausstehendes Review mit ",
+          ["count"],
+          " Kommentaren. Füge diese hinzu oder fang neu an, wodurch dieser Entwurf zuerst gelöscht wird."
+        ]
+      }
+    ]
+  ],
+  "98b6863f61bb0e17": "Es läuft im Review-Chat, du kannst also zusehen oder es stoppen. Du liest das Review auf GitHub und reichst es dort ein.",
+  "624c82ff856cbf1c": "Es läuft im Review-Chat, du kannst also zusehen oder es stoppen. Schlägt ein Check fehl, wird nichts gepusht und der Agent sagt es dort.",
+  "4945abc3318d213c": "Review vorbereiten",
+  "3dae8a65e0436a00": "Anwenden",
+  "5fc35138b0ff1aea": "Neu anfangen",
+  "0fe4cec84c9fd8c2": "Zu meinem ausstehenden Review hinzufügen",
+  "9e56a6b6a85e3427": ["Wieder über ", ["name"], " sprechen"],
+  "7673398d7ceb3c93": "Über keinen Punkt sprechen",
+  "a025f60f2350ea09": "Nachrichten betreffen keinen Punkt",
+  "de1a0d4974abaeac": "Frag zu diesem Punkt oder sag mir, was ich ändern soll",
+  "1098c7930831991f": "Der Chat ist noch nicht bei diesem Client angekommen",
+  "62ad40206006ce43": "Öffne ihn gleich über die Seitenleiste.",
+  "c08e997483267be5": "Eigener Chat konnte nicht geöffnet werden",
+  "f3e170b8723ae1f3": "Mehr zu diesem Punkt",
+  "0232dbfde1cdada5": "In eigenem Chat besprechen",
+  "37eda56a02f40787": "Wird in einem eigenen Chat besprochen.",
+  "c24078b86eebc20f": "Öffnen",
+  "4487773caa5e4078": ["#", ["number"], " im Review-Tab öffnen"],
+  "48e84c07f2e20f79": [
+    [
+      "talked",
+      "plural",
+      {
+        "one": [["talked"], " Nachricht zu diesem Punkt"],
+        "other": [["talked"], " Nachrichten zu diesem Punkt"]
+      }
+    ]
+  ],
+  "c80755db3dd27872": "früherer Commit · Code geändert",
+  "81db0c1a68cb040d": "früherer Commit · nicht angefasst",
+  "8fd75eb5ac8bd335": ["#", ["number"], " als angesehen markieren"],
+  "2ae1918fd11fde13": "Noch keine Entscheidung.",
+  "fbcb1a091c0ac1b9": ["Meine Entscheidung: ", ["decision"], "."],
+  "53405944fdd28cde": ["**Problem:** ", ["problem"]],
+  "cac86347a3bd899d": ["**Lösung:** ", ["solution"]],
+  "8c53498e6edfc198": ["**Grund für die Ablehnung:** ", ["reason"]],
+  "a11dd223001b4670": ["**Braucht noch:** ", ["reason"]],
+  "ce229a197524fa5b": ["**Warum überspringen:** ", ["reason"]],
+  "199643536cffea94": ["Was mit #", ["number"], " tun"],
+  "58c28e1d93d4bc40": ["Entscheidung für #", ["number"]],
+  "81605e3bf8930247": "Deine Nachrichten zu diesem Punkt",
+  "19d2c04019b24807": "Angesehen",
+  "3617f6bf40fb6a98": [
+    "Bereits in #",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " behoben, im selben Stack."
+  ],
+  "1ba3580a3678587b": "Offen",
+  "88e2498a552df26a": "Von jemand anderem angemerkt, nicht von deinem Review. Nichts für dich zu entscheiden.",
+  "c5d1771a84191f08": "Entscheidung",
+  "7ad16be4e5df0235": "Review-Fortschritt",
+  "8544dd95cda42834": "Gefundene Probleme pro Runde",
+  "c35b19f0e6cc1bd0": [
+    "Runde ",
+    ["number"],
+    " · ",
+    ["sha"],
+    ": ",
+    ["found"],
+    " gefunden, ",
+    ["open"],
+    " offen"
+  ],
+  "7f2814fad5fa9126": [
+    "Dein Ziel · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "ca5dd1d6dca7b605": "Gefundene Probleme je Runde",
+  "ca831c76a87f7d89": "Kürzer",
+  "99e7686f698db009": "Freundlicher",
+  "feeefd92ea659d6d": "Commit erwähnen",
+  "561994f5f179a227": "Die Antwort konnte nicht gespeichert werden",
+  "91bc303342b4a0f7": "Umformulierung konnte nicht angefragt werden",
+  "ad45463b3417f1b7": "Noch keine Antwort entworfen. Die Triage entwirft eine.",
+  "4dc2723400bdfaa6": "Nichts zu beantworten: Das ist ein fehlgeschlagener Check. Er steht in deinem geposteten Review.",
+  "b181ad6f140ca5e1": "Von deinem Review gefunden, daher gibt es keinen Thread zum Antworten. Er steht in deinem geposteten Review.",
+  "120e9b46cc6d3107": ["Antwort für #", ["number"]],
+  "21f72fce9572fbf5": "Wird umformuliert…",
+  "653fcec05f23b347": "Umformulieren",
+  "a116a0050b6be63d": ["Antwort für #", ["number"], " bearbeiten"],
+  "e2f5a3551c85ac34": "Du",
+  "ef0a0cb79a7e92fe": [
+    "Antwort an ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · Entwurf"
+  ],
+  "2792d9f82fba6063": "Umformulieren fehlgeschlagen",
+  "f3b0e4c1311ae9c0": "einem anderen Stil",
+  "c149dd8edb07a58e": "dem alten Format",
+  "b5f67f25d8b9351a": "Schreibstil",
+  "6a6a4936334579e9": "Schreibstile in den Einstellungen verwalten",
+  "1a7fdd6406cfe5b8": "Schreibstil für dieses und spätere Reviews",
+  "821f048821f174dc": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " offener Punkt ist in ", ["fromLabel"], "."],
+        "other": [["count"], " offene Punkte sind in ", ["fromLabel"], "."]
+      }
+    ]
+  ],
+  "c37c1239d45ae595": ["Offene Punkte in ", ["label"], " umformulieren"],
+  "8fd6cd4f66668db0": "Schreibstil",
+  "541376e5fae69110": "Bearbeiten",
+  "567a0fc5ac74ce42": "Die Triage konnte nicht gestartet werden",
+  "67442ee76ebb7898": "Angewendete Arbeit",
+  "e13c25fafb0f0fe1": "Reviews werden gesichtet…",
+  "ed0e83be5c4c238b": "Anzeigen",
+  "b780bb7c5b026879": ["Review-Runde ", ["number"]],
+  "bde84de9981d04c0": [["count"], " aus einem früheren Commit · ", ["counts"]],
+  "60c47055216a5093": "Code geändert",
+  "a91aeb90a63ea373": "nicht angefasst",
+  "0246c7d90ab28e65": "gelöst",
+  "19feed1166664e4e": "offen",
+  "2b3cd89b35d568c6": "nicht gepostet",
+  "6c4a97606ebab359": "Fehlgeschlagen · kein Review erstellt",
+  "e735841035e77cc2": [
+    "Runde ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "017c99dd62318d8c": "Offene Punkte",
+  "f97369ad9dd7ba26": [
+    "Review-Runde ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "b41dfb00fc023cd9": [["human"], " · Review auf GitHub"],
+  "f1bd393d223bf5d5": "Lese, was es gesagt hat…",
+  "5faf2717ea78c1c2": "Dieses Review konnte nicht gelesen werden.",
+  "3758702c4623a45b": "Die rohen Befunde deines Reviews. Nichts wird gepostet, bis du anwendest.",
+  "617e09924bc0ba39": "Genau das, was es geschrieben hat. Die Triage entscheidet, was mit jedem passiert.",
+  "e7c4a273fabaf6aa": "Angemerkt von",
+  "f73f0112ae73e143": "Dein Review",
+  "c8415f0f524da4b1": "Noch nicht ausgeführt. Ein zweiter, unabhängiger Blick.",
+  "d728129b9651b6ff": "Review starten",
+  "c7115b4249ac069d": "Stilname",
+  "291fbb2a7080355a": "Wie Befunde in diesem Stil klingen",
+  "8b6a5cb11f0c5a11": "Wie soll jeder Befund klingen? Zum Beispiel: eine Zeile dazu, was kaputtgeht, dann die Lösung als Checkliste. Kein Fachjargon.",
+  "9d17484ded42e63e": [
+    "Ausgehend von ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "aba29e77e52bca46": "Löschen",
+  "ecd1773fa9bab14b": "Beispiel",
+  "9a59a520c4fc51ff": "Regeln, denen der Agent folgt"
 }

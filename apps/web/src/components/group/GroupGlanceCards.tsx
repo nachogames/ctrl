@@ -14,6 +14,7 @@ import {
 } from "@t3tools/contracts";
 import { groupLinkLabel } from "@t3tools/shared/threadGroups";
 import { useNavigate } from "@tanstack/react-router";
+import { msg, T, useGT } from "gt-react";
 import {
   ActivityIcon,
   CheckIcon,
@@ -33,6 +34,7 @@ import { useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } fr
 
 import { useOpenLink } from "~/browser/useOpenLink";
 import { isElectron } from "~/env";
+import { m } from "~/i18n/messages";
 import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
 import { useThreadGroupActions } from "~/hooks/useThreadGroupActions";
 import { cn, randomUUID } from "~/lib/utils";
@@ -92,7 +94,7 @@ function errorToast(title: string, error: unknown) {
     stackedThreadToast({
       type: "error",
       title,
-      description: error instanceof Error ? error.message : "An error occurred.",
+      description: error instanceof Error ? error.message : m(msg("An error occurred.")),
     }),
   );
 }
@@ -113,6 +115,7 @@ export function GroupGlanceCards(props: {
   runner: GroupScriptRunner;
 }) {
   const { group, runner } = props;
+  const gt = useGT();
   const project = useProject({ environmentId: group.environmentId, projectId: group.projectId });
   const cwd = group.worktreePath ?? project?.workspaceRoot ?? null;
   const status = useEnvironmentQuery(
@@ -239,7 +242,7 @@ export function GroupGlanceCards(props: {
                 <Button
                   size="icon-xs"
                   variant="ghost-muted"
-                  aria-label="Copy branch name"
+                  aria-label={gt`Copy branch name`}
                   onClick={() => branchCopy.copyToClipboard(branch, undefined)}
                 >
                   {branchCopy.isCopied ? <CheckIcon /> : <CopyIcon />}
@@ -259,7 +262,7 @@ export function GroupGlanceCards(props: {
                 <Button
                   size="icon-xs"
                   variant="ghost-muted"
-                  aria-label="Open pull request"
+                  aria-label={gt`Open pull request`}
                   onClick={() =>
                     useRightPanelStore.getState().openPullRequest(props.threadRef, {
                       projectId: group.projectId,
@@ -314,7 +317,7 @@ export function GroupGlanceCards(props: {
               <Button
                 size="icon-xs"
                 variant="ghost-muted"
-                aria-label="Link ticket"
+                aria-label={gt`Link ticket`}
                 disabled={!canOrchestrate}
                 onClick={() => setLinking(true)}
               >
@@ -342,13 +345,13 @@ export function GroupGlanceCards(props: {
                   variant="ghost-muted"
                   onClick={() => void navigate({ to: "/settings/projects" })}
                 >
-                  Set up
+                  <T>Set up</T>
                 </Button>
               ) : running && previewUrl !== undefined ? (
                 <Button
                   size="icon-xs"
                   variant="ghost-muted"
-                  aria-label="Open frontend in preview"
+                  aria-label={gt`Open frontend in preview`}
                   onClick={() =>
                     void openServer(previewUrl).catch((error: unknown) => {
                       errorToast("Unable to open the link", error);
@@ -361,12 +364,12 @@ export function GroupGlanceCards(props: {
                 <Button
                   size="xs"
                   variant="ghost-muted"
-                  aria-label={`Start ${script.name}`}
+                  aria-label={gt`Start ${{ name: script.name }}`}
                   disabled={!runner.canOperate || runner.startState(script.id) !== "idle"}
                   onClick={() => void runner.start(script, props.threadRef.threadId)}
                 >
                   <PlayIcon aria-hidden />
-                  {runner.startState(script.id) === "starting" ? "Starting…" : "Start"}
+                  {runner.startState(script.id) === "starting" ? <T>Starting…</T> : <T>Start</T>}
                 </Button>
               )
             }
@@ -395,13 +398,13 @@ export function GroupGlanceCards(props: {
                   disabled={!canOrchestrate || recreating}
                   onClick={() => void recreate(recreateGroupId)}
                 >
-                  {recreating ? "Recreating…" : "Recreate worktree"}
+                  {recreating ? <T>Recreating…</T> : <T>Recreate worktree</T>}
                 </Button>
               ) : cwd === null ? null : canReveal ? (
                 <Button
                   size="icon-xs"
                   variant="ghost-muted"
-                  aria-label="Reveal in file manager"
+                  aria-label={gt`Reveal in file manager`}
                   onClick={() => void reveal(cwd)}
                 >
                   <FolderOpenIcon />
@@ -410,7 +413,7 @@ export function GroupGlanceCards(props: {
                 <Button
                   size="icon-xs"
                   variant="ghost-muted"
-                  aria-label="Copy path"
+                  aria-label={gt`Copy path`}
                   onClick={() => pathCopy.copyToClipboard(cwd, undefined)}
                 >
                   {pathCopy.isCopied ? <CheckIcon /> : <CopyIcon />}
@@ -543,6 +546,7 @@ function TicketChips(props: {
   onOpen: (url: string) => void;
   onUnlink: (linkId: string) => void;
 }) {
+  const gt = useGT();
   return (
     <span className="flex min-w-0 flex-wrap items-center gap-1">
       {props.tickets.map((chip) => {
@@ -567,7 +571,7 @@ function TicketChips(props: {
               <Button
                 size="icon-xs"
                 variant="ghost-muted"
-                aria-label={`Unlink ${chip.label}`}
+                aria-label={gt`Unlink ${{ label: chip.label }}`}
                 onClick={() => props.onUnlink(linkId)}
               >
                 <XIcon />
@@ -587,6 +591,7 @@ function CompactTicketChips(props: {
   onOpen: (url: string) => void;
   onUnlink: (linkId: string) => void;
 }) {
+  const gt = useGT();
   const [expanded, setExpanded] = useState(false);
   const { shown, hidden } = compactTicketChips(props.tickets, expanded);
   return (
@@ -596,7 +601,7 @@ function CompactTicketChips(props: {
         <Badge
           variant="outline"
           size="sm"
-          render={<button type="button" aria-label={`Show ${hidden} more tickets`} />}
+          render={<button type="button" aria-label={gt`Show ${{ hidden }} more tickets`} />}
           onClick={() => setExpanded(true)}
         >
           +{hidden}
@@ -611,6 +616,7 @@ function LinkTicketInput(props: {
   onSubmit: (url: string, label: string) => void;
   onCancel: () => void;
 }) {
+  const gt = useGT();
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
@@ -621,7 +627,7 @@ function LinkTicketInput(props: {
       // Only http(s) URLs get a label, so nothing else can become a link.
       const label = groupLinkLabel(draft);
       if (label === null) {
-        setError("Not a web address");
+        setError(gt`Not a web address`);
         return;
       }
       props.onSubmit(draft.trim(), label);
@@ -635,8 +641,8 @@ function LinkTicketInput(props: {
       <Input
         size="compact"
         autoFocus
-        aria-label="Ticket URL"
-        placeholder="Paste a Linear or GitHub issue URL"
+        aria-label={gt`Ticket URL`}
+        placeholder={gt`Paste a Linear or GitHub issue URL`}
         value={draft}
         onChange={(event) => {
           setDraft(event.target.value);

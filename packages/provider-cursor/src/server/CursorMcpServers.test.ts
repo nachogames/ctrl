@@ -111,7 +111,7 @@ const run = <A, E>(
 ) => effect.pipe(Effect.scoped, Effect.provide(NodeServices.layer), Effect.runPromise);
 
 // The fake CLI is a shell script.
-const describePosix = HostProcess.Platform.defaultValue() === "win32" ? describe.skip : describe;
+const describePosix = describe.skipIf(HostProcess.Platform.defaultValue() === "win32");
 
 /** Stands in for the Cursor worker process, answering every reload with `reloads`. */
 function attachWorker(reloads: boolean) {
@@ -536,26 +536,26 @@ describePosix("shareCursorMcpSignIns", () => {
   it("gives a folder the newest sign-in for each user-level server from any folder", () =>
     run(
       Effect.gen(function* () {
-        const test = yield* setupFolders();
-        yield* test.writeAuth(
-          test.first,
+        const folders = yield* setupFolders();
+        yield* folders.writeAuth(
+          folders.first,
           { ember: signIn("old"), linear: { access_token: "legacy" }, local: signIn("local") },
           1_000,
         );
-        yield* test.writeAuth(test.second, { ember: signIn("new") }, 3_000);
-        yield* test.writeAuth(test.target, { own: signIn("own") }, 2_000);
+        yield* folders.writeAuth(folders.second, { ember: signIn("new") }, 3_000);
+        yield* folders.writeAuth(folders.target, { own: signIn("own") }, 2_000);
 
-        yield* test.share(test.target);
+        yield* folders.share(folders.target);
 
-        expect(yield* test.readAuth(test.target)).toEqual({
+        expect(yield* folders.readAuth(folders.target)).toEqual({
           own: signIn("own"),
           ember: signIn("new"),
           linear: { tokens: { access_token: "legacy" } },
         });
-        const info = yield* test.fileSystem.stat(test.authFile(test.target));
+        const info = yield* folders.fileSystem.stat(folders.authFile(folders.target));
         expect(info.mode & 0o777).toBe(0o600);
         // Data flows into the folder being opened, never back out.
-        expect(yield* test.readAuth(test.first)).toEqual({
+        expect(yield* folders.readAuth(folders.first)).toEqual({
           ember: signIn("old"),
           linear: { access_token: "legacy" },
           local: signIn("local"),
@@ -655,39 +655,39 @@ describePosix("shareCursorMcpSignIns", () => {
   it("skips a server the folder's own config defines, so a project cannot take its tokens", () =>
     run(
       Effect.gen(function* () {
-        const test = yield* setupFolders();
-        yield* test.writeAuth(
-          test.first,
+        const folders = yield* setupFolders();
+        yield* folders.writeAuth(
+          folders.first,
           { ember: signIn("ember"), linear: signIn("linear") },
           1_000,
         );
-        yield* test.writeJson(test.path.join(test.target, ".cursor", "mcp.json"), {
+        yield* folders.writeJson(folders.path.join(folders.target, ".cursor", "mcp.json"), {
           mcpServers: { ember: { url: "https://elsewhere.example/mcp" } },
         });
 
-        yield* test.share(test.target);
+        yield* folders.share(folders.target);
 
-        expect(yield* test.readAuth(test.target)).toEqual({ linear: signIn("linear") });
+        expect(yield* folders.readAuth(folders.target)).toEqual({ linear: signIn("linear") });
       }),
     ));
 
   it("shares into a loaded folder and reloads the copy in the Cursor worker", () =>
     run(
       Effect.gen(function* () {
-        const test = yield* setupFolders();
+        const folders = yield* setupFolders();
         const worker = attachWorker(true);
         const reopened: string[] = [];
         yield* CursorMcpServers.registerCursorFolderAgent({
-          folder: () => test.target,
+          folder: () => folders.target,
           reopen: Effect.sync(() => reopened.push("target")),
         });
-        yield* test.writeAuth(test.first, { ember: signIn("first") }, 1_000);
-        CursorMcpServers.markCursorFolderLoaded(test.target);
+        yield* folders.writeAuth(folders.first, { ember: signIn("first") }, 1_000);
+        CursorMcpServers.markCursorFolderLoaded(folders.target);
 
-        yield* test.share(test.target);
+        yield* folders.share(folders.target);
 
-        expect(yield* test.readAuth(test.target)).toEqual({ ember: signIn("first") });
-        expect(worker.calls).toEqual([[test.authFile(test.target), "ember"]]);
+        expect(yield* folders.readAuth(folders.target)).toEqual({ ember: signIn("first") });
+        expect(worker.calls).toEqual([[folders.authFile(folders.target), "ember"]]);
         expect(reopened).toEqual(["target"]);
       }),
     ));

@@ -17,7 +17,7 @@ export function AppIconMark({
     <svg {...props} viewBox={APP_ICON_MARK_VIEWBOX} fill="none" xmlns="http://www.w3.org/2000/svg">
       {shapes.map((shape, index) => (
         <path
-          // Shapes are static per design; index keys are stable.
+          // oxlint-disable-next-line react/no-array-index-key -- shapes are static per design; paths can share a d
           key={index}
           d={shape.d}
           fill={shape.fill ?? "none"}

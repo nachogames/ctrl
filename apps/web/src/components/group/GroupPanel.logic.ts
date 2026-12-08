@@ -1,5 +1,6 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import type { ThreadId } from "@t3tools/contracts";
+import { msg } from "gt-react";
 
 import { formatElapsedDurationLabel } from "../../timestampFormat";
 import { sidebarActivityMs, type SidebarThreadStatus } from "../Sidebar.logic";
@@ -39,18 +40,19 @@ export function groupChatSubtitle(input: {
 }
 
 export interface GroupStatusPill {
+  /** A `msg()` string; render it through `useMessages()`. */
   label: string;
   colorClass: string;
 }
 
 // Same hues as `resolveThreadStatusPill` and the sidebar's group status dot.
 const GROUP_STATUS_PILLS: Partial<Record<SidebarThreadStatus, GroupStatusPill>> = {
-  approval: { label: "Approval", colorClass: "text-amber-600 dark:text-amber-300/90" },
-  input: { label: "Needs input", colorClass: "text-indigo-600 dark:text-indigo-300/90" },
-  failed: { label: "Failed", colorClass: "text-error" },
-  working: { label: "Working", colorClass: "text-sky-600 dark:text-sky-300/80" },
-  waiting: { label: "Waiting", colorClass: "text-muted-foreground" },
-  limited: { label: "Usage limit", colorClass: "text-warning-foreground" },
+  approval: { label: msg("Approval"), colorClass: "text-amber-600 dark:text-amber-300/90" },
+  input: { label: msg("Needs input"), colorClass: "text-indigo-600 dark:text-indigo-300/90" },
+  failed: { label: msg("Failed"), colorClass: "text-error" },
+  working: { label: msg("Working"), colorClass: "text-sky-600 dark:text-sky-300/80" },
+  waiting: { label: msg("Waiting"), colorClass: "text-muted-foreground" },
+  limited: { label: msg("Usage limit"), colorClass: "text-warning-foreground" },
 };
 
 /** The pill for a group or chat status; a chat at rest shows none. */

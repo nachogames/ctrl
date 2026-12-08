@@ -19,6 +19,7 @@ import {
   reviewWritingStyles,
   saveReviewStyleDraft,
 } from "@t3tools/shared/reviewWritingStyles";
+import { part, plural, T, useGT } from "gt-react-native";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
@@ -42,6 +43,7 @@ export function ReviewWritingStyleCard(props: {
   readonly sessionId: ReviewSessionId;
   readonly view: ReviewRoundView | undefined;
 }) {
+  const gt = useGT();
   const { presentation } = useEnvironmentPresentation(props.environmentId);
   // Clients decode a default for the setting, so only the capability tells an older server apart.
   const setting =
@@ -94,17 +96,17 @@ export function ReviewWritingStyleCard(props: {
   };
   const fromLabel =
     from.size !== 1
-      ? "another style"
+      ? gt`another style`
       : from.has(null)
-        ? "the old format"
-        : (styles.find((style) => from.has(style.id))?.label ?? "another style");
+        ? gt`the old format`
+        : (styles.find((style) => from.has(style.id))?.label ?? gt`another style`);
   if (setting === undefined) return null;
   return (
     <PullRequestCardGroup>
-      <View className="gap-3 p-4" accessibilityLabel="Writing style">
+      <View className="gap-3 p-4" accessibilityLabel={gt`Writing style`}>
         <View className="flex-row items-center">
           <Text className="flex-1 text-2xs font-t3-medium uppercase text-foreground-muted">
-            Writing style
+            <T>Writing style</T>
           </Text>
           {!selected.builtIn && editable && form === null ? (
             <Pressable
@@ -118,7 +120,9 @@ export function ReviewWritingStyleCard(props: {
               }
               className="px-1 py-1 active:opacity-70"
             >
-              <Text className="text-xs font-t3-medium text-primary-text">Edit</Text>
+              <Text className="text-xs font-t3-medium text-primary-text">
+                <T context="verb, edits a writing style">Edit</T>
+              </Text>
             </Pressable>
           ) : null}
           <Pressable
@@ -127,7 +131,7 @@ export function ReviewWritingStyleCard(props: {
             className="px-1 py-1 active:opacity-70"
           >
             <Text className="text-xs font-t3-medium text-primary-text">
-              {showExample ? "Hide example" : "See example"}
+              {showExample ? gt`Hide example` : gt`See example`}
             </Text>
           </Pressable>
         </View>
@@ -151,8 +155,8 @@ export function ReviewWritingStyleCard(props: {
           <Chip
             size="small"
             icon="plus"
-            label="New style"
-            accessibilityLabel="New writing style"
+            label={gt`New style`}
+            accessibilityLabel={gt`New writing style`}
             disabled={!editable || full || form !== null}
             onPress={() => setForm({ editing: null, name: "", instructions: "" })}
           />
@@ -160,18 +164,18 @@ export function ReviewWritingStyleCard(props: {
         {form === null ? null : (
           <View className="gap-2 rounded-xl border border-border-subtle px-3 py-3">
             <AppTextInput
-              accessibilityLabel="Style name"
+              accessibilityLabel={gt`Style name`}
               value={form.name}
               onChangeText={(name) => setForm({ ...form, name })}
-              placeholder="Style name"
+              placeholder={gt`Style name`}
               maxLength={MAX_REVIEW_STYLE_NAME_LENGTH}
               className="min-h-10 rounded-xl px-3 py-2 text-base text-foreground"
             />
             <AppTextInput
-              accessibilityLabel="How should each finding read?"
+              accessibilityLabel={gt`How should each finding read?`}
               value={form.instructions}
               onChangeText={(instructions) => setForm({ ...form, instructions })}
-              placeholder="How should each finding read? For example: one sentence on what breaks, then the fix as a checklist."
+              placeholder={gt`How should each finding read? For example: one sentence on what breaks, then the fix as a checklist.`}
               multiline
               maxLength={MAX_REVIEW_STYLE_INSTRUCTIONS_LENGTH}
               autoCapitalize="sentences"
@@ -184,7 +188,7 @@ export function ReviewWritingStyleCard(props: {
                 className="self-start px-1 py-1 active:opacity-70"
               >
                 <Text className="text-xs font-t3-medium text-primary-text">
-                  Start from {selected.label}
+                  {gt`Start from ${{ style: selected.label }}`}
                 </Text>
               </Pressable>
             ) : null}
@@ -193,16 +197,16 @@ export function ReviewWritingStyleCard(props: {
                 <Button
                   size="compact"
                   tone="danger"
-                  label="Delete"
+                  label={gt({ context: "verb, deletes a writing style" })`Delete`}
                   onPress={() => void saveStyles(deleteReviewStyle(current, form.editing ?? ""))}
                 />
               ) : null}
               <View className="flex-1" />
-              <Button size="compact" label="Cancel" onPress={() => setForm(null)} />
+              <Button size="compact" label={gt`Cancel`} onPress={() => setForm(null)} />
               <Button
                 size="compact"
                 tone="primary"
-                label="Save"
+                label={gt`Save`}
                 disabled={form.name.trim() === "" || form.instructions.trim() === ""}
                 onPress={submit}
               />
@@ -215,13 +219,13 @@ export function ReviewWritingStyleCard(props: {
             {selected.example === null ? null : (
               <>
                 <Text className="text-2xs font-t3-semibold uppercase text-foreground-muted">
-                  Example
+                  <T>Example</T>
                 </Text>
                 <PullRequestMarkdown lineBreaks={false} markdown={selected.example} />
               </>
             )}
             <Text className="text-2xs font-t3-semibold uppercase text-foreground-muted">
-              Rules the agent follows
+              <T>Rules the agent follows</T>
             </Text>
             <PullRequestMarkdown lineBreaks={false} markdown={selected.rules} />
           </View>
@@ -229,13 +233,14 @@ export function ReviewWritingStyleCard(props: {
         {stale.length === 0 ? null : (
           <View className="gap-2 border-t border-border-subtle pt-3">
             <Text className="text-xs text-foreground-muted">
-              {stale.length === 1 ? "1 open point is" : `${stale.length} open points are`} in{" "}
-              {fromLabel}.
+              {gt`${plural({ count: stale.length }, { one: part`${{ count: stale.length }} open point is`, other: part`${{ count: stale.length }} open points are` })} in ${{ style: fromLabel }}.`}
             </Text>
             <Button
               size="compact"
               tone="primary"
-              label={rewriting ? "Rewriting…" : `Rewrite open points in ${selected.label}`}
+              label={
+                rewriting ? gt`Rewriting…` : gt`Rewrite open points in ${{ style: selected.label }}`
+              }
               disabled={!canRequest || rewriting}
               onPress={async () => {
                 setSendingRewrite(true);

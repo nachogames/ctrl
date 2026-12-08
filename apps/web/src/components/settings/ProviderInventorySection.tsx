@@ -8,6 +8,7 @@ import {
   type ProviderInventoryKind,
   type ProviderInventorySection as InventorySection,
 } from "@t3tools/contracts";
+import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { ExternalLinkIcon } from "lucide-react";
 import { useState } from "react";
 import {
@@ -29,10 +30,10 @@ import { FoldedSettingsSection } from "./FoldedSettingsSection";
 import { countDisabledInventory, inventoryItemDetail } from "./ProviderInventorySection.logic";
 
 const GROUPS: ReadonlyArray<{ readonly kind: ProviderInventoryKind; readonly title: string }> = [
-  { kind: "connectors", title: "Connectors" },
-  { kind: "plugins", title: "Plugins" },
-  { kind: "mcpServers", title: "MCP servers" },
-  { kind: "skills", title: "Skills" },
+  { kind: "connectors", title: msg("Connectors") },
+  { kind: "plugins", title: msg("Plugins") },
+  { kind: "mcpServers", title: msg("MCP servers") },
+  { kind: "skills", title: msg("Skills") },
 ];
 const COLLAPSED_ROWS = 8;
 
@@ -57,6 +58,8 @@ export function ProviderInventoryList(props: {
   readonly disabled: ProviderDisabledInventory | undefined;
   readonly readOnly?: boolean;
 }) {
+  const gt = useGT();
+  const m = useMessages();
   const canManage = useEnvironmentScope(props.environmentId, AuthProvidersManageScope);
   const persistProviderInstance = usePersistEnvironmentProviderInstanceMutation(
     props.environmentId,
@@ -76,13 +79,13 @@ export function ProviderInventoryList(props: {
           <>
             <span className="min-w-0 flex-1 text-destructive">{query.error}</span>
             <Button size="xs" variant="ghost" onClick={query.refresh}>
-              Retry
+              <T>Retry</T>
             </Button>
           </>
         ) : (
           <>
             <Spinner size="xs" tone="muted" />
-            Starting the provider to see what it loads…
+            <T>Starting the provider to see what it loads…</T>
           </>
         )}
       </div>
@@ -105,8 +108,8 @@ export function ProviderInventoryList(props: {
       const error = squashAtomCommandFailure(result);
       toastManager.add({
         type: "error",
-        title: "Could not save provider settings",
-        description: error instanceof Error ? error.message : "The settings update failed.",
+        title: gt`Could not save provider settings`,
+        description: error instanceof Error ? error.message : gt`The settings update failed.`,
       });
     }
   };
@@ -116,8 +119,8 @@ export function ProviderInventoryList(props: {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="min-w-0 text-xs text-muted-foreground">
           {listedGroups.length === 0
-            ? "T3 can't list connectors for this provider yet."
-            : "Switching something off only changes T3. Changes apply when the provider is idle; running work keeps its current tools."}
+            ? gt`T3 can't list connectors for this provider yet.`
+            : gt`Switching something off only changes T3. Changes apply when the provider is idle; running work keeps its current tools.`}
         </p>
         <div className="flex shrink-0 items-center gap-1">
           {host && inventory.manageUrl ? (
@@ -126,13 +129,15 @@ export function ProviderInventoryList(props: {
               variant="ghost"
               render={<a href={inventory.manageUrl} target="_blank" rel="noreferrer" />}
             >
-              Manage on {host}
+              <T>
+                Manage on <Var>{host}</Var>
+              </T>
               <ExternalLinkIcon />
             </Button>
           ) : null}
           <Button size="xs" variant="ghost" disabled={query.isPending} onClick={query.refresh}>
             {query.isPending ? <Spinner size="xs" /> : null}
-            Refresh
+            <T>Refresh</T>
           </Button>
         </div>
       </div>
@@ -140,7 +145,7 @@ export function ProviderInventoryList(props: {
       {listedGroups.map(({ kind, title }) => (
         <InventoryGroup
           key={kind}
-          title={title}
+          title={m(title)}
           section={inventory[kind]}
           disabledIds={props.disabled?.[kind]}
           onToggle={
@@ -162,6 +167,7 @@ function InventoryGroup(props: {
   readonly disabledIds: ReadonlyArray<string> | undefined;
   readonly onToggle: ((id: string, enabledInT3: boolean) => void) | undefined;
 }) {
+  const gt = useGT();
   const [expanded, setExpanded] = useState(false);
   const { section } = props;
   if (section._tag === "Unsupported") return null;
@@ -184,7 +190,11 @@ function InventoryGroup(props: {
   return (
     <div>
       <GroupLabel title={props.title} count={items.length} />
-      {items.length === 0 ? <p className="px-2 text-xs text-muted-foreground">None</p> : null}
+      {items.length === 0 ? (
+        <p className="px-2 text-xs text-muted-foreground">
+          <T>None</T>
+        </p>
+      ) : null}
       {visible.map((item) => (
         <InventoryRow
           key={item.id}
@@ -195,7 +205,7 @@ function InventoryGroup(props: {
       ))}
       {items.length > visible.length ? (
         <Button size="xs" variant="ghost-muted" onClick={() => setExpanded(true)}>
-          Show {items.length - visible.length} more
+          {gt`Show ${{ count: items.length - visible.length }} more`}
         </Button>
       ) : null}
     </div>
@@ -216,6 +226,7 @@ function InventoryRow(props: {
   readonly enabledInT3: boolean;
   readonly onToggle: ((enabledInT3: boolean) => void) | undefined;
 }) {
+  const gt = useGT();
   const { item } = props;
   const detail = inventoryItemDetail(item);
   return (
@@ -239,7 +250,7 @@ function InventoryRow(props: {
           size="sm"
           checked={props.enabledInT3}
           onCheckedChange={props.onToggle}
-          aria-label={`Use ${item.name} in T3`}
+          aria-label={gt`Use ${{ name: item.name }} in T3`}
         />
       ) : null}
     </div>
@@ -280,14 +291,15 @@ export function ProviderInventorySection(props: {
   readonly disabled: ProviderDisabledInventory | undefined;
   readonly readOnly?: boolean;
 }) {
+  const gt = useGT();
   const canManage = useEnvironmentScope(props.environmentId, AuthProvidersManageScope);
   if (!canManage) return null;
   const offCount = countDisabledInventory(props.disabled);
   return (
     <FoldedSettingsSection
       id={`provider-instance-${props.instanceId}-inventory`}
-      title="Connectors, plugins & skills"
-      summary={offCount > 0 ? `${offCount} off in T3` : null}
+      title={gt`Connectors, plugins & skills`}
+      summary={offCount > 0 ? gt`${{ offCount }} off in T3` : null}
     >
       <ProviderInventoryList {...props} />
     </FoldedSettingsSection>

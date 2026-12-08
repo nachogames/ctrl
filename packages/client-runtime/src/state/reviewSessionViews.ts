@@ -7,6 +7,8 @@ import type {
   ReviewSessionSnapshot,
   ReviewSource,
 } from "@t3tools/contracts";
+import { mFallback, msg, part, plural } from "gt-i18n";
+import type { M } from "gt-i18n";
 import { isOpenReviewPoint, sourceNeedsTriage } from "@t3tools/shared/reviewPoints";
 
 import {
@@ -69,11 +71,16 @@ export function reviewRoundViews(snapshot: ReviewSessionSnapshot): ReadonlyArray
 }
 
 /** Whose thread a point's reply goes to, or null when it has no GitHub thread. */
-export function replyTarget(item: Pick<ReviewItem, "githubThreadIds" | "sources">): string | null {
+export function replyTarget(
+  item: Pick<ReviewItem, "githubThreadIds" | "sources">,
+  resolve: M = mFallback,
+): string | null {
   if (item.githubThreadIds.length === 0) return null;
   const human = item.sources.find((name) => name.startsWith("human:"));
   if (human !== undefined) return human.slice("human:".length);
-  return item.sources.includes("copilot") ? "Copilot" : "the thread";
+  // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, stays English
+  if (item.sources.includes("copilot")) return "Copilot";
+  return resolve(msg({ context: "who a reply goes to" })`the thread`);
 }
 
 /** "Run your review" is offered while the current round collects and has no local run. */
@@ -89,9 +96,10 @@ export function offersLocalReview(view: ReviewRoundView): boolean {
 export function draftUpdateLabel(
   item: Pick<ReviewItem, "draftReplyRevision" | "draftReplyBy">,
   seenRevision: number,
+  resolve: M = mFallback,
 ): string | null {
   return item.draftReplyBy === "agent" && item.draftReplyRevision > seenRevision
-    ? "Updated from chat"
+    ? resolve(msg("Updated from chat"))
     : null;
 }
 
@@ -147,10 +155,11 @@ export function triageButton(
   view: ReviewRoundView,
   items: ReadonlyArray<ReviewItem>,
   pendingRequest: ReviewPendingRequest | null | undefined,
+  resolve: M = mFallback,
 ): { readonly label: string; readonly busy: boolean; readonly ready: boolean } | null {
   if (!view.current || view.round.state !== "collecting") return null;
   if (pendingRequest?.tag === "triage") {
-    return { label: "Triaging…", busy: true, ready: false };
+    return { label: resolve(msg("Triaging…")), busy: true, ready: false };
   }
   const untriaged = view.sources.filter((source) => sourceNeedsTriage(source, items));
   const recheck = (view.history ?? []).filter(
@@ -158,16 +167,16 @@ export function triageButton(
   ).length;
   if (recheck > 0) {
     return {
-      label: `Recheck ${recheck} against the new code`,
+      label: resolve(msg`Recheck ${{ recheck }} against the new code`),
       busy: false,
       ready: true,
     };
   }
-  const label = reviewTriageLabel(untriaged.length);
+  const label = reviewTriageLabel(untriaged.length, resolve);
   if (label !== null) return { label, busy: false, ready: true };
   return view.sources.some((source) => source.state === "done")
     ? null
-    : { label: "Triage", busy: false, ready: false };
+    : { label: resolve(msg({ context: "verb, button" })`Triage`), busy: false, ready: false };
 }
 
 /** A rewrite the user asked for is pending until the draft is written again. */
@@ -190,32 +199,43 @@ export function toggledDecision(
   return item.suggestedDecision;
 }
 
-const threads = (count: number) => `${count} ${count === 1 ? "thread" : "threads"}`;
-
 /** The Apply confirmation's list. Every line is something apply does, or a promise it keeps. */
-export function reviewApplyLines(summary: {
-  readonly fixes: ReadonlyArray<number>;
-  readonly replies: number;
-  readonly resolves: number;
-  readonly findings: number;
-}): ReadonlyArray<string> {
+export function reviewApplyLines(
+  summary: {
+    readonly fixes: ReadonlyArray<number>;
+    readonly replies: number;
+    readonly resolves: number;
+    readonly findings: number;
+  },
+  resolve: M = mFallback,
+): ReadonlyArray<string> {
+  const { replies, resolves, findings } = summary;
   const lines: Array<string> = [];
   if (summary.fixes.length > 0) {
+    const numbers = summary.fixes.map((number) => `#${number}`).join(" ");
     lines.push(
-      `Fix ${summary.fixes.map((number) => `#${number}`).join(" ")}, run the checks, then commit and push. Never a force push.`,
+      resolve(msg`Fix ${{ numbers }}, run the checks, then commit and push. Never a force push.`),
     );
   }
-  if (summary.replies > 0) {
-    lines.push(`Reply to ${threads(summary.replies)} with the drafts you approved.`);
+  if (replies > 0) {
+    lines.push(
+      resolve(
+        msg`Reply to ${plural({ replies }, { one: part`${{ replies }} thread`, other: part`${{ replies }} threads` })} with the drafts you approved.`,
+      ),
+    );
   }
   lines.push(
-    summary.findings > 0
-      ? `Post your review as a record: its ${summary.findings} findings and what was decided for each.`
-      : "Post your review as a record of what was decided.",
+    findings > 0
+      ? resolve(
+          msg`Post your review as a record: its ${{ findings }} findings and what was decided for each.`,
+        )
+      : resolve(msg("Post your review as a record of what was decided.")),
   );
-  if (summary.resolves > 0) {
+  if (resolves > 0) {
     lines.push(
-      `Resolve ${threads(summary.resolves)} (yours, Copilot's and Claude's). Human threads only get a reply.`,
+      resolve(
+        msg`Resolve ${plural({ resolves }, { one: part`${{ resolves }} thread`, other: part`${{ resolves }} threads` })} (yours, Copilot's and Claude's). Human threads only get a reply.`,
+      ),
     );
   }
   return lines;

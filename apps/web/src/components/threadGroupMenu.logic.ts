@@ -1,5 +1,8 @@
 import type { ContextMenuItem } from "@t3tools/contracts";
 import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
+import { msg } from "gt-react";
+
+import { m, type MessageResolver } from "../i18n/messages";
 
 import {
   buildMoveToProjectMenuItems,
@@ -59,49 +62,70 @@ export function isThreadGroupSnoozed(
 /** Snooze presets as a submenu, shared by the group menu and a grouped chat's menu. */
 export function groupSnoozeChildren(
   presets: ReadonlyArray<SnoozePreset>,
+  resolve: MessageResolver = m,
 ): ReadonlyArray<ContextMenuItem<`snooze-group:${string}`>> {
   return [
     ...presets.map((preset) => ({
       id: `snooze-group:${preset.id}` as const,
       label: `${preset.label} (${preset.whenLabel})`,
     })),
-    { id: "snooze-group:custom" as const, label: "Custom…", separatorBefore: true },
+    { id: "snooze-group:custom" as const, label: resolve(msg("Custom…")), separatorBefore: true },
   ];
 }
 
 export function buildThreadGroupMenuItems(
   state: ThreadGroupMenuState,
+  resolve: MessageResolver = m,
 ): ReadonlyArray<ContextMenuItem<ThreadGroupMenuId>> {
-  if (!state.supports.threadGroups) return [{ id: "open-group-panel", label: "Open group panel" }];
+  if (!state.supports.threadGroups) {
+    return [{ id: "open-group-panel", label: resolve(msg("Open group panel")) }];
+  }
   const items: ReadonlyArray<ContextMenuItem<ThreadGroupMenuId>> = [
-    { id: "new-chat-in-group", label: "New chat in group", icon: "message-square-plus" },
-    { id: "rename-group", label: "Rename…", icon: "pencil", separatorBefore: true },
+    {
+      id: "new-chat-in-group",
+      label: resolve(msg("New chat in group")),
+      icon: "message-square-plus",
+    },
+    { id: "rename-group", label: resolve(msg("Rename…")), icon: "pencil", separatorBefore: true },
     state.isPinned
-      ? { id: "unpin-group", label: "Unpin group", icon: "pin-off" }
-      : { id: "pin-group", label: "Pin group", icon: "pin" },
+      ? { id: "unpin-group", label: resolve(msg("Unpin group")), icon: "pin-off" }
+      : { id: "pin-group", label: resolve(msg("Pin group")), icon: "pin" },
     ...(state.supports.snooze
       ? [
           state.isSnoozed
-            ? { id: "unsnooze-group" as const, label: "Wake group", icon: "clock" }
+            ? { id: "unsnooze-group" as const, label: resolve(msg("Wake group")), icon: "clock" }
             : {
                 id: "snooze-group" as const,
-                label: "Snooze group",
+                label: resolve(msg("Snooze group")),
                 icon: "clock",
-                children: groupSnoozeChildren(state.snoozePresets),
+                children: groupSnoozeChildren(state.snoozePresets, resolve),
               },
         ]
       : []),
     ...(state.supports.settlement
       ? [
           state.isSettled
-            ? { id: "unsettle-group" as const, label: "Unsettle group", icon: "circle-check" }
-            : { id: "settle-group" as const, label: "Settle group", icon: "circle-check" },
+            ? {
+                id: "unsettle-group" as const,
+                label: resolve(msg("Unsettle group")),
+                icon: "circle-check",
+              }
+            : {
+                id: "settle-group" as const,
+                label: resolve(msg("Settle group")),
+                icon: "circle-check",
+              },
         ]
       : []),
     // Icons come from a closed set (contextMenuFallback.ts); these two have none.
-    { id: "open-group-panel", label: "Open group panel" },
-    ...(state.moveToProject ? buildMoveToProjectMenuItems(state.moveToProject) : []),
-    { id: "ungroup", label: "Ungroup", destructive: true, separatorBefore: true },
+    { id: "open-group-panel", label: resolve(msg("Open group panel")) },
+    ...(state.moveToProject ? buildMoveToProjectMenuItems(state.moveToProject, resolve) : []),
+    {
+      id: "ungroup",
+      label: resolve(msg({ context: "verb, menu action" })`Ungroup`),
+      destructive: true,
+      separatorBefore: true,
+    },
   ];
   return state.canOperate
     ? items

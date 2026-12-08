@@ -4,8 +4,6 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import { useCallback } from "react";
-
 import { useAtomCommand } from "~/state/use-atom-command";
 import { toastManager } from "../../ui/toast";
 
@@ -19,21 +17,18 @@ export function useReviewCommand<W, A, E>(
   failureTitle: string,
 ): (value: W) => Promise<AtomCommandResult<A, E>> {
   const run = useAtomCommand(command, { label: failureTitle });
-  return useCallback(
-    async (value: W) => {
-      const result = await run(value);
-      if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
-        const failure = squashAtomCommandFailure(result);
-        toastManager.add({
-          type: "error",
-          title: failureTitle,
-          ...(failure instanceof Error && failure.message.length > 0
-            ? { description: failure.message }
-            : {}),
-        });
-      }
-      return result;
-    },
-    [failureTitle, run],
-  );
+  return async (value: W) => {
+    const result = await run(value);
+    if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
+      const failure = squashAtomCommandFailure(result);
+      toastManager.add({
+        type: "error",
+        title: failureTitle,
+        ...(failure instanceof Error && failure.message.length > 0
+          ? { description: failure.message }
+          : {}),
+      });
+    }
+    return result;
+  };
 }

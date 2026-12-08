@@ -9,6 +9,7 @@ import * as Effect from "effect/Effect";
 import type * as Fiber from "effect/Fiber";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
+import { mFallback, msg } from "gt-i18n";
 
 import { EnvironmentRegistry } from "../connection/registry.ts";
 import { request, runStream } from "../rpc/client.ts";
@@ -27,7 +28,7 @@ function failureMessage(cause: Cause.Cause<unknown>): string {
       return error.message;
     }
   }
-  return "Voice conversation failed.";
+  return mFallback(msg("Voice conversation failed."));
 }
 
 /**
@@ -85,6 +86,7 @@ export function makeVoiceSessionValidator(
           // The server reopens an idled-out session for voice; it needs a native thread to resume.
           if (!providerThread?.providerSessionId || !providerThread.nativeThreadRef) {
             return yield* new VoiceSessionUnavailable({
+              // oxlint-disable-next-line t3code/no-untranslated-copy -- recoverMissingVoiceSession matches this English text
               message: "The provider session is no longer running. Send a message first.",
             });
           }

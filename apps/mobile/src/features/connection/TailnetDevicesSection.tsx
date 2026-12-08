@@ -4,6 +4,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, TailnetDevice } from "@t3tools/contracts";
+import { part, plural, useGT } from "gt-react-native";
 import { useState } from "react";
 import { View } from "react-native";
 
@@ -43,6 +44,8 @@ export function TailnetDevicesSection(props: {
   const blockDevice = useAtomCommand(tailnetEnvironment.blockDevice, { reportFailure: false });
   const unblockDevice = useAtomCommand(tailnetEnvironment.unblockDevice, { reportFailure: false });
   const [busyId, setBusyId] = useState<string | null>(null);
+  const gt = useGT();
+  const environment = props.environmentLabel;
   const devices = listed.data?.devices ?? [];
 
   if (devices.length === 0) return null;
@@ -57,7 +60,7 @@ export function TailnetDevicesSection(props: {
     setBusyId(null);
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
       Dialog.alert(
-        device.blockedAt === null ? "Could not block the device" : "Could not unblock it",
+        device.blockedAt === null ? gt`Could not block the device` : gt`Could not unblock it`,
         failureMessage(result),
       );
     }
@@ -70,9 +73,11 @@ export function TailnetDevicesSection(props: {
       return;
     }
     Dialog.confirm({
-      title: `Block ${name}?`,
-      message: `${device.current ? `This is the device you are using, so it loses Tailscale access to ${props.environmentLabel} until it is unblocked. ` : ""}Its Tailscale sessions on ${props.environmentLabel} end now, and it cannot sign in through Tailscale until you unblock it. Sessions it made with a pairing code stay until you revoke them in Settings > Sharing & access on ${props.environmentLabel}. A device that rejoins Tailscale gets a new ID, so block it again or remove it from your tailnet.`,
-      confirmText: "Block",
+      title: gt`Block ${{ name }}?`,
+      message: device.current
+        ? gt`This is the device you are using, so it loses Tailscale access to ${{ environment }} until it is unblocked. Its Tailscale sessions on ${{ environment }} end now, and it cannot sign in through Tailscale until you unblock it. Sessions it made with a pairing code stay until you revoke them in Settings > Sharing & access on ${{ environment }}. A device that rejoins Tailscale gets a new ID, so block it again or remove it from your tailnet.`
+        : gt`Its Tailscale sessions on ${{ environment }} end now, and it cannot sign in through Tailscale until you unblock it. Sessions it made with a pairing code stay until you revoke them in Settings > Sharing & access on ${{ environment }}. A device that rejoins Tailscale gets a new ID, so block it again or remove it from your tailnet.`,
+      confirmText: gt({ context: "verb, block a device" })`Block`,
       destructive: true,
       onConfirm: () => void apply(device),
     });
@@ -80,23 +85,28 @@ export function TailnetDevicesSection(props: {
 
   return (
     <View className={props.className ?? "mt-5 gap-3"}>
-      <SettingsSection title={`Tailscale devices on ${props.environmentLabel}`}>
-        {devices.map((device) => (
-          <ListActionRow
-            key={device.stableNodeId}
-            label={device.label ?? device.stableNodeId}
-            description={`${device.current ? "This device · " : ""}${
-              device.blockedAt !== null
-                ? "Blocked"
-                : device.activeSessionCount === 1
-                  ? "1 session"
-                  : `${device.activeSessionCount} sessions`
-            }`}
-            detail={device.blockedAt === null ? "Block" : "Unblock"}
-            loading={busyId === device.stableNodeId}
-            onPress={() => toggle(device)}
-          />
-        ))}
+      <SettingsSection title={gt`Tailscale devices on ${{ environment }}`}>
+        {devices.map((device) => {
+          const count = device.activeSessionCount;
+          const status =
+            device.blockedAt !== null
+              ? gt({ context: "device state" })`Blocked`
+              : gt`${plural({ count }, { one: part`${{ count }} session`, other: part`${{ count }} sessions` })}`;
+          return (
+            <ListActionRow
+              key={device.stableNodeId}
+              label={device.label ?? device.stableNodeId}
+              description={device.current ? gt`This device · ${{ status }}` : status}
+              detail={
+                device.blockedAt === null
+                  ? gt({ context: "verb, block a device" })`Block`
+                  : gt({ context: "verb, unblock a device" })`Unblock`
+              }
+              loading={busyId === device.stableNodeId}
+              onPress={() => toggle(device)}
+            />
+          );
+        })}
       </SettingsSection>
     </View>
   );

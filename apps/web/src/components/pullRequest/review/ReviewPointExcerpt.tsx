@@ -1,5 +1,4 @@
 import { FileDiff } from "@pierre/diffs/react";
-import { useMemo } from "react";
 
 import { DiffWorkerPoolProvider } from "~/components/DiffWorkerPoolProvider";
 import { useTheme } from "~/hooks/useTheme";
@@ -23,16 +22,15 @@ export function ReviewPointExcerpt({
 }) {
   const { resolvedTheme } = useTheme();
   const shown = excerpt ? trimReviewExcerpt(excerpt.trimStart()) : null;
-  const patch = useMemo(() => {
-    if (!shown) return null;
-    // GitHub's diffHunk omits file headers. Use a neutral parser path; the actual path is below.
-    return getRenderablePatch(
-      shown.startsWith("@@")
-        ? `diff --git a/review b/review\n--- a/review\n+++ b/review\n${shown}`
-        : shown,
-      "review-point",
-    );
-  }, [shown]);
+  // GitHub's diffHunk omits file headers. Use a neutral parser path; the actual path is below.
+  const patch = shown
+    ? getRenderablePatch(
+        shown.startsWith("@@")
+          ? `diff --git a/review b/review\n--- a/review\n+++ b/review\n${shown}`
+          : shown,
+        "review-point",
+      )
+    : null;
   if (!path && !excerpt) return null;
   return (
     <div className="overflow-hidden rounded-lg border border-border/60">
@@ -61,9 +59,9 @@ export function ReviewPointExcerpt({
         </DiffWorkerPoolProvider>
       ) : shown ? (
         <pre className="overflow-x-auto py-3 text-xs">
-          {shown.split("\n").map((text, index) => (
+          {keyedLines(shown).map(({ key, text }) => (
             <span
-              key={`${index}:${text}`}
+              key={key}
               className={`block min-w-max px-3 ${
                 text.startsWith("+") && !text.startsWith("+++")
                   ? "bg-diff-addition/15 text-diff-addition-foreground"
@@ -79,4 +77,14 @@ export function ReviewPointExcerpt({
       ) : null}
     </div>
   );
+}
+
+/** Each line keyed by its text and how many times that text came before, so repeats stay unique. */
+function keyedLines(text: string) {
+  const seen = new Map<string, number>();
+  return text.split("\n").map((line) => {
+    const occurrence = seen.get(line) ?? 0;
+    seen.set(line, occurrence + 1);
+    return { key: `${occurrence}:${line}`, text: line };
+  });
 }

@@ -6,6 +6,7 @@ import {
   type EnvironmentId,
   resolveEnvironmentMachineKind,
 } from "@t3tools/contracts";
+import { msg, T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
 import {
@@ -13,6 +14,7 @@ import {
   useClientSettings,
   useClientSettingsHydrated,
 } from "~/hooks/useSettings";
+import { m, type MessageResolver } from "~/i18n/messages";
 import { formatBytes } from "~/lib/formatBytes";
 import { cn } from "~/lib/utils";
 import {
@@ -43,68 +45,87 @@ function percent(state: Extract<DictationInstallState, { _tag: "installing" }>):
 }
 
 /** Status of Apple's on-device language assets, which macOS fetches itself. */
-function appleStatus(state: DictationState): { readonly label: string; readonly failed: boolean } {
+function appleStatus(
+  state: DictationState,
+  resolve: MessageResolver = m,
+): { readonly label: string; readonly failed: boolean } {
   const assets = state.apple.assets;
-  if (assets._tag === "failed") return { label: `Failed: ${assets.message}`, failed: true };
+  if (assets._tag === "failed")
+    return { label: resolve(msg`Failed: ${{ message: assets.message }}`), failed: true };
   if (assets._tag === "installing") {
     return {
       label:
         assets.totalBytes > 0
-          ? `Getting Apple's speech assets ${percent(assets)}`
-          : "Getting Apple's speech assets",
+          ? resolve(msg`Getting Apple's speech assets ${{ progress: percent(assets) }}`)
+          : resolve(msg("Getting Apple's speech assets")),
       failed: false,
     };
   }
   if (assets._tag === "installed")
-    return { label: state.ready ? "Ready" : "Installed", failed: false };
+    return {
+      label: state.ready ? resolve(msg("Ready")) : resolve(msg("Installed")),
+      failed: false,
+    };
   return {
-    label: state.settings.engine === "off" ? "Nothing to download" : "Waiting for macOS",
+    label:
+      state.settings.engine === "off"
+        ? resolve(msg("Nothing to download"))
+        : resolve(msg("Waiting for macOS")),
     failed: false,
   };
 }
 
 /** Status of the active engine on one environment, and whether Retry applies. */
-function activeModelStatus(state: DictationState): {
+function activeModelStatus(
+  state: DictationState,
+  resolve: MessageResolver = m,
+): {
   readonly label: string;
   readonly failed: boolean;
 } {
-  if (state.activeEngine === "apple") return appleStatus(state);
+  if (state.activeEngine === "apple") return appleStatus(state, resolve);
   const model = state.models.find((candidate) => candidate.id === state.settings.localModel);
-  if (!model) return { label: "Unknown model", failed: true };
+  if (!model) return { label: resolve(msg("Unknown model")), failed: true };
   if (model.install._tag === "failed")
-    return { label: `Failed: ${model.install.message}`, failed: true };
+    return { label: resolve(msg`Failed: ${{ message: model.install.message }}`), failed: true };
   if (state.runtime._tag === "failed")
-    return { label: `Failed: ${state.runtime.message}`, failed: true };
+    return { label: resolve(msg`Failed: ${{ message: state.runtime.message }}`), failed: true };
   if (state.runtime._tag === "installing") {
-    return { label: `Downloading runtime ${percent(state.runtime)}`, failed: false };
+    return {
+      label: resolve(msg`Downloading runtime ${{ progress: percent(state.runtime) }}`),
+      failed: false,
+    };
   }
   if (model.install._tag === "installing") {
-    return { label: `Downloading ${percent(model.install)}`, failed: false };
+    return {
+      label: resolve(msg`Downloading ${{ progress: percent(model.install) }}`),
+      failed: false,
+    };
   }
   if (model.install._tag === "not-installed") {
     return {
       label:
-        state.settings.engine === "off" ? "Downloads when dictation is on" : "Waiting to download",
+        state.settings.engine === "off"
+          ? resolve(msg("Downloads when dictation is on"))
+          : resolve(msg("Waiting to download")),
       failed: false,
     };
   }
-  if (state.loadedModel === model.id) return { label: "Loaded", failed: false };
-  return { label: state.ready ? "Ready" : "Downloaded", failed: false };
+  if (state.loadedModel === model.id) return { label: resolve(msg("Loaded")), failed: false };
+  return {
+    label: state.ready ? resolve(msg("Ready")) : resolve(msg("Downloaded")),
+    failed: false,
+  };
 }
 
 /** Short readiness label for an environment in the device picker. */
-function readinessLabel(state: DictationState | null): string {
-  if (state === null) return "Unavailable";
-  if (!state.supported) return "Not supported";
-  if (state.ready) return "Ready";
-  if (state.settings.engine === "off") return "Off";
-  return activeModelStatus(state).label;
+function readinessLabel(state: DictationState | null, resolve: MessageResolver = m): string {
+  if (state === null) return resolve(msg("Unavailable"));
+  if (!state.supported) return resolve(msg("Not supported"));
+  if (state.ready) return resolve(msg("Ready"));
+  if (state.settings.engine === "off") return resolve(msg("Off"));
+  return activeModelStatus(state, resolve).label;
 }
-
-const RECOGNIZERS = [
-  { value: "apple", label: "Apple on-device (no download)" },
-  { value: "parakeet", label: "Parakeet" },
-] as const;
 
 const modelDetail = (model: DictationModel) =>
   [model.languages, formatBytes(model.downloadBytes), model.note].filter(Boolean).join(" · ");
@@ -116,6 +137,7 @@ const modelDetail = (model: DictationModel) =>
  * Settings need settings:write; retry and model removal need orchestration:operate.
  */
 export function DictationSettingsSection() {
+  const gt = useGT();
   const searchableSetting = useSearchableSetting();
   const { scope, environment, connectedEnvironments } = useSettingsScope();
   const environmentId =
@@ -139,6 +161,11 @@ export function DictationSettingsSection() {
   const languageOptions = usesApple
     ? (state?.apple.languageOptions ?? [])
     : (activeModel?.languageOptions ?? []);
+  const recognizers = [
+    { value: "apple", label: gt`Apple on-device (no download)` },
+    // oxlint-disable-next-line t3code/no-untranslated-copy -- Parakeet is a model name
+    { value: "parakeet", label: "Parakeet" },
+  ] as const;
   const modelStatus = connectedEnvironments.map((target) => (
     <DictationModelStatus
       key={target.environmentId}
@@ -148,24 +175,24 @@ export function DictationSettingsSection() {
   ));
 
   return (
-    <SettingsSection id="dictation" title="Dictation">
+    <SettingsSection id="dictation" title={gt`Dictation`}>
       <SettingsRow
         {...searchableSetting("dictation-engine")}
         serverScoped
         settingKeys={["dictation"]}
         description={
           outdated
-            ? "Update T3 Code on this machine to use dictation."
+            ? gt`Update T3 Code on this machine to use dictation.`
             : unsupported
-              ? "This environment's platform has no supported speech model."
-              : "Transcribe dictation on this environment, on device. Audio is not sent to any other service."
+              ? gt`This environment's platform has no supported speech model.`
+              : gt`Transcribe dictation on this environment, on device. Audio is not sent to any other service.`
         }
         control={
           <ScopedSwitch
             settingKeys={["dictation"]}
             checked={settings.engine === "local"}
             disabled={locked}
-            aria-label="Dictation"
+            aria-label={gt`Dictation`}
             onCheckedChange={(checked) =>
               updateSettings({ dictation: { engine: checked ? "local" : "off" } })
             }
@@ -181,13 +208,13 @@ export function DictationSettingsSection() {
               settingKeys={["dictation"]}
               description={
                 usesApple
-                  ? "Built into macOS, nothing to download. Knows your project names."
-                  : "Downloads a speech model to this environment."
+                  ? gt`Built into macOS, nothing to download. Knows your project names.`
+                  : gt`Downloads a speech model to this environment.`
               }
               status={usesApple ? modelStatus : undefined}
               control={
                 <Select
-                  items={RECOGNIZERS}
+                  items={recognizers}
                   value={settings.localEngine}
                   disabled={locked}
                   onValueChange={(value) => {
@@ -207,11 +234,11 @@ export function DictationSettingsSection() {
                     });
                   }}
                 >
-                  <SelectTrigger size="xs" className="w-40" aria-label="Speech recognizer">
+                  <SelectTrigger size="xs" className="w-40" aria-label={gt`Speech recognizer`}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectPopup align="end" alignItemWithTrigger={false}>
-                    {RECOGNIZERS.map((recognizer) => (
+                    {recognizers.map((recognizer) => (
                       <SelectItem key={recognizer.value} value={recognizer.value}>
                         {recognizer.label}
                       </SelectItem>
@@ -247,7 +274,7 @@ export function DictationSettingsSection() {
                     });
                   }}
                 >
-                  <SelectTrigger size="xs" className="w-40" aria-label="Dictation model">
+                  <SelectTrigger size="xs" className="w-40" aria-label={gt`Dictation model`}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -273,7 +300,7 @@ export function DictationSettingsSection() {
             control={
               <Select
                 items={[
-                  { value: "auto", label: "Automatic" },
+                  { value: "auto", label: gt`Automatic` },
                   ...languageOptions.map((option) => ({
                     value: option.code,
                     label: option.label,
@@ -285,11 +312,13 @@ export function DictationSettingsSection() {
                   if (language !== null) updateSettings({ dictation: { language } });
                 }}
               >
-                <SelectTrigger size="xs" className="w-40" aria-label="Dictation language">
+                <SelectTrigger size="xs" className="w-40" aria-label={gt`Dictation language`}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="auto">Automatic</SelectItem>
+                  <SelectItem value="auto">
+                    <T>Automatic</T>
+                  </SelectItem>
                   {languageOptions.map((option) => (
                     <SelectItem key={option.code} value={option.code}>
                       {option.label}
@@ -319,11 +348,13 @@ function DictationModelStatus(props: {
   /** Names the environment when several are selected. */
   readonly label: string | null;
 }) {
+  const gt = useGT();
+  const messages = useMessages();
   const { state } = useDictationState(props.environmentId);
   const canRetry = useAtomValue(dictationEnvironment.install.permissionAtom(props.environmentId));
   const install = useAtomCommand(dictationEnvironment.install, { reportFailure: false });
   if (!state?.supported) return null;
-  const status = activeModelStatus(state);
+  const status = activeModelStatus(state, messages);
   return (
     <span className="flex items-center gap-2 text-xs">
       <span
@@ -342,12 +373,12 @@ function DictationModelStatus(props: {
               input: { model: state.settings.localModel },
             }).then((result) => {
               if (result._tag === "Failure") {
-                toastManager.add({ type: "error", title: "Could not retry the download" });
+                toastManager.add({ type: "error", title: gt`Could not retry the download` });
               }
             })
           }
         >
-          Retry
+          <T>Retry</T>
         </Button>
       ) : null}
     </span>
@@ -364,6 +395,7 @@ function InactiveDictationModels(props: {
   readonly label: string | null;
   readonly selectedModel: DictationModel["id"];
 }) {
+  const gt = useGT();
   const { state } = useDictationState(props.environmentId);
   const canRemove = useAtomValue(dictationEnvironment.remove.permissionAtom(props.environmentId));
   const remove = useAtomCommand(dictationEnvironment.remove, { reportFailure: false });
@@ -381,7 +413,11 @@ function InactiveDictationModels(props: {
 
   return (
     <SettingsRow
-      title={props.label ? `Other downloaded models on ${props.label}` : "Other downloaded models"}
+      title={
+        props.label
+          ? gt`Other downloaded models on ${{ label: props.label }}`
+          : gt`Other downloaded models`
+      }
     >
       <ul className="pt-1 pb-2">
         {inactive.map((model) => (
@@ -408,12 +444,15 @@ function InactiveDictationModels(props: {
                 }).then((result) => {
                   setRemoving(null);
                   if (result._tag === "Failure") {
-                    toastManager.add({ type: "error", title: `Could not remove ${model.label}` });
+                    toastManager.add({
+                      type: "error",
+                      title: gt`Could not remove ${{ label: model.label }}`,
+                    });
                   }
                 });
               }}
             >
-              Remove
+              <T>Remove</T>
             </Button>
           </li>
         ))}
@@ -434,6 +473,7 @@ export function DictationRoutingSettings({
 }: {
   readonly environments: ReadonlyArray<EnvironmentPresentation>;
 }) {
+  const gt = useGT();
   const searchableSetting = useSearchableSetting();
   const chosen = useClientSettings((settings) => settings.dictationEnvironmentId);
   const hydrated = useClientSettingsHydrated();
@@ -442,7 +482,7 @@ export function DictationRoutingSettings({
   if (environments.length < 2) return null;
 
   const options = [
-    { value: AUTOMATIC, label: "Automatic" },
+    { value: AUTOMATIC, label: gt`Automatic` },
     ...environments
       .filter(
         (environment) =>
@@ -455,7 +495,7 @@ export function DictationRoutingSettings({
     <FoldedSettingsSection
       id={id}
       title={title}
-      summary={options.find((option) => option.value === chosen)?.label ?? "Automatic"}
+      summary={options.find((option) => option.value === chosen)?.label ?? gt`Automatic`}
       control={
         <Select
           items={options}
@@ -470,7 +510,7 @@ export function DictationRoutingSettings({
             });
           }}
         >
-          <SelectTrigger size="xs" className="w-36" aria-label="Dictation environment">
+          <SelectTrigger size="xs" className="w-36" aria-label={gt`Dictation environment`}>
             <SelectValue />
           </SelectTrigger>
           <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -484,9 +524,11 @@ export function DictationRoutingSettings({
       }
     >
       <p className="px-3 py-2.5 text-xs text-muted-foreground sm:px-4">
-        The machine that turns this device's dictation into text. Automatic uses the machine that
-        owns the thread when its dictation is ready, otherwise another ready machine. Download
-        models in Integrations. This applies only to this device.
+        <T>
+          The machine that turns this device's dictation into text. Automatic uses the machine that
+          owns the thread when its dictation is ready, otherwise another ready machine. Download
+          models in Integrations. This applies only to this device.
+        </T>
       </p>
       {environments.map((environment) => (
         <EnvironmentRow
@@ -503,6 +545,7 @@ export function DictationRoutingSettings({
 }
 
 function DictationReadiness(props: { readonly environmentId: EnvironmentId }) {
+  const messages = useMessages();
   const { state } = useDictationState(props.environmentId);
-  return <span className="text-xs text-muted-foreground">{readinessLabel(state)}</span>;
+  return <span className="text-xs text-muted-foreground">{readinessLabel(state, messages)}</span>;
 }

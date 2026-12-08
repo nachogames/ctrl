@@ -1,10 +1,7 @@
 /**
- * Working directories of local processes, so a listener can be attributed to
- * the worktree it was started in.
- *
- * macOS/Linux: one batched `lsof -a -d cwd -p <pids> -Fpn`. Linux without
- * `lsof`: `readlink /proc/<pid>/cwd`. Windows: none, so only terminal
- * attribution applies there. Every failure degrades to "unknown".
+ * Process working directories, to attribute a listener to its worktree.
+ * macOS/Linux: one batched `lsof -a -d cwd -p <pids> -Fpn`; Linux without lsof
+ * reads /proc/<pid>/cwd; Windows has none. Every failure degrades to "unknown".
  */
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Clock from "effect/Clock";

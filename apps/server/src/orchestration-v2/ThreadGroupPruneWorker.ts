@@ -11,11 +11,10 @@ import * as ThreadGroupService from "./ThreadGroupService.ts";
 const membershipEvents = ["thread.deleted", "thread.archived", "thread.unarchived"] as const;
 
 /**
- * Re-checks a thread's group when the thread is deleted, archived or
- * unarchived: an empty group is deleted, a group of one loses its pin, snooze
- * and settle, and a group an unarchive grows back to two live chats starts
- * Active, dropping state set while it was hidden. The streams start at the sequence read before the sweep, so an
- * event that lands during the sweep, or while the server was down, still prunes.
+ * On delete/archive/unarchive: an empty group is deleted, a group of one loses
+ * pin, snooze and settle, and a group grown back to two starts Active. Streams
+ * start at the sequence read before the sweep, so events during the sweep or
+ * downtime still prune.
  */
 export const layer = Layer.effectDiscard(
   Effect.gen(function* () {

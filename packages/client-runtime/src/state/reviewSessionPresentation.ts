@@ -18,28 +18,29 @@ import type {
   ReviewSessionSnapshot,
   ReviewSource,
 } from "@t3tools/contracts";
+import { mFallback, msg, part, plural } from "gt-i18n";
+import type { M } from "gt-i18n";
 
 const DECISION_LABELS: Record<ReviewDecision, string> = {
-  "needs-call": "Needs a call",
-  fix: "Fix",
-  decline: "Decline",
+  "needs-call": msg("Needs a call"),
+  fix: msg("Fix"),
+  decline: msg("Decline"),
 };
 
-const quantity = (count: number, noun: string) => `${count} ${count === 1 ? noun : `${noun}s`}`;
 const shortSha = (sha: string | null) => (sha === null ? "" : sha.slice(0, 7));
 
 /** What each choice does on someone else's pull request, as the panel names it. */
 export const REVIEWER_ACTION_LABELS: Record<ReviewerAction, string> = {
-  post: "Post",
-  reply: "+1 on their thread",
-  comment: "Post my own",
-  resolve: "Resolve",
-  "keep-open": "Keep open",
-  skip: "Skip",
+  post: msg("Post"),
+  reply: msg("+1 on their thread"),
+  comment: msg("Post my own"),
+  resolve: msg("Resolve"),
+  "keep-open": msg("Keep open"),
+  skip: msg("Skip"),
 };
 
-export function reviewDecisionLabel(decision: ReviewDecision): string {
-  return DECISION_LABELS[decision];
+export function reviewDecisionLabel(decision: ReviewDecision, resolve: M = mFallback): string {
+  return resolve(DECISION_LABELS[decision]);
 }
 
 /**
@@ -51,10 +52,11 @@ export function pointDecisionLabel(
   decision: ReviewDecision,
   session: { readonly round: number } | null,
   reviewer: boolean,
+  resolve: M = mFallback,
 ): string {
   const action =
     reviewer && session !== null ? reviewerAction(item, session.round, decision) : null;
-  return action === null ? DECISION_LABELS[decision] : REVIEWER_ACTION_LABELS[action];
+  return resolve(action === null ? DECISION_LABELS[decision] : REVIEWER_ACTION_LABELS[action]);
 }
 
 /** A point's reviewer kind on someone else's pull request, or null on your own. */
@@ -67,9 +69,9 @@ export function pointKindFor(
 }
 
 const VERDICT_LABELS: Record<ReviewVerdict, string> = {
-  approved: "Approved",
-  "changes-requested": "Changes requested",
-  commented: "Commented",
+  approved: msg("Approved"),
+  "changes-requested": msg("Changes requested"),
+  commented: msg("Commented"),
 };
 
 /** What a point's pill shows: the user's decision, else Claude's call. */
@@ -86,29 +88,45 @@ export function effectiveDecision(
 export function reviewSourceTitle(
   source: Pick<ReviewSource, "kind" | "author" | "posted">,
   viewerLogin: string | null = null,
+  resolve: M = mFallback,
 ): string {
+  // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, stays English
   if (source.kind === "copilot") return "Copilot";
-  if (source.kind === "local") return "Your review";
-  if (isViewerSource(source, viewerLogin)) return source.posted ? "Your review · posted" : "You";
-  return source.author ?? "A reviewer";
+  if (source.kind === "local") return resolve(msg("Your review"));
+  if (isViewerSource(source, viewerLogin)) {
+    return source.posted
+      ? resolve(msg("Your review · posted"))
+      : resolve(msg({ context: "the person using the app, as a review's author" })`You`);
+  }
+  return source.author ?? resolve(msg("A reviewer"));
 }
 
 /** The short state at the end of a review's row. */
 export function reviewSourceStateLabel(
   source: Pick<ReviewSource, "kind" | "state" | "commentCount" | "failed">,
+  resolve: M = mFallback,
 ): string {
-  if (source.failed) return "Failed";
+  if (source.failed) return resolve(msg({ context: "review state" })`Failed`);
+  const count = source.commentCount;
   switch (source.state) {
     case "pending":
-      return "Pending";
+      return resolve(msg({ context: "review state" })`Pending`);
     case "done":
-      return quantity(source.commentCount, source.kind === "local" ? "finding" : "comment");
+      return source.kind === "local"
+        ? resolve(
+            msg`${plural({ count }, { one: part`${{ count }} finding`, other: part`${{ count }} findings` })}`,
+          )
+        : resolve(
+            msg`${plural({ count }, { one: part`${{ count }} comment`, other: part`${{ count }} comments` })}`,
+          );
     case "reviewing":
-      return source.kind === "local" ? "Running…" : "Reviewing…";
+      return source.kind === "local"
+        ? resolve(msg({ context: "review state" })`Running…`)
+        : resolve(msg({ context: "review state" })`Reviewing…`);
     case "requested":
-      return "Requested";
+      return resolve(msg({ context: "review state" })`Requested`);
     case "not-run":
-      return "Not run";
+      return resolve(msg({ context: "review state" })`Not run`);
   }
 }
 
@@ -119,91 +137,139 @@ export function reviewSourceDetail(
     "kind" | "state" | "commentCount" | "commitSha" | "failed" | "verdict"
   >,
   ranOnLabel: string | null,
+  resolve: M = mFallback,
 ): string {
-  if (source.failed) return `Could not review ${shortSha(source.commitSha)}`;
+  const sha = shortSha(source.commitSha);
+  const count = source.commentCount;
+  if (source.failed) return resolve(msg`Could not review ${{ sha }}`);
   if (source.kind === "local") {
-    if (source.state === "reviewing") return "Running in its own chat";
-    const ran = ranOnLabel === null ? "Ran in its own chat" : `Ran on ${ranOnLabel}`;
-    return `${ran} · ${shortSha(source.commitSha)} · ${quantity(source.commentCount, "finding")}`;
+    if (source.state === "reviewing") return resolve(msg("Running in its own chat"));
+    return ranOnLabel === null
+      ? resolve(
+          msg`Ran in its own chat · ${{ sha }} · ${plural({ count }, { one: part`${{ count }} finding`, other: part`${{ count }} findings` })}`,
+        )
+      : resolve(
+          msg`Ran on ${{ ranOn: ranOnLabel }} · ${{ sha }} · ${plural({ count }, { one: part`${{ count }} finding`, other: part`${{ count }} findings` })}`,
+        );
   }
   if (source.state === "pending") {
-    return `Pending on GitHub · ${quantity(source.commentCount, "comment")} · open the pull request to submit`;
+    return resolve(
+      msg`Pending on GitHub · ${plural({ count }, { one: part`${{ count }} comment`, other: part`${{ count }} comments` })} · open the pull request to submit`,
+    );
   }
   if (source.state === "done") {
-    const verdict =
-      source.verdict == null || source.verdict === "commented"
-        ? ""
-        : ` · ${VERDICT_LABELS[source.verdict]}`;
-    return `Reviewed ${shortSha(source.commitSha)} · ${quantity(source.commentCount, "comment")} on GitHub${verdict}`;
+    return source.verdict == null || source.verdict === "commented"
+      ? resolve(
+          msg`Reviewed ${{ sha }} · ${plural({ count }, { one: part`${{ count }} comment`, other: part`${{ count }} comments` })} on GitHub`,
+        )
+      : resolve(
+          msg`Reviewed ${{ sha }} · ${plural({ count }, { one: part`${{ count }} comment`, other: part`${{ count }} comments` })} on GitHub · ${{ verdict: resolve(VERDICT_LABELS[source.verdict]) }}`,
+        );
   }
-  if (source.state === "not-run") return "Was asked, then the request was withdrawn";
-  return "Requested on GitHub";
+  if (source.state === "not-run") return resolve(msg("Was asked, then the request was withdrawn"));
+  return resolve(msg("Requested on GitHub"));
 }
 
 /** Live status of a point while its round applies, and what was done once it has. */
 export function reviewApplyBadges(
   item: Pick<ReviewItem, "decision" | "applyState" | "githubThreadIds">,
   roundState: ReviewRoundState,
+  resolve: M = mFallback,
 ): ReadonlyArray<string> {
   if (roundState === "collecting") return [];
   const fix = item.decision === "fix";
   const threads = item.githubThreadIds.length > 0;
+  const fixed = () => resolve(msg({ context: "review point status" })`Fixed`);
+  const replied = () => resolve(msg({ context: "review point status" })`Replied`);
+  const declined = () => resolve(msg({ context: "review point status" })`Declined`);
   switch (item.applyState) {
     case "pending":
       return roundState === "applied"
-        ? [item.decision === "decline" ? "Declined" : "Not applied"]
-        : ["Waiting"];
+        ? [
+            item.decision === "decline"
+              ? declined()
+              : resolve(msg({ context: "review point status" })`Not applied`),
+          ]
+        : [resolve(msg({ context: "review point status" })`Waiting`)];
     case "working":
-      return [fix ? "Fixing…" : "Replying…"];
+      return [
+        fix
+          ? resolve(msg({ context: "review point status" })`Fixing…`)
+          : resolve(msg({ context: "review point status" })`Replying…`),
+      ];
     case "fixed":
-      return ["Fixed"];
+      return [fixed()];
     case "replied":
-      return [...(fix ? ["Fixed"] : []), ...(threads ? ["Replied"] : fix ? [] : ["Declined"])];
+      return [...(fix ? [fixed()] : []), ...(threads ? [replied()] : fix ? [] : [declined()])];
     case "resolved":
-      return [...(fix ? ["Fixed"] : []), "Replied", "Resolved"];
+      return [
+        ...(fix ? [fixed()] : []),
+        replied(),
+        resolve(msg({ context: "review point status" })`Resolved`),
+      ];
   }
 }
 
-const joinNames = (names: ReadonlyArray<string>) =>
+const joinNames = (names: ReadonlyArray<string>, resolve: M) =>
   names.length <= 1
     ? (names[0] ?? "")
-    : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+    : resolve(
+        msg({
+          context: "list of reviewer names",
+        })`${{ first: names.slice(0, -1).join(", ") }} and ${{ last: names[names.length - 1]! }}`,
+      );
 
-const sentenceName = (source: Pick<ReviewSource, "kind" | "author" | "posted">) =>
-  source.kind === "local" ? "your review" : reviewSourceTitle(source);
+const sentenceName = (source: Pick<ReviewSource, "kind" | "author" | "posted">, resolve: M) =>
+  source.kind === "local"
+    ? resolve(msg({ context: "in a sentence" })`your review`)
+    : reviewSourceTitle(source, null, resolve);
 
 const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** The line beside a round's title. */
-export function reviewRoundStatusLine(input: {
-  readonly round: ReviewRound;
-  readonly sources: ReadonlyArray<ReviewSource>;
-  readonly items: ReadonlyArray<Pick<ReviewItem, "number" | "applyState">>;
-  /** Every point of the review, so a review whose points are all settled is not "ready". */
-  readonly allItems?:
-    | ReadonlyArray<Pick<ReviewItem, "sourceIds" | "githubState" | "decision" | "applyState">>
-    | undefined;
-  /** Reviewing someone else's pull request: an applied round is a pending review, not a push. */
-  readonly reviewer?: boolean;
-}): string {
+export function reviewRoundStatusLine(
+  input: {
+    readonly round: ReviewRound;
+    readonly sources: ReadonlyArray<ReviewSource>;
+    readonly items: ReadonlyArray<Pick<ReviewItem, "number" | "applyState">>;
+    /** Every point of the review, so a review whose points are all settled is not "ready". */
+    readonly allItems?:
+      | ReadonlyArray<Pick<ReviewItem, "sourceIds" | "githubState" | "decision" | "applyState">>
+      | undefined;
+    /** Reviewing someone else's pull request: an applied round is a pending review, not a push. */
+    readonly reviewer?: boolean;
+  },
+  resolve: M = mFallback,
+): string {
   const { round, items } = input;
   const sources = input.sources.filter((source) => source.round === round.round);
+  const name = (source: ReviewSource) => sentenceName(source, resolve);
   if (round.state === "applied" && input.reviewer === true) {
     const posted = items.filter((item) => item.applyState === "replied").length;
     const resolved = items.filter((item) => item.applyState === "resolved").length;
-    return `Posted to your pending review · ${quantity(posted, "comment")} · ${resolved} resolved`;
+    return resolve(
+      msg`Posted to your pending review · ${plural({ posted }, { one: part`${{ posted }} comment`, other: part`${{ posted }} comments` })} · ${{ resolved }} resolved`,
+    );
   }
   if (round.state === "applied") {
     const replies = items.filter(
       (item) => item.applyState === "replied" || item.applyState === "resolved",
     ).length;
     const resolved = items.filter((item) => item.applyState === "resolved").length;
-    return `Applied · pushed ${shortSha(round.appliedSha)} · ${replies} ${replies === 1 ? "reply" : "replies"} · ${resolved} resolved`;
+    return resolve(
+      msg`Applied · pushed ${{ sha: shortSha(round.appliedSha) }} · ${plural({ replies }, { one: part`${{ replies }} reply`, other: part`${{ replies }} replies` })} · ${{ resolved }} resolved`,
+    );
   }
   if (round.state === "applying") {
     const working = items.find((item) => item.applyState === "working");
-    const doing = input.reviewer === true ? "Preparing your pending review" : "Applying";
-    return working === undefined ? `${doing}…` : `${doing}: working on #${working.number}…`;
+    if (input.reviewer === true) {
+      return working === undefined
+        ? resolve(msg("Preparing your pending review…"))
+        : resolve(msg`Preparing your pending review: working on #${{ number: working.number }}…`);
+    }
+    return working === undefined
+      ? resolve(msg("Applying…"))
+      : resolve(msg`Applying: working on #${{ number: working.number }}…`);
   }
   const ready = sources.filter((source) =>
     input.allItems === undefined
@@ -214,30 +280,45 @@ export function reviewRoundStatusLine(input: {
     (source) => source.state === "reviewing" || source.state === "requested",
   );
   if (ready.length > 0) {
-    const inLine = `${capitalized(joinNames([...new Set(ready.map(sentenceName))]))} ${new Set(ready.map(sentenceName)).size === 1 ? "is" : "are"} in.`;
+    const readyNames = [...new Set(ready.map(name))];
+    const count = readyNames.length;
+    const who = capitalized(joinNames(readyNames, resolve));
+    const inLine = resolve(
+      msg`${plural({ count }, { one: part`${{ who }} is in.`, other: part`${{ who }} are in.` })}`,
+    );
     return waiting.length > 0
-      ? `${inLine} Waiting for ${joinNames(waiting.map(sentenceName))}…`
-      : `${inLine} Ready to triage.`;
+      ? resolve(msg`${{ inLine }} Waiting for ${{ names: joinNames(waiting.map(name), resolve) }}…`)
+      : resolve(msg`${{ inLine }} Ready to triage.`);
   }
   const triaged = sources.filter((source) => source.triaged);
-  if (triaged.length > 0) return `Triaged ${joinNames(triaged.map(sentenceName))}`;
-  return waiting.length > 0 || sources.length === 0 ? "Waiting for reviews" : "No reviews yet";
+  if (triaged.length > 0) {
+    return resolve(msg`Triaged ${{ names: joinNames(triaged.map(name), resolve) }}`);
+  }
+  return waiting.length > 0 || sources.length === 0
+    ? resolve(msg("Waiting for reviews"))
+    : resolve(msg("No reviews yet"));
 }
 
 /** The Triage button covers every finished, untriaged review of the round. */
-export function reviewTriageLabel(untriaged: number): string | null {
+export function reviewTriageLabel(untriaged: number, resolve: M = mFallback): string | null {
   if (untriaged === 0) return null;
-  if (untriaged === 1) return "Triage";
-  if (untriaged === 2) return "Triage both";
-  return `Triage all ${untriaged}`;
+  if (untriaged === 1) return resolve(msg({ context: "verb, button" })`Triage`);
+  if (untriaged === 2) return resolve(msg("Triage both"));
+  return resolve(msg`Triage all ${{ count: untriaged }}`);
 }
 
-export function reviewPointCounts(input: {
-  readonly total: number;
-  readonly viewed: number;
-  readonly discussed: number;
-}): string {
-  return `${quantity(input.total, "point")} · ${input.viewed} viewed · ${input.discussed} discussed`;
+export function reviewPointCounts(
+  input: {
+    readonly total: number;
+    readonly viewed: number;
+    readonly discussed: number;
+  },
+  resolve: M = mFallback,
+): string {
+  const { total, viewed, discussed } = input;
+  return resolve(
+    msg`${plural({ total }, { one: part`${{ total }} point`, other: part`${{ total }} points` })} · ${{ viewed }} viewed · ${{ discussed }} discussed`,
+  );
 }
 
 /** After a point is viewed, the next unviewed one opens: later numbers first, then from the top. */
@@ -340,6 +421,7 @@ export function reviewHistoryRounds(
 export function reviewResolutionLabel(
   items: ReadonlyArray<ReviewItem>,
   sources: ReadonlyArray<ReviewSource> = [],
+  resolve: M = mFallback,
 ): string {
   // Local submissions contain raw findings before triage creates normalized points.
   const awaitingTriage = sources
@@ -349,14 +431,18 @@ export function reviewResolutionLabel(
     )
     .reduce((count, source) => count + source.commentCount, 0);
   if (awaitingTriage > 0) {
-    const pending = `${quantity(awaitingTriage, "finding")} awaiting triage`;
-    return items.length === 0 ? pending : `${reviewResolutionLabel(items)} · ${pending}`;
+    const pending = resolve(
+      msg`${plural({ awaitingTriage }, { one: part`${{ awaitingTriage }} finding awaiting triage`, other: part`${{ awaitingTriage }} findings awaiting triage` })}`,
+    );
+    return items.length === 0
+      ? pending
+      : `${reviewResolutionLabel(items, [], resolve)} · ${pending}`;
   }
-  if (items.length === 0) return "No findings";
+  if (items.length === 0) return resolve(msg("No findings"));
   const resolved = items.filter((item) => item.githubState === "resolved").length;
   return resolved === items.length
-    ? `All resolved · ${resolved}/${items.length}`
-    : `${items.length - resolved} open · ${resolved} resolved`;
+    ? resolve(msg`All resolved · ${{ resolved }}/${{ total: items.length }}`)
+    : resolve(msg`${{ open: items.length - resolved }} open · ${{ resolved }} resolved`);
 }
 
 /**
@@ -383,6 +469,7 @@ export function reviewerApplyLines(
     Pick<ReviewItem, "decision" | "sources" | "round" | "githubThreadIds" | "postAs">
   >,
   sessionRound: number,
+  resolve: M = mFallback,
 ): ReadonlyArray<string> {
   const count: Record<ReviewerAction, number> = {
     post: 0,
@@ -397,18 +484,44 @@ export function reviewerApplyLines(
     if (action !== null) count[action] += 1;
   }
   const comments = count.post + count.comment;
+  const replies = count.reply;
+  const followUps = count["keep-open"];
+  const resolves = count.resolve;
   const lines: Array<string> = [];
-  if (comments > 0) lines.push(`Post ${quantity(comments, "new comment")}.`);
-  if (count.reply > 0)
-    lines.push(`Reply +1 on ${quantity(count.reply, "thread")} someone else already raised.`);
-  if (count["keep-open"] > 0)
+  if (comments > 0) {
     lines.push(
-      `Follow up on ${quantity(count["keep-open"], "thread")} of yours that still need work.`,
+      resolve(
+        msg`Post ${plural({ comments }, { one: part`${{ comments }} new comment`, other: part`${{ comments }} new comments` })}.`,
+      ),
     );
-  if (count.resolve > 0)
-    lines.push(`Resolve ${quantity(count.resolve, "thread")} of yours that are fixed.`);
+  }
+  if (replies > 0) {
+    lines.push(
+      resolve(
+        msg`Reply +1 on ${plural({ replies }, { one: part`${{ replies }} thread`, other: part`${{ replies }} threads` })} someone else already raised.`,
+      ),
+    );
+  }
+  if (followUps > 0) {
+    lines.push(
+      resolve(
+        msg`Follow up on ${plural({ followUps }, { one: part`${{ followUps }} thread`, other: part`${{ followUps }} threads` })} of yours that still need work.`,
+      ),
+    );
+  }
+  if (resolves > 0) {
+    lines.push(
+      resolve(
+        msg`Resolve ${plural({ resolves }, { one: part`${{ resolves }} thread`, other: part`${{ resolves }} threads` })} of yours that are fixed.`,
+      ),
+    );
+  }
   lines.push(
-    "Everything goes into your pending review on GitHub. Nothing is submitted, and no code is changed.",
+    resolve(
+      msg(
+        "Everything goes into your pending review on GitHub. Nothing is submitted, and no code is changed.",
+      ),
+    ),
   );
   return lines;
 }
@@ -418,26 +531,42 @@ export function reviewerApplyBadges(
   item: Pick<ReviewItem, "applyState">,
   action: ReviewerAction | null,
   roundState: ReviewRoundState,
+  resolve: M = mFallback,
 ): ReadonlyArray<string> {
   if (roundState === "collecting" || action === null) return [];
   switch (item.applyState) {
     case "pending":
-      if (action === "skip") return ["Skipped"];
-      return roundState === "applied" ? ["Not posted"] : ["Waiting"];
+      if (action === "skip") return [resolve(msg({ context: "review point status" })`Skipped`)];
+      return roundState === "applied"
+        ? [resolve(msg({ context: "review point status" })`Not posted`)]
+        : [resolve(msg({ context: "review point status" })`Waiting`)];
     case "working":
-      return [action === "resolve" ? "Resolving…" : "Posting…"];
+      return [
+        action === "resolve"
+          ? resolve(msg({ context: "review point status" })`Resolving…`)
+          : resolve(msg({ context: "review point status" })`Posting…`),
+      ];
     case "fixed":
     case "replied":
-      return [action === "reply" ? "+1 posted" : action === "keep-open" ? "Followed up" : "Posted"];
+      return [
+        action === "reply"
+          ? resolve(msg({ context: "review point status" })`+1 posted`)
+          : action === "keep-open"
+            ? resolve(msg({ context: "review point status" })`Followed up`)
+            : resolve(msg({ context: "review point status" })`Posted`),
+      ];
     case "resolved":
-      return ["Resolved"];
+      return [resolve(msg({ context: "review point status" })`Resolved`)];
   }
 }
 
 /** The note on your local review's row once Ctrl posted it to GitHub. */
-export function postedReviewNote(posted: Pick<ReviewSource, "state" | "verdict">): string {
-  if (posted.state === "pending") return "Pending on GitHub";
+export function postedReviewNote(
+  posted: Pick<ReviewSource, "state" | "verdict">,
+  resolve: M = mFallback,
+): string {
+  if (posted.state === "pending") return resolve(msg("Pending on GitHub"));
   return posted.verdict == null || posted.verdict === "commented"
-    ? "Posted to GitHub"
-    : `Posted to GitHub · ${VERDICT_LABELS[posted.verdict]}`;
+    ? resolve(msg("Posted to GitHub"))
+    : resolve(msg`Posted to GitHub · ${{ verdict: resolve(VERDICT_LABELS[posted.verdict]) }}`);
 }

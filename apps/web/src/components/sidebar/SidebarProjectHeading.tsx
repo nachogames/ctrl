@@ -1,7 +1,7 @@
+import { T, useGT, Var } from "gt-react";
 import { ChevronRightIcon, PlusIcon } from "lucide-react";
 import {
   memo,
-  useCallback,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
 } from "react";
@@ -34,25 +34,17 @@ export const SidebarProjectHeading = memo(function SidebarProjectHeading(props: 
   const { setNodeRef, style, listeners, isDragging } = useStaticSidebarSortable(props.sortableId, {
     draggable: props.draggable,
   });
-  const handleContextMenu = useCallback(
-    (event: ReactMouseEvent) => {
-      event.preventDefault();
-      onContextMenu(projectKey, { x: event.clientX, y: event.clientY });
-    },
-    [onContextMenu, projectKey],
-  );
-  const toggle = useCallback(
-    () => onToggleCollapsed(projectKey, !collapsed),
-    [collapsed, onToggleCollapsed, projectKey],
-  );
-  const handleKeyDown = useCallback(
-    (event: ReactKeyboardEvent) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      toggle();
-    },
-    [toggle],
-  );
+  const gt = useGT();
+  const handleContextMenu = (event: ReactMouseEvent) => {
+    event.preventDefault();
+    onContextMenu(projectKey, { x: event.clientX, y: event.clientY });
+  };
+  const toggle = () => onToggleCollapsed(projectKey, !collapsed);
+  const handleKeyDown = (event: ReactKeyboardEvent) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    toggle();
+  };
   return (
     <li
       ref={setNodeRef}
@@ -70,7 +62,7 @@ export const SidebarProjectHeading = memo(function SidebarProjectHeading(props: 
         role="button"
         tabIndex={0}
         aria-expanded={!collapsed}
-        aria-label={`${props.displayName}, project`}
+        aria-label={gt`${{ name: props.displayName }}, project`}
         className={cn(
           "group/project-heading flex h-7 cursor-pointer items-end gap-2 rounded-md px-2.5 pb-1 text-xs text-sidebar-muted-foreground outline-none select-none hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           isDragging && SIDEBAR_LIFTED_ROW_CLASS,
@@ -97,7 +89,7 @@ export const SidebarProjectHeading = memo(function SidebarProjectHeading(props: 
             render={
               <button
                 type="button"
-                aria-label={`New chat in ${props.displayName}`}
+                aria-label={gt`New chat in ${{ name: props.displayName }}`}
                 onClick={(event) => {
                   event.stopPropagation();
                   onNewChat(projectKey);
@@ -111,7 +103,11 @@ export const SidebarProjectHeading = memo(function SidebarProjectHeading(props: 
           >
             <PlusIcon aria-hidden className="size-3.5" />
           </TooltipTrigger>
-          <TooltipPopup side="top">New chat in {props.displayName}</TooltipPopup>
+          <TooltipPopup side="top">
+            <T>
+              New chat in <Var>{props.displayName}</Var>
+            </T>
+          </TooltipPopup>
         </Tooltip>
       </div>
     </li>

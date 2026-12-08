@@ -27,6 +27,7 @@ export function AppIconMark(props: {
     >
       {shapes.map((shape, index) => (
         <ThemedPath
+          // oxlint-disable-next-line react/no-array-index-key -- shapes are static per design; paths can share a d
           key={index}
           d={shape.d}
           fill={shape.fill ?? "none"}

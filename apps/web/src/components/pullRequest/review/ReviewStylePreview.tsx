@@ -1,6 +1,8 @@
 import type { EnvironmentId } from "@t3tools/contracts";
 import type { ReviewWritingStyle } from "@t3tools/shared/reviewWritingStyles";
 
+import { T } from "gt-react";
+
 import ChatMarkdown from "../../ChatMarkdown";
 
 const LABEL = "text-2xs font-medium tracking-wider text-muted-foreground uppercase";
@@ -18,12 +20,16 @@ export function ReviewStylePreview({
       <p className="text-xs text-muted-foreground">{style.description}</p>
       {style.example === null ? null : (
         <div className="flex flex-col gap-1">
-          <p className={LABEL}>Example</p>
+          <p className={LABEL}>
+            <T>Example</T>
+          </p>
           <ChatMarkdown text={style.example} cwd={undefined} environmentId={environmentId} />
         </div>
       )}
       <div className="flex flex-col gap-1">
-        <p className={LABEL}>Rules the agent follows</p>
+        <p className={LABEL}>
+          <T>Rules the agent follows</T>
+        </p>
         <ChatMarkdown text={style.rules} cwd={undefined} environmentId={environmentId} />
       </div>
     </div>

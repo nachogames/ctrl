@@ -3,7 +3,9 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId } from "@t3tools/contracts";
+import { msg } from "gt-react";
 
+import { m } from "~/i18n/messages";
 import { authEnvironment } from "~/state/auth";
 import { connectionOffers } from "~/state/connectionOffers";
 import { desktopNetworkAccessStateAtom } from "~/state/desktopNetworkAccess";
@@ -38,7 +40,7 @@ export function useOfferConnectionBack() {
     readonly label: string;
   }): Promise<string | null> => {
     if (primaryEnvironment === null)
-      return "This app has no machine of its own to connect back to.";
+      return m(msg("This app has no machine of its own to connect back to."));
     const hostId = primaryEnvironment.environmentId;
     // No label, so the other machine is listed here under the name it signs in with.
     const code = await createCode({
@@ -65,7 +67,9 @@ export function useOfferConnectionBack() {
     });
     if (pairingUrl === null) {
       await revokeCode({ environmentId: hostId, input: { id: code.value.id } });
-      return `${target.label} can't reach this machine. Turn on Tailscale or Local network under This Mac, then add it again.`;
+      return m(
+        msg`${{ label: target.label }} can't reach this machine. Turn on Tailscale or Local network under This Mac, then add it again.`,
+      );
     }
     const offered = await offer({
       environmentId: target.environmentId,

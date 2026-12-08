@@ -8,7 +8,7 @@ import {
   MessageSquarePlusIcon,
   SendIcon,
 } from "lucide-react";
-import { useMemo } from "react";
+import { T, useGT } from "gt-react";
 
 import { canHandOffThread, useThreadGroupActions } from "~/hooks/useThreadGroupActions";
 import { cn } from "~/lib/utils";
@@ -44,24 +44,19 @@ import { groupChatCountLabel } from "./ChatHeaderGroup.logic";
  * project's shells, so unrelated threads do not re-render the header.
  */
 function useGroupMembers(group: EnvironmentThreadGroup, keepThreadId: ThreadId | null = null) {
-  const projectRefs = useMemo(
-    () => [{ environmentId: group.environmentId, projectId: group.projectId }],
-    [group.environmentId, group.projectId],
-  );
+  const projectRefs = [{ environmentId: group.environmentId, projectId: group.projectId }];
   const shells = useThreadShellsForProjectRefs(projectRefs);
-  return useMemo(() => {
-    const byId = new Map(
-      shells
-        .filter((shell) => shell.environmentId === group.environmentId)
-        .map((shell) => [shell.id, shell] as const),
-    );
-    return group.threadIds.flatMap((threadId) => {
-      const member = byId.get(threadId);
-      return member !== undefined && (member.archivedAt === null || member.id === keepThreadId)
-        ? [member]
-        : [];
-    });
-  }, [group.environmentId, group.threadIds, keepThreadId, shells]);
+  const byId = new Map(
+    shells
+      .filter((shell) => shell.environmentId === group.environmentId)
+      .map((shell) => [shell.id, shell] as const),
+  );
+  return group.threadIds.flatMap((threadId) => {
+    const member = byId.get(threadId);
+    return member !== undefined && (member.archivedAt === null || member.id === keepThreadId)
+      ? [member]
+      : [];
+  });
 }
 
 function openGroupSurface(
@@ -84,12 +79,13 @@ export function ChatHeaderGroupItem(props: {
   onOpenThread: (threadId: ThreadId) => void;
 }) {
   const { group } = props;
+  const gt = useGT();
   return (
     <>
       <WorkspaceBreadcrumbItem>
         <Menu>
           <MenuTrigger
-            aria-label={`Group: ${group.title}`}
+            aria-label={gt`Group: ${{ title: group.title }}`}
             render={
               <button
                 type="button"
@@ -144,13 +140,13 @@ function ChatHeaderGroupMenuItems(props: {
       <MenuSeparator />
       <MenuItem onClick={() => void newChatInGroup(group)}>
         <MessageSquarePlusIcon aria-hidden />
-        New chat in group
+        <T>New chat in group</T>
       </MenuItem>
       {activeThread !== undefined ? (
         canHandOffThread(activeThread) ? (
           <MenuItem onClick={() => void handOffThread(activeThread)}>
             <SendIcon aria-hidden />
-            Hand off to new chat
+            <T>Hand off to new chat</T>
           </MenuItem>
         ) : (
           // A disabled item takes no pointer events, so the wrapper carries the tooltip.
@@ -158,7 +154,7 @@ function ChatHeaderGroupMenuItems(props: {
             <TooltipTrigger render={<div />}>
               <MenuItem disabled>
                 <SendIcon aria-hidden />
-                Hand off to new chat
+                <T>Hand off to new chat</T>
               </MenuItem>
             </TooltipTrigger>
             <TooltipPopup>{THREAD_HANDOFF_BUSY_HINT}</TooltipPopup>
@@ -167,7 +163,7 @@ function ChatHeaderGroupMenuItems(props: {
       ) : null}
       <MenuItem onClick={() => openGroupSurface(group, activeThreadId, null)}>
         <LayersIcon aria-hidden />
-        Open group panel
+        <T>Open group panel</T>
       </MenuItem>
     </>
   );
@@ -185,6 +181,7 @@ export function ChatHeaderGroupChips(props: {
   visible: boolean;
 }) {
   const { group, activeThreadId, visible } = props;
+  const gt = useGT();
   const members = useGroupMembers(group);
   const open = (section: GroupPanelSection) => openGroupSurface(group, activeThreadId, section);
   return (
@@ -202,7 +199,7 @@ export function ChatHeaderGroupChips(props: {
           render={
             <button
               type="button"
-              aria-label={`Branch ${group.branch}, open group workspace`}
+              aria-label={gt`Branch ${{ branch: group.branch }}, open group workspace`}
               onClick={() => open("workspace")}
             />
           }
@@ -223,7 +220,7 @@ export function ChatHeaderGroupChips(props: {
         render={
           <button
             type="button"
-            aria-label={`${groupChatCountLabel(members.length)}, open group chats`}
+            aria-label={gt`${{ chats: groupChatCountLabel(members.length) }}, open group chats`}
             onClick={() => open("chats")}
           />
         }
@@ -244,15 +241,19 @@ function GroupPullRequestChip(props: {
     props.link,
   );
   const Icon = presentation?.Icon ?? PullRequestGlyph.pullRequest;
+  const gt = useGT();
+  const number = String(props.link.number);
   return (
     <Badge
       variant="outline"
       render={
         <button
           type="button"
-          aria-label={`Pull request #${props.link.number}${
-            checksState === "none" ? "" : `, checks ${checksState}`
-          }, open group workspace`}
+          aria-label={
+            checksState === "none"
+              ? gt`Pull request #${{ number }}, open group workspace`
+              : gt`Pull request #${{ number }}, checks ${{ checksState }}, open group workspace`
+          }
           onClick={props.onOpen}
         />
       }

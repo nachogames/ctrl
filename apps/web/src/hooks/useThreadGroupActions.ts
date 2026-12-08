@@ -19,6 +19,7 @@ import {
   type ThreadId,
 } from "@t3tools/contracts";
 import { useRouter } from "@tanstack/react-router";
+import { msg } from "gt-react";
 
 import {
   groupWithTarget,
@@ -29,11 +30,9 @@ import {
   workspacesDiffer,
 } from "../components/moveToGroupMenu.logic";
 import { sidebarActivityMs } from "../components/Sidebar.logic";
-import {
-  THREAD_HANDOFF_BUSY_HINT,
-  THREAD_HANDOFF_PROMPT,
-} from "../components/threadActionMenu.logic";
+import { THREAD_HANDOFF_PROMPT } from "../components/threadActionMenu.logic";
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
+import { m } from "../i18n/messages";
 import { readLocalApi } from "../localApi";
 import { useRightPanelStore } from "../rightPanelStore";
 import {
@@ -57,7 +56,7 @@ function failureToast(title: string, error: unknown) {
     stackedThreadToast({
       type: "error",
       title,
-      description: error instanceof Error ? error.message : "An error occurred.",
+      description: error instanceof Error ? error.message : m(msg("An error occurred.")),
     }),
   );
 }
@@ -76,8 +75,8 @@ function groupsUnavailable(environmentId: EnvironmentThreadShell["environmentId"
   if (readEnvironmentSupportsThreadGroups(environmentId)) return false;
   toastManager.add({
     type: "error",
-    title: "Chat groups unavailable",
-    description: "This environment's server does not support chat groups. Update it first.",
+    title: m(msg("Chat groups unavailable")),
+    description: m(msg("This environment's server does not support chat groups. Update it first.")),
   });
   return true;
 }
@@ -95,8 +94,8 @@ export async function startChatInGroup(
   if (!readEnvironmentScope(group.environmentId, AuthOrchestrationOperateScope)) {
     toastManager.add({
       type: "error",
-      title: "Chat unavailable",
-      description: "This connection cannot start chats in this group.",
+      title: m(msg("Chat unavailable")),
+      description: m(msg("This connection cannot start chats in this group.")),
     });
     return;
   }
@@ -172,8 +171,8 @@ async function confirmWorkspaceSwitch(
   if (!api) {
     toastManager.add({
       type: "error",
-      title: "Chat not moved",
-      description: "Moving it needs a confirmation this window cannot show.",
+      title: m(msg("Chat not moved")),
+      description: m(msg("Moving it needs a confirmation this window cannot show.")),
     });
     return false;
   }
@@ -280,7 +279,7 @@ export function useThreadGroupActions() {
       subject: "group",
       claim,
       undo: outcome.undo,
-      failureTitle: settled ? "Failed to undo settle" : "Failed to undo un-settle",
+      failureTitle: settled ? m(msg("Failed to undo settle")) : m(msg("Failed to undo un-settle")),
     });
   };
 
@@ -365,8 +364,8 @@ export function useThreadGroupActions() {
       if (!readEnvironmentScope(thread.environmentId, AuthOrchestrationOperateScope)) {
         toastManager.add({
           type: "error",
-          title: "Chat unavailable",
-          description: "This connection cannot start chats in this project.",
+          title: m(msg("Chat unavailable")),
+          description: m(msg("This connection cannot start chats in this project.")),
         });
         return;
       }
@@ -401,7 +400,7 @@ export function useThreadGroupActions() {
         groupId: ThreadGroupId.make(groupId),
       });
       if (group === null || group.projectId !== thread.projectId) {
-        toastManager.add({ type: "warning", title: "That group no longer exists" });
+        toastManager.add({ type: "warning", title: m(msg("That group no longer exists")) });
         return;
       }
       await moveThreadIntoGroup(thread, group);
@@ -464,14 +463,17 @@ export function useThreadGroupActions() {
       if (!readEnvironmentScope(thread.environmentId, AuthOrchestrationOperateScope)) {
         toastManager.add({
           type: "error",
-          title: "Handoff unavailable",
-          description: "This connection cannot send messages to this chat.",
+          title: m(msg("Handoff unavailable")),
+          description: m(msg("This connection cannot send messages to this chat.")),
         });
         return;
       }
       if (!offersHandOff(thread)) return;
       if (!canHandOffThread(thread)) {
-        toastManager.add({ type: "info", title: `${THREAD_HANDOFF_BUSY_HINT}, then hand off` });
+        toastManager.add({
+          type: "info",
+          title: m(msg("Wait for the turn to finish, then hand off")),
+        });
         return;
       }
       const result = await startTurn({
@@ -512,7 +514,7 @@ export function useThreadGroupActions() {
     renameGroup: async (group: EnvironmentThreadGroup, title: string) => {
       const trimmed = title.trim();
       if (trimmed.length === 0) {
-        toastManager.add({ type: "warning", title: "Group title cannot be empty" });
+        toastManager.add({ type: "warning", title: m(msg("Group title cannot be empty")) });
         return;
       }
       if (trimmed === group.title) return;
@@ -522,9 +524,12 @@ export function useThreadGroupActions() {
       const api = readLocalApi();
       if (!api) return;
       const confirmed = await settlePromise(() =>
-        api.dialogs.confirm(`Ungroup “${group.title}”? Its chats stay where they are.`, {
-          variant: "destructive",
-        }),
+        api.dialogs.confirm(
+          m(msg`Ungroup “${{ title: group.title }}”? Its chats stay where they are.`),
+          {
+            variant: "destructive",
+          },
+        ),
       );
       if (confirmed._tag === "Failure" || !confirmed.value) return;
       const result = await deleteGroup({

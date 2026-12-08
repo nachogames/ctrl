@@ -1,4 +1,5 @@
 import type { HostBattery } from "@t3tools/contracts";
+import { useGT } from "gt-react-native";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
@@ -36,12 +37,16 @@ export function EnvironmentBattery(props: {
   readonly surface?: "card" | "header" | "menu";
 }) {
   const { battery } = props;
+  const gt = useGT();
   const percentMode = props.percent ?? "tap";
   const [tappedPercent, setShowPercent] = useState(false);
   const showPercent = percentMode === "shown" || (percentMode === "tap" && tappedPercent);
   const { themeAppearance, themeVariables } = useAppearancePreferences();
   const outline = themeColorWithAlpha(themeVariables["--color-icon-muted"], 0.7);
-  const label = `${battery.percent}%, ${battery.pluggedIn ? "plugged in" : "on battery"}`;
+  const percent = battery.percent;
+  const label = battery.pluggedIn
+    ? gt`Battery ${{ percent }}%, plugged in`
+    : gt`Battery ${{ percent }}%, on battery`;
   return (
     <Pressable
       className="flex-row items-center gap-1"
@@ -49,7 +54,7 @@ export function EnvironmentBattery(props: {
       disabled={percentMode !== "tap"}
       accessible={percentMode !== "hidden"}
       accessibilityRole={percentMode === "tap" ? "button" : "image"}
-      accessibilityLabel={`Battery ${label}`}
+      accessibilityLabel={label}
       onPress={() => setShowPercent((shown) => !shown)}
     >
       <View className="flex-row items-center" style={{ position: "relative" }}>

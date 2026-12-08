@@ -1,4 +1,5 @@
 import { AuthSettingsWriteScope, type EnvironmentId, type PluginSummary } from "@t3tools/contracts";
+import { T, msg, useGT, useMessages } from "gt-react";
 import { RefreshCwIcon } from "lucide-react";
 
 import { useEnvironmentScope } from "~/state/session";
@@ -12,12 +13,12 @@ import { SettingsRow, SettingsSection } from "./settingsLayout";
 import { useSettingsScope } from "./SettingsScopeContext";
 
 const STATE_LABELS: Record<PluginSummary["state"], string> = {
-  ready: "Loaded",
-  starting: "Starting",
-  running: "Running",
-  restarting: "Restarting after a crash",
-  error: "Failed to load",
-  disabled: "Off",
+  ready: msg("Loaded"),
+  starting: msg("Starting"),
+  running: msg("Running"),
+  restarting: msg("Restarting after a crash"),
+  error: msg("Failed to load"),
+  disabled: msg("Off"),
 };
 
 /**
@@ -34,6 +35,8 @@ export function PluginSettings() {
 
 function PluginSettingsSection(props: { readonly environmentId: EnvironmentId | null }) {
   const { environmentId } = props;
+  const gt = useGT();
+  const m = useMessages();
   const snapshot = useEnvironmentQuery(
     environmentId === null ? null : pluginEnvironment.snapshot({ environmentId, input: {} }),
   ).data;
@@ -44,7 +47,7 @@ function PluginSettingsSection(props: { readonly environmentId: EnvironmentId | 
   return (
     <SettingsSection
       id="plugins"
-      title="Plugins"
+      title={gt`Plugins`}
       headerAction={
         environmentId === null ? null : (
           <Button
@@ -54,17 +57,17 @@ function PluginSettingsSection(props: { readonly environmentId: EnvironmentId | 
             onClick={() => void reload({ environmentId, input: {} })}
           >
             <RefreshCwIcon />
-            Reload
+            <T>Reload</T>
           </Button>
         )
       }
     >
       <SettingsRow
-        title="Plugins folder"
+        title={gt`Plugins folder`}
         description={
           snapshot
-            ? `Plugins add views, thread statuses, toasts, composer bands and / commands. Each one is a folder here with a t3-plugin.json; ask an agent to write one. ${snapshot.pluginsDir}`
-            : "Connect to an environment to see its plugins."
+            ? gt`Plugins add views, thread statuses, toasts, composer bands and / commands. Each one is a folder here with a t3-plugin.json; ask an agent to write one. ${{ pluginsDir: snapshot.pluginsDir }}`
+            : gt`Connect to an environment to see its plugins.`
         }
       />
       {(snapshot?.plugins ?? []).map((plugin) => (
@@ -73,13 +76,17 @@ function PluginSettingsSection(props: { readonly environmentId: EnvironmentId | 
           title={plugin.version ? `${plugin.name} ${plugin.version}` : plugin.name}
           description={
             plugin.error
-              ? `${STATE_LABELS[plugin.state]}: ${plugin.error}`
-              : [STATE_LABELS[plugin.state], plugin.description].filter(Boolean).join(" · ")
+              ? `${m(STATE_LABELS[plugin.state])}: ${plugin.error}`
+              : [m(STATE_LABELS[plugin.state]), plugin.description].filter(Boolean).join(" · ")
           }
           control={
             environmentId === null ? null : (
               <Switch
-                aria-label={`Turn ${plugin.name} ${plugin.enabled ? "off" : "on"}`}
+                aria-label={
+                  plugin.enabled
+                    ? gt`Turn ${{ name: plugin.name }} off`
+                    : gt`Turn ${{ name: plugin.name }} on`
+                }
                 checked={plugin.enabled}
                 disabled={!canManage}
                 onCheckedChange={(enabled) =>

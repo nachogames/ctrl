@@ -13,6 +13,7 @@ export function useLauncherIconSync(): void {
   const design = AsyncResult.isSuccess(result)
     ? resolveAppIconPreference(result.value.appIcon)
     : null;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- switches the native launcher icon to match the saved preference
   useEffect(() => {
     if (!ready || design === null) return;
     applyLauncherIcon(design).catch((error: unknown) => {

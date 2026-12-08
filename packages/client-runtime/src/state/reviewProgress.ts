@@ -7,6 +7,8 @@ import type {
   ReviewRole,
   ReviewSource,
 } from "@t3tools/contracts";
+import { mFallback, msg, part, plural } from "gt-i18n";
+import type { M } from "gt-i18n";
 
 import { reviewHistoryRounds } from "./reviewSessionPresentation.ts";
 
@@ -55,43 +57,54 @@ export interface ReviewProgressInput {
 const SOURCE_NAMES: Record<string, string> = {
   copilot: "Copilot",
   ci: "CI",
-  you: "you",
-  "local-review": "your self-review",
+  you: msg("you"),
+  "local-review": msg("your self-review"),
 };
 
-const quantity = (count: number, noun: string) => `${count} ${count === 1 ? noun : `${noun}s`}`;
 const isOpen = isOpenReviewPoint;
 const time = (source: ReviewSource) => source.submittedAt ?? source.updatedAt;
 
-function checksGate(checks: ReadonlyArray<PullRequestCheck> | undefined): ReviewGate | null {
+function checksGate(
+  checks: ReadonlyArray<PullRequestCheck> | undefined,
+  resolve: M,
+): ReviewGate | null {
   if (checks === undefined) return null;
   const counted = checks.filter(
     (check) => check.status !== "skipped" && check.status !== "neutral",
   );
-  if (counted.length === 0) return { label: "CI", value: "No checks", tone: "neutral" };
+  if (counted.length === 0) {
+    return { label: "CI", value: resolve(msg("No checks")), tone: "neutral" };
+  }
   const failing = counted.filter(
     (check) =>
       check.status === "failure" ||
       check.status === "cancelled" ||
       check.status === "action-required",
   ).length;
-  if (failing > 0) return { label: "CI", value: `${failing} failing`, tone: "blocked" };
-  if (counted.some((check) => check.status === "pending"))
-    return { label: "CI", value: "Running", tone: "waiting" };
-  return { label: "CI", value: "Passing", tone: "done" };
+  if (failing > 0) {
+    return { label: "CI", value: resolve(msg`${{ failing }} failing`), tone: "blocked" };
+  }
+  if (counted.some((check) => check.status === "pending")) {
+    return { label: "CI", value: resolve(msg({ context: "CI status" })`Running`), tone: "waiting" };
+  }
+  return { label: "CI", value: resolve(msg({ context: "CI status" })`Passing`), tone: "done" };
 }
 
-function trendOf(rounds: ReadonlyArray<ReviewProgressRound>): string | null {
+function trendOf(rounds: ReadonlyArray<ReviewProgressRound>, resolve: M): string | null {
   if (rounds.length < 2) return null;
   const first = rounds[0]!.found;
   const last = rounds.at(-1)!;
   const earlier = rounds.slice(0, -1);
   const peak = Math.max(...earlier.map((round) => round.found));
-  if (last.found === 0) return `Round ${last.number} found nothing new.`;
-  if (last.found > peak && rounds.length > 2)
-    return `Round ${last.number} found more than any round before it.`;
-  if (first > 0 && last.found < first)
-    return `Settling down: ${first} in round 1, ${last.found} in round ${last.number}.`;
+  if (last.found === 0) return resolve(msg`Round ${{ round: last.number }} found nothing new.`);
+  if (last.found > peak && rounds.length > 2) {
+    return resolve(msg`Round ${{ round: last.number }} found more than any round before it.`);
+  }
+  if (first > 0 && last.found < first) {
+    return resolve(
+      msg`Settling down: ${{ first }} in round 1, ${{ found: last.found }} in round ${{ round: last.number }}.`,
+    );
+  }
   return null;
 }
 
@@ -99,7 +112,7 @@ function trendOf(rounds: ReadonlyArray<ReviewProgressRound>): string | null {
  * How close a pull request is to its goal: approval when reviewing someone else's, merging when
  * it is yours. Every number comes from GitHub's threads and reviews, never from Ctrl decisions.
  */
-export function reviewProgress(input: ReviewProgressInput): ReviewProgress {
+export function reviewProgress(input: ReviewProgressInput, resolve: M = mFallback): ReviewProgress {
   // A finding skipped before it reached GitHub was never raised, so it is not counted.
   const items = input.items.filter(
     (item) =>
@@ -121,8 +134,8 @@ export function reviewProgress(input: ReviewProgressInput): ReviewProgress {
         open: found.filter(isOpen).length,
       };
     });
-  const ci = checksGate(input.checks);
-  const author = input.authorLogin ?? "The author";
+  const ci = checksGate(input.checks, resolve);
+  const author = input.authorLogin ?? resolve(msg("The author"));
   const running = input.sources.some(
     (source) => source.kind === "local" && source.state === "reviewing",
   );
@@ -157,69 +170,98 @@ export function reviewProgress(input: ReviewProgressInput): ReviewProgress {
     const pending = input.sources.some(
       (source) => source.state === "pending" && isViewerSource(source, input.viewerLogin),
     );
+    const openCount = mineOpen.length;
     const [headline, detail] = running
-      ? ["Your review is running", "Its findings come here for triage when it finishes."]
+      ? [
+          resolve(msg("Your review is running")),
+          resolve(msg("Its findings come here for triage when it finishes.")),
+        ]
       : untriaged > 0
         ? [
-            `Triage ${quantity(untriaged, "finding")} from your review`,
-            "Decide what to post before anything reaches GitHub.",
+            resolve(
+              msg`Triage ${plural({ untriaged }, { one: part`${{ untriaged }} finding`, other: part`${{ untriaged }} findings` })} from your review`,
+            ),
+            resolve(msg("Decide what to post before anything reaches GitHub.")),
           ]
         : pending
           ? [
-              "Submit your pending review on GitHub",
-              "It stays invisible to the author until you submit it.",
+              resolve(msg("Submit your pending review on GitHub")),
+              resolve(msg("It stays invisible to the author until you submit it.")),
             ]
           : approved
             ? [
-                "You approved",
-                `Nothing left to do. This comes back if ${author} asks again or pushes.`,
+                resolve(msg("You approved")),
+                resolve(
+                  msg`Nothing left to do. This comes back if ${{ author }} asks again or pushes.`,
+                ),
               ]
-            : mineOpen.length > 0
+            : openCount > 0
               ? [
-                  `${quantity(mineOpen.length, "issue")} left before you can approve`,
+                  resolve(
+                    msg`${plural({ openCount }, { one: part`${{ openCount }} issue`, other: part`${{ openCount }} issues` })} left before you can approve`,
+                  ),
                   input.reReview === "requested"
-                    ? `${author} asked you to look again${changed > 0 ? `, and changed the code under ${changed} of them` : ""}.`
+                    ? changed > 0
+                      ? resolve(
+                          msg`${{ author }} asked you to look again, and changed the code under ${{ changed }} of them.`,
+                        )
+                      : resolve(msg`${{ author }} asked you to look again.`)
                     : newCode
-                      ? `New commits since your review${changed > 0 ? ` touch ${changed} of them` : ""}.`
-                      : `Waiting for ${author} to push fixes.`,
+                      ? changed > 0
+                        ? resolve(msg`New commits since your review touch ${{ changed }} of them.`)
+                        : resolve(msg("New commits since your review."))
+                      : resolve(msg`Waiting for ${{ author }} to push fixes.`),
                 ]
               : mine.length > 0
                 ? [
-                    "Everything you raised is resolved",
+                    resolve(msg("Everything you raised is resolved")),
                     newCode
-                      ? "New commits since your review: check them, then approve."
-                      : "Approve on GitHub when you are happy with it.",
+                      ? resolve(msg("New commits since your review: check them, then approve."))
+                      : resolve(msg("Approve on GitHub when you are happy with it.")),
                   ]
-                : ["Nothing raised yet", "Run your review to get an independent first look."];
+                : [
+                    resolve(msg("Nothing raised yet")),
+                    resolve(msg("Run your review to get an independent first look.")),
+                  ];
     return {
       goal: "approve",
       headline,
       detail,
       gates: [
         {
-          label: "Your issues",
+          label: resolve(msg("Your issues")),
           value:
             mine.length === 0
-              ? "None yet"
-              : `${mine.length - mineOpen.length} of ${mine.length} resolved`,
+              ? resolve(msg("None yet"))
+              : resolve(
+                  msg`${{ resolved: mine.length - mineOpen.length }} of ${{ total: mine.length }} resolved`,
+                ),
           tone: mine.length === 0 ? "neutral" : mineOpen.length === 0 ? "done" : "waiting",
         },
         {
-          label: "Others' issues",
+          label: resolve(msg("Others' issues")),
           value:
-            others.length === 0 ? "None" : othersOpen === 0 ? "All resolved" : `${othersOpen} open`,
+            others.length === 0
+              ? resolve(msg({ context: "no issues" })`None`)
+              : othersOpen === 0
+                ? resolve(msg("All resolved"))
+                : resolve(msg`${{ othersOpen }} open`),
           tone: othersOpen === 0 ? "done" : "waiting",
         },
         ...(ci === null ? [] : [ci]),
         {
-          label: "Since your review",
+          label: resolve(msg("Since your review")),
           value:
-            lastReview === undefined ? "Not reviewed yet" : newCode ? "New commits" : "No new code",
+            lastReview === undefined
+              ? resolve(msg("Not reviewed yet"))
+              : newCode
+                ? resolve(msg("New commits"))
+                : resolve(msg("No new code")),
           tone: newCode ? "waiting" : "neutral",
         },
       ],
       rounds,
-      trend: trendOf(rounds),
+      trend: trendOf(rounds, resolve),
     };
   }
 
@@ -230,7 +272,7 @@ export function reviewProgress(input: ReviewProgressInput): ReviewProgress {
         item.sources.map((source) =>
           source.startsWith("human:")
             ? source.slice("human:".length)
-            : (SOURCE_NAMES[source] ?? source),
+            : resolve(SOURCE_NAMES[source] ?? source),
         ),
       ),
     ),
@@ -243,47 +285,77 @@ export function reviewProgress(input: ReviewProgressInput): ReviewProgress {
     reviewedSha === null || input.headSha == null
       ? []
       : reviewedSha === input.headSha
-        ? [{ label: "Since review", value: "No new code", tone: "neutral" }]
-        : [{ label: "Since review", value: "New commits", tone: "waiting" }];
+        ? [
+            {
+              label: resolve(msg("Since review")),
+              value: resolve(msg("No new code")),
+              tone: "neutral",
+            },
+          ]
+        : [
+            {
+              label: resolve(msg("Since review")),
+              value: resolve(msg("New commits")),
+              tone: "waiting",
+            },
+          ];
   const failing = ci?.tone === "blocked";
+  const openCount = open.length;
+  const roundCount = rounds.length;
+  const names = openBy.join(", ");
   const [headline, detail] = running
-    ? ["Your self-review is running", "Its findings come here for triage when it finishes."]
+    ? [
+        resolve(msg("Your self-review is running")),
+        resolve(msg("Its findings come here for triage when it finishes.")),
+      ]
     : untriaged > 0
       ? [
-          `Triage ${quantity(untriaged, "finding")} from your self-review`,
-          "Decide what to fix before anything reaches GitHub.",
+          resolve(
+            msg`Triage ${plural({ untriaged }, { one: part`${{ untriaged }} finding`, other: part`${{ untriaged }} findings` })} from your self-review`,
+          ),
+          resolve(msg("Decide what to fix before anything reaches GitHub.")),
         ]
-      : open.length > 0
+      : openCount > 0
         ? [
-            `${quantity(open.length, "comment")} to answer`,
-            `From ${openBy.join(", ")}.${needsApproval ? " Then it needs an approval." : ""}`,
+            resolve(
+              msg`${plural({ openCount }, { one: part`${{ openCount }} comment`, other: part`${{ openCount }} comments` })} to answer`,
+            ),
+            needsApproval
+              ? resolve(msg`From ${{ names }}. Then it needs an approval.`)
+              : resolve(msg`From ${{ names }}.`),
           ]
         : failing
-          ? ["Fix the failing checks", "Every comment is resolved."]
+          ? [resolve(msg("Fix the failing checks")), resolve(msg("Every comment is resolved."))]
           : needsApproval
-            ? ["Waiting for an approval", "Every comment is resolved."]
+            ? [resolve(msg("Waiting for an approval")), resolve(msg("Every comment is resolved."))]
             : approvalKnown
-              ? ["Ready to merge", "Approved, every comment resolved."]
-              : ["Every comment is resolved", "Check its approval before merging."];
+              ? [resolve(msg("Ready to merge")), resolve(msg("Approved, every comment resolved."))]
+              : [
+                  resolve(msg("Every comment is resolved")),
+                  resolve(msg("Check its approval before merging.")),
+                ];
   return {
     goal: "merge",
     headline,
     detail,
     gates: [
       {
-        label: "Open comments",
-        value: open.length === 0 ? "None" : `${open.length} open`,
+        label: resolve(msg("Open comments")),
+        value:
+          openCount === 0
+            ? resolve(msg({ context: "no issues" })`None`)
+            : resolve(msg`${{ openCount }} open`),
         tone: open.length === 0 ? "done" : "waiting",
       },
       {
-        label: "Approval",
+        label: resolve(msg("Approval")),
         value: !approvalKnown
-          ? "Unknown"
+          ? resolve(msg({ context: "approval state" })`Unknown`)
           : input.reviewDecision === "approved"
-            ? "Approved"
+            ? resolve(msg("Approved"))
             : input.reviewDecision === "changes-requested"
-              ? "Changes requested"
-              : "Not yet",
+              ? resolve(msg("Changes requested"))
+              : resolve(msg({ context: "approval state" })`Not yet`),
         tone: !approvalKnown
           ? "neutral"
           : input.reviewDecision === "approved"
@@ -295,12 +367,14 @@ export function reviewProgress(input: ReviewProgressInput): ReviewProgress {
       ...(ci === null ? [] : [ci]),
       ...since,
       {
-        label: "Resolved so far",
-        value: `${items.length - open.length} across ${quantity(rounds.length, "round")}`,
+        label: resolve(msg("Resolved so far")),
+        value: resolve(
+          msg`${{ resolved: items.length - openCount }} across ${plural({ roundCount }, { one: part`${{ roundCount }} round`, other: part`${{ roundCount }} rounds` })}`,
+        ),
         tone: "neutral",
       },
     ],
     rounds,
-    trend: trendOf(rounds),
+    trend: trendOf(rounds, resolve),
   };
 }

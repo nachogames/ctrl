@@ -5,7 +5,9 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId } from "@t3tools/contracts";
 import * as Result from "effect/Result";
+import { msg } from "gt-react";
 
+import { m } from "~/i18n/messages";
 import { mintPairingCodeOn } from "~/state/peerPairingCode";
 import { peerLinkEnvironment } from "~/state/peerLinks";
 import { useAtomCommand } from "~/state/use-atom-command";
@@ -26,7 +28,8 @@ export function useLinkAgentsTo() {
     };
   }): Promise<string | null> => {
     const [url, ...alternateUrls] = input.target.urls;
-    if (url === undefined) return `This app has no address for ${input.target.label}.`;
+    if (url === undefined)
+      return m(msg`This app has no address for ${{ label: input.target.label }}.`);
     const code = await mintPairingCodeOn(input.target.environmentId, "approval-required");
     if (Result.isFailure(code)) return linkRequestFailureMessage(code.failure);
     const result = await link({

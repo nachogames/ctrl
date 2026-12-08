@@ -703,30 +703,34 @@ export function HomeScreen(props: HomeScreenProps) {
   })();
   const projectOrderInput = projectDragLayout?.order ?? projectOrder;
   const homeSections = sectionedByProject
-    ? buildHomeProjectSections({
-        items: threadListV2Items,
-        showProjectHeaders: v2ScopedProjectGroup === null,
-        // The Working shelf is off in project sections, so its return order applies here instead.
-        newestReturnFirst: workingShelfPreferred,
-        projectOf: (thread) =>
-          projectScopeByProjectKey.get(scopedProjectKey(thread.environmentId, thread.projectId)) ??
-          null,
-        groupOf: (thread) =>
-          groupByThreadKey.get(scopedThreadKey(thread.environmentId, thread.id)) ?? null,
-        // Groups fold while a project's rows are dragged so its rows sit together;
-        // otherwise the group holding the open chat (iPad split view) stays open.
-        expandedGroupKeys: rowDrag?.siblings.startsWith("rows:")
-          ? new Set<string>()
-          : openGroupKey === undefined
-            ? expandedGroupKeys
-            : new Set([...expandedGroupKeys, openGroupKey]),
-        collapsedProjectKeys: projectDrag ? new Set(projectDrag.order) : collapsedProjectKeys,
-        ...(projectOrderInput ? { projectOrder: projectOrderInput } : {}),
-        ...(rowOrder ? { rowOrder } : {}),
-        ...(rowDrag && rowDragLayout
-          ? { liveOrder: { siblings: rowDrag.siblings, order: rowDragLayout.order } }
-          : {}),
-      })
+    ? buildHomeProjectSections(
+        {
+          items: threadListV2Items,
+          showProjectHeaders: v2ScopedProjectGroup === null,
+          // The Working shelf is off in project sections, so its return order applies here instead.
+          newestReturnFirst: workingShelfPreferred,
+          projectOf: (thread) =>
+            projectScopeByProjectKey.get(
+              scopedProjectKey(thread.environmentId, thread.projectId),
+            ) ?? null,
+          groupOf: (thread) =>
+            groupByThreadKey.get(scopedThreadKey(thread.environmentId, thread.id)) ?? null,
+          // Groups fold while a project's rows are dragged so its rows sit together;
+          // otherwise the group holding the open chat (iPad split view) stays open.
+          expandedGroupKeys: rowDrag?.siblings.startsWith("rows:")
+            ? new Set<string>()
+            : openGroupKey === undefined
+              ? expandedGroupKeys
+              : new Set([...expandedGroupKeys, openGroupKey]),
+          collapsedProjectKeys: projectDrag ? new Set(projectDrag.order) : collapsedProjectKeys,
+          ...(projectOrderInput ? { projectOrder: projectOrderInput } : {}),
+          ...(rowOrder ? { rowOrder } : {}),
+          ...(rowDrag && rowDragLayout
+            ? { liveOrder: { siblings: rowDrag.siblings, order: rowDragLayout.order } }
+            : {}),
+        },
+        m,
+      )
     : null;
   // Edit and drag state ride on the items: the list only redraws rows whose item changed.
   // Upstream's shelf spacer keeps the shelves in place as the list above them changes.

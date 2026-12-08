@@ -4,8 +4,10 @@ import {
   type HostBattery,
   resolveEnvironmentMachineKind,
 } from "@t3tools/contracts";
+import { msg, useGT, useMessages } from "gt-react";
 
 import { cn } from "../lib/utils";
+import { m, type MessageResolver } from "../i18n/messages";
 import { useEnvironment } from "../state/environments";
 import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "./ui/tooltip";
@@ -19,8 +21,11 @@ function batteryFillClassName(percent: number): string {
   return "fill-success";
 }
 
-export function batteryLabel(battery: HostBattery): string {
-  return `${battery.percent}% · ${battery.pluggedIn ? "Plugged in" : "On battery"}`;
+export function batteryLabel(battery: HostBattery, resolve: MessageResolver = m): string {
+  const percent = battery.percent;
+  return battery.pluggedIn
+    ? resolve(msg`${{ percent }}% · Plugged in`)
+    : resolve(msg`${{ percent }}% · On battery`);
 }
 
 /**
@@ -35,8 +40,11 @@ export function EnvironmentBattery(props: {
   readonly className?: string;
 }) {
   const { battery } = props;
+  const gt = useGT();
+  const resolve = useMessages();
   if (battery == null) return null;
-  const label = batteryLabel(battery);
+  const label = batteryLabel(battery, resolve);
+  const ariaLabel = gt`Battery ${{ label }}`;
   // One SVG with fixed geometry, so the body, fill, and bolt keep their proportions at any
   // size. Inline style, not classes: buttons, menus, and composer controls restyle nested
   // SVGs (`[&_svg]:-mx-0.5`, `size-*`, `opacity-*`), which used to shift the bolt.
@@ -83,7 +91,7 @@ export function EnvironmentBattery(props: {
   const className = cn("inline-flex shrink-0 items-center", props.className);
   if (props.tooltip === false) {
     return (
-      <span role="img" aria-label={`Battery ${label}`} className={className}>
+      <span role="img" aria-label={ariaLabel} className={className}>
         {glyph}
       </span>
     );
@@ -92,7 +100,7 @@ export function EnvironmentBattery(props: {
     <Tooltip>
       <TooltipTrigger
         payload={label}
-        render={<span role="img" aria-label={`Battery ${label}`} className={className} />}
+        render={<span role="img" aria-label={ariaLabel} className={className} />}
       >
         {glyph}
       </TooltipTrigger>

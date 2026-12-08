@@ -5,7 +5,8 @@ import type {
   ReviewReplyStyle,
   ReviewSessionId,
 } from "@t3tools/contracts";
-import { PencilIcon, SparklesIcon } from "lucide-react";
+import { msg, T, useGT, useMessages, Var } from "gt-react";
+import { BotIcon, PencilIcon } from "lucide-react";
 import { useState } from "react";
 
 import { cn } from "~/lib/utils";
@@ -17,9 +18,9 @@ import { draftUpdateLabel, replyTarget, rewritePending } from "./pullRequestRevi
 import { useReviewCommand } from "./useReviewCommand";
 
 const REWRITES: ReadonlyArray<readonly [ReviewReplyStyle, string]> = [
-  ["shorter", "Shorter"],
-  ["friendlier", "Friendlier"],
-  ["mention-commit", "Mention the commit"],
+  ["shorter", msg("Shorter")],
+  ["friendlier", msg("Friendlier")],
+  ["mention-commit", msg("Mention the commit")],
 ];
 
 /**
@@ -38,6 +39,8 @@ export function ReviewReplyDraft({
   /** The round still collects, so the reply can still change. */
   collecting: boolean;
 }) {
+  const gt = useGT();
+  const m = useMessages();
   // The revision on screen when the point opened; a later agent write is marked.
   const [seenRevision, setSeenRevision] = useState(item.draftReplyRevision);
   const [editing, setEditing] = useState(false);
@@ -50,22 +53,25 @@ export function ReviewReplyDraft({
   const canRequest = useAtomValue(reviewSessionEnvironment.request.permissionAtom(environmentId));
   const editReply = useReviewCommand(
     reviewSessionEnvironment.editReply,
-    "Could not save the reply",
+    gt`Could not save the reply`,
   );
-  const request = useReviewCommand(reviewSessionEnvironment.request, "Could not ask for a rewrite");
-  const target = replyTarget(item);
+  const request = useReviewCommand(
+    reviewSessionEnvironment.request,
+    gt`Could not ask for a rewrite`,
+  );
+  const target = replyTarget(item, m);
   if (target === null || item.draftReply === null) {
     return (
       <p className="text-xs text-muted-foreground">
         {target !== null
-          ? "No reply drafted yet. Triage drafts one."
+          ? gt`No reply drafted yet. Triage drafts one.`
           : item.sources.includes("ci")
-            ? "Nothing to reply to: this is a failing check. It's listed in your posted review."
-            : "Found by your review, so there's no thread to reply to. It's listed in your posted review."}
+            ? gt`Nothing to reply to: this is a failing check. It's listed in your posted review.`
+            : gt`Found by your review, so there's no thread to reply to. It's listed in your posted review.`}
       </p>
     );
   }
-  const updated = draftUpdateLabel(item, seenRevision);
+  const updated = draftUpdateLabel(item, seenRevision, m);
   const save = async () => {
     if (saving) return;
     setSaving(true);
@@ -95,9 +101,13 @@ export function ReviewReplyDraft({
       )}
     >
       <div className="flex items-center gap-2 border-b border-border/60 px-3 py-2 text-xs">
-        <span className="font-semibold">You</span>
+        <span className="font-semibold">
+          <T>You</T>
+        </span>
         <span className="min-w-0 flex-1 truncate text-muted-foreground">
-          reply to {target} · draft
+          <T>
+            reply to <Var>{target}</Var> · draft
+          </T>
         </span>
         {updated === null ? null : <Badge variant="info">{updated}</Badge>}
       </div>
@@ -105,7 +115,7 @@ export function ReviewReplyDraft({
         <div className="flex flex-col gap-2 p-2.5">
           <Textarea
             size="sm"
-            aria-label={`Reply for #${item.number}`}
+            aria-label={gt`Reply for #${{ number: item.number }}`}
             value={text}
             autoFocus
             onChange={(event) => setText(event.target.value)}
@@ -121,14 +131,14 @@ export function ReviewReplyDraft({
           />
           <div className="flex justify-end gap-1.5">
             <Button size="xs" variant="ghost" onClick={() => setEditing(false)}>
-              Cancel
+              <T>Cancel</T>
             </Button>
             <Button
               size="xs"
               disabled={saving || text.trim().length === 0}
               onClick={() => void save()}
             >
-              Save
+              <T>Save</T>
             </Button>
           </div>
         </div>
@@ -138,8 +148,10 @@ export function ReviewReplyDraft({
       {collecting && !editing ? (
         <div className="flex flex-wrap items-center gap-1.5 px-2.5 pb-2.5">
           <span className="me-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-            <SparklesIcon aria-hidden="true" className="size-3" />
-            {rewriting ? "Rewriting…" : "Rewrite"}
+            <BotIcon aria-hidden="true" className="size-3" />
+            {rewriting
+              ? gt`Rewriting…`
+              : gt({ context: "label before rewrite style choices" })`Rewrite`}
           </span>
           {REWRITES.map(([style, label]) => (
             <Button
@@ -149,12 +161,12 @@ export function ReviewReplyDraft({
               disabled={!canRequest || rewriting}
               onClick={() => void rewrite(style)}
             >
-              {label}
+              {m(label)}
             </Button>
           ))}
           <span className="flex-1" />
           <Button
-            aria-label={`Edit the reply for #${item.number}`}
+            aria-label={gt`Edit the reply for #${{ number: item.number }}`}
             size="icon-xs"
             variant="ghost"
             disabled={!canEdit}

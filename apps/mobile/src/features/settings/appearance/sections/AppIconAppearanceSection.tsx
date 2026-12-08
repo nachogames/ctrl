@@ -2,6 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { APP_ICONS } from "@t3tools/contracts";
 import { APP_ICON_ARTWORK } from "@t3tools/shared/appIcons";
 import { AsyncResult } from "effect/reactivity";
+import { useGT } from "gt-react-native";
 import { Platform, View } from "react-native";
 
 import { AppIconMark } from "../../../../components/AppIconMark";
@@ -13,6 +14,7 @@ import { ListChoiceRow as SettingsChoiceRow } from "../../../../components/ui/Li
 import { SettingsSection } from "../../components/SettingsSection";
 
 export function AppIconAppearanceSection() {
+  const gt = useGT();
   const preferencesResult = useAtomValue(mobilePreferencesAtom);
   const savePreferences = useAtomCommand(saveMobilePreferences);
   const ready = AsyncResult.isSuccess(preferencesResult) && !preferencesResult.waiting;
@@ -22,7 +24,7 @@ export function AppIconAppearanceSection() {
 
   return (
     <View className="gap-2">
-      <SettingsSection title="App icon">
+      <SettingsSection title={gt`App icon`}>
         {APP_ICONS.map((design, index) => (
           <SettingsChoiceRow
             key={design}
@@ -42,8 +44,8 @@ export function AppIconAppearanceSection() {
       </SettingsSection>
       <Text className="px-2 text-sm text-foreground-muted">
         {Platform.OS === "ios"
-          ? "Changes the home screen icon too. iOS confirms each change."
-          : "Changes the home screen icon too. Your launcher may refresh briefly."}
+          ? gt`Changes the home screen icon too. iOS confirms each change.`
+          : gt`Changes the home screen icon too. Your launcher may refresh briefly.`}
       </Text>
     </View>
   );
