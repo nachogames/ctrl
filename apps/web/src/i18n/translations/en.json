@@ -24708,12 +24708,17 @@
       }
     ]
   ],
+  "24beea6f2f2375ba": "Could not reopen the review",
+  "0b919da45efec581": "Reopening the review…",
+  "fb59b1b713b9b75d": "This review is finished. Reopen it to keep working on your review.",
+  "e4d23e1b4136502d": "This review is finished. Reopen it to start a new round on the latest commit.",
   "c2512cb1937263df": "Starting the apply in the review chat…",
   "ac82d78d83357921": [["left"], " need a decision."],
   "4f2ffd697fe0b9d5": "Puts your approved comments, +1s and follow-ups into a pending review on GitHub. You submit it there.",
   "82b162f4260c12a8": "Apply approves the displayed Fix/Decline choices, posts your review, replies and resolves.",
   "57384bba7d8017af": "Prepare pending review",
   "f901f068d7f52e11": "Apply approved findings",
+  "9c6df04f819965be": "Reopen review",
   "61568abcf1b48038": "Open on GitHub",
   "e1b4f8fe8d48971f": "Submit review…",
   "0ef208797cf23f6d": "Re-review",

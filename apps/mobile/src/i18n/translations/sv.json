@@ -14689,6 +14689,11 @@
   "6c1b993c14ab9aa1": "Förbereder granskningschatten och en isolerad utcheckning…",
   "87ffea089557415b": "Den här pull requesten har ingen granskning än. Kör din granskning skapar en granskningschatt och startar en oberoende granskning.",
   "88030dd7f90dff21": "Kör din granskning",
+  "24beea6f2f2375ba": "Det gick inte att öppna granskningen igen",
+  "491eb5454e497e8a": "Den här granskningen är klar. Dess rundor finns nedan.",
+  "fb59b1b713b9b75d": "Den här granskningen är klar. Öppna den igen för att fortsätta med din granskning.",
+  "e4d23e1b4136502d": "Den här granskningen är klar. Öppna den igen för att starta en ny runda på den senaste committen.",
+  "23b5cd0e9d68b93f": "Öppna granskningen igen",
   "623a01cb69f64e37": [
     "Du har redan en väntande granskning på GitHub med ",
     [
@@ -14776,7 +14781,6 @@
     ]
   ],
   "6c4a97606ebab359": "Misslyckades · ingen granskning skapades",
-  "41a4333044b3daa0": "Den här granskningen är klar. Dess rundor finns nedan.",
   "d728129b9651b6ff": "Kör din granskning",
   "4dae4e011b74debf": "På din dator",
   "702cd211c70494e9": "behöver ett beslut",

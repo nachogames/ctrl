@@ -1,6 +1,7 @@
 import {
   isActiveReviewItem,
   isMinePoint,
+  isOpenReviewPoint,
   isReviewOverview,
   isViewerSource,
   reviewerAction,
@@ -373,8 +374,9 @@ export interface ReviewHistoryRound {
 
 /**
  * One round per reviewed commit, in the order the commits were first reviewed, whether the
- * review came from GitHub or ran in Ctrl. A failed run joins the next finished review; a
- * review still requested or running joins the latest round.
+ * review came from GitHub or ran in Ctrl. A commit takes the number of the earliest review round
+ * that reviewed it. A failed run joins the next finished review; a review still requested or
+ * running joins the latest commit when it belongs to that round, or waits under its own round.
  */
 export function reviewHistoryRounds(
   sources: ReadonlyArray<ReviewSource>,
@@ -384,7 +386,7 @@ export function reviewHistoryRounds(
   const ordered = [...sources].sort(
     (a, b) => time(a).localeCompare(time(b)) || a.id.localeCompare(b.id),
   );
-  const groups: Array<{ commitSha: string | null; sources: ReviewSource[] }> = [];
+  const groups: Array<{ commitSha: string | null; number: number; sources: ReviewSource[] }> = [];
   let waiting: ReviewSource[] = [];
   for (const source of ordered) {
     if (source.state !== "done" || source.failed || source.commitSha === null) {
@@ -393,21 +395,29 @@ export function reviewHistoryRounds(
     }
     let group = groups.find((candidate) => candidate.commitSha === source.commitSha);
     if (group === undefined) {
-      group = { commitSha: source.commitSha, sources: [] };
+      group = { commitSha: source.commitSha, number: source.round, sources: [] };
       groups.push(group);
     }
+    group.number = Math.min(group.number, source.round);
     group.sources.push(...waiting, source);
     waiting = [];
   }
-  if (waiting.length > 0) {
-    const last = groups.at(-1);
-    if (last === undefined) groups.push({ commitSha: null, sources: waiting });
-    else last.sources.push(...waiting);
+  const last = groups.at(-1);
+  const lastRound =
+    last === undefined ? 0 : Math.max(...last.sources.map((source) => source.round));
+  last?.sources.push(...waiting.filter((source) => source.round <= lastRound));
+  const ahead = waiting.filter((source) => source.round > lastRound);
+  if (ahead.length > 0) {
+    groups.push({
+      commitSha: null,
+      number: Math.min(...ahead.map((source) => source.round)),
+      sources: ahead,
+    });
   }
-  return groups.map((group, index) => {
+  return groups.map((group) => {
     const ids = new Set(group.sources.map((source) => source.id));
     return {
-      number: index + 1,
+      number: group.number,
       commitSha: group.commitSha,
       sources: group.sources,
       items: items.filter(
@@ -417,7 +427,7 @@ export function reviewHistoryRounds(
   });
 }
 
-/** Resolution comes from GitHub, independently of decisions or whether Ctrl applied them. */
+/** What is left of a round's points: GitHub resolution, or Ctrl's apply for unposted ones. */
 export function reviewResolutionLabel(
   items: ReadonlyArray<ReviewItem>,
   sources: ReadonlyArray<ReviewSource> = [],
@@ -425,10 +435,7 @@ export function reviewResolutionLabel(
 ): string {
   // Local submissions contain raw findings before triage creates normalized points.
   const awaitingTriage = sources
-    .filter(
-      (source) =>
-        source.kind === "local" && source.state === "done" && !source.failed && !source.triaged,
-    )
+    .filter((source) => source.kind === "local" && sourceNeedsTriage(source, items))
     .reduce((count, source) => count + source.commentCount, 0);
   if (awaitingTriage > 0) {
     const pending = resolve(
@@ -439,7 +446,8 @@ export function reviewResolutionLabel(
       : `${reviewResolutionLabel(items, [], resolve)} · ${pending}`;
   }
   if (items.length === 0) return resolve(msg("No findings"));
-  const resolved = items.filter((item) => item.githubState === "resolved").length;
+  // A point with no GitHub thread is done once fixed or declined, not only when resolved.
+  const resolved = items.filter((item) => !isOpenReviewPoint(item)).length;
   return resolved === items.length
     ? resolve(msg`All resolved · ${{ resolved }}/${{ total: items.length }}`)
     : resolve(msg`${{ open: items.length - resolved }} open · ${{ resolved }} resolved`);
@@ -623,4 +631,33 @@ export function latestReviewBy(
       .sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id))
       .at(-1)?.id ?? null
   );
+}
+
+/**
+ * Splits the reviewed commits between the workspace and History. The workspace keeps the latest
+ * reviewed commit, the next round's reviews still waiting, and every earlier commit with anything
+ * open or a review waiting for triage. A finished review has no workspace.
+ */
+export function reviewWorkspaceRounds(
+  commits: ReadonlyArray<ReviewHistoryRound>,
+  live: boolean,
+): {
+  readonly open: ReadonlyArray<ReviewHistoryRound>;
+  readonly earlier: ReadonlyArray<ReviewHistoryRound>;
+} {
+  if (!live) return { open: [], earlier: commits };
+  const latest = commits.findLast((group) => group.commitSha !== null);
+  const settled = (group: ReviewHistoryRound) =>
+    group.items.every((item) => !isOpenReviewPoint(item)) &&
+    group.sources.every(
+      (source) =>
+        source.state !== "reviewing" &&
+        source.state !== "requested" &&
+        source.state !== "pending" &&
+        !(source.kind === "local" && sourceNeedsTriage(source, group.items)),
+    );
+  const open = commits.filter(
+    (group) => group === latest || group.commitSha === null || !settled(group),
+  );
+  return { open, earlier: commits.filter((group) => !open.includes(group)) };
 }

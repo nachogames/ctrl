@@ -117,7 +117,7 @@ export function HostPullRequestReview({
         ) : (
           <>
             {reviewHistoryRounds(data.sources, data.items).map((group) => (
-              <ReviewHistoryGroup key={group.number} group={group}>
+              <ReviewHistoryGroup key={group.commitSha ?? `round-${group.number}`} group={group}>
                 <ul>
                   {group.sources.map((source) => (
                     <ReviewSourceRow

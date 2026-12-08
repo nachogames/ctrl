@@ -25122,12 +25122,17 @@
       }
     ]
   ],
+  "24beea6f2f2375ba": "Impossible de rouvrir la revue",
+  "0b919da45efec581": "Réouverture de la revue…",
+  "fb59b1b713b9b75d": "Cette revue est terminée. Rouvrez-la pour continuer votre revue.",
+  "e4d23e1b4136502d": "Cette revue est terminée. Rouvrez-la pour lancer un nouveau tour sur le dernier commit.",
   "c2512cb1937263df": "Lancement de l’application dans la discussion de revue…",
   "ac82d78d83357921": [["left"], " à décider."],
   "4f2ffd697fe0b9d5": "Place vos commentaires approuvés, +1 et relances dans une revue en attente sur GitHub. Vous la soumettez là-bas.",
   "82b162f4260c12a8": "Appliquer valide les choix Corriger/Refuser affichés, publie votre revue, répond et résout.",
   "57384bba7d8017af": "Préparer la revue en attente",
   "f901f068d7f52e11": "Appliquer les remarques approuvées",
+  "9c6df04f819965be": "Rouvrir la revue",
   "61568abcf1b48038": "Ouvrir sur GitHub",
   "e1b4f8fe8d48971f": "Soumettre la revue…",
   "0ef208797cf23f6d": "Revoir à nouveau",

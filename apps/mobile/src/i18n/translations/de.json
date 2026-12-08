@@ -14863,6 +14863,11 @@
   "6c1b993c14ab9aa1": "Review-Chat und isolierter Checkout werden vorbereitet…",
   "87ffea089557415b": "Dieser Pull Request hat noch kein Review. „Review starten“ erstellt einen Review-Chat und startet ein unabhängiges Review.",
   "88030dd7f90dff21": "Review starten",
+  "24beea6f2f2375ba": "Das Review konnte nicht wieder geöffnet werden",
+  "491eb5454e497e8a": "Dieses Review ist abgeschlossen. Seine Runden stehen unten.",
+  "fb59b1b713b9b75d": "Dieses Review ist abgeschlossen. Öffne es wieder, um an deinem Review weiterzuarbeiten.",
+  "e4d23e1b4136502d": "Dieses Review ist abgeschlossen. Öffne es wieder, um eine neue Runde auf dem neuesten Commit zu starten.",
+  "23b5cd0e9d68b93f": "Review wieder öffnen",
   "623a01cb69f64e37": [
     "Du hast auf GitHub schon ein ausstehendes Review mit ",
     [
@@ -14951,7 +14956,6 @@
     ]
   ],
   "6c4a97606ebab359": "Fehlgeschlagen · kein Review erstellt",
-  "41a4333044b3daa0": "Dieses Review ist abgeschlossen. Seine Runden stehen unten.",
   "d728129b9651b6ff": "Review starten",
   "4dae4e011b74debf": "Auf deinem Computer",
   "702cd211c70494e9": "braucht eine Entscheidung",

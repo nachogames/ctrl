@@ -89,7 +89,7 @@ function RoundBars({
           const unit = CHART_HEIGHT / peak;
           return (
             <li
-              key={round.number}
+              key={round.commitSha}
               className="flex w-9 shrink-0 flex-col items-center justify-end gap-0.5"
               aria-label={gt`Round ${{ number: round.number }} · ${{ sha: round.commitSha?.slice(0, 7) ?? "" }}: ${{ found: round.found }} found, ${{ open: round.open }} open`}
             >

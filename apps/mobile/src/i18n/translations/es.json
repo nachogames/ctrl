@@ -14844,6 +14844,11 @@
   "6c1b993c14ab9aa1": "Preparando el chat de revisión y el checkout aislado…",
   "87ffea089557415b": "Esta pull request aún no tiene revisión. Ejecutar tu revisión crea un chat de revisión e inicia una revisión independiente.",
   "88030dd7f90dff21": "Ejecutar tu revisión",
+  "24beea6f2f2375ba": "No se pudo reabrir la revisión",
+  "491eb5454e497e8a": "Esta revisión ha terminado. Sus rondas están abajo.",
+  "fb59b1b713b9b75d": "Esta revisión ha terminado. Reábrela para seguir trabajando en tu revisión.",
+  "e4d23e1b4136502d": "Esta revisión ha terminado. Reábrela para empezar una nueva ronda en el último commit.",
+  "23b5cd0e9d68b93f": "Reabrir revisión",
   "623a01cb69f64e37": [
     "Ya tienes una revisión pendiente en GitHub con ",
     [
@@ -14936,7 +14941,6 @@
     ]
   ],
   "6c4a97606ebab359": "Falló · no se generó ninguna revisión",
-  "41a4333044b3daa0": "Esta revisión ha terminado. Sus rondas están abajo.",
   "d728129b9651b6ff": "Ejecutar tu revisión",
   "4dae4e011b74debf": "En tu ordenador",
   "702cd211c70494e9": "necesita una decisión",

@@ -119,21 +119,23 @@ export function reviewProgress(input: ReviewProgressInput, resolve: M = mFallbac
       !isReviewOverview(item) && !(item.githubState === null && item.decision === "decline"),
   );
   const history = reviewHistoryRounds(input.sources, items);
+  // Two commits can share a review round, so a point is counted under the commit, not the number.
   const firstRound = new Map<number, number>();
-  for (const round of history)
+  for (const [index, round] of history.entries())
     for (const item of round.items)
-      if (!firstRound.has(item.number)) firstRound.set(item.number, round.number);
-  const rounds = history
-    .filter((round) => round.commitSha !== null)
-    .map((round) => {
-      const found = items.filter((item) => firstRound.get(item.number) === round.number);
-      return {
+      if (!firstRound.has(item.number)) firstRound.set(item.number, index);
+  const rounds = history.flatMap((round, index) => {
+    if (round.commitSha === null) return [];
+    const found = items.filter((item) => firstRound.get(item.number) === index);
+    return [
+      {
         number: round.number,
         commitSha: round.commitSha,
         found: found.length,
         open: found.filter(isOpen).length,
-      };
-    });
+      },
+    ];
+  });
   const ci = checksGate(input.checks, resolve);
   const author = input.authorLogin ?? resolve(msg("The author"));
   const running = input.sources.some(

@@ -160,6 +160,9 @@ export function ReviewRoundCard({
     ],
     viewerLogin,
   );
+  const showsInWorkspace = (source: ReviewSource) =>
+    !folded.hidden.has(source.id) &&
+    !(offerLocal && source.kind === "local" && source.state === "not-run");
   const viewed = view.items.filter((item) => item.viewed).length;
 
   const startTriage = async () => {
@@ -227,35 +230,31 @@ export function ReviewRoundCard({
         {collapsed ? null : (
           <>
             {view.current
-              ? (openRounds ?? []).map((group) => (
-                  <section
-                    key={group.number}
-                    aria-label={gt`Review round ${{ number: group.number }}`}
-                    className="flex flex-col gap-0.5 border-t border-border/60 pt-2 first:border-t-0 first:pt-0"
-                  >
-                    <h4 className="flex items-center gap-2 px-1 text-xs">
-                      <span className="font-semibold">
-                        <T>
-                          Round <Var>{group.number}</Var>
-                        </T>
-                      </span>
-                      {group.commitSha === null ? null : (
-                        <span className="font-mono text-muted-foreground">
-                          {group.commitSha.slice(0, 7)}
+              ? (openRounds ?? [])
+                  .filter((group) => group.items.length > 0 || group.sources.some(showsInWorkspace))
+                  .map((group) => (
+                    <section
+                      key={group.commitSha ?? `round-${group.number}`}
+                      aria-label={gt`Review round ${{ number: group.number }}`}
+                      className="flex flex-col gap-0.5 border-t border-border/60 pt-2 first:border-t-0 first:pt-0"
+                    >
+                      <h4 className="flex items-center gap-2 px-1 text-xs">
+                        <span className="font-semibold">
+                          <T>
+                            Round <Var>{group.number}</Var>
+                          </T>
                         </span>
-                      )}
-                      <span className="ml-auto text-muted-foreground">
-                        {reviewResolutionLabel(group.items, group.sources, m)}
-                      </span>
-                    </h4>
-                    <ul className="flex flex-col gap-0.5">
-                      {group.sources
-                        .filter(
-                          (source) =>
-                            !folded.hidden.has(source.id) &&
-                            !(offerLocal && source.kind === "local" && source.state === "not-run"),
-                        )
-                        .map((source) => (
+                        {group.commitSha === null ? null : (
+                          <span className="font-mono text-muted-foreground">
+                            {group.commitSha.slice(0, 7)}
+                          </span>
+                        )}
+                        <span className="ml-auto text-muted-foreground">
+                          {reviewResolutionLabel(group.items, group.sources, m)}
+                        </span>
+                      </h4>
+                      <ul className="flex flex-col gap-0.5">
+                        {group.sources.filter(showsInWorkspace).map((source) => (
                           <ReviewSourceRow
                             key={source.id}
                             source={source}
@@ -278,11 +277,14 @@ export function ReviewRoundCard({
                             }
                           />
                         ))}
-                    </ul>
-                  </section>
-                ))
+                      </ul>
+                    </section>
+                  ))
               : view.reviewHistory?.map((group) => (
-                  <ReviewHistoryGroup key={group.number} group={group}>
+                  <ReviewHistoryGroup
+                    key={group.commitSha ?? `round-${group.number}`}
+                    group={group}
+                  >
                     <ul className="flex flex-col gap-0.5">
                       {group.sources
                         .filter(
@@ -495,7 +497,7 @@ export function ReviewCommitHistory({
       {groups.toReversed().map((group) => {
         const folded = foldPostedReviews(group.sources, viewerLogin);
         return (
-          <ReviewHistoryGroup key={group.number} group={group}>
+          <ReviewHistoryGroup key={group.commitSha ?? `round-${group.number}`} group={group}>
             <ul className="flex flex-col gap-0.5">
               {group.sources
                 .filter((source) => !folded.hidden.has(source.id))

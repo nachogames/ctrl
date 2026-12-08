@@ -26687,12 +26687,17 @@
       }
     ]
   ],
+  "24beea6f2f2375ba": "Nie udało się ponownie otworzyć recenzji",
+  "0b919da45efec581": "Ponowne otwieranie recenzji…",
+  "fb59b1b713b9b75d": "Ta recenzja jest zakończona. Otwórz ją ponownie, aby dalej pracować nad swoją recenzją.",
+  "e4d23e1b4136502d": "Ta recenzja jest zakończona. Otwórz ją ponownie, aby rozpocząć nową rundę na najnowszym commicie.",
   "c2512cb1937263df": "Uruchamianie stosowania w czacie przeglądu…",
   "ac82d78d83357921": ["Wymaga decyzji: ", ["left"], "."],
   "4f2ffd697fe0b9d5": "Umieszcza zatwierdzone komentarze, +1 i kontynuacje w oczekującym przeglądzie na GitHubie. Wysyłasz go tam.",
   "82b162f4260c12a8": "Zastosuj zatwierdza widoczne wybory Napraw/Odrzuć, publikuje twój przegląd, odpowiada i rozwiązuje wątki.",
   "57384bba7d8017af": "Przygotuj oczekujący przegląd",
   "f901f068d7f52e11": "Zastosuj zatwierdzone uwagi",
+  "9c6df04f819965be": "Otwórz recenzję ponownie",
   "61568abcf1b48038": "Otwórz na GitHubie",
   "e1b4f8fe8d48971f": "Wyślij przegląd…",
   "0ef208797cf23f6d": "Ponowny przegląd",
