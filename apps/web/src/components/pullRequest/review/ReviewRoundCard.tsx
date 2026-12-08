@@ -9,8 +9,10 @@ import {
 } from "@t3tools/client-runtime/state/review-sessions";
 import type {
   EnvironmentId,
+  PullRequestRef,
   ReviewItem,
   ReviewSessionId,
+  ReviewSource,
   ServerProvider,
   ThreadId,
 } from "@t3tools/contracts";
@@ -18,6 +20,7 @@ import { T, useGT, useMessages, Var } from "gt-react";
 import { BotIcon, ChevronRightIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
+import { pullRequestEnvironment } from "~/state/pullRequests";
 import { reviewSessionEnvironment } from "~/state/reviewSessions";
 import ChatMarkdown from "../../ChatMarkdown";
 import { Button } from "../../ui/button";
@@ -25,6 +28,7 @@ import {
   foldPostedReviews,
   offersLocalReview,
   ranOnLabel,
+  reRequestReviewer,
   type ReviewRoundView,
   triageButton,
 } from "./pullRequestReview.logic";
@@ -49,8 +53,14 @@ export function ReviewRoundCard({
   viewerLogin = null,
   reviewer = false,
   openRounds,
+  reference,
+  sessionSources,
 }: {
   view: ReviewRoundView;
+  /** The pull request, so a finished reviewer can be asked to look again. */
+  reference: PullRequestRef;
+  /** Every source of the session, to tell who is already asked. */
+  sessionSources: ReadonlyArray<ReviewSource>;
   sessionId: ReviewSessionId;
   targetThreadId: ThreadId;
   environmentId: EnvironmentId;
@@ -83,6 +93,33 @@ export function ReviewRoundCard({
     reviewSessionEnvironment.request,
     gt`Could not start the triage`,
   );
+  const requestReviewers = useReviewCommand(
+    pullRequestEnvironment.requestReviewers,
+    gt`Could not ask for another review`,
+  );
+  const canReRequest = useAtomValue(
+    pullRequestEnvironment.requestReviewers.permissionAtom(environmentId),
+  );
+  const [reRequesting, setReRequesting] = useState<ReadonlySet<string>>(new Set());
+  const reRequestFor = (source: ReviewSource) => {
+    const target = reRequestReviewer(source, { viewerLogin, reviewer, sources: sessionSources });
+    if (target === null || !canReRequest) return undefined;
+    return {
+      sending: reRequesting.has(target.id),
+      send: async () => {
+        setReRequesting((current) => new Set(current).add(target.id));
+        await requestReviewers({
+          environmentId,
+          input: { ...reference, reviewers: [target], requested: true },
+        });
+        setReRequesting((current) => {
+          const next = new Set(current);
+          next.delete(target.id);
+          return next;
+        });
+      },
+    };
+  };
   const runLocal = useReviewCommand(
     reviewSessionEnvironment.runLocalReview,
     gt`Could not start your review`,
@@ -212,6 +249,7 @@ export function ReviewRoundCard({
                             ranOn={ranOnLabel(source.ranOn, providers)}
                             viewerLogin={viewerLogin}
                             posted={folded.postedFor.get(source.id)}
+                            reRequest={reRequestFor(source)}
                             resolution={
                               source.state === "done"
                                 ? reviewResolutionLabel(
@@ -247,6 +285,7 @@ export function ReviewRoundCard({
                             ranOn={ranOnLabel(source.ranOn, providers)}
                             viewerLogin={viewerLogin}
                             posted={folded.postedFor.get(source.id)}
+                            reRequest={reRequestFor(source)}
                             resolution={
                               source.state === "done"
                                 ? reviewResolutionLabel(

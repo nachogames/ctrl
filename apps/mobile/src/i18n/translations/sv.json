@@ -14709,8 +14709,11 @@
   "e39b84b5a06356fd": "Tillämpa",
   "f414a262d92484df": "Börja om",
   "9e926d5a44422a53": "Lägg till i väntande",
+  "d331e46b9b3c80d0": "Kunde inte be om en ny granskning",
   "c0632754a7f9a225": ["Runda ", ["round"]],
   "e13c25fafb0f0fe1": "Triagerar granskningarna…",
+  "04e4e97eaf163759": "Begär igen",
+  "7f1c63726c2331f6": ["Be ", ["name"], " granska igen"],
   "f5741987290ec556": [
     [
       "count",

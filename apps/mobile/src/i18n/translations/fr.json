@@ -14907,8 +14907,11 @@
   "e39b84b5a06356fd": "Appliquer",
   "f414a262d92484df": "Repartir de zéro",
   "9e926d5a44422a53": "Ajouter en attente",
+  "d331e46b9b3c80d0": "Impossible de demander une nouvelle revue",
   "c0632754a7f9a225": ["Cycle ", ["round"]],
   "e13c25fafb0f0fe1": "Tri des revues…",
+  "04e4e97eaf163759": "Redemander",
+  "7f1c63726c2331f6": ["Demander à ", ["name"], " de relire à nouveau"],
   "f5741987290ec556": [
     [
       "count",

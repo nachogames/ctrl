@@ -25218,6 +25218,7 @@
   "8fd6cd4f66668db0": "Schreibstil",
   "541376e5fae69110": "Bearbeiten",
   "567a0fc5ac74ce42": "Die Triage konnte nicht gestartet werden",
+  "d331e46b9b3c80d0": "Erneutes Review konnte nicht angefragt werden",
   "67442ee76ebb7898": "Angewendete Arbeit",
   "e13c25fafb0f0fe1": "Reviews werden gesichtet…",
   "ed0e83be5c4c238b": "Anzeigen",
@@ -25245,6 +25246,8 @@
     }
   ],
   "b41dfb00fc023cd9": [["human"], " · Review auf GitHub"],
+  "7f1c63726c2331f6": ["Bei ", ["name"], " ein erneutes Review anfragen"],
+  "5469825269e0bda2": "Review erneut anfragen",
   "f1bd393d223bf5d5": "Lese, was es gesagt hat…",
   "5faf2717ea78c1c2": "Dieses Review konnte nicht gelesen werden.",
   "3758702c4623a45b": "Die rohen Befunde deines Reviews. Nichts wird gepostet, bis du anwendest.",

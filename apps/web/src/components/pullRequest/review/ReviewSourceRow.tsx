@@ -12,7 +12,7 @@ import type {
   ReviewSourceComment,
 } from "@t3tools/contracts";
 import { T, useGT, useMessages } from "gt-react";
-import { BotIcon, ChevronRightIcon, CircleXIcon, LaptopIcon } from "lucide-react";
+import { BotIcon, ChevronRightIcon, CircleXIcon, LaptopIcon, RefreshCwIcon } from "lucide-react";
 import { memo, useState } from "react";
 
 import ChatMarkdown from "../../ChatMarkdown";
@@ -104,8 +104,11 @@ export const ReviewSourceRow = memo(function ReviewSourceRow({
   comments,
   viewerLogin = null,
   posted,
+  reRequest,
 }: {
   source: ReviewSource;
+  /** Ask a finished reviewer to look again, after fixes; absent while they are already asked. */
+  reRequest?: { readonly sending: boolean; readonly send: () => Promise<void> } | undefined;
   /** Who uses Ctrl, so their GitHub reviews read as theirs. */
   viewerLogin?: string | null;
   /** The GitHub review Ctrl posted from this local review. */
@@ -125,36 +128,56 @@ export const ReviewSourceRow = memo(function ReviewSourceRow({
   const expanded = open && readable;
   return (
     <li className={cn("rounded-lg", expanded && "bg-muted/40")}>
-      <button
-        type="button"
-        disabled={!readable}
-        aria-expanded={readable ? expanded : undefined}
-        onClick={() => setOpen((value) => !value)}
-        className="flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-start not-disabled:hover:bg-accent/50 disabled:cursor-default"
-      >
-        <ChevronRightIcon
-          aria-hidden="true"
-          className={cn(
-            "size-3 shrink-0 text-muted-foreground",
-            expanded && "rotate-90",
-            !readable && "opacity-30",
-          )}
-        />
-        <ReviewSourceAvatar kind={source.kind} author={source.author} />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-sm font-medium">{reviewSourceTitle(source, viewerLogin, m)}</span>
-          <span className="truncate text-xs text-muted-foreground">
-            {reviewSourceDetail(source, ranOn, m)}
-            {posted === undefined ? "" : ` · ${postedReviewNote(posted, m)}`}
-            {source.submittedAt ? ` · ${new Date(source.submittedAt).toLocaleString()}` : ""}
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          disabled={!readable}
+          aria-expanded={readable ? expanded : undefined}
+          onClick={() => setOpen((value) => !value)}
+          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-start not-disabled:hover:bg-accent/50 disabled:cursor-default"
+        >
+          <ChevronRightIcon
+            aria-hidden="true"
+            className={cn(
+              "size-3 shrink-0 text-muted-foreground",
+              expanded && "rotate-90",
+              !readable && "opacity-30",
+            )}
+          />
+          <ReviewSourceAvatar kind={source.kind} author={source.author} />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-sm font-medium">{reviewSourceTitle(source, viewerLogin, m)}</span>
+            <span className="truncate text-xs text-muted-foreground">
+              {reviewSourceDetail(source, ranOn, m)}
+              {posted === undefined ? "" : ` · ${postedReviewNote(posted, m)}`}
+              {source.submittedAt ? ` · ${new Date(source.submittedAt).toLocaleString()}` : ""}
+            </span>
           </span>
-        </span>
-        <span className="shrink-0 text-xs text-muted-foreground">
-          {source.failed
-            ? gt`Failed · no review produced`
-            : (resolution ?? reviewSourceStateLabel(source, m))}
-        </span>
-      </button>
+          <span className="shrink-0 text-xs text-muted-foreground">
+            {source.failed
+              ? gt`Failed · no review produced`
+              : (resolution ?? reviewSourceStateLabel(source, m))}
+          </span>
+        </button>
+        {reRequest === undefined ? null : (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  size="icon-xs"
+                  variant="ghost"
+                  disabled={reRequest.sending}
+                  aria-label={gt`Ask ${{ name: source.kind === "copilot" ? "Copilot" : (source.author ?? "") }} to review again`}
+                  onClick={() => void reRequest.send()}
+                />
+              }
+            >
+              <RefreshCwIcon aria-hidden="true" />
+            </TooltipTrigger>
+            <TooltipPopup side="top">{gt`Re-request review`}</TooltipPopup>
+          </Tooltip>
+        )}
+      </div>
       {expanded ? (
         <ReviewSourceComments
           environmentId={environmentId}

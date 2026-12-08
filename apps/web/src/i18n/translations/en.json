@@ -24852,6 +24852,7 @@
   "8fd6cd4f66668db0": "Writing style",
   "541376e5fae69110": "Edit",
   "567a0fc5ac74ce42": "Could not start the triage",
+  "d331e46b9b3c80d0": "Could not ask for another review",
   "67442ee76ebb7898": "Applied work",
   "e13c25fafb0f0fe1": "Triaging the reviews…",
   "ed0e83be5c4c238b": "Show",
@@ -24879,6 +24880,8 @@
     }
   ],
   "b41dfb00fc023cd9": [["human"], " · review on GitHub"],
+  "7f1c63726c2331f6": ["Ask ", ["name"], " to review again"],
+  "5469825269e0bda2": "Re-request review",
   "f1bd393d223bf5d5": "Reading what it said…",
   "5faf2717ea78c1c2": "Could not read this review.",
   "3758702c4623a45b": "Your review's raw findings. Nothing is posted until you apply.",

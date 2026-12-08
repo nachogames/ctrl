@@ -24997,6 +24997,7 @@
   "8fd6cd4f66668db0": "Skrivstil",
   "541376e5fae69110": "Redigera",
   "567a0fc5ac74ce42": "Kunde inte starta triageringen",
+  "d331e46b9b3c80d0": "Kunde inte be om en ny granskning",
   "67442ee76ebb7898": "Tillämpat arbete",
   "e13c25fafb0f0fe1": "Triagerar granskningarna…",
   "ed0e83be5c4c238b": "Visa",
@@ -25024,6 +25025,8 @@
     }
   ],
   "b41dfb00fc023cd9": [["human"], " · granskning på GitHub"],
+  "7f1c63726c2331f6": ["Be ", ["name"], " granska igen"],
+  "5469825269e0bda2": "Begär granskning igen",
   "f1bd393d223bf5d5": "Läser vad den skrev…",
   "5faf2717ea78c1c2": "Kunde inte läsa den här granskningen.",
   "3758702c4623a45b": "Din gransknings råa fynd. Inget publiceras förrän du tillämpar.",

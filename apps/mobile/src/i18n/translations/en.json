@@ -14642,8 +14642,11 @@
   "e39b84b5a06356fd": "Apply",
   "f414a262d92484df": "Start fresh",
   "9e926d5a44422a53": "Add to pending",
+  "d331e46b9b3c80d0": "Could not ask for another review",
   "c0632754a7f9a225": ["Round ", ["round"]],
   "e13c25fafb0f0fe1": "Triaging the reviews…",
+  "04e4e97eaf163759": "Re-request",
+  "7f1c63726c2331f6": ["Ask ", ["name"], " to review again"],
   "f5741987290ec556": [
     [
       "count",

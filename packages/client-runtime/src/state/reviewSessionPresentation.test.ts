@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   effectiveDecision,
+  reRequestReviewer,
   liveRoundItems,
   reviewHistoryRounds,
   reviewResolutionLabel,
@@ -322,5 +323,55 @@ describe("reviewing someone else's pull request", () => {
       "Resolve 1 thread of yours that are fixed.",
       "Everything goes into your pending review on GitHub. Nothing is submitted, and no code is changed.",
     ]);
+  });
+});
+
+describe("reRequestReviewer", () => {
+  const source = (overrides: Partial<ReviewSource>): ReviewSource => ({
+    id: "s",
+    round: 1,
+    kind: "human",
+    state: "done",
+    author: "dan",
+    isBot: false,
+    commitSha: "abc",
+    commentCount: 2,
+    triaged: true,
+    threadId: null,
+    ranOn: null,
+    url: null,
+    updatedAt: "2026-12-08T00:00:00.000Z",
+    ...overrides,
+  });
+  const base = { viewerLogin: "nach", reviewer: false, sources: [] };
+
+  it("asks a person who finished reviewing your pull request again", () => {
+    expect(reRequestReviewer(source({}), base)).toEqual({ id: "dan", kind: "user" });
+  });
+
+  it("asks Copilot under its app login", () => {
+    expect(reRequestReviewer(source({ kind: "copilot", author: "Copilot" }), base)).toEqual({
+      id: "copilot-pull-request-reviewer[bot]",
+      kind: "user",
+    });
+  });
+
+  it("offers nothing while they are already asked", () => {
+    const asked = [source({ id: "r", round: 2, state: "requested", author: "Dan" })];
+    expect(reRequestReviewer(source({}), { ...base, sources: asked })).toBeNull();
+    const copilot = [source({ id: "c", kind: "copilot", state: "reviewing", author: "Copilot" })];
+    expect(
+      reRequestReviewer(source({ kind: "copilot", author: "copilot-pull-request-reviewer" }), {
+        ...base,
+        sources: copilot,
+      }),
+    ).toBeNull();
+  });
+
+  it("offers nothing for your own, local, unfinished, or someone else's pull request", () => {
+    expect(reRequestReviewer(source({ author: "Nach" }), base)).toBeNull();
+    expect(reRequestReviewer(source({ kind: "local", author: null }), base)).toBeNull();
+    expect(reRequestReviewer(source({ state: "requested" }), base)).toBeNull();
+    expect(reRequestReviewer(source({}), { ...base, reviewer: true })).toBeNull();
   });
 });

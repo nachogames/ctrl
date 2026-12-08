@@ -9,6 +9,7 @@ export {
   foldPostedReviews,
   offersLocalReview,
   replyTarget,
+  reRequestReviewer,
   reviewApplyLines,
   reviewRoundViews,
   type ReviewRoundView,

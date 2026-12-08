@@ -570,3 +570,33 @@ export function postedReviewNote(
     ? resolve(msg("Posted to GitHub"))
     : resolve(msg`Posted to GitHub · ${{ verdict: resolve(VERDICT_LABELS[posted.verdict]) }}`);
 }
+
+/** GitHub takes Copilot's request under its app login, not the name it reviews as. */
+const COPILOT_REVIEWER = "copilot-pull-request-reviewer[bot]";
+
+/**
+ * Who a finished GitHub review can be asked to look again, on your own pull request.
+ * Null while they are already asked, or for your own and local reviews.
+ */
+export function reRequestReviewer(
+  source: ReviewSource,
+  input: {
+    readonly viewerLogin: string | null;
+    readonly reviewer: boolean;
+    /** Every source of the session: a request still open anywhere means they are asked. */
+    readonly sources: ReadonlyArray<ReviewSource>;
+  },
+): { readonly id: string; readonly kind: "user" } | null {
+  if (input.reviewer || source.state !== "done" || source.author === null) return null;
+  if (source.kind === "local") return null;
+  const login = source.author.toLowerCase();
+  if (input.viewerLogin !== null && login === input.viewerLogin.toLowerCase()) return null;
+  const asked = input.sources.some(
+    (other) =>
+      other.kind === source.kind &&
+      (other.state === "requested" || other.state === "reviewing") &&
+      (source.kind === "copilot" || other.author?.toLowerCase() === login),
+  );
+  if (asked) return null;
+  return { id: source.kind === "copilot" ? COPILOT_REVIEWER : source.author, kind: "user" };
+}

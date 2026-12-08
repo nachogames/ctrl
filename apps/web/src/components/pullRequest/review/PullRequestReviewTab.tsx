@@ -364,6 +364,8 @@ function GroupPullRequestReview({
         viewerLogin={viewerLogin}
         reviewer={reviewer}
         openRounds={view.current ? openRounds : undefined}
+        reference={reference}
+        sessionSources={snapshot.sources}
         actions={
           reviewer && view.current && view.round.state !== "collecting" ? (
             <ReviewerSubmitRow

@@ -25266,6 +25266,7 @@
   "8fd6cd4f66668db0": "Style de rédaction",
   "541376e5fae69110": "Modifier",
   "567a0fc5ac74ce42": "Impossible de lancer le tri",
+  "d331e46b9b3c80d0": "Impossible de demander une nouvelle revue",
   "67442ee76ebb7898": "Travail appliqué",
   "e13c25fafb0f0fe1": "Tri des revues…",
   "ed0e83be5c4c238b": "Afficher",
@@ -25293,6 +25294,8 @@
     }
   ],
   "b41dfb00fc023cd9": [["human"], " · revue sur GitHub"],
+  "7f1c63726c2331f6": ["Demander à ", ["name"], " de relire à nouveau"],
+  "5469825269e0bda2": "Redemander une revue",
   "f1bd393d223bf5d5": "Lecture de ce qu’elle a dit…",
   "5faf2717ea78c1c2": "Impossible de lire cette revue.",
   "3758702c4623a45b": "Les remarques brutes de votre revue. Rien n’est publié tant que vous n’appliquez pas.",

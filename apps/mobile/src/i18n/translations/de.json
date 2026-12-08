@@ -14883,8 +14883,11 @@
   "e39b84b5a06356fd": "Anwenden",
   "f414a262d92484df": "Neu anfangen",
   "9e926d5a44422a53": "Zu Ausstehendem hinzufügen",
+  "d331e46b9b3c80d0": "Erneutes Review konnte nicht angefragt werden",
   "c0632754a7f9a225": ["Runde ", ["round"]],
   "e13c25fafb0f0fe1": "Reviews werden gesichtet…",
+  "04e4e97eaf163759": "Erneut anfragen",
+  "7f1c63726c2331f6": ["Bei ", ["name"], " ein erneutes Review anfragen"],
   "f5741987290ec556": [
     [
       "count",
