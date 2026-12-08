@@ -5,6 +5,7 @@
  * that answers with the eval's results; shell commands print the shell simulator's output.
  */
 import * as NodeChildProcess from "node:child_process";
+import type { ClaudeAgentSdkQueryOptions } from "../../apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts";
 import * as NodeFSP from "node:fs/promises";
 import * as NodeHttp from "node:http";
 import * as NodeOS from "node:os";
@@ -176,7 +177,7 @@ export const structuredAnswer = async (options: {
 
 export type ClaudeCodeSample = {
   /** T3's Claude options for the thread: its system prompt append and hooks. */
-  readonly t3Options: Options;
+  readonly t3Options: ClaudeAgentSdkQueryOptions;
   readonly model: string;
   readonly effort: string;
   readonly maxTurns: number;
@@ -341,5 +342,12 @@ export const runClaudeCodeSample = async (sample: ClaudeCodeSample) => {
     session.close();
   }
   if (abort.signal.aborted) stopReason = "failed_early";
-  return { text: said.join("\n\n"), finalText, stopReason, usage, transcript };
+  return {
+    text: said.join("\n\n"),
+    finalText,
+    stopReason,
+    usage,
+    transcript,
+    modelCalls: step + 1,
+  };
 };

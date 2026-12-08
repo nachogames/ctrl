@@ -3226,6 +3226,7 @@ const runSampleClaudeCode = Effect.fn("evaluateMcpToolUse.runSampleClaudeCode")(
     text: run.text,
     stopReason: run.stopReason,
     finalText: run.finalText,
+    modelCalls: run.modelCalls,
     // The agent runs in the sandbox, so its absolute file links point there.
     cwd: environment.cwd,
     linked: [...sample.linked],
@@ -3665,10 +3666,10 @@ const main = Effect.gen(function* () {
     const privateValues = [config.apiKey, ...Object.values(config.proxy?.headers ?? {})]
       .flatMap((value) => [value, value.replace(/^Bearer /i, "")])
       .filter(Boolean);
-    return (
+    return Effect.suspend(() =>
       mcp === undefined
         ? runSample(testCase, config, baseFor(testCase), usage)
-        : runSampleClaudeCode(testCase, { ...config, claudeCode: mcp }, baseFor(testCase), usage)
+        : runSampleClaudeCode(testCase, { ...config, claudeCode: mcp }, baseFor(testCase), usage),
     ).pipe(
       inFlight.withPermits(1),
       Effect.matchCause({
