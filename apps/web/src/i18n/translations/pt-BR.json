@@ -25153,6 +25153,7 @@
   "8fd6cd4f66668db0": "Estilo de escrita",
   "541376e5fae69110": "Editar",
   "567a0fc5ac74ce42": "Não foi possível iniciar a triagem",
+  "d331e46b9b3c80d0": "Não foi possível pedir outra revisão",
   "67442ee76ebb7898": "Trabalho aplicado",
   "e13c25fafb0f0fe1": "Fazendo a triagem das revisões…",
   "ed0e83be5c4c238b": "Mostrar",
@@ -25180,6 +25181,8 @@
     }
   ],
   "b41dfb00fc023cd9": [["human"], " · revisão no GitHub"],
+  "7f1c63726c2331f6": ["Pedir a ", ["name"], " para revisar de novo"],
+  "5469825269e0bda2": "Solicitar revisão novamente",
   "f1bd393d223bf5d5": "Lendo o que ela disse…",
   "5faf2717ea78c1c2": "Não foi possível ler esta revisão.",
   "3758702c4623a45b": "Os apontamentos brutos da sua revisão. Nada é publicado até você aplicar.",

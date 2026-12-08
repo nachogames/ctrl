@@ -9,8 +9,10 @@ import {
 } from "@t3tools/client-runtime/state/review-sessions";
 import type {
   EnvironmentId,
+  PullRequestRef,
   ReviewItem,
   ReviewSessionId,
+  ReviewSource,
   ServerProvider,
   ThreadId,
 } from "@t3tools/contracts";
@@ -18,13 +20,16 @@ import { T, useGT, useMessages, Var } from "gt-react";
 import { BotIcon, ChevronRightIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
+import { pullRequestEnvironment } from "~/state/pullRequests";
 import { reviewSessionEnvironment } from "~/state/reviewSessions";
 import ChatMarkdown from "../../ChatMarkdown";
 import { Button } from "../../ui/button";
 import {
   foldPostedReviews,
   offersLocalReview,
+  latestReviewBy,
   ranOnLabel,
+  reRequestReviewer,
   type ReviewRoundView,
   triageButton,
 } from "./pullRequestReview.logic";
@@ -49,8 +54,17 @@ export function ReviewRoundCard({
   viewerLogin = null,
   reviewer = false,
   openRounds,
+  reference,
+  sessionSources,
+  canRequestReviewers = false,
 }: {
   view: ReviewRoundView;
+  /** The pull request, so a finished reviewer can be asked to look again. */
+  reference: PullRequestRef;
+  /** Every source of the session, to tell who is already asked. */
+  sessionSources: ReadonlyArray<ReviewSource>;
+  /** The pull request lets you request reviewers. */
+  canRequestReviewers?: boolean;
   sessionId: ReviewSessionId;
   targetThreadId: ThreadId;
   environmentId: EnvironmentId;
@@ -83,6 +97,44 @@ export function ReviewRoundCard({
     reviewSessionEnvironment.request,
     gt`Could not start the triage`,
   );
+  const requestReviewers = useReviewCommand(
+    pullRequestEnvironment.requestReviewers,
+    gt`Could not ask for another review`,
+  );
+  const canReRequest = useAtomValue(
+    pullRequestEnvironment.requestReviewers.permissionAtom(environmentId),
+  );
+  const [reRequesting, setReRequesting] = useState<ReadonlySet<string>>(new Set());
+  // Asked here: the session shows a new request only once the reviewer answers or a round opens.
+  const [reRequested, setReRequested] = useState<ReadonlyMap<string, string | null>>(new Map());
+  const reRequestFor = (source: ReviewSource) => {
+    const target = reRequestReviewer(source, { viewerLogin, reviewer, sources: sessionSources });
+    const answered = latestReviewBy(source, sessionSources);
+    if (
+      target === null ||
+      !canReRequest ||
+      !canRequestReviewers ||
+      (reRequested.has(target.id) && reRequested.get(target.id) === answered)
+    )
+      return undefined;
+    return {
+      sending: reRequesting.has(target.id),
+      send: async () => {
+        setReRequesting((current) => new Set(current).add(target.id));
+        const result = await requestReviewers({
+          environmentId,
+          input: { ...reference, reviewers: [target], requested: true },
+        });
+        if (result._tag === "Success")
+          setReRequested((current) => new Map(current).set(target.id, answered));
+        setReRequesting((current) => {
+          const next = new Set(current);
+          next.delete(target.id);
+          return next;
+        });
+      },
+    };
+  };
   const runLocal = useReviewCommand(
     reviewSessionEnvironment.runLocalReview,
     gt`Could not start your review`,
@@ -212,6 +264,7 @@ export function ReviewRoundCard({
                             ranOn={ranOnLabel(source.ranOn, providers)}
                             viewerLogin={viewerLogin}
                             posted={folded.postedFor.get(source.id)}
+                            reRequest={reRequestFor(source)}
                             resolution={
                               source.state === "done"
                                 ? reviewResolutionLabel(
@@ -247,6 +300,7 @@ export function ReviewRoundCard({
                             ranOn={ranOnLabel(source.ranOn, providers)}
                             viewerLogin={viewerLogin}
                             posted={folded.postedFor.get(source.id)}
+                            reRequest={reRequestFor(source)}
                             resolution={
                               source.state === "done"
                                 ? reviewResolutionLabel(

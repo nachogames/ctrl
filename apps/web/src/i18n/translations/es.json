@@ -25153,6 +25153,7 @@
   "8fd6cd4f66668db0": "Estilo de redacción",
   "541376e5fae69110": "Editar",
   "567a0fc5ac74ce42": "No se pudo iniciar el triaje",
+  "d331e46b9b3c80d0": "No se pudo pedir otra revisión",
   "67442ee76ebb7898": "Trabajo aplicado",
   "e13c25fafb0f0fe1": "Haciendo el triaje de las revisiones…",
   "ed0e83be5c4c238b": "Mostrar",
@@ -25180,6 +25181,8 @@
     }
   ],
   "b41dfb00fc023cd9": [["human"], " · revisión en GitHub"],
+  "7f1c63726c2331f6": ["Pedir a ", ["name"], " que revise de nuevo"],
+  "5469825269e0bda2": "Volver a solicitar revisión",
   "f1bd393d223bf5d5": "Leyendo lo que dijo…",
   "5faf2717ea78c1c2": "No se pudo leer esta revisión.",
   "3758702c4623a45b": "Los hallazgos sin procesar de tu revisión. No se publica nada hasta que aplicas.",

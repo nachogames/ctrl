@@ -16013,8 +16013,11 @@
   "e39b84b5a06356fd": "Zastosuj",
   "f414a262d92484df": "Zacznij od nowa",
   "9e926d5a44422a53": "Dodaj do oczekującego",
+  "d331e46b9b3c80d0": "Nie udało się poprosić o kolejny przegląd",
   "c0632754a7f9a225": ["Runda ", ["round"]],
   "e13c25fafb0f0fe1": "Triaż przeglądów…",
+  "04e4e97eaf163759": "Poproś ponownie",
+  "7f1c63726c2331f6": ["Poproś ", ["name"], " o ponowny przegląd"],
   "f5741987290ec556": [
     [
       "count",

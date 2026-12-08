@@ -14864,8 +14864,11 @@
   "e39b84b5a06356fd": "Aplicar",
   "f414a262d92484df": "Empezar de cero",
   "9e926d5a44422a53": "Añadir a pendiente",
+  "d331e46b9b3c80d0": "No se pudo pedir otra revisión",
   "c0632754a7f9a225": ["Ronda ", ["round"]],
   "e13c25fafb0f0fe1": "Haciendo el triaje de las revisiones…",
+  "04e4e97eaf163759": "Volver a solicitar",
+  "7f1c63726c2331f6": ["Pedir a ", ["name"], " que revise de nuevo"],
   "f5741987290ec556": [
     [
       "count",

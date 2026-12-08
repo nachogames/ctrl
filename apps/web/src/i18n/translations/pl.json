@@ -26844,6 +26844,7 @@
   "8fd6cd4f66668db0": "Styl pisania",
   "541376e5fae69110": "Edytuj",
   "567a0fc5ac74ce42": "Nie udało się rozpocząć triażu",
+  "d331e46b9b3c80d0": "Nie udało się poprosić o kolejny przegląd",
   "67442ee76ebb7898": "Zastosowana praca",
   "e13c25fafb0f0fe1": "Triaż przeglądów…",
   "ed0e83be5c4c238b": "Pokaż",
@@ -26871,6 +26872,8 @@
     }
   ],
   "b41dfb00fc023cd9": [["human"], " · przegląd na GitHubie"],
+  "7f1c63726c2331f6": ["Poproś ", ["name"], " o ponowny przegląd"],
+  "5469825269e0bda2": "Poproś ponownie o przegląd",
   "f1bd393d223bf5d5": "Czytanie, co napisano…",
   "5faf2717ea78c1c2": "Nie udało się odczytać tego przeglądu.",
   "3758702c4623a45b": "Surowe uwagi twojego przeglądu. Nic nie zostanie opublikowane, dopóki nie zastosujesz.",

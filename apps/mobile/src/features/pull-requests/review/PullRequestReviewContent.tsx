@@ -17,6 +17,8 @@ import {
   reviewRoundStatusLine,
   reviewRoundViews,
   type ReviewRoundView,
+  latestReviewBy,
+  reRequestReviewer,
   reviewSourceStateLabel,
   reviewSourceTitle,
   suggestedReviewVerdict,
@@ -35,6 +37,7 @@ import {
   type ReviewPendingChoice,
   type ReviewPostAs,
   type ReviewSessionSnapshot,
+  type ReviewSource,
 } from "@t3tools/contracts";
 import { isOpenReviewPoint } from "@t3tools/shared/reviewPoints";
 import { msg, part, plural, T, useGT, useMessages } from "gt-react-native";
@@ -45,6 +48,7 @@ import { SymbolView } from "../../../components/ui/AppSymbol";
 import { AppText as Text } from "../../../components/ui/AppText";
 import { Button } from "../../../components/ui/Button";
 import * as Dialog from "../../../components/ui/Dialog";
+import { composerPullRequests } from "../../../state/pull-requests";
 import { useEnvironmentQuery } from "../../../state/query";
 import { reviewSessionEnvironment } from "../../../state/reviewSessions";
 import { PullRequestCardGroup } from "../PullRequestControls";
@@ -383,6 +387,10 @@ function ReviewSession({
           offerLocal={offersLocalReview(current)}
           localDisabled={!canRunLocal || startingLocal}
           onRunLocal={() => void startLocal()}
+          params={params}
+          environmentId={environmentId}
+          sessionSources={snapshot.sources}
+          canRequestReviewers={pr?.viewerPermissions.requestReviewers === true}
         >
           {[
             ...(current.history ?? []).filter((item) => item.stale && isOpenReviewPoint(item)),
@@ -454,11 +462,41 @@ function RoundSection(props: {
   readonly offerLocal: boolean;
   readonly localDisabled: boolean;
   readonly onRunLocal: () => void;
+  readonly params: PullRequestParams;
+  readonly environmentId: EnvironmentId;
+  /** Every source of the session, to tell who is already asked. */
+  readonly sessionSources: ReadonlyArray<ReviewSource>;
+  /** The pull request lets you request reviewers. */
+  readonly canRequestReviewers: boolean;
   readonly children: ReactNode;
 }) {
   const gt = useGT();
   const resolve = useMessages();
   const { view } = props;
+  const canReRequest = useAtomValue(
+    composerPullRequests.requestReviewers.permissionAtom(props.environmentId),
+  );
+  const requestReviewers = useReviewCommand(
+    composerPullRequests.requestReviewers,
+    gt`Could not ask for another review`,
+  );
+  const [reRequesting, setReRequesting] = useState<ReadonlySet<string>>(new Set());
+  // Asked here: the session shows a new request only once the reviewer answers or a round opens.
+  const [reRequested, setReRequested] = useState<ReadonlyMap<string, string | null>>(new Map());
+  const reRequest = async (id: string, answered: string | null) => {
+    setReRequesting((current) => new Set(current).add(id));
+    const target = pullRequestTarget(props.params);
+    const result = await requestReviewers({
+      ...target,
+      input: { ...target.input, reviewers: [{ id, kind: "user" }], requested: true },
+    });
+    if (result._tag === "Success") setReRequested((current) => new Map(current).set(id, answered));
+    setReRequesting((current) => {
+      const next = new Set(current);
+      next.delete(id);
+      return next;
+    });
+  };
   const sources = [
     ...view.sources,
     ...props.openRounds.flatMap((group) =>
@@ -514,19 +552,44 @@ function RoundSection(props: {
       </View>
       {shownSources.length === 0 && !props.offerLocal ? null : (
         <PullRequestCardGroup>
-          {shownSources.map((source, index) => (
-            <View
-              key={source.id}
-              className={`min-h-11 flex-row items-center gap-3 px-4 py-2 ${index < shownSources.length - 1 || props.offerLocal ? "border-b border-border-subtle" : ""}`}
-            >
-              <Text className="min-w-0 flex-1 text-sm font-t3-medium" numberOfLines={1}>
-                {reviewSourceTitle(source, props.viewerLogin, resolve)}
-              </Text>
-              <Text className="text-xs text-foreground-muted">
-                {reviewSourceStateLabel(source, resolve)}
-              </Text>
-            </View>
-          ))}
+          {shownSources.map((source, index) => {
+            const found =
+              canReRequest && props.canRequestReviewers
+                ? reRequestReviewer(source, {
+                    viewerLogin: props.viewerLogin,
+                    reviewer: props.reviewer,
+                    sources: props.sessionSources,
+                  })
+                : null;
+            const answered = latestReviewBy(source, props.sessionSources);
+            const target =
+              found !== null && reRequested.has(found.id) && reRequested.get(found.id) === answered
+                ? null
+                : found;
+            return (
+              <View
+                key={source.id}
+                className={`min-h-11 flex-row items-center gap-3 px-4 py-2 ${index < shownSources.length - 1 || props.offerLocal ? "border-b border-border-subtle" : ""}`}
+              >
+                <Text className="min-w-0 flex-1 text-sm font-t3-medium" numberOfLines={1}>
+                  {reviewSourceTitle(source, props.viewerLogin, resolve)}
+                </Text>
+                <Text className="text-xs text-foreground-muted">
+                  {reviewSourceStateLabel(source, resolve)}
+                </Text>
+                {target === null ? null : (
+                  <Button
+                    size="compact"
+                    icon="arrow.clockwise"
+                    label={gt`Re-request`}
+                    accessibilityLabel={gt`Ask ${{ name: source.kind === "copilot" ? "Copilot" : (source.author ?? "") }} to review again`}
+                    loading={reRequesting.has(target.id)}
+                    onPress={() => void reRequest(target.id, answered)}
+                  />
+                )}
+              </View>
+            );
+          })}
           {props.offerLocal ? (
             <Pressable
               accessibilityRole="button"

@@ -570,3 +570,57 @@ export function postedReviewNote(
     ? resolve(msg("Posted to GitHub"))
     : resolve(msg`Posted to GitHub · ${{ verdict: resolve(VERDICT_LABELS[posted.verdict]) }}`);
 }
+
+/** GitHub takes Copilot's request under its app login, not the name it reviews as. */
+const COPILOT_REVIEWER = "copilot-pull-request-reviewer[bot]";
+
+/**
+ * Who a finished GitHub review can be asked to look again, on your own pull request.
+ * Null while they are already asked, or for your own and local reviews.
+ */
+export function reRequestReviewer(
+  source: ReviewSource,
+  input: {
+    readonly viewerLogin: string | null;
+    readonly reviewer: boolean;
+    /** Every source of the session: a request still open anywhere means they are asked. */
+    readonly sources: ReadonlyArray<ReviewSource>;
+  },
+): { readonly id: string; readonly kind: "user" } | null {
+  if (input.reviewer || source.state !== "done" || source.author === null) return null;
+  // GitHub takes only Copilot among apps as a requested reviewer.
+  if (source.kind === "local" || (source.isBot && source.kind !== "copilot")) return null;
+  const login = source.author.toLowerCase();
+  if (input.viewerLogin !== null && login === input.viewerLogin.toLowerCase()) return null;
+  const asked = input.sources.some(
+    (other) =>
+      other.kind === source.kind &&
+      (other.state === "requested" || other.state === "reviewing") &&
+      (source.kind === "copilot" || other.author?.toLowerCase() === login),
+  );
+  if (asked) return null;
+  return { id: source.kind === "copilot" ? COPILOT_REVIEWER : source.author, kind: "user" };
+}
+
+/**
+ * The newest finished review by the same reviewer: a re-request stays answered-for until it
+ * changes, since GitHub's open request is not stored for a reviewer who already reviewed.
+ */
+export function latestReviewBy(
+  source: ReviewSource,
+  sources: ReadonlyArray<ReviewSource>,
+): string | null {
+  const login = source.author?.toLowerCase() ?? null;
+  return (
+    sources
+      .filter(
+        (other) =>
+          other.kind === source.kind &&
+          other.state === "done" &&
+          (source.kind === "copilot" || other.author?.toLowerCase() === login),
+      )
+      .map((other) => ({ id: other.id, at: other.submittedAt ?? other.updatedAt }))
+      .sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id))
+      .at(-1)?.id ?? null
+  );
+}
