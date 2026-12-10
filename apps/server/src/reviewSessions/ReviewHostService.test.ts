@@ -136,6 +136,7 @@ function harness(
         Layer.mock(Git.GitWorkflowService)({
           currentBranch: (cwd) => Effect.succeed(options.branches?.[cwd] ?? "feature"),
           headContains: () => Effect.succeed(options.behind !== true),
+          checkedOutPullRequest: () => Effect.succeed(false),
           preparePullRequestThread: () =>
             Effect.sync(() => {
               prepared++;

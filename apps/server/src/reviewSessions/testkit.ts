@@ -346,6 +346,8 @@ export interface ReviewServiceHarness extends SyncHarness {
   pullRequestBranches: { headBranch: string; baseBranch: string; headSha?: string };
   /** Whether the review's checkout holds `pullRequestBranches.headSha`. */
   checkoutHasHead: boolean;
+  /** The branch Ctrl marked as this pull request's checkout, if any. */
+  markedBranch: string | null;
   beforeSend?: (threadId: ThreadId) => Effect.Effect<void>;
 }
 
@@ -362,6 +364,7 @@ export const newHarness = (): ReviewServiceHarness => ({
   checkoutBranch: "feature",
   pullRequestBranches: { headBranch: "feature", baseBranch: "main" },
   checkoutHasHead: true,
+  markedBranch: null,
 });
 
 /** The real service and sync on an in-memory database; threads, sends and launches go to `harness`. */
@@ -398,6 +401,7 @@ export const makeReviewServiceLayer = (
         Layer.mock(GitWorkflowService.GitWorkflowService)({
           currentBranch: () => Effect.sync(() => harness.checkoutBranch),
           headContains: () => Effect.sync(() => harness.checkoutHasHead),
+          checkedOutPullRequest: ({ branch }) => Effect.sync(() => branch === harness.markedBranch),
           preparePullRequestThread: () =>
             Effect.sync(() => {
               harness.checkoutHasHead = true;

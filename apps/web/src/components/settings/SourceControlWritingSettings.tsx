@@ -394,11 +394,18 @@ export function SourceControlWritingSettingsSection() {
                 ? ""
                 : settings.localReviewPrompt || DEFAULT_LOCAL_REVIEW_PROMPT
             }
-            placeholder={gt`Mixed. Enter a prompt to apply to all selected targets.`}
+            placeholder={
+              mixedLocalReviewPrompt
+                ? gt`Mixed. Enter a prompt to apply to all selected targets.`
+                : undefined
+            }
             onBlur={(event) => {
               const typed = event.target.value.trim();
               // The built-in text is stored as empty, so later default changes still reach it.
               const value = typed === DEFAULT_LOCAL_REVIEW_PROMPT ? "" : typed;
+              // Emptying the box restores the built-in text, which it shows again.
+              if (value === "" && !mixedLocalReviewPrompt)
+                event.target.value = DEFAULT_LOCAL_REVIEW_PROMPT;
               if (
                 localReviewPromptEdited.current &&
                 (mixedLocalReviewPrompt || value !== settings.localReviewPrompt)

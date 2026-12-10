@@ -45,15 +45,19 @@ export const makeReadReviewCheckout = Effect.gen(function* () {
   const git = yield* GitWorkflow.GitWorkflowService;
   const projects = yield* Projects.ProjectService;
   return Effect.fn("ReviewCheckout.read")(function* (
-    session: Pick<ReviewSession, "projectId" | "pullRequest">,
+    session: Pick<ReviewSession, "projectId" | "pullRequest" | "url">,
     worktreePath: string | null | undefined,
   ) {
-    const summary = yield* pullRequests.summary({
-      projectId: session.projectId,
-      host: session.pullRequest.host,
-      repository: session.pullRequest.repository,
-      number: session.pullRequest.number,
-    });
+    // A held summary can name a head from before a force-push made outside Ctrl.
+    const summary = yield* pullRequests.summary(
+      {
+        projectId: session.projectId,
+        host: session.pullRequest.host,
+        repository: session.pullRequest.repository,
+        number: session.pullRequest.number,
+      },
+      { bypassCache: true },
+    );
     const cwd =
       worktreePath ??
       (yield* projects.getById(session.projectId).pipe(
@@ -64,7 +68,13 @@ export const makeReadReviewCheckout = Effect.gen(function* () {
       ));
     const branch =
       cwd === null ? null : yield* git.currentBranch(cwd).pipe(Effect.orElseSucceed(() => null));
-    const named = isPullRequestHeadBranchName(branch, summary);
+    // Ctrl marks the branch it checked a pull request out onto, whatever the host named it
+    // (`gh pr checkout` gives a fork's `main` the name `<owner>/main`).
+    const named =
+      isPullRequestHeadBranchName(branch, summary) ||
+      (branch !== null &&
+        cwd !== null &&
+        (yield* git.checkedOutPullRequest({ cwd, branch, url: summary.url })));
     // The same name can be a different branch (a fork's head beside a local one), so the
     // checkout must also hold the head commit when the host reports it.
     const hasHead =
@@ -85,7 +95,7 @@ export const makeReadReviewCheckout = Effect.gen(function* () {
 
 /**
  * Moves the pull request's own Review chat worktree to the head the host reports now, as
- * opening the chat did. Only for that chat: preparing another chat could move it to a new worktree.
+ * opening the chat did, and returns where it is now. Only for that chat: preparing another chat could move it to a new worktree.
  */
 export const makeRefreshReviewCheckout = Effect.gen(function* () {
   const git = yield* GitWorkflow.GitWorkflowService;
@@ -94,12 +104,12 @@ export const makeRefreshReviewCheckout = Effect.gen(function* () {
     session: Pick<ReviewSession, "projectId" | "url">,
     threadId: ThreadId,
   ) {
-    if (!threadId.startsWith(reviewChatIdPrefix)) return;
+    if (!threadId.startsWith(reviewChatIdPrefix)) return null;
     const project = yield* projects
       .getById(session.projectId)
       .pipe(Effect.orElseSucceed(Option.none));
-    if (Option.isNone(project)) return;
-    yield* git
+    if (Option.isNone(project)) return null;
+    return yield* git
       .preparePullRequestThread({
         cwd: project.value.workspaceRoot,
         reference: session.url,
@@ -107,8 +117,10 @@ export const makeRefreshReviewCheckout = Effect.gen(function* () {
         threadId,
       })
       .pipe(
-        Effect.asVoid,
-        Effect.catch((cause) => Effect.logWarning("review checkout refresh failed", { cause })),
+        Effect.map((prepared) => prepared.worktreePath),
+        Effect.catch((cause) =>
+          Effect.logWarning("review checkout refresh failed", { cause }).pipe(Effect.as(null)),
+        ),
       );
   });
 });

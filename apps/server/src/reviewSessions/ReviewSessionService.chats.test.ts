@@ -209,6 +209,19 @@ it.effect("refuses a local branch that only shares the pull request head's name"
   }),
 );
 
+it.effect("runs your review on the branch Ctrl checked a fork's main out onto", () => {
+  const harness = newHarness();
+  harness.pullRequestBranches = { headBranch: "main", baseBranch: "main" };
+  harness.checkoutBranch = "alice/main";
+  harness.markedBranch = "alice/main";
+  return Effect.gen(function* () {
+    const reviews = yield* service;
+    const { snapshot } = yield* reviews.open(openInput);
+    yield* reviews.runLocalReview({ sessionId: snapshot.session.id });
+    assert.equal(harness.launched.length, 1);
+  }).pipe(Effect.provide(makeReviewServiceLayer(harness)));
+});
+
 it.effect("brings the Review chat's worktree to a new push before your review", () => {
   const harness = newHarness();
   const ownChat = ThreadId.make("pr-review:project:github.com:t3tools/t3code:23");

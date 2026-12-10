@@ -1629,19 +1629,21 @@ const make = Effect.gen(function* () {
     session: ReviewSession,
     reviewChat: OrchestrationV2ThreadShell,
   ) {
-    const read = readCheckout(session, reviewChat.worktreePath).pipe(
-      Effect.mapError(() =>
-        fail(
-          `Could not read ${session.url} to find its branch, so the local review did not start. Try again.`,
-          session.id,
+    const read = (worktreePath: string | null) =>
+      readCheckout(session, worktreePath).pipe(
+        Effect.mapError(() =>
+          fail(
+            `Could not read ${session.url} to find its branch, so the local review did not start. Try again.`,
+            session.id,
+          ),
         ),
-      ),
-    );
-    let checkout = yield* read;
+      );
+    let checkout = yield* read(reviewChat.worktreePath);
     if (checkout.behind) {
-      // A new push since the Review chat's worktree was prepared: bring it to the new head.
-      yield* refreshCheckout(session, reviewChat.id);
-      checkout = yield* read;
+      // A push since the Review chat's worktree was prepared: prepare it again, which moves it
+      // to the new head in place. Not for other states: preparing could pick another folder.
+      const prepared = yield* refreshCheckout(session, reviewChat.id);
+      checkout = yield* read(prepared ?? reviewChat.worktreePath);
     }
     if (checkout.onHead) return;
     if (checkout.behind) {

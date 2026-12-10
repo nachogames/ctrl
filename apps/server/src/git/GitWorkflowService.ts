@@ -48,6 +48,7 @@ export class GitWorkflowService extends Context.Service<
       readonly cwd: string;
       readonly refName: string;
     }) => Effect.Effect<boolean, GitCommandError>;
+    readonly checkedOutPullRequest: GitManager.GitManager["Service"]["checkedOutPullRequest"];
     /** Whether the checkout's HEAD contains `commit`; false when the commit is not here at all. */
     readonly headContains: (input: {
       readonly cwd: string;
@@ -342,6 +343,7 @@ export const make = Effect.gen(function* () {
         Effect.map((result) => result.exitCode === 0),
       );
     }),
+    checkedOutPullRequest: gitManager.checkedOutPullRequest,
     headContains: Effect.fn("GitWorkflowService.headContains")(function (input) {
       return ensureGitCommand("GitWorkflowService.headContains", input.cwd).pipe(
         Effect.andThen(
