@@ -342,6 +342,10 @@ export interface ReviewServiceHarness extends SyncHarness {
   sendFails: boolean;
   /** The branch the review's checkout is on; the pull request's head is `feature`. */
   checkoutBranch: string;
+  /** What the host reports for the pull request's branches. */
+  pullRequestBranches: { headBranch: string; baseBranch: string; headSha?: string };
+  /** Whether the review's checkout holds `pullRequestBranches.headSha`. */
+  checkoutHasHead: boolean;
   beforeSend?: (threadId: ThreadId) => Effect.Effect<void>;
 }
 
@@ -356,6 +360,8 @@ export const newHarness = (): ReviewServiceHarness => ({
   drivers: new Map([["claudeAgent", "claudeAgent"]]),
   sendFails: false,
   checkoutBranch: "feature",
+  pullRequestBranches: { headBranch: "feature", baseBranch: "main" },
+  checkoutHasHead: true,
 });
 
 /** The real service and sync on an in-memory database; threads, sends and launches go to `harness`. */
@@ -384,11 +390,19 @@ export const makeReviewServiceLayer = (
         Layer.mock(PullRequestService.PullRequestService)({
           reviewRound: () => Effect.sync(() => harness.read),
           summary: () =>
-            Effect.succeed({ state: "open", number: 23, headBranch: "feature" } as never),
+            Effect.sync(
+              () => ({ state: "open", number: 23, ...harness.pullRequestBranches }) as never,
+            ),
           watchFingerprint: () => Effect.succeed(null),
         }),
         Layer.mock(GitWorkflowService.GitWorkflowService)({
           currentBranch: () => Effect.sync(() => harness.checkoutBranch),
+          headContains: () => Effect.sync(() => harness.checkoutHasHead),
+          preparePullRequestThread: () =>
+            Effect.sync(() => {
+              harness.checkoutHasHead = true;
+              return {} as never;
+            }),
         }),
         Layer.mock(ProjectService.ProjectService)({
           getById: () => Effect.succeedSome({ workspaceRoot: "/repo" } as never),

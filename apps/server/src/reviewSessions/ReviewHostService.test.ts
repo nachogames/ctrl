@@ -49,6 +49,8 @@ function harness(
     busyGroups?: ReadonlyArray<string>;
     /** The branch each checkout is on; the pull request's head is `feature`. */
     branches?: Readonly<Record<string, string>>;
+    /** Every checkout is on its branch but lacks the pull request's latest push. */
+    behind?: boolean;
   } = {},
 ) {
   const shells = new Map<ThreadId, OrchestrationV2ThreadShell>();
@@ -80,6 +82,7 @@ function harness(
               url: "https://github.com/nachogames/ctrl/pull/23",
               title: "Fix",
               headBranch: "feature",
+              ...(options.behind ? { headSha: "def456" } : {}),
               state: options.closed ? "closed" : "open",
             } as never),
           reviewRound: () =>
@@ -132,6 +135,7 @@ function harness(
         }),
         Layer.mock(Git.GitWorkflowService)({
           currentBranch: (cwd) => Effect.succeed(options.branches?.[cwd] ?? "feature"),
+          headContains: () => Effect.succeed(options.behind !== true),
           preparePullRequestThread: () =>
             Effect.sync(() => {
               prepared++;
@@ -329,6 +333,23 @@ it.effect("runs your review in the open chat's group after it takes the review o
     assert.deepEqual(h.moved, [{ thread: "pr-6", group: other }]);
     assert.equal(result.threadId, "local");
     assert.equal(h.counts().runs, 1);
+  }).pipe(Effect.provide(h.layer));
+});
+it.effect("keeps your review in a chat on the PR's branch that only lacks the latest push", () => {
+  const other = ThreadGroupId.make("group:pr-6");
+  const h = harness({
+    chats: [chatShell(ThreadId.make("pr-6"), { groupId: other })],
+    behind: true,
+  });
+  return Effect.gen(function* () {
+    const host = yield* Host.ReviewHostService;
+    yield* host.runLocalReview({
+      sessionId: sessionFixture().id,
+      targetThreadId: ThreadId.make("pr-6"),
+    });
+    // Pulling fixes it there; a new Review chat could not check out the same branch.
+    assert.deepEqual(h.moved, [{ thread: "pr-6", group: other }]);
+    assert.deepEqual(h.counts(), { prepared: 0, runs: 1 });
   }).pipe(Effect.provide(h.layer));
 });
 it.effect("never runs your review in a chat whose checkout is on another branch", () => {

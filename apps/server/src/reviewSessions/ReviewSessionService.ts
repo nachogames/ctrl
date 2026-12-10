@@ -65,7 +65,7 @@ import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.
 import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
 import * as Settings from "../serverSettings.ts";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
-import { makeReadReviewCheckout } from "./reviewCheckout.ts";
+import { makeReadReviewCheckout, makeRefreshReviewCheckout } from "./reviewCheckout.ts";
 import { checkDecisionQuote, decisionQuoteRefusalMessage } from "./decisionQuote.ts";
 import { latestUserMessageText } from "./latestUserMessage.ts";
 import * as ReviewSessionChanges from "./ReviewSessionChanges.ts";
@@ -418,6 +418,7 @@ const make = Effect.gen(function* () {
   const providers = yield* ProviderInstanceRegistry.ProviderInstanceRegistry;
   const settings = yield* Settings.ServerSettingsService;
   const readCheckout = yield* makeReadReviewCheckout;
+  const refreshCheckout = yield* makeRefreshReviewCheckout;
   /** The style a writeup saved now is in: the review chat writes in the selected one. */
   const selectedStyle = settings.getSettings.pipe(
     Effect.map((current) => resolveReviewWritingStyle(current.reviewWritingStyle).id),
@@ -1628,7 +1629,7 @@ const make = Effect.gen(function* () {
     session: ReviewSession,
     reviewChat: OrchestrationV2ThreadShell,
   ) {
-    const checkout = yield* readCheckout(session, reviewChat.worktreePath).pipe(
+    const read = readCheckout(session, reviewChat.worktreePath).pipe(
       Effect.mapError(() =>
         fail(
           `Could not read ${session.url} to find its branch, so the local review did not start. Try again.`,
@@ -1636,7 +1637,19 @@ const make = Effect.gen(function* () {
         ),
       ),
     );
+    let checkout = yield* read;
+    if (checkout.behind) {
+      // A new push since the Review chat's worktree was prepared: bring it to the new head.
+      yield* refreshCheckout(session, reviewChat.id);
+      checkout = yield* read;
+    }
     if (checkout.onHead) return;
+    if (checkout.behind) {
+      return yield* fail(
+        `This review's checkout${checkout.cwd === null ? "" : ` (${checkout.cwd})`} is on ${checkout.branch}, but it does not have the pull request's latest commit. Nothing was started. Pull ${checkout.headBranch} there, then try again.`,
+        session.id,
+      );
+    }
     return yield* fail(
       `The local review must run on the pull request's branch ${checkout.headBranch}, but this review's checkout${checkout.cwd === null ? "" : ` (${checkout.cwd})`} is on ${checkout.branch ?? "no branch"}. Nothing was started. Run the review from the pull request's own Review chat, or check ${checkout.headBranch} out in a worktree and move this chat there, then try again.`,
       session.id,

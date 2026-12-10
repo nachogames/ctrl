@@ -182,6 +182,47 @@ it.effect("refuses to run your review in a checkout on another branch", () => {
   }).pipe(Effect.provide(makeReviewServiceLayer(harness)));
 });
 
+it.effect("refuses a local branch that only shares the pull request head's name", () =>
+  Effect.gen(function* () {
+    // A fork opened from its own main: the local main is the base repository's.
+    const forkFromMain = newHarness();
+    forkFromMain.checkoutBranch = "main";
+    forkFromMain.pullRequestBranches = { headBranch: "main", baseBranch: "main" };
+    // A fork's develop beside the base repository's develop, which lacks the head commit.
+    const sameName = newHarness();
+    sameName.pullRequestBranches = { headBranch: "feature", baseBranch: "main", headSha: "f00d" };
+    sameName.checkoutHasHead = false;
+    const refusal = (harness: ReturnType<typeof newHarness>) =>
+      Effect.gen(function* () {
+        const reviews = yield* service;
+        const { snapshot } = yield* reviews.open(openInput);
+        const error = yield* Effect.flip(
+          reviews.runLocalReview({ sessionId: snapshot.session.id }),
+        );
+        return [error.message, harness.launched.length] as const;
+      }).pipe(Effect.provide(makeReviewServiceLayer(harness)));
+    const [forkMessage, forkLaunched] = yield* refusal(forkFromMain);
+    assert.include(forkMessage, "must run on the pull request's branch main");
+    const [sameMessage, sameLaunched] = yield* refusal(sameName);
+    assert.include(sameMessage, "does not have the pull request's latest commit");
+    assert.deepEqual([forkLaunched, sameLaunched], [0, 0]);
+  }),
+);
+
+it.effect("brings the Review chat's worktree to a new push before your review", () => {
+  const harness = newHarness();
+  const ownChat = ThreadId.make("pr-review:project:github.com:t3tools/t3code:23");
+  harness.shells.set(ownChat, chatShell(ownChat, { worktreePath: "/worktrees/pr-23" }));
+  harness.pullRequestBranches = { headBranch: "feature", baseBranch: "main", headSha: "def456" };
+  harness.checkoutHasHead = false;
+  return Effect.gen(function* () {
+    const reviews = yield* service;
+    const { snapshot } = yield* reviews.open({ ...openInput, reviewThreadId: ownChat });
+    yield* reviews.runLocalReview({ sessionId: snapshot.session.id });
+    assert.deepEqual([harness.checkoutHasHead, harness.launched.length], [true, 1]);
+  }).pipe(Effect.provide(makeReviewServiceLayer(harness)));
+});
+
 it.effect("sends Triage, Apply and rewrites to the review chat as the system", () => {
   const harness = newHarness();
   harness.read = reviewRoundRead({

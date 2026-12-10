@@ -16,7 +16,7 @@ import {
   type ReviewThreadResult,
 } from "@t3tools/contracts";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
-import { makeReadReviewCheckout } from "./reviewCheckout.ts";
+import { makeReadReviewCheckout, reviewChatIdPrefix } from "./reviewCheckout.ts";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
@@ -76,10 +76,13 @@ const make = Effect.gen(function* () {
   const random = yield* SecureRandom.SecureRandom;
   const lock = yield* Semaphore.make(1);
   const readCheckout = yield* makeReadReviewCheckout;
-  /** Whether a chat's checkout holds the PR head; unknown counts as yes, and runLocalReview says why. */
+  /**
+   * Whether a chat's checkout is on the PR's branch, even one push behind; unknown counts as yes.
+   * Moving a behind checkout would not help: runLocalReview refreshes the Review chat or says to pull.
+   */
   const onHead = (session: ReviewSession, chat: OrchestrationV2ThreadShell) =>
     readCheckout(session, chat.worktreePath).pipe(
-      Effect.map((checkout) => checkout.onHead),
+      Effect.map((checkout) => checkout.onHead || checkout.behind),
       Effect.orElseSucceed(() => true),
     );
   const failure = (cause: unknown) =>
@@ -159,7 +162,7 @@ const make = Effect.gen(function* () {
     const { detail, key } = yield* openPullRequest(input);
     // Stable identity makes retries reuse a prepared review chat, even after a server restart.
     const stableId = ThreadId.make(
-      `pr-review:${input.projectId}:${key.host}:${key.repository}:${key.number}`,
+      `${reviewChatIdPrefix}${input.projectId}:${key.host}:${key.repository}:${key.number}`,
     );
     const existing = yield* threads.getThreadShell(stableId);
     let thread =
