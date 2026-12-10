@@ -193,6 +193,7 @@ function AppBarView(props: AppBarProps & { readonly searchState?: SearchState })
       titleContent={props.titleContent}
       subtitle={props.subtitle}
       subtitleAccessory={props.subtitleAccessory}
+      subtitleAccent={props.subtitleAccent}
       onBack={props.onClose ? undefined : props.onBack}
       leading={
         (props.onClose ? (

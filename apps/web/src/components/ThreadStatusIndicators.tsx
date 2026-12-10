@@ -672,6 +672,7 @@ export function ThreadLinkBadge({
   ReviewIcon,
   toneClassName,
   text,
+  capText = true,
   side = "top",
   children,
 }: {
@@ -681,6 +682,8 @@ export function ThreadLinkBadge({
   ReviewIcon?: ComponentType<{ className?: string; "aria-hidden"?: boolean }> | undefined;
   toneClassName: string;
   text: string | number;
+  /** Issue keys show in full; they are what tells neighbouring issues apart. */
+  capText?: boolean | undefined;
   side?: ThreadLinkBadgeSide | undefined;
   children: ReactNode;
 }) {
@@ -691,6 +694,7 @@ export function ThreadLinkBadge({
       side={side}
       {...(side === "right" ? { align: "start" as const } : {})}
       sideOffset={0}
+      holdPositionOnExit={side === "right"}
       variant="glass"
       className="w-80 max-w-[calc(100vw-2rem)] text-left whitespace-normal"
       label={
@@ -702,7 +706,7 @@ export function ThreadLinkBadge({
       <span className={cn("contents font-normal text-xs tabular-nums", toneClassName)}>
         {ReviewIcon ? <ReviewIcon aria-hidden className="size-3 shrink-0" /> : null}
         <Icon aria-hidden className="size-3 shrink-0" />
-        <span className="max-w-16 truncate">{text}</span>
+        <span className={cn("truncate", capText && "max-w-16")}>{text}</span>
       </span>
     </SharedTooltipTrigger>
   );

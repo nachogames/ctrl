@@ -11,6 +11,7 @@ import * as DateTime from "effect/DateTime";
 
 import {
   projectThreadAwarenessV2,
+  subagentUserWait,
   threadAwarenessInPhaseV2,
   threadQuestionPhaseV2,
 } from "./agentAwareness.ts";
@@ -120,6 +121,41 @@ describe("projectThreadAwarenessV2", () => {
     ).toBeNull();
   });
 
+  it("lets a side chat's wait on the user reach its parent, but not its own cards", () => {
+    const sideChat = (overrides: Parameters<typeof v2Thread>[0]) =>
+      subagentUserWait({
+        creationSource: "web",
+        ...v2Thread({
+          lineage: {
+            rootThreadId: "parent" as ThreadId,
+            parentThreadId: "parent" as ThreadId,
+            relationshipToParent: "fork",
+            sideChat: true,
+          },
+          ...overrides,
+        }),
+      });
+    expect(
+      sideChat({
+        status: "completed",
+        pendingBackgroundTasks: [
+          { taskId: "login", kind: "command", awaited: true, needsUserAction: true },
+        ],
+      }),
+    ).toEqual({ id: "background:login", waitsForInput: true });
+    expect(
+      sideChat({
+        activityRunStatus: "running",
+        pendingRuntimeRequest: {
+          id: RuntimeRequestId.make("side-chat-approval"),
+          kind: "command",
+          createdAt: updatedAt,
+          blocking: true,
+        },
+      }),
+    ).toBeNull();
+  });
+
   it("still reports outcomes for threads stored with a null delegatedFrom", () => {
     expect(
       projectThreadAwarenessV2({
@@ -191,6 +227,11 @@ describe("projectThreadAwarenessV2", () => {
       "a command the agent waits on",
       "running",
       [{ taskId: "tests", kind: "command", awaited: true }],
+    ],
+    [
+      "a sign-in only the user can approve",
+      "waiting_for_input",
+      [{ taskId: "login", kind: "command", awaited: true, needsUserAction: true }],
     ],
     [
       "a dev server and a subagent",
