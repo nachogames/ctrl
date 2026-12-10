@@ -47,6 +47,8 @@ function harness(
     chats?: ReadonlyArray<OrchestrationV2ThreadShell>;
     /** Groups that already hold a live review of another pull request. */
     busyGroups?: ReadonlyArray<string>;
+    /** The branch each checkout is on; the pull request's head is `feature`. */
+    branches?: Readonly<Record<string, string>>;
   } = {},
 ) {
   const shells = new Map<ThreadId, OrchestrationV2ThreadShell>();
@@ -77,6 +79,7 @@ function harness(
               ...reference,
               url: "https://github.com/nachogames/ctrl/pull/23",
               title: "Fix",
+              headBranch: "feature",
               state: options.closed ? "closed" : "open",
             } as never),
           reviewRound: () =>
@@ -128,6 +131,7 @@ function harness(
           getById: () => Effect.succeedSome({ id: projectId, workspaceRoot: "/repo" } as never),
         }),
         Layer.mock(Git.GitWorkflowService)({
+          currentBranch: (cwd) => Effect.succeed(options.branches?.[cwd] ?? "feature"),
           preparePullRequestThread: () =>
             Effect.sync(() => {
               prepared++;
@@ -325,6 +329,28 @@ it.effect("runs your review in the open chat's group after it takes the review o
     assert.deepEqual(h.moved, [{ thread: "pr-6", group: other }]);
     assert.equal(result.threadId, "local");
     assert.equal(h.counts().runs, 1);
+  }).pipe(Effect.provide(h.layer));
+});
+it.effect("never runs your review in a chat whose checkout is on another branch", () => {
+  const other = ThreadGroupId.make("group:main-checkout");
+  // Round 9's case: the review already sat in the main checkout's group, on another branch.
+  const h = harness({
+    chats: [
+      chatShell(ThreadId.make("main"), { groupId: other, worktreePath: null }),
+      chatShell(sessionFixture().reviewThreadId, { groupId: other, worktreePath: null }),
+    ],
+    branches: { "/repo": "another-branch" },
+  });
+  return Effect.gen(function* () {
+    const host = yield* Host.ReviewHostService;
+    yield* host.runLocalReview({
+      sessionId: sessionFixture().id,
+      targetThreadId: ThreadId.make("main"),
+    });
+    // The main checkout is on another branch, so the PR's own Review chat runs it instead.
+    assert.deepEqual(h.moved, []);
+    assert.deepEqual(h.launches, [reviewChatId]);
+    assert.deepEqual(h.counts(), { prepared: 1, runs: 1 });
   }).pipe(Effect.provide(h.layer));
 });
 it.effect("leaves the review where it is for reply rewrites and chats of other projects", () => {

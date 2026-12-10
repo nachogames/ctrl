@@ -31,6 +31,10 @@
       "types": "./src/reviewPointTag.ts",
       "import": "./src/reviewPointTag.ts"
     },
+    "./localReviewPrompt": {
+      "types": "./src/localReviewPrompt.ts",
+      "import": "./src/localReviewPrompt.ts"
+    },
     "./reviewWritingStyles": {
       "types": "./src/reviewWritingStyles.ts",
       "import": "./src/reviewWritingStyles.ts"

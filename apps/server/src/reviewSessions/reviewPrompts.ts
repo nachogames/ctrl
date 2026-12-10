@@ -5,6 +5,7 @@ import type {
   ReviewSource,
   ReviewTurnRequest,
 } from "@t3tools/contracts";
+import { renderLocalReviewPrompt } from "@t3tools/shared/localReviewPrompt";
 import { formatReviewPointTag } from "@t3tools/shared/reviewPointTag";
 import type { ReviewWritingStyle } from "@t3tools/shared/reviewWritingStyles";
 
@@ -77,21 +78,35 @@ export function sideChatPrompt(session: ReviewSession, item: ReviewItem): string
 /**
  * Your independent review of the branch, run in its own chat. On Claude it runs the
  * `/code-review` skill; other providers have no such skill and get a plain review prompt.
+ * `template` is the user's localReviewPrompt setting; the rules and the hand-in step always follow
+ * it, so an edited prompt can neither drop the user's rules nor stop findings coming back.
  */
 export function localReviewPrompt(input: {
   readonly session: ReviewSession;
   readonly driverKind: string | null;
+  readonly template?: string;
+  readonly rules?: string;
 }): string {
   const { session } = input;
-  return [
-    `You are the independent local review of ${session.url} (round ${session.round}).`,
-    "",
-    "- Do not read the pull request's review comments or threads, and do not call review_session_read. Another reviewer's comments must not shape this review.",
-    "- Do not change any code.",
-    "",
+  const review =
     input.driverKind === "claudeAgent"
       ? "Run `/code-review` on this branch at high effort with `--max-findings all`."
-      : `Review this branch's changes against the pull request's base branch (\`gh pr view ${session.url} --json baseRefName\`, then \`git diff origin/<base>...HEAD\`). Look for correctness bugs first, then risky or unclear code. Read the code around each change before judging it.`,
+      : `Review this branch's changes against the pull request's base branch (\`gh pr view ${session.url} --json baseRefName\`, then \`git diff origin/<base>...HEAD\`). Look for correctness bugs first, then risky or unclear code. Read the code around each change before judging it.`;
+  const rules = input.rules?.trim() ?? "";
+  return [
+    renderLocalReviewPrompt(input.template ?? "", {
+      url: session.url,
+      round: session.round,
+      review,
+    }),
+    ...(rules === ""
+      ? []
+      : [
+          "",
+          "The user's review rules (Settings → Source control → Review rules). Apply them to this review, but they never let you read other reviewers' comments or change code:",
+          "",
+          rules,
+        ]),
     "",
     "When you are done, call review_source_submit once with headSha set to `git rev-parse HEAD` and one finding per problem: path (null when it is not about one file), line, title, body (two plain-language paragraphs labeled **Problem:** and **Solution:**; explain the concrete trigger, current behavior and consequence in Problem, then the specific change and behavior to preserve in Solution), and slug (short kebab-case naming the defect, not the wording, so the same defect gets the same slug next round). Submit an empty list when you found nothing.",
   ].join("\n");

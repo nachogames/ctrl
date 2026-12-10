@@ -148,6 +148,40 @@ it.effect("asks other providers for a plain review", () => {
   }).pipe(Effect.provide(makeReviewServiceLayer(harness)));
 });
 
+it.effect("starts your review from the edited prompt and adds the user's review rules", () => {
+  const harness = newHarness();
+  return Effect.gen(function* () {
+    const reviews = yield* service;
+    const { snapshot } = yield* reviews.open(openInput);
+    yield* reviews.runLocalReview({ sessionId: snapshot.session.id });
+    const prompt = harness.sent[0]?.text ?? "";
+    assert.isTrue(prompt.startsWith(`Review ${snapshot.session.url} round 1 like a pirate.`));
+    assert.include(prompt, "/code-review");
+    assert.include(prompt, "Flag every TODO.");
+    assert.include(prompt, "review_source_submit");
+  }).pipe(
+    Effect.provide(
+      makeReviewServiceLayer(harness, {
+        localReviewPrompt: "Review {url} round {round} like a pirate.\n\n{review}",
+        reviewInstructions: "Flag every TODO.",
+      }),
+    ),
+  );
+});
+
+it.effect("refuses to run your review in a checkout on another branch", () => {
+  const harness = newHarness();
+  harness.checkoutBranch = "neil/other-work";
+  return Effect.gen(function* () {
+    const reviews = yield* service;
+    const { snapshot } = yield* reviews.open(openInput);
+    const error = yield* Effect.flip(reviews.runLocalReview({ sessionId: snapshot.session.id }));
+    assert.include(error.message, "must run on the pull request's branch feature");
+    assert.include(error.message, "neil/other-work");
+    assert.deepEqual([harness.launched.length, harness.sent.length], [0, 0]);
+  }).pipe(Effect.provide(makeReviewServiceLayer(harness)));
+});
+
 it.effect("sends Triage, Apply and rewrites to the review chat as the system", () => {
   const harness = newHarness();
   harness.read = reviewRoundRead({

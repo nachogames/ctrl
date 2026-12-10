@@ -7,6 +7,7 @@ import {
   textGeneratorForSelection,
 } from "@t3tools/contracts";
 import { DEFAULT_UNIFIED_SETTINGS } from "@t3tools/contracts/settings";
+import { DEFAULT_LOCAL_REVIEW_PROMPT } from "@t3tools/shared/localReviewPrompt";
 import { createModelSelection, pickModelSelection } from "@t3tools/shared/model";
 import {
   resolveReviewGuideModelSelection,
@@ -106,6 +107,8 @@ export function SourceControlWritingSettingsSection() {
   const reviewGuideInstructionsEdited = useRef(false);
   const mixedReviewInstructions = useScopedSettingsMixed(["reviewInstructions"]);
   const reviewInstructionsEdited = useRef(false);
+  const mixedLocalReviewPrompt = useScopedSettingsMixed(["localReviewPrompt"]);
+  const localReviewPromptEdited = useRef(false);
   const scopeKey = targets.map((target) => `${target.environmentId}:${target.projectId}`).join(",");
   const customInstructionsRef = useRef<HTMLTextAreaElement>(null);
   const [editingAllInstructions, setEditingAllInstructions] = useState(false);
@@ -359,6 +362,49 @@ export function SourceControlWritingSettingsSection() {
               )
                 updateSettings({ reviewInstructions: value });
               reviewInstructionsEdited.current = false;
+            }}
+          />
+        </div>
+      </SettingsRow>
+
+      <SettingsRow
+        serverScoped
+        settingKeys={["localReviewPrompt"]}
+        {...setting("local-review-prompt")}
+        description={gt`The first message of the local review that Run your review starts. {url} and {round} name the pull request and round, and {review} is the review step for the chat's provider. Your review rules and the step that hands findings back are always added after it. Agents can edit it when you ask.`}
+        resetAction={
+          mixedLocalReviewPrompt || settings.localReviewPrompt !== "" ? (
+            <SettingResetButton
+              ariaLabel={gt`Reset local review prompt to default`}
+              onClick={() => updateSettings({ localReviewPrompt: "" })}
+            />
+          ) : null
+        }
+      >
+        <div className="mt-3 max-w-2xl pb-3.5">
+          <Textarea
+            key={`${scopeKey}:${mixedLocalReviewPrompt}:${settings.localReviewPrompt}`}
+            aria-label={gt`Local review prompt`}
+            onChange={() => {
+              localReviewPromptEdited.current = true;
+            }}
+            rows={8}
+            defaultValue={
+              mixedLocalReviewPrompt
+                ? ""
+                : settings.localReviewPrompt || DEFAULT_LOCAL_REVIEW_PROMPT
+            }
+            placeholder={gt`Mixed. Enter a prompt to apply to all selected targets.`}
+            onBlur={(event) => {
+              const typed = event.target.value.trim();
+              // The built-in text is stored as empty, so later default changes still reach it.
+              const value = typed === DEFAULT_LOCAL_REVIEW_PROMPT ? "" : typed;
+              if (
+                localReviewPromptEdited.current &&
+                (mixedLocalReviewPrompt || value !== settings.localReviewPrompt)
+              )
+                updateSettings({ localReviewPrompt: value });
+              localReviewPromptEdited.current = false;
             }}
           />
         </div>

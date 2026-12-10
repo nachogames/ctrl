@@ -28,6 +28,8 @@ import * as ReviewSessions from "../persistence/ReviewSessions.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import * as PullRequestService from "../pullRequest/PullRequestService.ts";
+import * as GitWorkflowService from "../git/GitWorkflowService.ts";
+import * as ProjectService from "../project/ProjectService.ts";
 import * as ReviewSessionChanges from "./ReviewSessionChanges.ts";
 import * as ReviewSessionService from "./ReviewSessionService.ts";
 import * as ReviewSyncService from "./ReviewSyncService.ts";
@@ -338,6 +340,8 @@ export interface ReviewServiceHarness extends SyncHarness {
   readonly drivers: Map<string, string>;
   /** When true, sends to a chat fail as if it were archived. */
   sendFails: boolean;
+  /** The branch the review's checkout is on; the pull request's head is `feature`. */
+  checkoutBranch: string;
   beforeSend?: (threadId: ThreadId) => Effect.Effect<void>;
 }
 
@@ -351,10 +355,14 @@ export const newHarness = (): ReviewServiceHarness => ({
   projectThreads: [],
   drivers: new Map([["claudeAgent", "claudeAgent"]]),
   sendFails: false,
+  checkoutBranch: "feature",
 });
 
 /** The real service and sync on an in-memory database; threads, sends and launches go to `harness`. */
-export const makeReviewServiceLayer = (harness: ReviewServiceHarness) =>
+export const makeReviewServiceLayer = (
+  harness: ReviewServiceHarness,
+  settings: Parameters<typeof ServerSettings.layerTest>[0] = {},
+) =>
   ReviewSessionService.layer.pipe(
     Layer.provideMerge(ReviewSyncService.layer),
     Layer.provideMerge(
@@ -362,7 +370,7 @@ export const makeReviewServiceLayer = (harness: ReviewServiceHarness) =>
         ReviewSessions.layer,
         ReviewSessionChanges.layer,
         NodeCrypto.layer,
-        ServerSettings.layerTest(),
+        ServerSettings.layerTest(settings),
         Layer.mock(ThreadGroupService.ThreadGroupService)({
           create: (input) =>
             Effect.sync(() => {
@@ -375,8 +383,15 @@ export const makeReviewServiceLayer = (harness: ReviewServiceHarness) =>
         }),
         Layer.mock(PullRequestService.PullRequestService)({
           reviewRound: () => Effect.sync(() => harness.read),
-          summary: () => Effect.succeed({ state: "open" } as never),
+          summary: () =>
+            Effect.succeed({ state: "open", number: 23, headBranch: "feature" } as never),
           watchFingerprint: () => Effect.succeed(null),
+        }),
+        Layer.mock(GitWorkflowService.GitWorkflowService)({
+          currentBranch: () => Effect.sync(() => harness.checkoutBranch),
+        }),
+        Layer.mock(ProjectService.ProjectService)({
+          getById: () => Effect.succeedSome({ workspaceRoot: "/repo" } as never),
         }),
         Layer.mock(ThreadManagementService.ThreadManagementService)({
           getThreadShell: (threadId) => Effect.sync(() => harness.shells.get(threadId) ?? null),

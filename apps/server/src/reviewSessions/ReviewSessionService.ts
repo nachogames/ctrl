@@ -64,6 +64,8 @@ import * as ReviewSessions from "../persistence/ReviewSessions.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
 import * as Settings from "../serverSettings.ts";
+import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
+import { makeReadReviewCheckout } from "./reviewCheckout.ts";
 import { checkDecisionQuote, decisionQuoteRefusalMessage } from "./decisionQuote.ts";
 import { latestUserMessageText } from "./latestUserMessage.ts";
 import * as ReviewSessionChanges from "./ReviewSessionChanges.ts";
@@ -415,6 +417,7 @@ const make = Effect.gen(function* () {
   const launches = yield* ThreadGroupLaunchService.ThreadGroupLaunchService;
   const providers = yield* ProviderInstanceRegistry.ProviderInstanceRegistry;
   const settings = yield* Settings.ServerSettingsService;
+  const readCheckout = yield* makeReadReviewCheckout;
   /** The style a writeup saved now is in: the review chat writes in the selected one. */
   const selectedStyle = settings.getSettings.pipe(
     Effect.map((current) => resolveReviewWritingStyle(current.reviewWritingStyle).id),
@@ -1617,6 +1620,29 @@ const make = Effect.gen(function* () {
       )
       .pipe(Effect.mapError(keepReviewErrors(input.sessionId)));
 
+  /**
+   * A local review runs in its group's checkout, so that checkout must hold the pull request's
+   * head; otherwise it would review whatever branch happens to be there.
+   */
+  const requireHeadCheckout = Effect.fn("ReviewSessionService.requireHeadCheckout")(function* (
+    session: ReviewSession,
+    reviewChat: OrchestrationV2ThreadShell,
+  ) {
+    const checkout = yield* readCheckout(session, reviewChat.worktreePath).pipe(
+      Effect.mapError(() =>
+        fail(
+          `Could not read ${session.url} to find its branch, so the local review did not start. Try again.`,
+          session.id,
+        ),
+      ),
+    );
+    if (checkout.onHead) return;
+    return yield* fail(
+      `The local review must run on the pull request's branch ${checkout.headBranch}, but this review's checkout${checkout.cwd === null ? "" : ` (${checkout.cwd})`} is on ${checkout.branch ?? "no branch"}. Nothing was started. Run the review from the pull request's own Review chat, or check ${checkout.headBranch} out in a worktree and move this chat there, then try again.`,
+      session.id,
+    );
+  });
+
   const runLocalReview: ReviewSessionService["Service"]["runLocalReview"] = (input) =>
     launchLock
       .withPermits(1)(
@@ -1638,7 +1664,19 @@ const make = Effect.gen(function* () {
             abandoned.push(source.id);
           }
           const reviewChat = yield* reviewChatOf(session);
+          yield* requireHeadCheckout(session, reviewChat);
           const instance = yield* providers.getInstance(reviewChat.modelSelection.instanceId);
+          const { template, rules } = yield* settings.getSettings.pipe(
+            Effect.map((current) => ({
+              template: current.localReviewPrompt,
+              rules: resolveProjectSettings(current, session.projectId).settings.reviewInstructions,
+            })),
+            Effect.catch((cause) =>
+              Effect.logWarning("local review settings unavailable", { cause }).pipe(
+                Effect.as({ template: "", rules: "" }),
+              ),
+            ),
+          );
           const launched = yield* launch(
             session,
             reviewChat,
@@ -1678,7 +1716,12 @@ const make = Effect.gen(function* () {
           yield* seedChat(
             session,
             launched.threadId,
-            localReviewPrompt({ session, driverKind: instance?.driverKind ?? null }),
+            localReviewPrompt({
+              session,
+              driverKind: instance?.driverKind ?? null,
+              template,
+              rules,
+            }),
           ).pipe(Effect.tapError(() => write(session.id, repo.deleteSource(session.id, sourceId))));
           return { threadId: launched.threadId };
         }),

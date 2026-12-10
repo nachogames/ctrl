@@ -36,6 +36,7 @@ const PreferenceFields = {
     truncated: Schema.Boolean,
   }),
   reviewInstructions: ServerSettings.fields.reviewInstructions,
+  localReviewPrompt: ServerSettings.fields.localReviewPrompt,
   reviewWritingStyle: ServerSettings.fields.reviewWritingStyle,
 };
 const shared = {
@@ -70,7 +71,7 @@ const Machine = Schema.Struct({
 const EnvironmentReadTool = Tool.make("t3_environment_read", {
   ...shared,
   description:
-    "Read this server's identity, preferences and current machine load. To pick the least loaded machine, read each linked environment and compare `machine`. Providers and models: `orchestrator_capabilities`. reviewInstructions are the user's own rules for pull request reviews, added to every review brief. reviewWritingStyle is how review findings are written: the selected style and the user's own styles.",
+    "Read this server's identity, preferences and current machine load. To pick the least loaded machine, read each linked environment and compare `machine`. Providers and models: `orchestrator_capabilities`. reviewInstructions are the user's own rules for pull request reviews, added to every review brief and local review. localReviewPrompt starts the local review's first message. reviewWritingStyle is how review findings are written: the selected style and the user's own styles.",
   parameters: Schema.Struct({ environmentId: OrchestratorMcpEnvironmentTarget }),
   success: Schema.Struct({
     environmentId: ExecutionEnvironmentDescriptor.fields.environmentId,
@@ -87,7 +88,7 @@ const EnvironmentReadTool = Tool.make("t3_environment_read", {
 const EnvironmentPreferencesTool = Tool.make("t3_environment_preferences_update", {
   ...shared,
   description:
-    "Update environment-wide preferences. Live full-access or default caller thread only. Omitted fields are unchanged; `customInstructions: ''` clears it. reviewInstructions replaces the whole text of the user's review rules; read it first and keep the rules you were not asked to change. A project that overrides review rules in Settings keeps its own. reviewWritingStyle: selected is a built-in style (outcome, skimmable, plain) or a custom style's name; custom replaces the whole list of the user's own styles, so keep the ones you were not asked to change.",
+    "Update environment-wide preferences. Live full-access or default caller thread only. Omitted fields are unchanged; `customInstructions: ''` clears it. reviewInstructions replaces the whole text of the user's review rules; read it first and keep the rules you were not asked to change. A project that overrides review rules in Settings keeps its own. localReviewPrompt: placeholders {url}, {round}, {review}; '' restores the default. reviewWritingStyle: selected is a built-in style (outcome, skimmable, plain) or a custom style's name; custom replaces the whole list of the user's own styles, so keep the ones you were not asked to change.",
   parameters: Schema.Struct({
     environmentId: OrchestratorMcpEnvironmentTarget,
     defaultThreadEnvMode: ServerSettingsPatch.fields.defaultThreadEnvMode,
@@ -96,6 +97,7 @@ const EnvironmentPreferencesTool = Tool.make("t3_environment_preferences_update"
     backgroundActivity: Schema.optionalKey(Schema.Struct({ profile: BackgroundActivityProfile })),
     sourceControlWritingStyle: ServerSettingsPatch.fields.sourceControlWritingStyle,
     reviewInstructions: ServerSettingsPatch.fields.reviewInstructions,
+    localReviewPrompt: ServerSettingsPatch.fields.localReviewPrompt,
     reviewWritingStyle: ServerSettingsPatch.fields.reviewWritingStyle,
   }),
   success: Schema.Struct(PreferenceFields),

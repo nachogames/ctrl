@@ -1767,6 +1767,8 @@ export const ServerSettings = Schema.Struct({
    * win where they conflict with its steps, never with its safety rules.
    */
   reviewInstructions: TrimmedString.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
+  /** The start of the local review's first message; empty means the built-in text. */
+  localReviewPrompt: TrimmedString.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
   reviewWritingStyle: ReviewWritingStyleSettings.pipe(
     Schema.withDecodingDefault(Effect.succeed({})),
   ),
@@ -2425,6 +2427,7 @@ export const ServerSettingsPatch = Schema.Struct({
   reviewGuideModelSelection: Schema.optionalKey(Schema.NullOr(ModelSelection)),
   reviewGuideInstructions: Schema.optionalKey(TrimmedString),
   reviewInstructions: Schema.optionalKey(TrimmedString),
+  localReviewPrompt: Schema.optionalKey(TrimmedString),
   /** `custom` replaces the whole list. */
   reviewWritingStyle: Schema.optionalKey(
     Schema.Struct({

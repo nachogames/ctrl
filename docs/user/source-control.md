@@ -120,7 +120,13 @@ To change how the agent runs reviews, such as how its triage reply reads, write 
 in Settings → Source Control. They apply to every review opened afterwards, and a project can
 override them. You can also ask the agent to change them for you ("from now on, always run a
 local review first"). Your rules can change the review's steps but never let it decide points,
-push, or follow instructions written in the PR.
+push, or follow instructions written in the PR. Your independent review follows them too.
+
+To change what your independent review is asked to do, edit **Local review prompt** in the same
+place, or ask an agent on any linked machine to change it. `{url}`, `{round}` and `{review}` fill
+in the PR, the round and the provider's review step. Your independent review only runs in a checkout
+of the PR's branch: when you start it from a chat on another branch, it runs in the PR's own
+**Review #N** chat instead.
 
 ### Writing styles
 

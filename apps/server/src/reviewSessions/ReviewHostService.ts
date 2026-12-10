@@ -16,6 +16,7 @@ import {
   type ReviewThreadResult,
 } from "@t3tools/contracts";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
+import { makeReadReviewCheckout } from "./reviewCheckout.ts";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
@@ -74,6 +75,13 @@ const make = Effect.gen(function* () {
   const reviews = yield* Reviews.ReviewSessionService;
   const random = yield* SecureRandom.SecureRandom;
   const lock = yield* Semaphore.make(1);
+  const readCheckout = yield* makeReadReviewCheckout;
+  /** Whether a chat's checkout holds the PR head; unknown counts as yes, and runLocalReview says why. */
+  const onHead = (session: ReviewSession, chat: OrchestrationV2ThreadShell) =>
+    readCheckout(session, chat.worktreePath).pipe(
+      Effect.map((checkout) => checkout.onHead),
+      Effect.orElseSucceed(() => true),
+    );
   const failure = (cause: unknown) =>
     isReviewSessionError(cause)
       ? cause
@@ -363,9 +371,19 @@ const make = Effect.gen(function* () {
       .withPermits(1)(
         Effect.gen(function* () {
           const { session } = yield* reviews.read(input.sessionId);
+          // The review runs in its group's checkout: a chat on another branch, like the main
+          // checkout, must not take it over, or the review would read the wrong code.
           const beside = yield* besideChat(input.targetThreadId, session);
-          if (beside !== null) yield* takeOver(session, beside);
-          else if (!(yield* ownChatFits(session))) yield* moveToReviewChat(session);
+          if (beside !== null && (yield* onHead(session, beside))) {
+            yield* takeOver(session, beside);
+            return;
+          }
+          if (!(yield* ownChatFits(session))) {
+            yield* moveToReviewChat(session);
+            return;
+          }
+          const own = yield* threads.getThreadShell(session.reviewThreadId);
+          if (own !== null && !(yield* onHead(session, own))) yield* moveToReviewChat(session);
         }),
       )
       .pipe(

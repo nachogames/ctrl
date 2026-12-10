@@ -70,6 +70,19 @@ describe("localReviewPrompt", () => {
     expect(codex).not.toContain("/code-review");
     expect(codex).toContain("Review this branch");
   });
+
+  it("keeps the rules and the hand-in step after an edited prompt", () => {
+    const prompt = localReviewPrompt({
+      session,
+      driverKind: "codex",
+      template: "Only look at {url}.",
+      rules: "Flag every TODO.",
+    });
+    expect(prompt.startsWith(`Only look at ${session.url}.`)).toBe(true);
+    expect(prompt).not.toContain("Review this branch");
+    expect(prompt).toContain("Flag every TODO.");
+    expect(prompt).toContain("review_source_submit");
+  });
 });
 
 describe("reviewRequestText", () => {
