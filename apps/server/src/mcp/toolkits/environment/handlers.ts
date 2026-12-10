@@ -7,6 +7,7 @@ import {
   type SecretRef,
   type ServerSettings,
 } from "@t3tools/contracts";
+import { DEFAULT_LOCAL_REVIEW_PROMPT } from "@t3tools/shared/localReviewPrompt";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Environment from "../../../environment/ServerEnvironment.ts";
@@ -29,6 +30,7 @@ export function preferences(settings: ServerSettings) {
     backgroundActivity,
     sourceControlWritingStyle,
     reviewInstructions,
+    localReviewPrompt,
     reviewWritingStyle,
   } = settings;
   const characters = Array.from(sourceControlWritingStyle.customInstructions);
@@ -43,6 +45,7 @@ export function preferences(settings: ServerSettings) {
       truncated: characters.length > 4000,
     },
     reviewInstructions,
+    localReviewPrompt: localReviewPrompt === "" ? DEFAULT_LOCAL_REVIEW_PROMPT : localReviewPrompt,
     reviewWritingStyle,
   };
 }

@@ -1532,6 +1532,13 @@ const SETTINGS_SEARCH_ITEMS = [
     scope: "project-defaults",
   },
   {
+    id: "local-review-prompt",
+    title: msg("Local review prompt"),
+    to: "/settings/source-control",
+    searchTerms: [msg("pull request pr run your review local independent seed prompt message")],
+    environmentOnly: true,
+  },
+  {
     id: "review-writing-style",
     title: msg("Review writing style"),
     to: "/settings/source-control",

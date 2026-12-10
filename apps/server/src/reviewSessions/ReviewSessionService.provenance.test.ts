@@ -25,6 +25,8 @@ import * as ReviewSessions from "../persistence/ReviewSessions.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import * as PullRequestService from "../pullRequest/PullRequestService.ts";
+import * as GitWorkflowService from "../git/GitWorkflowService.ts";
+import * as ProjectService from "../project/ProjectService.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import { latestUserMessageText } from "./latestUserMessage.ts";
 import * as ReviewSessionChanges from "./ReviewSessionChanges.ts";
@@ -132,6 +134,8 @@ const layerTest = ReviewSessionService.layer.pipe(
       Layer.mock(ProviderInstanceRegistry.ProviderInstanceRegistry)({
         getInstance: () => Effect.undefined,
       }),
+      Layer.mock(GitWorkflowService.GitWorkflowService)({}),
+      Layer.mock(ProjectService.ProjectService)({}),
     ),
   ),
   Layer.provideMerge(layerThreads),
