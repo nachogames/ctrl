@@ -134,10 +134,14 @@ export const IssueParentRef = Schema.Struct({
   scope: Schema.optional(TrimmedNonEmptyString),
 });
 export type IssueParentRef = typeof IssueParentRef.Type;
+export const ISSUE_CANDIDATES_QUERY_MAX_LENGTH = 320;
+
 export const IssueCandidatesInput = Schema.Struct({
   ...IssueScopeRef.fields,
   /** A name or email to search people for, where the candidates offer `assigneeSearch`. */
-  query: Schema.optional(Schema.String.check(Schema.isMaxLength(320))),
+  query: Schema.optional(
+    Schema.String.check(Schema.isMaxLength(ISSUE_CANDIDATES_QUERY_MAX_LENGTH)),
+  ),
 });
 export type IssueCandidatesInput = typeof IssueCandidatesInput.Type;
 

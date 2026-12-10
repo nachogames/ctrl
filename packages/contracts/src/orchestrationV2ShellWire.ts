@@ -122,6 +122,7 @@ export const THREAD_SHELL_WIRE_POLICY = {
   handedOffFrom: "keep",
   handedOffTo: "keep",
   tags: "keep",
+  group: "keep",
   toolOverrides: "keep",
   lastVisitedAt: "null",
   opens: "null",
