@@ -162,13 +162,12 @@ export function useThreadActionMenu(input: {
       candidateGroup?.projectId === thread.projectId && candidateGroup.visible
         ? candidateGroup
         : null;
-    const groups = joinableGroups([thread]);
     const items = buildThreadActionMenuItems({
       canOperate: readEnvironmentScope(threadRef.environmentId, AuthOrchestrationOperateScope),
       canTriage: threadTriagePermitted(threadRef.environmentId),
       canFind: onFind !== undefined,
       canRename: onStartRename !== undefined,
-      ...(groups ? { grouped: !!thread.group, groups } : {}),
+      // Upstream's thread groups stay off this menu: Ctrl's web sidebar never draws them.
       branch: thread.branch ?? null,
       projectFilter: null,
       isPinned: thread.pinnedAt != null,

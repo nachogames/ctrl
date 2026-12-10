@@ -1053,7 +1053,7 @@ const decodeTailscaleServeConfigJson = Schema.decodeEffect(
 const readTailscaleServeConfig = runTailscale(
   "serve",
   ["serve", "status", "--json"],
-  TAILSCALE_STATUS_TIMEOUT,
+  TAILSCALE_SERVE_TIMEOUT,
   "active",
 ).pipe(
   Effect.flatMap((stdout) =>
