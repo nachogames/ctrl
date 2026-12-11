@@ -96,6 +96,7 @@ function harness(
         }),
         Layer.mock(Threads.ThreadManagementService)({
           getShellSnapshot: () => Effect.sync(() => ({ threads: [...shells.values()] }) as never),
+          listProjectThreadShells: () => Effect.sync(() => [...shells.values()]),
           getThreadShell: (id) => Effect.sync(() => shells.get(id) ?? null),
           dispatch: (command) =>
             Effect.sync(() => {
@@ -212,8 +213,30 @@ it.effect("creates an isolated review checkout before starting the reviewer", ()
     assert.deepEqual(h.counts(), { prepared: 1, runs: 1 });
   }).pipe(Effect.provide(h.layer));
 });
-it.effect("starts in its own Review chat and group even when a chat worked on the PR", () => {
+it.effect("starts in the group of a chat that already links the PR", () => {
   const h = harness({ linked: true, live: { localReview: false } });
+  return Effect.gen(function* () {
+    yield* (yield* Host.ReviewHostService).start(reference);
+    assert.deepEqual(h.opened, [{ thread: "linked", group: sessionFixture().groupId }]);
+    assert.deepEqual([h.launches, h.groupsCreated], [[], []]);
+    assert.deepEqual(h.counts(), { prepared: 0, runs: 1 });
+  }).pipe(Effect.provide(h.layer));
+});
+it.effect("starts in the open chat's group before any other chat's", () => {
+  const open = ThreadGroupId.make("group:open");
+  const h = harness({ linked: true, chats: [chatShell(ThreadId.make("open"), { groupId: open })] });
+  return Effect.gen(function* () {
+    yield* (yield* Host.ReviewHostService).start({
+      ...reference,
+      targetThreadId: ThreadId.make("open"),
+    });
+    assert.deepEqual(h.opened, [{ thread: "open", group: open }]);
+    assert.deepEqual([h.launches, h.groupsCreated], [[], []]);
+  }).pipe(Effect.provide(h.layer));
+});
+it.effect("gives the PR its own Review chat only when no chat holds its branch", () => {
+  // The chat that opened the PR has since gone back to main.
+  const h = harness({ linked: true, branches: { "/repo": "main" } });
   return Effect.gen(function* () {
     yield* (yield* Host.ReviewHostService).start(reference);
     assert.deepEqual(h.launches, [reviewChatId]);
@@ -398,8 +421,19 @@ it.effect("leaves the review where it is for reply rewrites and chats of other p
     assert.deepEqual([h.moved, h.opened, h.turns.length], [[], [], 2]);
   }).pipe(Effect.provide(h.layer));
 });
-it.effect("gives a review whose chats are gone its Review chat, then sends the action", () => {
+it.effect("hands a review whose chat is gone to a chat that links the PR", () => {
   const h = harness({ reviewChatLive: false, linked: true });
+  return Effect.gen(function* () {
+    yield* (yield* Host.ReviewHostService).request({
+      sessionId: sessionFixture().id,
+      request: { _tag: "re-review" },
+    });
+    assert.deepEqual(h.moved, [{ thread: "linked", group: sessionFixture().groupId }]);
+    assert.deepEqual([h.launches, h.opened, h.turns], [[], [], ["re-review"]]);
+  }).pipe(Effect.provide(h.layer));
+});
+it.effect("gives a review whose chats are all gone its Review chat, then sends the action", () => {
+  const h = harness({ reviewChatLive: false });
   return Effect.gen(function* () {
     yield* (yield* Host.ReviewHostService).request({
       sessionId: sessionFixture().id,

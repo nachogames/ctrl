@@ -11,6 +11,7 @@ import type {
   PullRequestRef,
   PullRequestReviewDecision,
   ScopedThreadRef,
+  ThreadId,
 } from "@t3tools/contracts";
 import { T, useGT, useMessages } from "gt-react";
 import { useEffect, useState } from "react";
@@ -29,6 +30,7 @@ export function HostPullRequestReview({
   reference,
   environmentId,
   active,
+  targetThreadId,
   onStarted,
 }: {
   detail: PullRequestDetailView;
@@ -36,6 +38,8 @@ export function HostPullRequestReview({
   reference: PullRequestRef;
   environmentId: EnvironmentId;
   active: boolean;
+  /** The chat beside the panel; the review starts in its group when its checkout holds the PR. */
+  targetThreadId: ThreadId | null;
   onStarted: (thread: ScopedThreadRef) => void;
 }) {
   const gt = useGT();
@@ -61,7 +65,10 @@ export function HostPullRequestReview({
   const run = async () => {
     if (starting) return;
     setStarting(true);
-    const result = await start({ environmentId, input: reference });
+    const result = await start({
+      environmentId,
+      input: targetThreadId === null ? reference : { ...reference, targetThreadId },
+    });
     setStarting(false);
     if (result._tag === "Success") onStarted(scopeThreadRef(environmentId, result.value.threadId));
   };

@@ -2439,6 +2439,7 @@ export function PullRequestDetailPanel({
                       environmentId={environmentId}
                       reference={reference}
                       active={tab === "review"}
+                      targetThreadId={threadRef?.threadId ?? null}
                       onStarted={(thread) => setStartedReview({ key: reviewKey, thread })}
                     />
                   }
