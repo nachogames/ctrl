@@ -202,9 +202,9 @@ export class ReviewSessionService extends Context.Service<
     }) => Effect.Effect<void, ReviewSessionError>;
     /** At start: drops requests whose chat is gone and frees applies that no run is finishing. */
     readonly reconcileRequests: () => Effect.Effect<void, ReviewSessionError>;
-    /** Whether `groupId` already holds a live review of a pull request other than this one's. */
+    /** Whether `groupId` already holds a live review of a pull request other than `pullRequest`. */
     readonly reviewsOtherPullRequest: (input: {
-      readonly sessionId: ReviewSessionId;
+      readonly pullRequest: ThreadPullRequestKey;
       readonly groupId: ThreadGroupId;
     }) => Effect.Effect<boolean, ReviewSessionError>;
     /** Whether the review's own chat can still take a turn. */
@@ -904,22 +904,17 @@ const make = Effect.gen(function* () {
   }, Effect.mapError(keepReviewErrors()));
 
   const reviewsOtherPullRequest: ReviewSessionService["Service"]["reviewsOtherPullRequest"] =
-    Effect.fn("ReviewSessionService.reviewsOtherPullRequest")(
-      function* (input) {
-        const session = yield* loadSession(input.sessionId);
-        const pr = session.pullRequest;
-        return (yield* repo.listLiveSessionsForGroup(input.groupId)).some(
-          (other) =>
-            other.id !== session.id &&
-            !(
-              other.pullRequest.host === pr.host &&
-              other.pullRequest.repository === pr.repository &&
-              other.pullRequest.number === pr.number
-            ),
-        );
-      },
-      (effect, input) => effect.pipe(Effect.mapError(keepReviewErrors(input.sessionId))),
-    );
+    Effect.fn("ReviewSessionService.reviewsOtherPullRequest")(function* (input) {
+      const pr = normalizeThreadPullRequestKey(input.pullRequest);
+      return (yield* repo.listLiveSessionsForGroup(input.groupId)).some(
+        (other) =>
+          !(
+            other.pullRequest.host === pr.host &&
+            other.pullRequest.repository === pr.repository &&
+            other.pullRequest.number === pr.number
+          ),
+      );
+    }, Effect.mapError(keepReviewErrors()));
 
   const hasLiveReviewChat: ReviewSessionService["Service"]["hasLiveReviewChat"] = (sessionId) =>
     loadSession(sessionId).pipe(

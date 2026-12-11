@@ -13,6 +13,7 @@ import {
   type ReviewRunLocalInput,
   type ReviewSession,
   type ReviewSessionSnapshot,
+  type ReviewStartInput,
   type ReviewThreadResult,
 } from "@t3tools/contracts";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
@@ -32,6 +33,10 @@ import * as Projects from "../project/ProjectService.ts";
 import * as GitWorkflow from "../git/GitWorkflowService.ts";
 import * as Settings from "../serverSettings.ts";
 import * as Reviews from "./ReviewSessionService.ts";
+import {
+  threadPullRequestKeysEqual,
+  visibleThreadPullRequests,
+} from "../sourceControl/threadPullRequests.ts";
 import { itemGithubState, planReviewSync, rawReviewItems } from "./reviewSync.ts";
 
 const isReviewSessionError = Schema.is(ReviewSessionError);
@@ -50,8 +55,9 @@ export class ReviewHostService extends Context.Service<
   ReviewHostService,
   {
     readonly read: (input: ReviewHostInput) => Effect.Effect<ReviewHostResult, ReviewSessionError>;
+    /** Starts the review in the pull request's home: see `homeChat`. */
     readonly start: (
-      input: ReviewHostInput,
+      input: ReviewStartInput,
     ) => Effect.Effect<ReviewThreadResult, ReviewSessionError>;
     /**
      * A review action from the panel. It runs in the open chat, which takes the review over first;
@@ -80,7 +86,10 @@ const make = Effect.gen(function* () {
    * Whether a chat's checkout is on the PR's branch, even one push behind; unknown counts as yes.
    * Moving a behind checkout would not help: runLocalReview refreshes the Review chat or says to pull.
    */
-  const onHead = (session: ReviewSession, chat: OrchestrationV2ThreadShell) =>
+  const onHead = (
+    session: Pick<ReviewSession, "projectId" | "pullRequest" | "url">,
+    chat: OrchestrationV2ThreadShell,
+  ) =>
     readCheckout(session, chat.worktreePath).pipe(
       Effect.map((checkout) => checkout.onHead || checkout.behind),
       Effect.orElseSucceed(() => true),
@@ -135,6 +144,48 @@ const make = Effect.gen(function* () {
     return groupId;
   });
 
+  const liveChat = (chat: OrchestrationV2ThreadShell) =>
+    chat.deletedAt === null &&
+    chat.archivedAt === null &&
+    chat.lineage.relationshipToParent !== "subagent";
+
+  /**
+   * Where a pull request's review lives: the chat the user acts from, else a chat that already
+   * links the PR, chats in a group first and Review chats last. A chat qualifies when its group
+   * reviews no other PR and its checkout holds the PR's branch, so the review never reads other
+   * code. Null when none does; only then does the PR get its own Review chat and group.
+   */
+  const homeChat = Effect.fn("ReviewHostService.homeChat")(function* (
+    review: Pick<ReviewSession, "projectId" | "pullRequest" | "url">,
+    targetThreadId: ThreadId | undefined,
+  ) {
+    const chats = (yield* threads.listProjectThreadShells(review.projectId)).filter(liveChat);
+    const links = (chat: OrchestrationV2ThreadShell) =>
+      visibleThreadPullRequests(chat.pullRequests ?? []).some((link) =>
+        threadPullRequestKeysEqual(link, review.pullRequest),
+      );
+    const rank = (chat: OrchestrationV2ThreadShell) =>
+      (chat.id.startsWith(reviewChatIdPrefix) ? 2 : 0) + (chat.groupId == null ? 1 : 0);
+    const candidates = [
+      ...chats.filter((chat) => chat.id === targetThreadId),
+      ...chats
+        .filter((chat) => chat.id !== targetThreadId && links(chat))
+        .toSorted((left, right) => rank(left) - rank(right)),
+    ];
+    for (const chat of candidates) {
+      if (
+        chat.groupId != null &&
+        (yield* reviews.reviewsOtherPullRequest({
+          pullRequest: review.pullRequest,
+          groupId: chat.groupId,
+        }))
+      )
+        continue;
+      if (yield* onHead(review, chat)) return chat;
+    }
+    return null;
+  });
+
   const openPullRequest = Effect.fn("ReviewHostService.openPullRequest")(function* (
     input: ReviewHostInput,
   ) {
@@ -153,8 +204,8 @@ const make = Effect.gen(function* () {
   });
 
   /**
-   * The pull request's own "Review #N" chat, in its own group and checkout. Chats that worked on
-   * the PR are never picked: the review runs beside them, not inside their group.
+   * The pull request's own "Review #N" chat, in its own group and checkout: for a PR no chat can
+   * be the home of (see `homeChat`).
    */
   const ensureReviewChat = Effect.fn("ReviewHostService.ensureReviewChat")(function* (
     input: ReviewHostInput,
@@ -255,7 +306,7 @@ const make = Effect.gen(function* () {
     lock
       .withPermits(1)(
         Effect.gen(function* () {
-          const { key } = yield* openPullRequest(input);
+          const { detail, key } = yield* openPullRequest(input);
           // A review already running its own review stays where it is, even in a group it was
           // moved to; Run your review then just opens it.
           const live = yield* reviews.findSessionForPullRequest(key);
@@ -263,7 +314,14 @@ const make = Effect.gen(function* () {
             if (hasLocalReview(yield* reviews.read(live.id)))
               return { threadId: live.reviewThreadId };
           }
-          const { thread, groupId, detail } = yield* ensureReviewChat(input);
+          const home = yield* homeChat(
+            { projectId: input.projectId, pullRequest: key, url: detail.url },
+            input.targetThreadId,
+          );
+          const { thread, groupId } =
+            home === null
+              ? yield* ensureReviewChat(input)
+              : { thread: home, groupId: yield* groupOf(home) };
           const { snapshot: opened } = yield* reviews.open({
             key,
             url: detail.url,
@@ -301,7 +359,10 @@ const make = Effect.gen(function* () {
       return null;
     if (
       shell.groupId != null &&
-      (yield* reviews.reviewsOtherPullRequest({ sessionId: session.id, groupId: shell.groupId }))
+      (yield* reviews.reviewsOtherPullRequest({
+        pullRequest: session.pullRequest,
+        groupId: shell.groupId,
+      }))
     )
       return null;
     return shell;
@@ -313,14 +374,30 @@ const make = Effect.gen(function* () {
   ) {
     return (
       (yield* reviews.hasLiveReviewChat(session.id)) &&
-      !(yield* reviews.reviewsOtherPullRequest({ sessionId: session.id, groupId: session.groupId }))
+      !(yield* reviews.reviewsOtherPullRequest({
+        pullRequest: session.pullRequest,
+        groupId: session.groupId,
+      }))
     );
   });
 
-  /** Moves the review into its pull request's own Review chat and group. */
+  const takeOver = Effect.fn("ReviewHostService.takeOver")(function* (
+    session: ReviewSession,
+    chat: OrchestrationV2ThreadShell,
+  ) {
+    yield* reviews.moveToChat({
+      sessionId: session.id,
+      threadId: chat.id,
+      groupId: yield* groupOf(chat),
+    });
+  });
+
+  /** Moves the review to its pull request's home, else into its own Review chat and group. */
   const moveToReviewChat = Effect.fn("ReviewHostService.moveToReviewChat")(function* (
     session: ReviewSession,
   ) {
+    const home = yield* homeChat(session, undefined);
+    if (home !== null) return yield* takeOver(session, home);
     const { thread, groupId } = yield* ensureReviewChat({
       projectId: session.projectId,
       host: session.pullRequest.host,
@@ -334,17 +411,6 @@ const make = Effect.gen(function* () {
       groupId,
       reviewThreadId: thread.id,
       headSha: null,
-    });
-  });
-
-  const takeOver = Effect.fn("ReviewHostService.takeOver")(function* (
-    session: ReviewSession,
-    chat: OrchestrationV2ThreadShell,
-  ) {
-    yield* reviews.moveToChat({
-      sessionId: session.id,
-      threadId: chat.id,
-      groupId: yield* groupOf(chat),
     });
   });
 

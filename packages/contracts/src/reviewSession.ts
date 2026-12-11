@@ -571,6 +571,12 @@ export type ReviewSessionsListLiveResult = typeof ReviewSessionsListLiveResult.T
 /** Review history before the user has created a review chat. */
 export const ReviewHostInput = PullRequestRef;
 export type ReviewHostInput = typeof ReviewHostInput.Type;
+/** Starting a review: it goes in the group of `targetThreadId`, or of a chat that links the PR. */
+export const ReviewStartInput = Schema.Struct({
+  ...PullRequestRef.fields,
+  targetThreadId: Schema.optional(ThreadId),
+});
+export type ReviewStartInput = typeof ReviewStartInput.Type;
 export const ReviewHostResult = Schema.Struct({
   viewerLogin: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
   sources: Schema.Array(ReviewSource),

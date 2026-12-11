@@ -28,6 +28,7 @@ import {
   type ReviewPostAs,
   type ReviewSessionSnapshot,
   type ScopedThreadRef,
+  type ThreadId,
 } from "@t3tools/contracts";
 import { part, plural, T, useGT, useMessages } from "gt-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -463,7 +464,12 @@ function GroupPullRequestReview({
     <div className="flex h-full flex-col gap-2.5 overflow-y-auto p-3">
       <ReviewProgressCard progress={progress} />
       {snapshot.session.phase === "done" && status?.open !== false ? (
-        <ReviewAgainRow environmentId={environmentId} reference={reference} reviewer={reviewer} />
+        <ReviewAgainRow
+          environmentId={environmentId}
+          reference={reference}
+          reviewer={reviewer}
+          targetThreadId={threadRef.threadId}
+        />
       ) : null}
       {current.map(renderView)}
       {earlier.length === 0 ? null : (
@@ -518,10 +524,12 @@ function ReviewAgainRow({
   environmentId,
   reference,
   reviewer,
+  targetThreadId,
 }: {
   environmentId: EnvironmentId;
   reference: PullRequestRef;
   reviewer: boolean;
+  targetThreadId: ThreadId;
 }) {
   const gt = useGT();
   const canStart = useAtomValue(
@@ -534,7 +542,7 @@ function ReviewAgainRow({
   const [starting, setStarting] = useState(false);
   const run = async () => {
     setStarting(true);
-    await start({ environmentId, input: reference });
+    await start({ environmentId, input: { ...reference, targetThreadId } });
     setStarting(false);
   };
   return (

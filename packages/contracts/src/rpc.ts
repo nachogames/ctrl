@@ -561,6 +561,7 @@ import {
   ReviewSessionError,
   ReviewSessionSubscribeInput,
   ReviewHostInput,
+  ReviewStartInput,
   ReviewHostResult,
   ReviewSessionsListLiveResult,
   ReviewSessionSubscribeResult,
@@ -3004,7 +3005,7 @@ const WsReviewSessionsReadHostRpc = Rpc.make(WS_METHODS.reviewSessionsReadHost, 
 const WsReviewSessionsStartFromPullRequestRpc = Rpc.make(
   WS_METHODS.reviewSessionsStartFromPullRequest,
   {
-    payload: ReviewHostInput,
+    payload: ReviewStartInput,
     success: ReviewThreadResult,
     error: ReviewRpcError,
   },

@@ -235,13 +235,18 @@ it.effect("keeps one live review per pull request across groups", () => {
     const first = yield* reviews.open(openInput);
     const again = yield* reviews.open(openInput);
     // Another pull request reviewed in the same group makes it shared; this PR's own review does not.
-    const sessionId = first.snapshot.session.id;
     assert.isFalse(
-      yield* reviews.reviewsOtherPullRequest({ sessionId, groupId: openInput.groupId }),
+      yield* reviews.reviewsOtherPullRequest({
+        pullRequest: openInput.key,
+        groupId: openInput.groupId,
+      }),
     );
     yield* reviews.open({ ...openInput, key: { ...openInput.key, number: 99 } });
     assert.isTrue(
-      yield* reviews.reviewsOtherPullRequest({ sessionId, groupId: openInput.groupId }),
+      yield* reviews.reviewsOtherPullRequest({
+        pullRequest: openInput.key,
+        groupId: openInput.groupId,
+      }),
     );
     assert.isTrue(first.created);
     assert.isFalse(again.created);
