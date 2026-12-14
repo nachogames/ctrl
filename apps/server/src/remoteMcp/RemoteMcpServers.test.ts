@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off globalFetch:off -- the fake remote server runs on the SDK's Node transport, and the test plays the browser.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-fetch -- the fake remote server runs on the SDK's Node transport, and the test plays the browser.
 import * as NodeCrypto from "node:crypto";
 import * as NodeHttp from "node:http";
 import type * as NodeNet from "node:net";

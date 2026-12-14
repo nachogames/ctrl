@@ -1687,9 +1687,21 @@ describe("EnvironmentSupervisor routes", () => {
           Effect.provide(
             Layer.mergeAll(
               // Bearer routes only, so no DPoP renewal runs.
-              Layer.mock(RemoteEnvironmentAuthorization.RemoteEnvironmentAuthorization)({
-                rememberCheckedDescriptor: () => Effect.void,
-              }),
+              Layer.succeed(
+                RemoteEnvironmentAuthorization.RemoteEnvironmentAuthorization,
+                RemoteEnvironmentAuthorization.RemoteEnvironmentAuthorization.of({
+                  authorizeBearer: () => Effect.die("unused authorizeBearer"),
+                  authorizeDpop: () => Effect.die("unused authorizeDpop"),
+                  authorizeDirectDpop: () => Effect.die("unused authorizeDirectDpop"),
+                  authorizeDirectDpopHttp: () => Effect.die("unused authorizeDirectDpopHttp"),
+                  authorizeDpopHttp: () => Effect.die("unused authorizeDpopHttp"),
+                  rememberCheckedDescriptor: () => Effect.void,
+                  renewDpopBeforeExpiry: () => Effect.die("unused renewDpopBeforeExpiry"),
+                  signInTailnet: () => Effect.die("unused signInTailnet"),
+                  authorizeTailnet: () => Effect.die("unused authorizeTailnet"),
+                  authorizeTailnetHttp: () => Effect.die("unused authorizeTailnetHttp"),
+                }),
+              ),
               // Every route answers the descriptor check, LAN included.
               RpcHttp.layerRemoteHttpClient((() =>
                 Promise.resolve(

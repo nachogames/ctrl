@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Resolves the repository root to read the generated source files.
+// oxlint-disable effecttsgo/node-builtin-import -- Resolves the repository root to read the generated source files.
 import * as NodePath from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 

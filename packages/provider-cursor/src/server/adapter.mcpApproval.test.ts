@@ -1,3 +1,4 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import type { RunResult } from "@cursor/sdk";
@@ -174,7 +175,9 @@ const openApprovalSession = Effect.fnUntraced(function* (name: string) {
   };
 });
 
-const testLayer = Layer.mergeAll(NodeServices.layer, IdAllocator.layer, McpProviderSessions.layer);
+const testLayer = Layer.mergeAll(IdAllocator.layer, McpProviderSessions.layer).pipe(
+  Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layerSecureRandom)),
+);
 
 const inTemporaryHome = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
   Effect.gen(function* () {

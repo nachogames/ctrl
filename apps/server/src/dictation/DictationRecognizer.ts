@@ -124,9 +124,9 @@ const make = Effect.gen(function* () {
           }),
       });
       const result = yield* decodeResult(json).pipe(
-        // Schema failures can contain transcript fragments, so keep this domain validation error private.
         Effect.mapError(
           () =>
+            // oxlint-disable-next-line t3code/require-error-cause -- schema failures can contain transcript fragments, so keep this validation error private
             new DictationError({
               reason: "transcription-failed",
               message: "The dictation runtime returned an invalid result.",

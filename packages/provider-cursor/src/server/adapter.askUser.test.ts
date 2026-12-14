@@ -1,3 +1,4 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import type { RunResult, SDKCustomTool, SDKUserMessage } from "@cursor/sdk";
@@ -173,7 +174,9 @@ const openAskUserSession = Effect.fnUntraced(function* (name: string) {
   return { runtime, providerThread, finish, answer, asked, request: request!, sent };
 });
 
-const testLayer = Layer.mergeAll(NodeServices.layer, IdAllocator.layer, McpProviderSessions.layer);
+const testLayer = Layer.mergeAll(IdAllocator.layer, McpProviderSessions.layer).pipe(
+  Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layerSecureRandom)),
+);
 
 describe("CursorAdapterV2 ask_user", () => {
   it.effect("raises a question card and returns the user's answer to the agent", () =>

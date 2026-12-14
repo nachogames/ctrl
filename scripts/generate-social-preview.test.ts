@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Resolves the repo root for the font lookup.
+// oxlint-disable effecttsgo/node-builtin-import -- Resolves the repo root for the font lookup.
 import * as NodePath from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 

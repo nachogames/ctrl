@@ -4971,16 +4971,27 @@ const layerScratchPromotionTest = ThreadWorkspaceService.layer.pipe(
       createNamedProject: () => Effect.die("unused createNamedProject"),
     }),
   ),
+  // A separate empty database: no review session is live for these threads.
+  Layer.provide(ReviewSessions.layer.pipe(Layer.provide(SqlitePersistence.layerMemory))),
+  // Records prunes so a grouped thread's move can be checked; nothing else here touches groups.
   Layer.provide(
-    Layer.mock(ReviewSessions.ReviewSessionRepository)({
-      listLiveSessionsForThread: () => Effect.succeed([]),
-      listLiveSessionsForGroup: () => Effect.succeed([]),
-    }),
-  ),
-  Layer.provide(
-    Layer.mock(ThreadGroupService.ThreadGroupService)({
-      pruneIfEmpty: (groupId) => Effect.sync(() => void prunedGroups.push(groupId)),
-    }),
+    Layer.succeed(
+      ThreadGroupService.ThreadGroupService,
+      ThreadGroupService.ThreadGroupService.of({
+        create: () => Effect.die("unused create"),
+        update: () => Effect.die("unused update"),
+        delete: () => Effect.die("unused delete"),
+        moveToProject: () => Effect.die("unused moveToProject"),
+        moveThread: () => Effect.die("unused moveThread"),
+        recreateWorktree: () => Effect.die("unused recreateWorktree"),
+        setHandoffLinks: () => Effect.die("unused setHandoffLinks"),
+        pruneIfEmpty: (groupId) => Effect.sync(() => void prunedGroups.push(groupId)),
+        pruneEmptyGroups: Effect.void,
+        withGroupLaunch: (_groupId, launch) => launch,
+        updateManualResources: () => Effect.die("unused updateManualResources"),
+        updateLinks: () => Effect.die("unused updateLinks"),
+      }),
+    ),
   ),
   Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   Layer.provideMerge(layerProjectDeletionTest),

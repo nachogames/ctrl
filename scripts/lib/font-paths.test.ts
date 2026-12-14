@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Reads the real DM Sans font files.
+// oxlint-disable effecttsgo/node-builtin-import -- Reads the real DM Sans font files.
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import { describe, expect, it } from "vite-plus/test";

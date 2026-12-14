@@ -206,10 +206,8 @@ const layerProviderTurnControlServiceProvided = ProviderTurnControlService.layer
 );
 const layerProviderVoiceServiceProvided = ProviderVoiceService.layer.pipe(
   Layer.provide(
-    Layer.mergeAll(
-      ProjectionStore.layer,
-      layerProviderSessionManagerProvided,
-      layerRuntimePolicyProvided,
+    Layer.mergeAll(layerProviderSessionManagerProvided, layerRuntimePolicyProvided).pipe(
+      Layer.provideMerge(ProjectionStore.layer),
     ),
   ),
 );

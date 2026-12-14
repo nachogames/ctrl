@@ -15,14 +15,7 @@ import * as Terminal from "effect/Terminal";
 import * as TestConsole from "effect/testing/TestConsole";
 import { Command } from "effect/cli";
 import * as Tailscale from "@t3tools/tailscale";
-import { afterEach, vi } from "vite-plus/test";
-
-// The tests must not depend on Tailscale running on the machine that runs them.
-vi.mock("@t3tools/tailscale", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@t3tools/tailscale")>()),
-  readTailscaleStatus: () => Effect.fail("Tailscale is not running in tests"),
-  readTailscaleProfiles: () => Effect.fail("Tailscale is not running in tests"),
-}));
+import { afterEach, beforeEach, vi } from "vite-plus/test";
 
 import packageJson from "../../package.json" with { type: "json" };
 import * as BootService from "../cloud/bootService.ts";
@@ -188,6 +181,17 @@ const answering = (text: string) =>
 it.layer(
   Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer, FetchHttpClient.layer),
 )("t3 up", (it) => {
+  // The tests must not depend on Tailscale running on the machine that runs them.
+  beforeEach(() => {
+    const notRunning = new Tailscale.TailscaleCommandSpawnError({
+      executable: "tailscale",
+      subcommand: "status",
+      argumentCount: 0,
+      cause: "Tailscale is not running in tests",
+    });
+    vi.spyOn(Tailscale, "readTailscaleStatus").mockReturnValue(Effect.fail(notRunning));
+    vi.spyOn(Tailscale, "readTailscaleProfiles").mockReturnValue(Effect.fail(notRunning));
+  });
   afterEach(() => vi.restoreAllMocks());
 
   it.effect.each<{

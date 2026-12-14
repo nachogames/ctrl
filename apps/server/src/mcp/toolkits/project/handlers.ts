@@ -235,6 +235,7 @@ const watchLaunched = (homeThreadId: ThreadId, environmentId: EnvironmentId, thr
     ),
     Effect.mapError(
       () =>
+        // oxlint-disable-next-line t3code/require-error-cause -- MCP wire error with no cause field; the agent sees only this message
         new OrchestratorMcpFailure({
           code: "orchestration_error",
           message: "Shift could not watch the new thread, so it was not launched.",

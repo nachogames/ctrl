@@ -28,7 +28,7 @@ import type {
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { ArrowDownUpIcon, GroupIcon, LayersIcon, Plug2Icon } from "lucide-react";
-import { msg, T, useGT, useMessages, select } from "gt-react";
+import { T, useGT, useMessages } from "gt-react";
 
 import { useEffect, useEffectEvent, useRef, useState, type ComponentProps } from "react";
 

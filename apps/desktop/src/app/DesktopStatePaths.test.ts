@@ -1,4 +1,4 @@
-// @effect-diagnostics-next-line nodeBuiltinImport:off -- Pure path joining under test, no Effect runtime involved.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Pure path joining under test, no Effect runtime involved.
 import * as NodePath from "node:path";
 import * as Option from "effect/Option";
 import { describe, expect, it } from "vite-plus/test";

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Build-time font lookup.
+// oxlint-disable effecttsgo/node-builtin-import -- Build-time font lookup.
 import * as NodeModule from "node:module";
 import * as NodePath from "node:path";
 import { create, type Font } from "fontkitten";

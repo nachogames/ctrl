@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Reads the repository's skill files and a scratch copy.
+// oxlint-disable effecttsgo/node-builtin-import -- Reads the repository's skill files and a scratch copy.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";

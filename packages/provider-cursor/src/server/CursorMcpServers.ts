@@ -268,7 +268,7 @@ export const shareCursorMcpSignIns = Effect.fn("CursorMcpServers.shareSignIns")(
   if (changed.length === 0) return;
   const temporaryFile = `${targetFile}.ctrl.tmp`;
   yield* fileSystem.makeDirectory(targetDirectory, { recursive: true, mode: 0o700 });
-  // @effect-diagnostics-next-line globalJsonInEffect:off - Cursor's own file format.
+  // oxlint-disable-next-line effecttsgo/global-json-in-effect -- Cursor's own file format.
   yield* fileSystem.writeFileString(temporaryFile, JSON.stringify(next), { mode: 0o600 });
   yield* fileSystem.rename(temporaryFile, targetFile);
   const state = cursorFolders.get(folder);
@@ -581,7 +581,7 @@ const make = Effect.gen(function* () {
     const temporaryPath = `${userConfigPath}.ctrl.tmp`;
     yield* Effect.gen(function* () {
       yield* fileSystem.makeDirectory(path.dirname(userConfigPath), { recursive: true });
-      // @effect-diagnostics-next-line globalJsonInEffect:off - a hand-edited file keeps Cursor's indentation.
+      // oxlint-disable-next-line effecttsgo/global-json-in-effect -- a hand-edited file keeps Cursor's indentation.
       yield* fileSystem.writeFileString(temporaryPath, `${JSON.stringify(config, null, 2)}\n`);
       yield* fileSystem.rename(temporaryPath, userConfigPath);
     }).pipe(
@@ -620,7 +620,7 @@ const make = Effect.gen(function* () {
     const entry = parsed.value[name];
     if (!hasTokens(entry)) return null;
     // Only tokens count: a client registration or scope note alone is not a sign-in.
-    // @effect-diagnostics-next-line globalJsonInEffect:off - only compared with an earlier read.
+    // oxlint-disable-next-line effecttsgo/global-json-in-effect -- only compared with an earlier read.
     return JSON.stringify(isJsonObject(entry.tokens) ? entry.tokens : entry);
   });
 

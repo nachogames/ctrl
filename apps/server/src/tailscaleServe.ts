@@ -108,6 +108,9 @@ const readRecords = Effect.fn("TailscaleServe.readRecords")(function* (stateDir:
   if (!(yield* fs.exists(path))) return NO_RECORDS;
   return yield* fs.readFileString(path).pipe(
     Effect.flatMap(decodeRecords),
+    Effect.tapError((cause) =>
+      Effect.logDebug("Could not read the Tailscale Serve record", { cause }),
+    ),
     Effect.mapError(
       () =>
         new ServeRecordError({
@@ -366,6 +369,7 @@ export const layer = (options: {
         Effect.onExit((exit) => Deferred.succeed(options.published, Exit.isSuccess(exit))),
       );
 
+      // oxlint-disable-next-line t3code/no-unbounded-retry -- a headless server is never restarted once Serve is fixed, so it keeps trying; the scope ends it at shutdown
       yield* attempt.pipe(Effect.retry(retrySchedule), Effect.forkScoped);
     }),
   );
@@ -447,6 +451,7 @@ export const layerReleaseLeftover = (options: { readonly stateDir: string }) =>
       Effect.tapError((cause) =>
         Effect.logDebug("Retrying the leftover Tailscale Serve removal", { cause }),
       ),
+      // oxlint-disable-next-line t3code/no-unbounded-retry -- waits out a Tailscale that may return later; backs off to 10 minutes and the scope ends it at shutdown
       Effect.retry({
         schedule: leftoverSchedule,
         // An unreadable record stays unreadable, so it is reported once.
