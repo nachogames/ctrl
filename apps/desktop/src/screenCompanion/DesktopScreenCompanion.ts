@@ -1,4 +1,4 @@
-// @effect-diagnostics globalTimers:off -- Key-hold, trail and status timers run in Electron callbacks outside any Effect fiber.
+// oxlint-disable effecttsgo/global-timers -- Key-hold, trail and status timers run in Electron callbacks outside any Effect fiber.
 import type {
   DesktopScreenCompanionCapture,
   DesktopScreenCompanionClicked,

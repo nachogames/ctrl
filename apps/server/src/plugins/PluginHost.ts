@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - plugins run as child processes over Node's IPC
+// oxlint-disable effecttsgo/node-builtin-import -- plugins run as child processes over Node's IPC
 // channel, which the Effect process service does not expose, and scans read small local files.
 /**
  * Loads plugins from `<T3 home>/plugins`, reloading on file changes. A plugin's `entry` runs in its

@@ -8,20 +8,14 @@ import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as Option from "effect/Option";
 import * as Queue from "effect/Queue";
 import * as Terminal from "effect/Terminal";
 import * as TestConsole from "effect/testing/TestConsole";
 import { Command } from "effect/cli";
 import * as Tailscale from "@t3tools/tailscale";
-import { afterEach, vi } from "vite-plus/test";
-
-// The tests must not depend on Tailscale running on the machine that runs them.
-vi.mock("@t3tools/tailscale", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@t3tools/tailscale")>()),
-  readTailscaleStatus: () => Effect.fail("Tailscale is not running in tests"),
-  readTailscaleProfiles: () => Effect.fail("Tailscale is not running in tests"),
-}));
+import { afterEach, beforeEach, vi } from "vite-plus/test";
 
 import packageJson from "../../package.json" with { type: "json" };
 import * as BootService from "../cloud/bootService.ts";
@@ -184,7 +178,20 @@ const answering = (text: string) =>
     display: () => Effect.void,
   });
 
-it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))("t3 up", (it) => {
+it.layer(
+  Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer, FetchHttpClient.layer),
+)("t3 up", (it) => {
+  // The tests must not depend on Tailscale running on the machine that runs them.
+  beforeEach(() => {
+    const notRunning = new Tailscale.TailscaleCommandSpawnError({
+      executable: "tailscale",
+      subcommand: "status",
+      argumentCount: 0,
+      cause: "Tailscale is not running in tests",
+    });
+    vi.spyOn(Tailscale, "readTailscaleStatus").mockReturnValue(Effect.fail(notRunning));
+    vi.spyOn(Tailscale, "readTailscaleProfiles").mockReturnValue(Effect.fail(notRunning));
+  });
   afterEach(() => vi.restoreAllMocks());
 
   it.effect.each<{
@@ -244,6 +251,16 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
       installs: 1,
       restarts: 0,
       envAfter: "T3CODE_LAN=true\n",
+    },
+    {
+      label: "preserves multiline values under keys with punctuation",
+      installed: false,
+      env: 'build.profile="local\nT3CODE_LAN=false\n"\napp:mode="dev\nT3CODE_LAN=false\n"\n',
+      args: ["--lan"],
+      installs: 1,
+      restarts: 0,
+      envAfter:
+        'build.profile="local\nT3CODE_LAN=false\n"\napp:mode="dev\nT3CODE_LAN=false\n"\nT3CODE_LAN=true\n',
     },
     {
       label: "a failed update keeps service.env matching the old service",
@@ -565,9 +582,10 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
           ? (effect) => effect
           : Effect.provideService(Terminal.Terminal, answering(input.answer)),
         Effect.exit,
-        Effect.flatMap((exit) =>
-          Effect.map(TestConsole.logLines, (lines) => ({ exit, lines: lines.map(String) })),
-        ),
+        Effect.zipWith(TestConsole.logLines, (exit, lines) => ({
+          exit,
+          lines: lines.map(String),
+        })),
         Effect.provide(
           Layer.mergeAll(
             ConfigProvider.layer(ConfigProvider.fromEnv({ env: {} })),

@@ -4,7 +4,6 @@ import {
   type ProviderInstanceId,
   type ServerSettings,
   type SourceControlWritingStyleMode,
-  textGeneratorForSelection,
 } from "@t3tools/contracts";
 import { DEFAULT_UNIFIED_SETTINGS } from "@t3tools/contracts/settings";
 import { DEFAULT_LOCAL_REVIEW_PROMPT } from "@t3tools/shared/localReviewPrompt";
@@ -123,8 +122,12 @@ export function SourceControlWritingSettingsSection() {
   const textGenerationProviders = serverProviders.filter(
     (provider) => provider.supportsTextGeneration !== false,
   );
+  // Servers before `investigatesCheckout` omit it; keep their agents as before.
+  const reviewGuideProviders = textGenerationProviders.filter(
+    (provider) => provider.investigatesCheckout !== false,
+  );
   const instanceEntries = providerInstanceEntriesFor(
-    textGenerationProviders,
+    reviewGuideProviders,
     settings,
     target?.projectId ?? null,
   );
@@ -177,7 +180,7 @@ export function SourceControlWritingSettingsSection() {
   );
   const usesReviewGuideModel = settings.reviewGuideModelSelection !== null;
   // Resolve against agents this project can use, so the fallback never lands on one it turned off.
-  const projectAgentProviders = textGenerationProviders.filter((provider) =>
+  const projectAgentProviders = reviewGuideProviders.filter((provider) =>
     instanceEntries.some(
       (entry) => entry.instanceId === provider.instanceId && entry.enabled && entry.isAvailable,
     ),
@@ -212,6 +215,7 @@ export function SourceControlWritingSettingsSection() {
       <SettingsRow
         serverScoped
         settingKeys={["sourceControlWritingStyle"]}
+        settingField={["mode", "customInstructions"]}
         mixed={writingStyleMixed}
         {...setting("source-control-writing-style")}
         description={messages(MODE_OPTIONS[style.mode].description)}
@@ -269,6 +273,7 @@ export function SourceControlWritingSettingsSection() {
             {editingAllInstructions ? (
               <>
                 <Textarea
+                  dir="auto"
                   value={allInstructions ?? ""}
                   onChange={(event) => setAllInstructions(event.target.value)}
                   rows={4}
@@ -309,6 +314,7 @@ export function SourceControlWritingSettingsSection() {
         ) : style.mode === "custom" ? (
           <div className="mt-3 max-w-2xl pb-3.5">
             <Textarea
+              dir="auto"
               key={style.customInstructions}
               ref={customInstructionsRef}
               defaultValue={style.customInstructions}
@@ -513,9 +519,11 @@ export function SourceControlWritingSettingsSection() {
                         updateSettings({ reviewGuideModelSelection: null });
                         return;
                       }
-                      const seed = textGeneratorForSelection(settings, activeSelection.instanceId)
-                        ? reviewGuideSelection
-                        : activeSelection;
+                      const seed = projectAgentProviders.some(
+                        (provider) => provider.instanceId === activeSelection.instanceId,
+                      )
+                        ? activeSelection
+                        : reviewGuideSelection;
                       const reason = writerModelDisabledReason(seed.instanceId, seed.model);
                       if (reason) {
                         toastManager.add({
@@ -556,6 +564,7 @@ export function SourceControlWritingSettingsSection() {
           >
             <div className="mt-3 max-w-2xl pb-3.5">
               <Textarea
+                dir="auto"
                 key={`${scopeKey}:${mixedReviewGuideInstructions}:${settings.reviewGuideInstructions}`}
                 aria-label={gt`Review guide instructions`}
                 onChange={() => {
@@ -638,12 +647,12 @@ export function SourceControlWritingSettingsSection() {
               </span>
             ) : (
               <div className="flex flex-wrap items-center justify-end gap-2">
-                {usesDedicatedModel && !canEnableDedicatedModel ? (
+                {(usesDedicatedModel || mixedWriterModel) && !canEnableDedicatedModel ? (
                   <span className="text-sm text-muted-foreground">
                     <T>No text generation providers available.</T>
                   </span>
                 ) : null}
-                {usesDedicatedModel && canEnableDedicatedModel ? (
+                {(usesDedicatedModel || mixedWriterModel) && canEnableDedicatedModel ? (
                   <ProviderModelPicker
                     environmentId={environmentId}
                     activeInstanceId={activeSelection.instanceId}
@@ -709,8 +718,9 @@ export function SourceControlWritingSettingsSection() {
                   />
                 ) : null}
                 <Switch
-                  checked={usesDedicatedModel}
-                  disabled={!usesDedicatedModel && !canEnableDedicatedModel}
+                  mixed={mixedWriterModel}
+                  checked={mixedWriterModel ? false : usesDedicatedModel}
+                  disabled={(mixedWriterModel || !usesDedicatedModel) && !canEnableDedicatedModel}
                   onCheckedChange={(checked) => {
                     if (checked) {
                       const reason = writerModelDisabledReason(

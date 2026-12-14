@@ -254,14 +254,14 @@ const startTailscaleServe = Effect.fn(function* (options: FakeOptions = {}) {
   const fake = makeFakeTailscale(options);
   const files = new Map(options.recorded === undefined ? [] : [[CLAIM_PATH, options.recorded]]);
   const parked = yield* Deferred.make<void>();
-  const settled = yield* Deferred.make<void>();
+  const settled = yield* Deferred.make<boolean>();
   const scope = yield* Scope.make();
   yield* Layer.buildWithScope(
     TailscaleServe.layer({
       stateDir: STATE_DIR,
       servePort: SERVE_PORT,
       parked,
-      settled,
+      published: settled,
       awaitActivation: Effect.void,
     }).pipe(
       Layer.provide(

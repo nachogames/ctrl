@@ -3,6 +3,7 @@ import {
   type EnvironmentConnectionPhase,
 } from "@t3tools/client-runtime/connection";
 import type { EnvironmentMachineKind } from "@t3tools/contracts";
+import type { ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
 import { EnvironmentMachineIcon } from "~/components/EnvironmentMachineIcon";
@@ -55,12 +56,14 @@ export function MachineStatusIcon({
 
 type ConnectionStatusDotProps = {
   tooltipText?: string | null;
+  tooltipContent?: ReactNode;
   dotClassName: string;
   pingClassName?: string | null;
 };
 
 export function ConnectionStatusDot({
   tooltipText,
+  tooltipContent,
   dotClassName,
   pingClassName,
 }: ConnectionStatusDotProps) {
@@ -96,5 +99,11 @@ export function ConnectionStatusDot({
     </button>
   );
 
-  return <SharedTooltipTrigger render={dot} label={tooltipText} className="whitespace-pre-wrap" />;
+  return (
+    <SharedTooltipTrigger
+      render={dot}
+      label={tooltipContent ?? tooltipText}
+      className="whitespace-pre-wrap"
+    />
+  );
 }

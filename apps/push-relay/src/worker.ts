@@ -21,9 +21,9 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
 // The relay is a small plain Worker; this is the one place it touches the
 // platform's network and clock, and tests replace both through `Deps`.
 const platformDeps: Deps = {
-  // @effect-diagnostics-next-line globalFetch:off -- plain Worker, no Effect runtime
+  // oxlint-disable-next-line effecttsgo/global-fetch -- plain Worker, no Effect runtime
   fetch: (input, init) => fetch(input, init),
-  // @effect-diagnostics-next-line globalDate:off -- plain Worker, no Effect runtime
+  // oxlint-disable-next-line effecttsgo/global-date -- plain Worker, no Effect runtime
   now: () => Date.now(),
 };
 

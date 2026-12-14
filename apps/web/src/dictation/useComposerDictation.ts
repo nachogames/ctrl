@@ -48,13 +48,6 @@ function createComposerDictationController(input: {
     onSpeechStart: () => latest.current.onSpeechStart?.(),
     playback: () => latest.current.playback?.() ?? false,
     onEndOfTurn: (at) => latest.current.onEndOfTurn?.(at),
-    finishedAtLimit: (uri) =>
-      void controller?.handleRecorderStatus({
-        isFinished: true,
-        hasError: false,
-        error: null,
-        url: uri,
-      }),
   });
   const created = new VoiceInputController({
     ...streaming.dependencies,

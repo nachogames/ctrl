@@ -674,9 +674,17 @@ export const make = Effect.gen(function* () {
       authorizationUrl: undefined,
     });
   }
-  yield* Effect.forkScoped(Effect.promise(() => Promise.all([...servers.values()].map(connect))));
+  yield* Effect.forkScoped(
+    Effect.forEach([...servers.values()], (server) => Effect.promise(() => connect(server)), {
+      concurrency: "unbounded",
+      discard: true,
+    }),
+  );
   yield* Effect.addFinalizer(() =>
-    Effect.promise(() => Promise.all([...servers.values()].map(closeClient))),
+    Effect.forEach([...servers.values()], (server) => Effect.promise(() => closeClient(server)), {
+      concurrency: "unbounded",
+      discard: true,
+    }),
   );
 
   return RemoteMcpServers.of({

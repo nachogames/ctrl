@@ -145,7 +145,7 @@ export async function deliver(
       ? await sendApns(record, message, env, deps)
       : await sendFcm(record, message, env, deps);
   } catch (cause) {
-    // @effect-diagnostics-next-line globalConsole:off -- plain Worker; console is its log sink
+    // oxlint-disable-next-line effecttsgo/global-console -- plain Worker; console is its log sink
     console.warn("push delivery failed", { platform: record.platform, cause: String(cause) });
     return "failed";
   }

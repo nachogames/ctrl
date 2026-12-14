@@ -40,6 +40,7 @@ import * as ServerConfig from "../config.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ThreadManagement from "../orchestration-v2/ThreadManagementService.ts";
 import * as ProjectService from "../project/ProjectService.ts";
+import { makeForegroundWorkTracker } from "../orchestration-v2/foregroundWork.ts";
 import { shouldPublishAgentAwarenessEvent } from "../relay/AgentAwarenessRelay.ts";
 import { forkParked } from "../serverActivation.ts";
 import {
@@ -435,9 +436,10 @@ export const make = Effect.fn("DirectPush.make")(function* (options?: {
 
   const start = Effect.fn("DirectPush.start")(function* () {
     const sendScope = yield* Effect.scope;
+    const isForegroundItem = makeForegroundWorkTracker();
     yield* forkParked(
       Stream.runForEach(threads.streamDomainEvents, (event: OrchestrationV2DomainEvent) =>
-        shouldPublishAgentAwarenessEvent(event)
+        shouldPublishAgentAwarenessEvent(event, isForegroundItem(event))
           ? handleThread(event.threadId, sendScope).pipe(
               Effect.catchCause((cause) =>
                 Effect.logWarning("Direct push could not evaluate thread", {

@@ -7,6 +7,7 @@ import {
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
@@ -107,6 +108,9 @@ const readRecords = Effect.fn("TailscaleServe.readRecords")(function* (stateDir:
   if (!(yield* fs.exists(path))) return NO_RECORDS;
   return yield* fs.readFileString(path).pipe(
     Effect.flatMap(decodeRecords),
+    Effect.tapError((cause) =>
+      Effect.logDebug("Could not read the Tailscale Serve record", { cause }),
+    ),
     Effect.mapError(
       () =>
         new ServeRecordError({
@@ -241,14 +245,14 @@ const failureKey = (cause: ClaimError) =>
 
 /**
  * Points Tailscale Serve at this server after activation and retries until it
- * succeeds. `settled` completes after the first attempt, so headless startup
- * can print the Serve URL. Shutdown removes the mapping only if it still points here.
+ * succeeds. `published` completes after the first attempt with whether it
+ * published, so headless startup can print the Serve URL. Shutdown removes the mapping only if it still points here.
  */
 export const layer = (options: {
   readonly stateDir: string;
   readonly servePort: number;
   readonly parked: Deferred.Deferred<void>;
-  readonly settled: Deferred.Deferred<void>;
+  readonly published: Deferred.Deferred<boolean>;
   readonly awaitActivation: Effect.Effect<void>;
 }) =>
   Layer.effectDiscard(
@@ -258,7 +262,7 @@ export const layer = (options: {
       const server = yield* HttpServer.HttpServer;
       const address = server.address;
       if (typeof address === "string" || !("port" in address)) {
-        yield* Deferred.succeed(options.settled, undefined);
+        yield* Deferred.succeed(options.published, false);
         return;
       }
 
@@ -362,9 +366,10 @@ export const layer = (options: {
             );
           }),
         ),
-        Effect.ensuring(Deferred.succeed(options.settled, undefined)),
+        Effect.onExit((exit) => Deferred.succeed(options.published, Exit.isSuccess(exit))),
       );
 
+      // oxlint-disable-next-line t3code/no-unbounded-retry -- a headless server is never restarted once Serve is fixed, so it keeps trying; the scope ends it at shutdown
       yield* attempt.pipe(Effect.retry(retrySchedule), Effect.forkScoped);
     }),
   );
@@ -446,6 +451,7 @@ export const layerReleaseLeftover = (options: { readonly stateDir: string }) =>
       Effect.tapError((cause) =>
         Effect.logDebug("Retrying the leftover Tailscale Serve removal", { cause }),
       ),
+      // oxlint-disable-next-line t3code/no-unbounded-retry -- waits out a Tailscale that may return later; backs off to 10 minutes and the scope ends it at shutdown
       Effect.retry({
         schedule: leftoverSchedule,
         // An unreadable record stays unreadable, so it is reported once.

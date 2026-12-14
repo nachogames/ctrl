@@ -428,7 +428,7 @@ export const setCursorApprovalHookInstalled = Effect.fn("CursorMcpApprovals.setH
       if (!entries.some(isOurs)) return;
       yield* fileSystem.remove(scriptPath).pipe(Effect.ignore);
     }
-    // @effect-diagnostics-next-line globalJsonInEffect:off - Cursor's own file, kept readable.
+    // oxlint-disable-next-line effecttsgo/global-json-in-effect -- Cursor's own file, kept readable.
     const serialized = `${JSON.stringify(next, null, 2)}\n`;
     if (Option.isSome(existingText) && existingText.value === serialized) return;
     // A unique temp file per write, so two turns installing at once cannot collide.

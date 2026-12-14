@@ -13,7 +13,6 @@ import {
   ProviderRequestKind,
   type ProjectId,
   type OrchestrationV2Command,
-  type OrchestrationV2ThreadLaunchWorkspaceStrategy,
   OrchestratorMcpFailure,
   ThreadId,
 } from "@t3tools/contracts";
@@ -58,7 +57,9 @@ export const refuseHomeFolder = Effect.fn("FleetService.refuseHomeFolder")(funct
   },
   input: {
     readonly projectId: ProjectId;
-    readonly workspaceStrategy?: OrchestrationV2ThreadLaunchWorkspaceStrategy | undefined;
+    readonly workspaceStrategy?:
+      | { readonly type: string; readonly worktreePath?: string | undefined }
+      | undefined;
   },
 ) {
   const project = yield* services.projects
@@ -66,7 +67,8 @@ export const refuseHomeFolder = Effect.fn("FleetService.refuseHomeFolder")(funct
     .pipe(Effect.mapError(orchestrationError));
   const roots = [
     ...(Option.isSome(project) ? [project.value.workspaceRoot] : []),
-    ...(input.workspaceStrategy?.type === "existing_worktree"
+    ...(input.workspaceStrategy?.type === "existing_worktree" &&
+    input.workspaceStrategy.worktreePath !== undefined
       ? [input.workspaceStrategy.worktreePath]
       : []),
   ];

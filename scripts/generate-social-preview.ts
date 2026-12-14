@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @effect-diagnostics nodeBuiltinImport:off globalConsole:off - Build-time image generation script.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console -- Build-time image generation script.
 // GitHub has no API for social previews: upload assets/social-preview.png in
 // Settings → General → Social preview.
 import * as NodeFS from "node:fs";

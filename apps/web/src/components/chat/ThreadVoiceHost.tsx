@@ -106,13 +106,6 @@ function ThreadVoiceSession(props: { readonly target: ScopedThreadRef }) {
       registry,
       resolveEnvironmentId: resolveDictationEnvironment,
       interrupt: (message) => void controller?.interruptRecording(message),
-      finishedAtLimit: (uri) =>
-        void controller?.handleRecorderStatus({
-          isFinished: true,
-          hasError: false,
-          error: null,
-          url: uri,
-        }),
       rewriteTranscript: (text) => text,
       showPartial: setHeard,
       handsFree: () => true,

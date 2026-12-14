@@ -10,7 +10,7 @@ import {
 import { useMessages } from "gt-react";
 import { nestPullRequestStacks } from "@t3tools/client-runtime/pull-request-stack-nesting";
 import * as Schema from "effect/Schema";
-import { useDeferredValue, type RefCallback } from "react";
+import { Fragment, useDeferredValue, type RefCallback } from "react";
 
 import { useLocalStorage } from "~/hooks/useLocalStorage";
 
@@ -127,12 +127,13 @@ export function PullRequestListGroups({
     selected.repository === entry.repository &&
     selected.host?.toLowerCase() === entry.host.toLowerCase() &&
     selected.number === entry.number;
-  const renderRow = (entry: EnvironmentPullRequestEntry) => {
+  const renderRow = (entry: EnvironmentPullRequestEntry, index: number) => {
     const entryKey = pullRequestEntryKey(entry);
     const environmentLabel = environmentLabels?.get(entry.environmentId);
     return (
-      <PullRequestRow
-        key={entryKey}
+      <Fragment key={entryKey}>
+        {index > 0 ? <Separator /> : null}
+        <PullRequestRow
         statsKey={entryKey}
         statsRef={statsRef}
         entry={entry}
@@ -151,34 +152,37 @@ export function PullRequestListGroups({
         sweeping={sweepingKeys.has(entryKey)}
         onCloseSweepStart={onCloseSweepStart}
       />
+      </Fragment>
     );
   };
   return (
     <PullRequestSpeedModeProvider>
       <div className={cn("space-y-3", sweepingKeys.size > 0 && "**:pointer-events-none")}>
         {shownGroups.map((group) => (
-          <div key={group.key} className="space-y-0.5">
+          <div key={group.key}>
             {group.label ? (
               <PullRequestGroupHeader
                 group={group}
                 count={counts.get(group.key) ?? group.entries.length}
               />
             ) : null}
-            {nestPullRequestStacks(group.entries).map((row) =>
+            {nestPullRequestStacks(group.entries).map((row, index) =>
               row.kind === "entry" ? (
-                renderRow(row.entry)
+                renderRow(row.entry, index)
               ) : (
-                <PullRequestStackGroup
-                  key={row.key}
-                  membership={row.membership}
-                  entries={row.entries}
-                  // The selected PR never hides inside a folded stack.
-                  open={!collapsedStacks.includes(row.key) || row.entries.some(isSelected)}
-                  onToggle={() => toggleStack(row.key)}
-                  onSelect={onSelect}
-                >
-                  {row.entries.map(renderRow)}
-                </PullRequestStackGroup>
+                <Fragment key={row.key}>
+                  {index > 0 ? <Separator /> : null}
+                  <PullRequestStackGroup
+                    membership={row.membership}
+                    entries={row.entries}
+                    // The selected PR never hides inside a folded stack.
+                    open={!collapsedStacks.includes(row.key) || row.entries.some(isSelected)}
+                    onToggle={() => toggleStack(row.key)}
+                    onSelect={onSelect}
+                  >
+                    {row.entries.map(renderRow)}
+                  </PullRequestStackGroup>
+                </Fragment>
               ),
             )}
           </div>

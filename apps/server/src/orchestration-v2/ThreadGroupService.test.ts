@@ -184,7 +184,7 @@ function makeLayer(
       ),
     ),
     Layer.provideMerge(SqlitePersistence.layerMemory),
-    Layer.provideMerge(NodeCrypto.layerDigest),
+    Layer.provideMerge(NodeCrypto.layer),
   );
 }
 

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off globalConsole:off - Copies two small skill files inside the repository and prints what it wrote.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console -- Copies two small skill files inside the repository and prints what it wrote.
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 

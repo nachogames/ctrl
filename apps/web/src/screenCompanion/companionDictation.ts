@@ -31,13 +31,6 @@ export function startCompanionDictation(input: {
     registry: input.registry,
     resolveEnvironmentId: () => input.environmentId,
     interrupt: (message) => void controller?.interruptRecording(message),
-    finishedAtLimit: (uri) =>
-      void controller?.handleRecorderStatus({
-        isFinished: true,
-        hasError: false,
-        error: null,
-        url: uri,
-      }),
     rewriteTranscript: (text) => text,
     showPartial: input.onPartial,
     handsFree: () => false,

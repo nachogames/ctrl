@@ -608,6 +608,11 @@ describe("settings mutation authorization", () => {
         },
       });
       expect(handled).toBe(providerMutations.length + 1);
+      expect(
+        yield* client[WS_METHODS.serverUpdateSettings]({
+          patch: { removeProjectMcpServer: { projectId: ProjectId.make("project"), name: "docs" } },
+        }).pipe(Effect.flip),
+      ).toMatchObject({ requiredPermission: AuthSettingsWriteScope });
       for (const providerInstanceMutation of providerMutations) {
         expect(
           yield* client[WS_METHODS.serverUpdateSettings]({
@@ -652,6 +657,13 @@ describe("settings mutation authorization", () => {
             }).pipe(Effect.flip),
           ).toMatchObject({ requiredPermission: AuthProvidersManageScope });
         }
+        expect(
+          yield* client[WS_METHODS.serverUpdateSettings]({
+            patch: {
+              removeProjectMcpServer: { projectId: ProjectId.make("project"), name: "docs" },
+            },
+          }).pipe(Effect.flip),
+        ).toMatchObject({ requiredPermission: AuthProvidersManageScope });
         expect(
           yield* client[WS_METHODS.serverUpdateSettings]({
             patch: { secretProviders: { [SecretProviderId.make("personal")]: null } },

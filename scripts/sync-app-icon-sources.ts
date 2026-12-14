@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @effect-diagnostics nodeBuiltinImport:off globalConsole:off - A synchronous build-time generator that writes tracked asset files.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console -- A synchronous build-time generator that writes tracked asset files.
 // Writes every vector icon source from packages/shared/src/appIconArtwork.ts:
 // Icon Composer text layers (solid in app-icon.icon, other designs in app-icon-<design>.icon),
 // the repository logo, the iOS widget template mark, the Android notification mark and the

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - constant-time token comparison.
+// oxlint-disable effecttsgo/node-builtin-import -- constant-time token comparison.
 import * as NodeCrypto from "node:crypto";
 
 import {

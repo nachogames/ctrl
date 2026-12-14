@@ -1,5 +1,5 @@
-// @effect-diagnostics nodeBuiltinImport:off -- This macOS platform boundary builds and runs the native island helper with Node.
-// @effect-diagnostics globalTimers:off -- Request timeouts run in Electron callbacks outside any Effect fiber.
+// oxlint-disable effecttsgo/node-builtin-import -- This macOS platform boundary builds and runs the native island helper with Node.
+// oxlint-disable effecttsgo/global-timers -- Request timeouts run in Electron callbacks outside any Effect fiber.
 
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";

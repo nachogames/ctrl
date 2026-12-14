@@ -63,7 +63,7 @@ it("lists the pending GitHub review's comments and submits it with no new text",
       reference={reference}
       headSha={undefined}
       completionScope={null}
-      term="pr"
+      approvalAdvisory={false}
       verdicts={["comment", "request-changes"]}
       requestChangesSummaryRequired={false}
       textareaRef={createRef()}

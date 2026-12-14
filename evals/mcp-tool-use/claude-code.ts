@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- eval harness spawns the Claude CLI and reads files with Node.
 /**
  * Runs an eval sample through the real Claude Code, by the Agent SDK as T3 does, so the run uses
  * the signed-in Claude subscription instead of an API key. T3's tools come from a local MCP server

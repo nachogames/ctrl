@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @effect-diagnostics nodeBuiltinImport:off globalConsole:off - Build-time font conversion script.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console -- Build-time font conversion script.
 // Converts the keycap legends to vector paths so no client needs the font at runtime.
 // Font: DM Sans (SIL Open Font License 1.1), from apps/mobile's @expo-google-fonts/dm-sans.
 import * as NodeFS from "node:fs";
