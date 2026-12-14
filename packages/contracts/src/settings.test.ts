@@ -10,7 +10,6 @@ import {
 } from "./providerInstance.ts";
 import {
   APP_ICONS,
-  ClientSettingsPatch,
   ClientSettingsSchema,
   ClaudeSettings,
   DEFAULT_CLIENT_SETTINGS,
@@ -26,7 +25,6 @@ import {
 
 const decodeClientSettings = Schema.decodeUnknownSync(ClientSettingsSchema);
 const encodeClientSettings = Schema.encodeSync(ClientSettingsSchema);
-const decodeClientSettingsPatch = Schema.decodeUnknownSync(ClientSettingsPatch);
 const decodeServerSettings = Schema.decodeUnknownSync(ServerSettings);
 const encodeProviderInstanceEnvironment = Schema.encodeSync(ProviderInstanceEnvironment);
 const decodeProviderInstanceEnvironment = Schema.decodeSync(ProviderInstanceEnvironment);
@@ -346,18 +344,15 @@ describe("ClientSettings appIcon", () => {
     expect(settings.chatWidth).toBe("wide");
     expect(settings.wordWrap).toBe(false);
     expect(DEFAULT_CLIENT_SETTINGS.appIcon).toBe("solid");
-    expect(decodeClientSettingsPatch({})).not.toHaveProperty("appIcon");
   });
 
   it.each(APP_ICONS)("round-trips the %s design", (appIcon) => {
     const settings = decodeClientSettings({ appIcon });
     expect(encodeClientSettings(settings).appIcon).toBe(appIcon);
-    expect(decodeClientSettingsPatch({ appIcon }).appIcon).toBe(appIcon);
   });
 
   it.each(["round", "", null, 1])("rejects unsupported design %s", (appIcon) => {
     expect(() => decodeClientSettings({ appIcon })).toThrow();
-    expect(() => decodeClientSettingsPatch({ appIcon })).toThrow();
   });
 });
 
@@ -378,9 +373,6 @@ describe("single-chat group presentation", () => {
     expect(decodeClientSettings({}).sidebarSoloGroupsEnabled).toBe(true);
     const settings = decodeClientSettings({ sidebarSoloGroupsEnabled: false });
     expect(encodeClientSettings(settings).sidebarSoloGroupsEnabled).toBe(false);
-    expect(decodeClientSettingsPatch({ sidebarSoloGroupsEnabled: false })).toEqual({
-      sidebarSoloGroupsEnabled: false,
-    });
   });
 });
 it.each(["chatgpt", "openai"])(

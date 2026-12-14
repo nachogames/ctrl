@@ -82,8 +82,6 @@ export function createStreamingDictation(input: {
   readonly resolveEnvironmentId: () => EnvironmentId | null;
   /** Receives the controller's `interruptRecording` message when the session is lost. */
   readonly interrupt: (message: string) => void;
-  /** Called after the recording cap stopped capture, like a native recorder's finished status. */
-  readonly finishedAtLimit: (uri: string) => void;
   /** Applied to each transcript before it is inserted, e.g. to turn spoken skill names into chips. */
   readonly rewriteTranscript: (text: string) => string;
   /**
@@ -114,7 +112,6 @@ export function createStreamingDictation(input: {
   const capture = new PcmCapture();
   const level = createDictationLevel();
   let session: DictationSession | null = null;
-  let limitTimer: ReturnType<typeof setTimeout> | null = null;
 
   const run = <W, A, E>(command: AtomCommand<W, A, E>, value: W) =>
     runAtomCommand(input.registry, command, value, { reportFailure: false });
@@ -128,11 +125,6 @@ export function createStreamingDictation(input: {
     target.open = false;
     target.pending.length = 0;
     if (target.sessionId !== null) cancelOnServer(target.environmentId, target.sessionId);
-  };
-
-  const clearLimit = () => {
-    if (limitTimer !== null) clearTimeout(limitTimer);
-    limitTimer = null;
   };
 
   const sendChunk = (target: DictationSession, frame: ArrayBuffer) => {
@@ -281,18 +273,11 @@ export function createStreamingDictation(input: {
       return session === null ? null : sessionUri(session);
     },
     prepareToRecordAsync: async () => undefined,
-    // Capture already runs from the permission step; this only arms the recording cap.
-    record: ({ forDuration }) => {
-      const current = session;
-      if (current === null) throw new Error("No dictation session is open.");
-      clearLimit();
-      limitTimer = setTimeout(() => {
-        limitTimer = null;
-        void capture.stop().then(() => input.finishedAtLimit(sessionUri(current)));
-      }, forDuration * 1_000);
+    // Capture already runs from the permission step.
+    record: () => {
+      if (session === null) throw new Error("No dictation session is open.");
     },
     stop: async () => {
-      clearLimit();
       await capture.stop();
       level.set(0);
     },
@@ -337,7 +322,6 @@ export function createStreamingDictation(input: {
     settle: (state) => {
       if (state.phase !== "idle" && state.phase !== "error") return;
       if (session?.partial) input.showPartial("");
-      clearLimit();
       capture.release();
       level.set(0);
       close(session);

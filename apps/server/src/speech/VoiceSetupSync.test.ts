@@ -90,7 +90,7 @@ const layerSettings = Layer.effect(
       subscribeChanges: PubSub.subscribe(changes).pipe(Effect.map(Stream.fromSubscription)),
     } satisfies ServerSettings.ServerSettingsService["Service"];
   }),
-).pipe(Layer.provide(ServerSettings.layerTest({ linkedEnvironmentsEnabled: true })));
+).pipe(Layer.provide(ServerSettings.layerTest()));
 
 const layerSecrets = Layer.effect(
   ServerSecretStore.ServerSecretStore,

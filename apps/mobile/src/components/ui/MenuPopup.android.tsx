@@ -143,7 +143,9 @@ export function MenuPopupItems(
                     // With a battery after it, the title takes the free width and
                     // truncates, so a long name never runs under the glyph.
                     {...(battery === null
-                      ? {}
+                      ? action.title.includes("…")
+                        ? { maxLines: 1, overflow: "ellipsis" as const }
+                        : {}
                       : { modifiers: [weight(1)], maxLines: 1, overflow: "ellipsis" as const })}
                     style={{ typography: "bodyLarge", ...body }}
                     color={

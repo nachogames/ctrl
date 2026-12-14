@@ -195,7 +195,16 @@ function makeLayer(
         checkWorktreeBase: () => Effect.void,
         isNonGitProject: () => Effect.succeed(false),
         childWorktreeRepositories: () => Effect.undefined,
-        resolveClientWorkspaceStrategy: (input) => Effect.succeed(input.workspaceStrategy),
+        resolveClientWorkspaceStrategy: ({ workspaceStrategy: strategy }) =>
+          Effect.succeed(
+            strategy.type === "worktree"
+              ? {
+                  type: "worktree" as const,
+                  baseRef: strategy.baseRef ?? "main",
+                  ...(strategy.branch === undefined ? {} : { branch: strategy.branch }),
+                }
+              : strategy,
+          ),
         retryPreparation: () => Effect.die("unused"),
         prepareRun: () => Effect.die("unused"),
       });
@@ -227,7 +236,7 @@ function makeLayer(
       ),
     ),
     Layer.provideMerge(SqlitePersistence.layerMemory),
-    Layer.provideMerge(NodeCrypto.layerDigest),
+    Layer.provideMerge(NodeCrypto.layer),
   );
 }
 

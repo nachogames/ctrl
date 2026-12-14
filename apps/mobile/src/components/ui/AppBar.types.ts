@@ -85,6 +85,10 @@ export interface AppBarProps {
   readonly subtitle?: string | null;
   /** Drawn after the subtitle on Android. iOS's native header takes text only. */
   readonly subtitleAccessory?: ReactNode;
+  readonly titleMenu?: {
+    readonly items: ReadonlyArray<AppBarMenuItem>;
+    readonly paneWidth: number;
+  };
   /** Android: replaces the title text, such as the brand title. iOS ignores it. */
   readonly titleContent?: ReactNode;
   /** Draws the subtitle in the accent color. */
@@ -97,6 +101,7 @@ export interface AppBarProps {
   readonly refresh?: Pick<AppBarAction, "accessibilityLabel" | "disabled" | "onPress">;
   readonly menus?: ReadonlyArray<AppBarMenu>;
   readonly search?: AppBarSearch;
+  readonly hideBarWithBottomSearch?: boolean;
   readonly onBack?: () => void;
   /** Back runs `onBack` and swipe-back is off, so a `usePreventRemove` guard sees it first. */
   readonly guardBack?: boolean;

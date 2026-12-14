@@ -7,6 +7,7 @@ import {
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
@@ -241,14 +242,14 @@ const failureKey = (cause: ClaimError) =>
 
 /**
  * Points Tailscale Serve at this server after activation and retries until it
- * succeeds. `settled` completes after the first attempt, so headless startup
- * can print the Serve URL. Shutdown removes the mapping only if it still points here.
+ * succeeds. `published` completes after the first attempt with whether it
+ * published, so headless startup can print the Serve URL. Shutdown removes the mapping only if it still points here.
  */
 export const layer = (options: {
   readonly stateDir: string;
   readonly servePort: number;
   readonly parked: Deferred.Deferred<void>;
-  readonly settled: Deferred.Deferred<void>;
+  readonly published: Deferred.Deferred<boolean>;
   readonly awaitActivation: Effect.Effect<void>;
 }) =>
   Layer.effectDiscard(
@@ -258,7 +259,7 @@ export const layer = (options: {
       const server = yield* HttpServer.HttpServer;
       const address = server.address;
       if (typeof address === "string" || !("port" in address)) {
-        yield* Deferred.succeed(options.settled, undefined);
+        yield* Deferred.succeed(options.published, false);
         return;
       }
 
@@ -362,7 +363,7 @@ export const layer = (options: {
             );
           }),
         ),
-        Effect.ensuring(Deferred.succeed(options.settled, undefined)),
+        Effect.onExit((exit) => Deferred.succeed(options.published, Exit.isSuccess(exit))),
       );
 
       yield* attempt.pipe(Effect.retry(retrySchedule), Effect.forkScoped);

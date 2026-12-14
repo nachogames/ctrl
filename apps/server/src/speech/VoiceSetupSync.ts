@@ -9,6 +9,7 @@ import {
   type PeerLinkVoiceSetup,
   type SpeechProvider,
   type SpeechSettings,
+  managedCapabilityDenial,
   SpeechError,
 } from "@t3tools/contracts";
 import * as Clock from "effect/Clock";
@@ -209,10 +210,7 @@ const make = Effect.gen(function* () {
     yield* shareInBackground;
   });
 
-  const linksEnabled = settings.getSettings.pipe(
-    Effect.map((current) => current.linkedEnvironmentsEnabled),
-    Effect.orElseSucceed(() => false),
-  );
+  const linksDisabled = managedCapabilityDenial(settings.managedPolicy, "linkedEnvironments");
 
   const receive: VoiceSetupSync["Service"]["receive"] = Effect.fn("VoiceSetupSync.receive")(
     function* (caller, setup) {
@@ -227,8 +225,8 @@ const make = Effect.gen(function* () {
           message: "Only a full-access link can share the voice setup here.",
         });
       }
-      if (!(yield* linksEnabled)) {
-        return yield* new VoiceSetupRefused({ message: PeerLinks.LINKED_ENVIRONMENTS_OFF });
+      if (linksDisabled !== undefined) {
+        return yield* new VoiceSetupRefused({ message: linksDisabled });
       }
       return yield* lock.withPermit(
         Effect.gen(function* () {
@@ -282,7 +280,7 @@ export const layerPeers = Layer.effect(
     const links = yield* PeerLinks.PeerLinks;
     const httpClient = yield* HttpClient.HttpClient;
     const targets = Effect.gen(function* () {
-      if (!(yield* links.enabled)) return [];
+      if (links.disabled !== undefined) return [];
       const names = yield* links.names;
       const writable = yield* Effect.forEach(names, (name) =>
         links

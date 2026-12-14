@@ -29,6 +29,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
+import { textDirection } from "~/textDirection";
 
 interface BranchToolbarEnvironmentSelectorProps {
   autoEnvironmentLabel?: string | undefined;
@@ -98,7 +99,11 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
           phase={statusPhase(activeEnvironment)}
           className="size-3"
         />
-        <ComposerContextLabel>{activeEnvironment?.label ?? gt`Run on`}</ComposerContextLabel>
+        <ComposerContextLabel>
+          <span dir={activeEnvironment ? textDirection(activeEnvironment.label) : undefined}>
+            {activeEnvironment?.label ?? gt`Run on`}
+          </span>
+        </ComposerContextLabel>
         <EnvironmentBattery battery={activeBattery} tooltip={false} />
       </span>
     );
@@ -115,6 +120,7 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
     );
   }
 
+  const triggerLabel = autoEnvironmentLabel ?? activeEnvironment?.label;
   return (
     <Select
       modal={false}
@@ -160,7 +166,9 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
           />
         )}
         <ComposerContextLabel>
-          <SelectValue />
+          <span dir={triggerLabel ? textDirection(triggerLabel) : undefined}>
+            <SelectValue />
+          </span>
         </ComposerContextLabel>
         {autoEnvironmentLabel ? null : (
           <EnvironmentBattery battery={activeBattery} tooltip={false} />
@@ -221,7 +229,9 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
                     />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="inline-flex min-w-0 items-center gap-1.5">
-                        <span className="min-w-0 truncate">{env.label}</span>
+                        <span className="min-w-0 truncate" dir={textDirection(env.label)}>
+                          {env.label}
+                        </span>
                         <EnvironmentBattery battery={env.battery} className="ml-1" />
                       </span>
                       {env.disabledReason !== undefined && (
