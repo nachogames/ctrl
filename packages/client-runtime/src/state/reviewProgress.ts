@@ -7,7 +7,7 @@ import type {
   ReviewRole,
   ReviewSource,
 } from "@t3tools/contracts";
-import { mFallback, msg, part, plural } from "gt-i18n";
+import { mSource, msg, part, plural } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 import { reviewHistoryRounds } from "./reviewSessionPresentation.ts";
@@ -113,7 +113,7 @@ function trendOf(rounds: ReadonlyArray<ReviewProgressRound>, resolve: M): string
  * How close a pull request is to its goal: approval when reviewing someone else's, merging when
  * it is yours. Every number comes from GitHub's threads and reviews, never from Ctrl decisions.
  */
-export function reviewProgress(input: ReviewProgressInput, resolve: M = mFallback): ReviewProgress {
+export function reviewProgress(input: ReviewProgressInput, resolve: M = mSource): ReviewProgress {
   // A finding skipped before it reached GitHub was never raised, so it is not counted.
   const items = input.items.filter(
     (item) =>

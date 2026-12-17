@@ -6,9 +6,9 @@ import {
   type ServerProvider,
 } from "@t3tools/contracts";
 import { resolveT3McpToolDefinition } from "@t3tools/shared/t3McpToolPresentation";
-import { msg } from "gt-react";
+import { mSource, msg } from "gt-react";
 
-import { m, type MessageResolver } from "~/i18n/messages";
+import type { MessageResolver } from "~/i18n/messages";
 
 /**
  * Screen questions run on the provider's fast model at its lowest reasoning effort, so answers start sooner;
@@ -76,7 +76,7 @@ export function shiftHomeModel(input: {
 export function toolActivityText(
   toolName: string | null,
   running: boolean,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): string {
   if (toolName === null) return running ? resolve(msg("Working")) : resolve(msg("Done"));
   const t3 = resolveT3McpToolDefinition(toolName);
@@ -136,7 +136,10 @@ export function islandPhase(input: {
 }
 
 /** A line for the island while Shift's voice is still being set up, or null once it can talk. */
-export function voiceSetupText(speech: SpeechState, resolve: MessageResolver = m): string | null {
+export function voiceSetupText(
+  speech: SpeechState,
+  resolve: MessageResolver = mSource,
+): string | null {
   if (!speech.supported || !speech.settings.enabled || speech.ready) return null;
   const steps = [speech.runtime, speech.model.install];
   if (steps.some((step) => step._tag === "failed"))

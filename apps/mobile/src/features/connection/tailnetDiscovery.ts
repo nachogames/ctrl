@@ -1,10 +1,9 @@
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import { msg, part, plural } from "gt-react-native";
+import { getMessages, msg, part, plural } from "gt-react-native";
 
 import * as Dialog from "../../components/ui/Dialog";
 import { discoverTailnetMachines } from "../../connection/onboarding";
 import { environmentCatalog } from "../../connection/catalog";
-import { m } from "../../i18n/messages";
 import { isAppActive, subscribeAppState } from "../../lib/appState";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { environmentPresentations } from "../../state/presentation";
@@ -32,6 +31,7 @@ export function installTailnetDiscovery(): () => void {
       reportFailure: false,
     });
     if (result._tag !== "Success") return;
+    const m = await getMessages();
     const { added, conflicts } = result.value;
     if (added.length > 0) {
       const count = added.length;

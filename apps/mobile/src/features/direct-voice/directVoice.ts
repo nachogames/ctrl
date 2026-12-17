@@ -29,7 +29,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { msg } from "gt-react-native";
 import { Alert, AppState, Platform } from "react-native";
 
-import { m } from "../../i18n/messages";
+import { mNow as m } from "../../i18n/currentMessages";
 import { uuidv4 } from "../../lib/uuid";
 import { directVoiceNative, type DirectVoiceFrame } from "../../native/directVoiceNative";
 import { appAtomRegistry } from "../../state/atom-registry";

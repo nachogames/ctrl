@@ -8921,7 +8921,13 @@
   "82aeb2358dc16045": ["Esperando a ", ["groups"]],
   "1bd9dfcadea4c554": ["Ejecutando ", ["groups"]],
   "5caab9cd43475707": ["Esperándote · ", ["kind"]],
-  "ece450a743ee54dc": ["Esperándote · ", { "i": 1, "v": "v" }],
+  "ece450a743ee54dc": [
+    "Esperándote · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3e1325a7c4923f84": "Te necesita",
   "94d9357656f20c22": ["Esperándote · ", ["tasks"]],
   "d0a56145cb89b208": "Esperando a un subagente",
@@ -12051,7 +12057,6 @@
   "30da3cd3e5597bc9": "Qué probar",
   "561f8e3097bf9636": ["Contraer los detalles de ", ["environment"]],
   "e3bd74271920fc48": ["Expandir los detalles de ", ["environment"]],
-  "8d6c7105cc042170": ["Attempt ", ["attempt"]],
   "e5d7d7bfda837f88": "Reconectar entorno",
   "c799e4f42463451c": "Quitar entorno",
   "9eb2dbf6073def42": "Guardar",
@@ -14858,7 +14863,14 @@
   "ccbbc3e6068263d0": "Group by project",
   "7e5cc92c29cbe777": "Show active threads under their project, with chats in the same group stacked into one row. Threads that need you stay at the top. Tap Edit beside the project chips to arrange them.",
   "47cd1f3aafc890ef": [
-    ["count", "plural", { "one": [["shown"], " hilo"], "other": [["shown"], " hilos"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], " hilo"],
+        "other": [["shown"], " hilos"]
+      }
+    ]
   ],
   "5ca008b1629ffacb": ["Pull requests: ", ["count"]],
   "3e9a8eef15d24479": "Muestra los hilos del grupo.",
@@ -14866,7 +14878,6 @@
   "1055bdbfa8f7525f": "Los hilos de un grupo aparecen juntos, también entre proyectos y máquinas.",
   "1d712cbfb1c36bc6": "Nombre del grupo",
   "2f50aa20dc2b1bf0": "Grupos de hilos",
-  "70077d1485a19249": "Mantén juntos en la lista de hilos los hilos relacionados de una máquina, con hilos de otros proyectos y máquinas. Sus agentes pueden leer y cambiar los grupos. Actívalo en cada máquina.",
   "d8869422c5aa73ba": "barra lateral simple",
   "389e6062b31e2e28": "agrupar por proyecto",
   "d9de4536f5f3e2f0": "carpetas de proyecto",

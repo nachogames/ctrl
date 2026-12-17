@@ -1,10 +1,9 @@
 import { RegistryContext } from "@effect/atom-react";
-import { msg } from "gt-react";
+import { msg, useMessages } from "gt-react";
 import { useContext, useEffect, useEffectEvent, useRef } from "react";
 
 import { environmentCatalog } from "~/connection/catalog";
 import { discoverTailnetMachines } from "~/connection/onboarding";
-import { m } from "~/i18n/messages";
 import { environmentSummaries } from "~/state/presentation";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { toastManager } from "../ui/toast";
@@ -18,6 +17,7 @@ const DISCOVERY_MIN_GAP_MS = 30_000;
  * sign-in, from its own peer list and from each connected machine, and says so.
  */
 export function TailnetDiscoveryCoordinator() {
+  const m = useMessages();
   const registry = useContext(RegistryContext);
   const discover = useAtomCommand(discoverTailnetMachines, { reportFailure: false });
   // Each conflict is worth one warning per app run, not one every few minutes.

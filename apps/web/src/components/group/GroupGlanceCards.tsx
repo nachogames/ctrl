@@ -14,7 +14,7 @@ import {
 } from "@t3tools/contracts";
 import { groupLinkLabel } from "@t3tools/shared/threadGroups";
 import { useNavigate } from "@tanstack/react-router";
-import { msg, T, useGT } from "gt-react";
+import { msg, T, useGT, type M, useMessages } from "gt-react";
 import {
   ActivityIcon,
   CheckIcon,
@@ -34,7 +34,6 @@ import { useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } fr
 
 import { useOpenLink } from "~/browser/useOpenLink";
 import { isElectron } from "~/env";
-import { m } from "~/i18n/messages";
 import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
 import { useThreadGroupActions } from "~/hooks/useThreadGroupActions";
 import { cn, randomUUID } from "~/lib/utils";
@@ -89,7 +88,7 @@ const CARD_ICON: Record<GlanceCard["id"], LucideIcon> = {
   activity: ActivityIcon,
 };
 
-function errorToast(title: string, error: unknown) {
+function errorToast(title: string, error: unknown, m: M) {
   toastManager.add(
     stackedThreadToast({
       type: "error",
@@ -116,6 +115,7 @@ export function GroupGlanceCards(props: {
 }) {
   const { group, runner } = props;
   const gt = useGT();
+  const m = useMessages();
   const project = useProject({ environmentId: group.environmentId, projectId: group.projectId });
   const cwd = group.worktreePath ?? project?.workspaceRoot ?? null;
   const status = useEnvironmentQuery(
@@ -156,7 +156,7 @@ export function GroupGlanceCards(props: {
       input: { cwd: path, editor: "file-manager", reveal: true },
     });
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
-      errorToast("Unable to reveal the folder", squashAtomCommandFailure(result));
+      errorToast("Unable to reveal the folder", squashAtomCommandFailure(result), m);
     }
   };
 
@@ -165,7 +165,7 @@ export function GroupGlanceCards(props: {
   const openLinkInPanel = useOpenLink(props.threadRef);
   const openLink = (url: string) => {
     void openLinkInPanel(url).catch((error: unknown) => {
-      errorToast("Unable to open the link", error);
+      errorToast("Unable to open the link", error, m);
     });
   };
   const openServer = useOpenServerUrl(props.threadRef);
@@ -182,7 +182,7 @@ export function GroupGlanceCards(props: {
       input: { groupId, patch: { links } },
     });
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
-      errorToast(failureTitle, squashAtomCommandFailure(result));
+      errorToast(failureTitle, squashAtomCommandFailure(result), m);
     }
   };
   const [linking, setLinking] = useState(false);
@@ -354,7 +354,7 @@ export function GroupGlanceCards(props: {
                   aria-label={gt`Open frontend in preview`}
                   onClick={() =>
                     void openServer(previewUrl).catch((error: unknown) => {
-                      errorToast("Unable to open the link", error);
+                      errorToast("Unable to open the link", error, m);
                     })
                   }
                 >

@@ -8757,7 +8757,13 @@
   "82aeb2358dc16045": ["Waiting on ", ["groups"]],
   "1bd9dfcadea4c554": ["Running ", ["groups"]],
   "5caab9cd43475707": ["Waiting on you · ", ["kind"]],
-  "ece450a743ee54dc": ["Waiting on you · ", { "i": 1, "v": "v" }],
+  "ece450a743ee54dc": [
+    "Waiting on you · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3e1325a7c4923f84": "Needs you",
   "94d9357656f20c22": ["Waiting on you · ", ["tasks"]],
   "d0a56145cb89b208": "Waiting on a subagent",
@@ -11835,7 +11841,6 @@
   "30da3cd3e5597bc9": "What to try",
   "561f8e3097bf9636": ["Collapse details for ", ["environment"]],
   "e3bd74271920fc48": ["Expand details for ", ["environment"]],
-  "8d6c7105cc042170": ["Attempt ", ["attempt"]],
   "e5d7d7bfda837f88": "Reconnect environment",
   "c799e4f42463451c": "Remove environment",
   "9eb2dbf6073def42": "Save",
@@ -14622,7 +14627,14 @@
   "ccbbc3e6068263d0": "Group by project",
   "7e5cc92c29cbe777": "Show active threads under their project, with chats in the same group stacked into one row. Threads that need you stay at the top. Tap Edit beside the project chips to arrange them.",
   "47cd1f3aafc890ef": [
-    ["count", "plural", { "one": [["shown"], " thread"], "other": [["shown"], " threads"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], " thread"],
+        "other": [["shown"], " threads"]
+      }
+    ]
   ],
   "5ca008b1629ffacb": ["Pull requests: ", ["count"]],
   "3e9a8eef15d24479": "Shows the group's threads.",
@@ -14630,7 +14642,6 @@
   "1055bdbfa8f7525f": "Threads in a group list together, also across projects and machines.",
   "1d712cbfb1c36bc6": "Group name",
   "2f50aa20dc2b1bf0": "Thread groups",
-  "70077d1485a19249": "Keep a machine's related threads together in the thread list, with threads from other projects and machines. Its agents can read and change groups. Turn it on for each machine.",
   "d8869422c5aa73ba": "boring sidebar",
   "389e6062b31e2e28": "group by project",
   "d9de4536f5f3e2f0": "project folders",

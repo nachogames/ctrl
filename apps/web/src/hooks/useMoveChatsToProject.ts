@@ -2,12 +2,11 @@ import { isHomeProject, isScratchProject } from "@t3tools/client-runtime/state/p
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, ProjectId, ThreadGroupId, ThreadId } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import { msg, useMessages } from "gt-react";
 
 import { readableFailure } from "../components/pullRequest/pullRequestDetail.logic";
 import type { MoveToProjectCandidate } from "../components/moveToProjectMenu.logic";
 import { toastManager } from "../components/ui/toast";
-import { m } from "../i18n/messages";
 import { projectEnvironment } from "../state/projects";
 import { threadGroupCommands } from "../state/threadGroups";
 import { useAtomCommand } from "../state/use-atom-command";
@@ -43,6 +42,7 @@ export type MoveChatsTarget =
  * project, with a toast either way.
  */
 export function useMoveChatsToProject() {
+  const m = useMessages();
   const moveThread = useAtomCommand(projectEnvironment.moveThreadWorkspace, {
     reportFailure: false,
   });

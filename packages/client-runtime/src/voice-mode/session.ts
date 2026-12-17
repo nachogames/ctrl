@@ -9,7 +9,7 @@ import * as Effect from "effect/Effect";
 import type * as Fiber from "effect/Fiber";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-import { mFallback, msg } from "gt-i18n";
+import { mSource, msg } from "gt-i18n";
 
 import { EnvironmentRegistry } from "../connection/registry.ts";
 import { request, runStream } from "../rpc/client.ts";
@@ -28,7 +28,7 @@ function failureMessage(cause: Cause.Cause<unknown>): string {
       return error.message;
     }
   }
-  return mFallback(msg("Voice conversation failed."));
+  return mSource(msg("Voice conversation failed."));
 }
 
 /**

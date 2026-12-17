@@ -19,7 +19,6 @@ import {
 import * as DateTime from "effect/DateTime";
 
 import {
-  makeSubagentChildThread,
   delegatedTaskProgress,
   subagentResultForRun,
   makeSubagentChildThread,

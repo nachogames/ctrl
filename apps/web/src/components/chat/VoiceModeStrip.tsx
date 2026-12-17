@@ -4,11 +4,10 @@ import type {
   VoiceSessionTarget,
 } from "@t3tools/client-runtime/voice-mode";
 import { AudioLinesIcon, MicIcon, MicOffIcon, SquareIcon } from "lucide-react";
-import { msg, useGT } from "gt-react";
+import { type M, msg, useGT, useMessages } from "gt-react";
 import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { useMediaQuery } from "~/hooks/useMediaQuery";
-import { m } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
 import { isVoiceTargetFor } from "~/voice/voiceMode";
 import { Button } from "../ui/button";
@@ -81,11 +80,14 @@ export interface VoiceStripEngine {
 }
 
 /** What the conversation is doing; the assistant's voice outranks mute. */
-function voiceStripStatus(input: {
-  readonly active: boolean;
-  readonly speaking: boolean;
-  readonly muted: boolean;
-}): string {
+function voiceStripStatus(
+  input: {
+    readonly active: boolean;
+    readonly speaking: boolean;
+    readonly muted: boolean;
+  },
+  m: M,
+): string {
   if (!input.active) return m(msg("Connecting…"));
   if (input.speaking) return m(msg({ context: "the assistant is talking" })`Speaking`);
   return input.muted
@@ -142,6 +144,7 @@ export const VoiceModeStrip = memo(function VoiceModeStrip({
   elsewhere?: string | null;
 }) {
   const gt = useGT();
+  const m = useMessages();
   const state = useSyncExternalStore(engine.subscribe, engine.getState, engine.getState);
   const isOnThread = isVoiceTargetFor(state, target) && state.phase !== "idle";
   const isActive = isOnThread && state.phase === "active";
@@ -155,7 +158,7 @@ export const VoiceModeStrip = memo(function VoiceModeStrip({
 
   if (!isOnThread) return null;
 
-  const status = voiceStripStatus({ active: isActive, speaking, muted: state.muted });
+  const status = voiceStripStatus({ active: isActive, speaking, muted: state.muted }, m);
   const captions = state.captions.slice(-VISIBLE_CAPTIONS);
 
   return (

@@ -256,9 +256,9 @@ describe("resolveTranscriptCommit", () => {
     ["period after a closing curly quote", "He said “hi”", 12, ".", "en-US", "He said “hi”."],
     ["after an opening Swedish quote", "Han sa: ”", 9, "hej", "sv-SE", "Han sa: ”hej"],
     ["after an ellipsis", "Wait…", 5, "then", "auto", "Wait… then"],
-    ["before an opening curly quote", "“hi”", 0, "then", "auto", "then “hi”"],
+    ["before an opening curly quote", "“hi”", 0, "then", "auto", "Then “hi”"],
     ["after a closing guillemet", "«bonjour»", 9, "puis", "fr-FR", "«bonjour» puis"],
-    ["before an opening guillemet", "«bonjour»", 0, "puis", "auto", "puis «bonjour»"],
+    ["before an opening guillemet", "«bonjour»", 0, "puis", "auto", "Puis «bonjour»"],
     ["after an opening French guillemet", "Il dit «", 8, "bonjour", "fr-FR", "Il dit « bonjour"],
     ["after an opening Danish guillemet", "Han sagde »", 11, "hej", "da-DK", "Han sagde »hej"],
     ["before a closing German quote", "„Hallo “", 7, "Welt", "de-DE", "„Hallo Welt“"],
@@ -432,7 +432,7 @@ describe("VoiceInputController", () => {
       }),
     });
     await harness.controller.start();
-    expect(harness.controller.currentState).toEqual({
+    expect(harness.controller.currentState).toMatchObject({
       phase: "error",
       error: "This connection is not secure, so the browser blocks the microphone.",
       errorAction: "retry",

@@ -41,6 +41,7 @@ import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import * as ProviderAdapterRegistry from "../orchestration-v2/ProviderAdapterRegistry.ts";
 import * as ThreadCommandExecutor from "../orchestration-v2/ThreadCommandExecutor.ts";
+import * as ThreadGroupStore from "../orchestration-v2/ThreadGroupStore.ts";
 import * as ThreadViewers from "../orchestration-v2/ThreadViewers.ts";
 import * as TurnItemPositionStore from "../orchestration-v2/TurnItemPositionStore.ts";
 import { CLAUDE_MODEL_SELECTION, CODEX_MODEL_SELECTION } from "../../testkit/fixtures/shared.ts";
@@ -292,6 +293,7 @@ const makeImporter = Effect.fn(function* (
         ),
         EffectOutbox.layer.pipe(Layer.provide(layerDatabase)),
         TurnItemPositionStore.layer.pipe(Layer.provide(layerDatabase)),
+        ThreadGroupStore.layer.pipe(Layer.provide(layerDatabase)),
         ThreadViewers.layer,
         Layer.succeed(ProjectionStore.ProjectionStoreV2, projections),
         Layer.succeed(EventStore.EventStoreV2, {

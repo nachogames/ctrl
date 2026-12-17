@@ -1,7 +1,7 @@
 import type { ContextMenuItem, ProjectId } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import { mSource, msg } from "gt-react";
 
-import { m, type MessageResolver } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 
 /** A target project dispatches as `move-to-project:<projectId>`, within the chat's environment. */
 export type MoveToProjectMenuId = "move-to-project" | `move-to-project:${string}`;
@@ -21,7 +21,7 @@ export function buildMoveToProjectMenuItems(
     readonly currentProjectId: ProjectId;
     readonly running: boolean;
   },
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): ReadonlyArray<ContextMenuItem<MoveToProjectMenuId>> {
   const targets = input.projects
     .filter((project) => project.id !== input.currentProjectId)

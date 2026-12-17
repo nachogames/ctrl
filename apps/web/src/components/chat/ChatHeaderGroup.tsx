@@ -8,12 +8,13 @@ import {
   MessageSquarePlusIcon,
   SendIcon,
 } from "lucide-react";
+import { useAtomValue } from "@effect/atom-react";
 import { T, useGT } from "gt-react";
 
 import { canHandOffThread, useThreadGroupActions } from "~/hooks/useThreadGroupActions";
 import { cn } from "~/lib/utils";
 import { type GroupPanelSection, useRightPanelStore } from "~/rightPanelStore";
-import { useThreadShellsForProjectRefs } from "~/state/entities";
+import { environmentThreadShells } from "~/state/threads";
 
 import { useGroupPullRequestStatus } from "../group/useGroupPullRequestStatus";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
@@ -45,7 +46,7 @@ import { groupChatCountLabel } from "./ChatHeaderGroup.logic";
  */
 function useGroupMembers(group: EnvironmentThreadGroup, keepThreadId: ThreadId | null = null) {
   const projectRefs = [{ environmentId: group.environmentId, projectId: group.projectId }];
-  const shells = useThreadShellsForProjectRefs(projectRefs);
+  const shells = useAtomValue(environmentThreadShells.threadShellsForProjectRefsAtom(projectRefs));
   const byId = new Map(
     shells
       .filter((shell) => shell.environmentId === group.environmentId)

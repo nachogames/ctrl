@@ -168,10 +168,16 @@ describe("classifyTailscaleHealth", () => {
 });
 
 describe("TailscaleHealth", () => {
-  it.effect("reports nothing and runs no CLI while this machine shows no sign of Tailscale", () =>
-    Effect.gen(function* () {
+  it.effect("reports nothing and runs no CLI while this machine shows no sign of Tailscale", () => {
+    let cliReads = 0;
+    const readCli = Effect.suspend(() => {
+      cliReads += 1;
+      return Effect.fail(new TailscaleCommandSpawnError({ ...context, cause: "ENOENT" }));
+    });
+    return Effect.gen(function* () {
       const health = yield* TailscaleHealth.TailscaleHealth;
       expect(yield* health.check).toBeUndefined();
+      expect(cliReads).toBe(0);
     }).pipe(
       Effect.provide(
         TailscaleHealth.layer.pipe(
@@ -180,14 +186,14 @@ describe("TailscaleHealth", () => {
               TailscaleHost.TailscaleHost,
               TailscaleHost.TailscaleHost.of({
                 inUse: Effect.succeed(false),
-                status: Effect.die("must not read Tailscale"),
-                freshStatus: Effect.die("must not read Tailscale"),
-                whois: () => Effect.die("must not read Tailscale"),
+                status: readCli,
+                freshStatus: readCli,
+                whois: () => readCli,
               }),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  });
 });

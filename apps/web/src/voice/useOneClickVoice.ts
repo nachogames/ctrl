@@ -1,5 +1,4 @@
-import { msg } from "gt-react";
-import { m } from "~/i18n/messages";
+import { msg, useMessages } from "gt-react";
 import { deriveThreadTitleSeed } from "@t3tools/client-runtime/operations";
 import { threadRuntimeIsActive } from "@t3tools/client-runtime/state/models";
 import type { ScopedThreadRef } from "@t3tools/contracts";
@@ -30,6 +29,7 @@ export type OneClickVoicePhase = "idle" | "connecting" | "active";
  * connects once that turn ends.
  */
 export function useOneClickVoice(threadRef: ScopedThreadRef, availability: VoiceAvailability) {
+  const m = useMessages();
   const thread = useThreadShell(threadRef);
   const voicePhase = useVoicePhaseFor(threadRef);
   // Re-renders after the wait for a starter turn is dropped, which voice state does not show.

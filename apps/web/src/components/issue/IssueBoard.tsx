@@ -17,11 +17,10 @@ import {
 import type { EnvironmentIssueEntry } from "@t3tools/client-runtime/issue-list";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId } from "@t3tools/contracts";
-import { msg, T, useGT } from "gt-react";
+import { msg, T, useGT, useMessages } from "gt-react";
 import { FlagIcon } from "lucide-react";
 import { Fragment, useState } from "react";
 
-import { m } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
 import { issueEnvironment, refreshIssueLists } from "~/state/issues";
 import { useAtomCommand } from "~/state/use-atom-command";
@@ -50,6 +49,7 @@ export function IssueBoard({
   visible: (entry: EnvironmentIssueEntry) => boolean;
   onSelect: (entry: EnvironmentIssueEntry) => void;
 }) {
+  const m = useMessages();
   const gt = useGT();
   const setState = useAtomCommand(issueEnvironment.setState, { reportFailure: false });
   // Drops the list has not caught up with, by card: each holds only while the row still reads the

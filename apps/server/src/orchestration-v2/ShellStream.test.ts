@@ -498,6 +498,7 @@ describe("omitOlderSettledShells", () => {
               }),
             ),
           listProjects: Effect.succeed([]),
+          listGroups: Effect.succeed([]),
           latestSequence: Effect.succeed(0),
           options: { omitIdleSubagents: true, omitOlderSettled: true },
         });

@@ -95,6 +95,14 @@ function removeById<T extends { readonly id: unknown }>(
   return next;
 }
 
+function upsertById<T extends { readonly id: unknown }>(
+  items: ReadonlyArray<T>,
+  item: T,
+): ReadonlyArray<T> {
+  const index = findIndexById(items, item.id);
+  return index === -1 ? [...items, item] : replaceAt(items, index, item);
+}
+
 function retainRepositoryIdentity(
   previous: OrchestrationProjectShell | undefined,
   next: OrchestrationProjectShell,

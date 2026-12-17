@@ -110,7 +110,7 @@ export function reviewDecisionPresentation(decision: PullRequestReviewDecision) 
  */
 export function resolvePullRequestReviewOutcome(
   decision: PullRequestReviewDecision | null | undefined,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): (Omit<ReturnType<typeof reviewDecisionPresentation>, "label"> & { label: string }) | null {
   if (decision !== "approved" && decision !== "changes-requested") return null;
   const presentation = reviewDecisionPresentation(decision);

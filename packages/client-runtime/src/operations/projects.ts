@@ -107,7 +107,7 @@ export function scratchUnavailableReason(
     | Pick<ServerConfig, "scratchWorkspaceRoot" | "scratchUnavailable">
     | null
     | undefined,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string | null {
   if (!canCreateProjectInEnvironment(connectionPhase) || serverConfig?.scratchWorkspaceRoot) {
     return null;

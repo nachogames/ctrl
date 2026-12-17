@@ -41,6 +41,7 @@ import * as CloudSpeech from "./CloudSpeech.ts";
 import * as LocalSpeechSynthesis from "./LocalSpeechSynthesis.ts";
 import * as SpeechSynthesisStreams from "./synthesisStreams.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import * as TailscaleHost from "../tailscale/TailscaleHost.ts";
 import * as TextGeneration from "../textGeneration/TextGeneration.ts";
 import * as ProviderInstallationGate from "../provider/ProviderInstallationGate.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
@@ -160,6 +161,7 @@ const baseDependencies = Layer.mergeAll(
   MathSpeech.layer,
   ServerEnvironment.layer.pipe(
     Layer.provide(ServerSecretStore.layer),
+    Layer.provide(TailscaleHost.layer),
     Layer.provide(serverSettingsLayer),
     Layer.provide(serverConfigLayer),
     Layer.provide(nodeLayer),

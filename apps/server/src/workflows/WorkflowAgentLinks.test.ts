@@ -17,6 +17,7 @@ import * as PeerMcpClient from "../peer/PeerMcpClient.ts";
 import * as PeerNameLookup from "../peer/PeerNameLookup.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import * as TailscaleHost from "../tailscale/TailscaleHost.ts";
 import * as WorkflowAgentLinks from "./WorkflowAgentLinks.ts";
 
 const isFailure = Schema.is(OrchestratorMcpFailure);
@@ -46,6 +47,7 @@ const peerLinksLayer = (disabledByOrg?: string) => {
   const secrets = ServerSecretStore.layer.pipe(Layer.provide(config), Layer.provide(node));
   const environment = ServerEnvironment.layer.pipe(
     Layer.provide(secrets),
+    Layer.provide(TailscaleHost.layer),
     Layer.provide(settings),
     Layer.provide(config),
     Layer.provide(node),

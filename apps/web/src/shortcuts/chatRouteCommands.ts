@@ -212,7 +212,7 @@ export function installChatRouteCommands(router: AnyRouter, m: M = mSource): () 
           );
           return;
         }
-        void startChatInGroup(group, handleNewThread);
+        void startChatInGroup(group, handleNewThread, m);
       },
       "chat.new": (event) => {
         const groups = readProjectGroups();

@@ -4,10 +4,9 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import { msg } from "gt-react-native";
+import { msg, useMessages } from "gt-react-native";
 
 import * as Dialog from "../../../components/ui/Dialog";
-import { m } from "../../../i18n/messages";
 import { useAtomCommand } from "../../../state/use-atom-command";
 
 /**
@@ -20,6 +19,7 @@ export function useReviewCommand<W, A, E>(
   failureTitle: string,
 ): (value: W) => Promise<AtomCommandResult<A, E>> {
   const run = useAtomCommand(command, { label: failureTitle, reportFailure: false });
+  const m = useMessages();
   return async (value: W) => {
     const result = await run(value);
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {

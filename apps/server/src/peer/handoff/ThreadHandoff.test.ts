@@ -717,6 +717,19 @@ it.live("a thread whose subagents were stopped moves with their task and their w
         parentThreadId: threadId,
         taskId: stopped!.id,
       });
+      // The stop note may already have started a turn; stop it, as the user would before moving.
+      const woken = (yield* a.orchestrator.getThreadProjection(threadId)).runs.find((run) =>
+        ["starting", "running"].includes(run.status),
+      );
+      if (woken !== undefined) {
+        yield* a.threads.interruptThread({
+          projectId: ProjectId.make("project:laptop"),
+          commandId: CommandId.make("command:delegate:laptop-login:stop-wake"),
+          threadId,
+          runId: woken.id,
+        });
+      }
+      yield* idle(a.orchestrator, threadId);
       // The newest result alone exceeds one report chunk. Older reports exhaust both budgets.
       const newest = "結果".repeat(3900) + " NEWEST_RESULT";
       yield* a.sink.write({

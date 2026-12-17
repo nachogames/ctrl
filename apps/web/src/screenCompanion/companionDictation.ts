@@ -30,7 +30,7 @@ export function startCompanionDictation(input: {
   const streaming = createStreamingDictation({
     registry: input.registry,
     resolveEnvironmentId: () => input.environmentId,
-    interrupt: (message) => void controller?.interruptRecording(message),
+    interrupt: (message) => void controller?.interruptRecording({ message }),
     rewriteTranscript: (text) => text,
     showPartial: input.onPartial,
     handsFree: () => false,

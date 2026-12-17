@@ -99,7 +99,7 @@ export class VoiceInputSession {
   private transcript: {
     id: number;
     text: string;
-    rebase: NonNullable<Parameters<VoiceInputTarget["commitDraft"]>[3]>;
+    rebase: Parameters<VoiceInputTarget["commitDraft"]>[2];
   } | null = null;
   private startRevision: string | number | null = null;
   private pendingSend: {
@@ -136,12 +136,12 @@ export class VoiceInputSession {
         const revision = this.target?.readResetGeneration?.() ?? draft?.text;
         return revision === this.startRevision ? draft : null;
       },
-      commitDraft: (text, selection, inserted, rebase) => {
+      commitDraft: (text, selection, rebase, inserted) => {
         // Native events can outlive the hook that started the recording, including after navigation.
-        if (rebase && this.target?.readResetGeneration) {
+        if (this.target?.readResetGeneration) {
           this.transcript = { id: ++this.nextTranscriptId, text, rebase };
         }
-        this.target?.commitDraft(text, selection, inserted, rebase);
+        this.target?.commitDraft(text, selection, rebase, inserted);
       },
       onDraftCommitted: () => {
         if (this.pendingSend?.ownerKey === this.ownerKey) this.pendingSend.committed = true;

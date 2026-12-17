@@ -128,7 +128,13 @@ export const servePeer = <E, R, E2 = never, R2 = never>(
         Layer.provide(
           PeerHttp.layer.pipe(
             Layer.provide(PeerClientPairing.layerIssuer),
-            Layer.provide(Layer.mock(VoiceSetupSync.VoiceSetupSync)({})),
+            // A peer with no voice setup of its own has nothing newer to answer with.
+            Layer.provide(
+              Layer.succeed(VoiceSetupSync.VoiceSetupSync, {
+                setCloudKey: () => Effect.void,
+                receive: () => Effect.succeed({ keys: [] }),
+              }),
+            ),
           ),
         ),
         Layer.provide(ServerHttp.layerServerEnvironmentHttpApi),

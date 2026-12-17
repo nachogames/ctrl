@@ -1,9 +1,8 @@
 import type { EnvironmentId } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import { msg, useMessages } from "gt-react";
 import { useEffect, useEffectEvent, useRef } from "react";
 
 import { connectPairing } from "~/connection/onboarding";
-import { m } from "~/i18n/messages";
 import { connectionOffers } from "~/state/connectionOffers";
 import { useEnvironments, usePrimaryEnvironment } from "~/state/environments";
 import { useAtomCommand } from "~/state/use-atom-command";
@@ -17,6 +16,7 @@ const CHECK_INTERVAL_MS = 60_000;
  * connects both ways. Checks this app's own machine when it connects and every minute after.
  */
 export function ConnectionOffersCoordinator() {
+  const m = useMessages();
   const primaryEnvironment = usePrimaryEnvironment();
   const { environments } = useEnvironments();
   const take = useAtomCommand(connectionOffers.take, { reportFailure: false });

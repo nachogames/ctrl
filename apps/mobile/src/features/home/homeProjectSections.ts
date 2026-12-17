@@ -1,13 +1,13 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { sortInboxThreadsByReturn } from "@t3tools/client-runtime/state/thread-inbox";
-import { msg } from "gt-react-native";
+import { mSource, msg } from "gt-react-native";
 
 import {
   resolveThreadListStatus,
   type ThreadListRowItem,
   type ThreadListThreadRow,
 } from "../threads/threadList";
-import { m, type MessageResolver } from "../../i18n/messages";
+import { type MessageResolver } from "../../i18n/messages";
 
 export interface HomeSectionListItem {
   readonly type: "home-section";
@@ -164,7 +164,7 @@ type ProjectRow =
  */
 export function buildHomeProjectSections(
   input: HomeProjectSectionsInput,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): HomeProjectSections {
   let leadEnd = 0;
   while (leadEnd < input.items.length) {

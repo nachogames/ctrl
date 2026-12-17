@@ -19,7 +19,7 @@ import type {
   ReviewSessionSnapshot,
   ReviewSource,
 } from "@t3tools/contracts";
-import { mFallback, msg, part, plural } from "gt-i18n";
+import { mSource, msg, part, plural } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 const DECISION_LABELS: Record<ReviewDecision, string> = {
@@ -40,7 +40,7 @@ export const REVIEWER_ACTION_LABELS: Record<ReviewerAction, string> = {
   skip: msg("Skip"),
 };
 
-export function reviewDecisionLabel(decision: ReviewDecision, resolve: M = mFallback): string {
+export function reviewDecisionLabel(decision: ReviewDecision, resolve: M = mSource): string {
   return resolve(DECISION_LABELS[decision]);
 }
 
@@ -53,7 +53,7 @@ export function pointDecisionLabel(
   decision: ReviewDecision,
   session: { readonly round: number } | null,
   reviewer: boolean,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   const action =
     reviewer && session !== null ? reviewerAction(item, session.round, decision) : null;
@@ -89,7 +89,7 @@ export function effectiveDecision(
 export function reviewSourceTitle(
   source: Pick<ReviewSource, "kind" | "author" | "posted">,
   viewerLogin: string | null = null,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, stays English
   if (source.kind === "copilot") return "Copilot";
@@ -105,7 +105,7 @@ export function reviewSourceTitle(
 /** The short state at the end of a review's row. */
 export function reviewSourceStateLabel(
   source: Pick<ReviewSource, "kind" | "state" | "commentCount" | "failed">,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   if (source.failed) return resolve(msg({ context: "review state" })`Failed`);
   const count = source.commentCount;
@@ -138,7 +138,7 @@ export function reviewSourceDetail(
     "kind" | "state" | "commentCount" | "commitSha" | "failed" | "verdict"
   >,
   ranOnLabel: string | null,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   const sha = shortSha(source.commitSha);
   const count = source.commentCount;
@@ -175,7 +175,7 @@ export function reviewSourceDetail(
 export function reviewApplyBadges(
   item: Pick<ReviewItem, "decision" | "applyState" | "githubThreadIds">,
   roundState: ReviewRoundState,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ReadonlyArray<string> {
   if (roundState === "collecting") return [];
   const fix = item.decision === "fix";
@@ -240,7 +240,7 @@ export function reviewRoundStatusLine(
     /** Reviewing someone else's pull request: an applied round is a pending review, not a push. */
     readonly reviewer?: boolean;
   },
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   const { round, items } = input;
   const sources = input.sources.filter((source) => source.round === round.round);
@@ -301,7 +301,7 @@ export function reviewRoundStatusLine(
 }
 
 /** The Triage button covers every finished, untriaged review of the round. */
-export function reviewTriageLabel(untriaged: number, resolve: M = mFallback): string | null {
+export function reviewTriageLabel(untriaged: number, resolve: M = mSource): string | null {
   if (untriaged === 0) return null;
   if (untriaged === 1) return resolve(msg({ context: "verb, button" })`Triage`);
   if (untriaged === 2) return resolve(msg("Triage both"));
@@ -314,7 +314,7 @@ export function reviewPointCounts(
     readonly viewed: number;
     readonly discussed: number;
   },
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   const { total, viewed, discussed } = input;
   return resolve(
@@ -432,7 +432,7 @@ export function reviewHistoryRounds(
 export function reviewResolutionLabel(
   items: ReadonlyArray<ReviewItem>,
   sources: ReadonlyArray<ReviewSource> = [],
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   // Local submissions contain raw findings before triage creates normalized points.
   const awaitingTriage = sources
@@ -478,7 +478,7 @@ export function reviewerApplyLines(
     Pick<ReviewItem, "decision" | "sources" | "round" | "githubThreadIds" | "postAs">
   >,
   sessionRound: number,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ReadonlyArray<string> {
   const count: Record<ReviewerAction, number> = {
     post: 0,
@@ -540,7 +540,7 @@ export function reviewerApplyBadges(
   item: Pick<ReviewItem, "applyState">,
   action: ReviewerAction | null,
   roundState: ReviewRoundState,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ReadonlyArray<string> {
   if (roundState === "collecting" || action === null) return [];
   switch (item.applyState) {
@@ -572,7 +572,7 @@ export function reviewerApplyBadges(
 /** The note on your local review's row once Ctrl posted it to GitHub. */
 export function postedReviewNote(
   posted: Pick<ReviewSource, "state" | "verdict">,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   if (posted.state === "pending") return resolve(msg("Pending on GitHub"));
   return posted.verdict == null || posted.verdict === "commented"

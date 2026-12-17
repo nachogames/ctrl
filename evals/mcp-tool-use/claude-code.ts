@@ -5,7 +5,7 @@
  * that answers with the eval's results; shell commands print the shell simulator's output.
  */
 import * as NodeChildProcess from "node:child_process";
-import type { ClaudeAgentSdkQueryOptions } from "../../apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts";
+import type { ClaudeAgentSdkQueryOptions } from "../../apps/server/src/orchestration-v2/Adapters/ClaudeAdapterSupport.ts";
 import * as NodeFSP from "node:fs/promises";
 import * as NodeHttp from "node:http";
 import * as NodeOS from "node:os";

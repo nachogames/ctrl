@@ -1,3 +1,4 @@
+import { useAtomValue } from "@effect/atom-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type {
   EnvironmentThreadGroup,
@@ -11,28 +12,22 @@ import {
 import type { ScopedThreadRef, ThreadGroupId, ThreadId } from "@t3tools/contracts";
 import { resolveProjectScripts } from "@t3tools/shared/projectScripts";
 import { useNavigate } from "@tanstack/react-router";
-import { msg, part, plural, T, useGT, useMessages } from "gt-react";
+import { msg, part, plural, T, useGT, useMessages, type M } from "gt-react";
 import { LayersIcon, PencilIcon, PlusIcon, SendIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useEnvironmentSettings } from "~/hooks/useSettings";
 import { canHandOffThread, useThreadGroupActions } from "~/hooks/useThreadGroupActions";
-import { m } from "~/i18n/messages";
 import { cn, newThreadGroupId } from "~/lib/utils";
 import {
   type GroupPanelSection,
   type RightPanelSurface,
   useRightPanelStore,
 } from "~/rightPanelStore";
-import {
-  useProject,
-  useServerConfigs,
-  useThreadShell,
-  useThreadShellsForProjectRefs,
-} from "~/state/entities";
+import { useProject, useServerConfigs, useThreadShell } from "~/state/entities";
 import { useEnvironmentQuery } from "~/state/query";
 import { threadGroupCommands, useThreadGroup, useThreadGroups } from "~/state/threadGroups";
-import { threadEnvironment } from "~/state/threads";
+import { environmentThreadShells, threadEnvironment } from "~/state/threads";
 import { useOrchestrationCommand } from "~/state/use-orchestration-command";
 import { buildThreadRouteParams } from "~/threadRoutes";
 
@@ -93,7 +88,7 @@ function useProjectThreadsById(
   projectId: EnvironmentThreadShell["projectId"],
 ) {
   const projectRefs = [{ environmentId, projectId }];
-  const shells = useThreadShellsForProjectRefs(projectRefs);
+  const shells = useAtomValue(environmentThreadShells.threadShellsForProjectRefsAtom(projectRefs));
   const byId = new Map<ThreadId, EnvironmentThreadShell>();
   for (const shell of shells) {
     if (shell.environmentId === environmentId) byId.set(shell.id, shell);
@@ -134,7 +129,7 @@ function useOpenPanelChat(environmentId: EnvironmentThreadShell["environmentId"]
   };
 }
 
-function failureToast(title: string, result: AtomCommandResult<unknown, unknown>) {
+function failureToast(title: string, result: AtomCommandResult<unknown, unknown>, m: M) {
   if (result._tag === "Success" || isAtomCommandInterrupted(result)) return;
   const error = squashAtomCommandFailure(result);
   toastManager.add(
@@ -153,6 +148,7 @@ function GroupPanelContent(props: {
 }) {
   const { group } = props;
   const gt = useGT();
+  const m = useMessages();
   // Members and handoff sources share the group's project, so only that project's
   // chats can change what this panel shows.
   const threadsById = useProjectThreadsById(group.environmentId, group.projectId);
@@ -185,7 +181,7 @@ function GroupPanelContent(props: {
       environmentId: group.environmentId,
       input: { groupId: group.id, patch: { goal } },
     });
-    failureToast("Failed to update the group goal", result);
+    failureToast("Failed to update the group goal", result, m);
   };
 
   const handoff = group.lastHandoff;
@@ -282,6 +278,7 @@ function SoloPanelContent(props: {
 }) {
   const { thread, hiddenGroup } = props;
   const gt = useGT();
+  const m = useMessages();
   const threadsById = useProjectThreadsById(thread.environmentId, thread.projectId);
   const { project, scripts } = useProjectScripts(thread.environmentId, thread.projectId);
   const workspace = soloGroupView(thread, hiddenGroup, project);
@@ -352,7 +349,7 @@ function SoloPanelContent(props: {
         ...(input.goal === undefined ? {} : { goal: input.goal }),
       },
     }).then((result) => {
-      failureToast(failure, result);
+      failureToast(failure, result, m);
       if (result._tag === "Success") return groupId;
       if (pendingCreate.current === pending) pendingCreate.current = null;
       return null;
@@ -378,7 +375,7 @@ function SoloPanelContent(props: {
       environmentId: thread.environmentId,
       input: { threadId: thread.id, title: resolution.title },
     });
-    failureToast("Failed to rename thread", result);
+    failureToast("Failed to rename thread", result, m);
   };
 
   const saveGoal = async (goal: string | null) => {
@@ -395,7 +392,7 @@ function SoloPanelContent(props: {
       environmentId: thread.environmentId,
       input: { groupId, patch: { goal } },
     });
-    failureToast("Failed to update the goal", result);
+    failureToast("Failed to update the goal", result, m);
   };
 
   const groupsById = useThreadGroupsById(thread.environmentId);

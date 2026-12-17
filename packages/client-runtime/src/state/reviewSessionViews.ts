@@ -7,7 +7,7 @@ import type {
   ReviewSessionSnapshot,
   ReviewSource,
 } from "@t3tools/contracts";
-import { mFallback, msg, part, plural } from "gt-i18n";
+import { mSource, msg, part, plural } from "gt-i18n";
 import type { M } from "gt-i18n";
 import { isOpenReviewPoint, sourceNeedsTriage } from "@t3tools/shared/reviewPoints";
 
@@ -73,7 +73,7 @@ export function reviewRoundViews(snapshot: ReviewSessionSnapshot): ReadonlyArray
 /** Whose thread a point's reply goes to, or null when it has no GitHub thread. */
 export function replyTarget(
   item: Pick<ReviewItem, "githubThreadIds" | "sources">,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string | null {
   if (item.githubThreadIds.length === 0) return null;
   const human = item.sources.find((name) => name.startsWith("human:"));
@@ -96,7 +96,7 @@ export function offersLocalReview(view: ReviewRoundView): boolean {
 export function draftUpdateLabel(
   item: Pick<ReviewItem, "draftReplyRevision" | "draftReplyBy">,
   seenRevision: number,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string | null {
   return item.draftReplyBy === "agent" && item.draftReplyRevision > seenRevision
     ? resolve(msg("Updated from chat"))
@@ -155,7 +155,7 @@ export function triageButton(
   view: ReviewRoundView,
   items: ReadonlyArray<ReviewItem>,
   pendingRequest: ReviewPendingRequest | null | undefined,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): { readonly label: string; readonly busy: boolean; readonly ready: boolean } | null {
   if (!view.current || view.round.state !== "collecting") return null;
   if (pendingRequest?.tag === "triage") {
@@ -207,7 +207,7 @@ export function reviewApplyLines(
     readonly resolves: number;
     readonly findings: number;
   },
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ReadonlyArray<string> {
   const { replies, resolves, findings } = summary;
   const lines: Array<string> = [];

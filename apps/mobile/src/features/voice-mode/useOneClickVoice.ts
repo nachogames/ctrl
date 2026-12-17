@@ -10,11 +10,10 @@ import {
   type VoiceModePhase,
 } from "@t3tools/client-runtime/voice-mode";
 import { MessageId, type EnvironmentId, type ThreadId } from "@t3tools/contracts";
-import { msg } from "gt-react-native";
+import { msg, useMessages } from "gt-react-native";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Alert } from "react-native";
 
-import { m } from "../../i18n/messages";
 import { uuidv4 } from "../../lib/uuid";
 import { useThreadShell } from "../../state/entities";
 import { threadEnvironment } from "../../state/threads";
@@ -36,6 +35,7 @@ export function useOneClickVoice(input: {
   const target = { environmentId, threadId };
   const thread = useThreadShell(scopeThreadRef(environmentId, threadId));
   const voicePhase = useVoiceModePhase(target);
+  const m = useMessages();
   // Re-renders after the wait for a starter turn is dropped, which voice state does not show.
   const [, setWaitVersion] = useState(0);
   // One starter turn per press: a second missing session is reported, not retried.

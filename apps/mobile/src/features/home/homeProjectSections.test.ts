@@ -168,7 +168,7 @@ describe("buildHomeProjectSections", () => {
       thread("x2", "ctrl"),
       thread("d", "ctrl"),
     ];
-    const key = (id: string) => `v2-thread:${environmentId}:${id}`;
+    const key = (id: string) => `list-thread:${environmentId}:${id}`;
     const { items, projects } = sections(threads, {
       groups: { x1: "x", x2: "x" },
       projectOrder: ["taskflow", "ctrl"],
@@ -220,7 +220,7 @@ describe("buildHomeProjectSections", () => {
   });
 
   it("keeps an unarranged new thread in its natural slot", () => {
-    const key = (id: string) => `v2-thread:${environmentId}:${id}`;
+    const key = (id: string) => `list-thread:${environmentId}:${id}`;
     const { items } = sections(
       [
         thread("new", "ctrl", { createdAt: "2026-10-03T00:00:00.000Z" }),
@@ -246,7 +246,7 @@ describe("buildHomeProjectSections", () => {
     );
     expect(moves).toEqual(["a:D", "b:"]);
     expect(siblings.get("home-group:x")?.keys).toEqual([
-      `v2-thread:${environmentId}:a`,
+      `list-thread:${environmentId}:a`,
       "home-group:x",
     ]);
   });
@@ -262,7 +262,7 @@ describe("buildHomeProjectSections", () => {
 
   it("reports sibling sets and follows a live drag order", () => {
     const threads = [thread("a", "ctrl"), thread("b", "ctrl"), thread("c", "ember")];
-    const key = (id: string) => `v2-thread:${environmentId}:${id}`;
+    const key = (id: string) => `list-thread:${environmentId}:${id}`;
     const { siblings } = sections(threads);
     expect(siblings.get(key("a"))).toEqual({ id: "rows:ctrl", keys: [key("a"), key("b")] });
     expect(siblings.has(key("c"))).toBe(false);

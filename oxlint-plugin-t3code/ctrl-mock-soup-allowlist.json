@@ -20,6 +20,7 @@
   "apps/server/src/reviewSessions/ReviewHostService.test.ts",
   "apps/server/src/reviewSessions/ReviewSessionService.provenance.test.ts",
   "apps/server/src/reviewSessions/ReviewSyncService.test.ts",
+  "apps/server/src/speech/VoiceSetupSync.test.ts",
   "apps/server/src/tailscaleServe.test.ts",
   "apps/server/src/threadGroups/GroupResourceScanner.test.ts",
   "apps/web/src/components/chat/ComposerCursorMcpControl.browser.test.tsx",

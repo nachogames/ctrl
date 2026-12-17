@@ -3,10 +3,9 @@ import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtim
 import { type EnvironmentId } from "@t3tools/contracts";
 import { resolveRemotePairingTarget } from "@t3tools/shared/remote";
 import * as DateTime from "effect/DateTime";
-import { msg } from "gt-react-native";
+import { getMessages, msg } from "gt-react-native";
 
 import { connectionAtomRuntime } from "../connection/runtime";
-import { m } from "../i18n/messages";
 import { appAtomRegistry } from "./atom-registry";
 
 const connectionOffers = createConnectionOfferCommands(connectionAtomRuntime);
@@ -24,6 +23,7 @@ export async function connectComputerTo(
   targetEnvironmentId: EnvironmentId,
   pairingUrl: string,
 ): Promise<string | null> {
+  const m = await getMessages();
   let httpBaseUrl: string;
   try {
     httpBaseUrl = resolveRemotePairingTarget({ pairingUrl }).httpBaseUrl;

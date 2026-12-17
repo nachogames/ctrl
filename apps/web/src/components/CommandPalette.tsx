@@ -2015,7 +2015,7 @@ function OpenCommandPaletteDialog(props: {
   if (activeThread !== null && voiceTarget !== null && !voiceOnActiveThread) {
     const voiceAvailability = resolveThreadVoiceAvailability(
       activeThread,
-      providersByEnvironment.get(activeThread.environmentId) ?? [],
+      readEnvironmentProviders(activeThread.environmentId) ?? [],
     );
     if (voiceAvailability.kind !== "unsupported") {
       actionItems.push({

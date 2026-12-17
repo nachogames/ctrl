@@ -1,5 +1,4 @@
-import { msg } from "gt-react";
-import { m } from "~/i18n/messages";
+import { getMessages, type M, msg } from "gt-react";
 import {
   type AtomCommand,
   runAtomCommand,
@@ -63,7 +62,7 @@ function rejectOnAbort(signal: AbortSignal): Promise<never> {
   });
 }
 
-function failureMessage(result: Parameters<typeof squashAtomCommandFailure>[0]): string {
+function failureMessage(result: Parameters<typeof squashAtomCommandFailure>[0], m: M): string {
   const error = squashAtomCommandFailure(result);
   return error instanceof Error && error.message.trim().length > 0
     ? error.message
@@ -145,7 +144,7 @@ export function createStreamingDictation(input: {
         // Only hands-free sessions read it; the environment ignores it otherwise.
         ...(input.playback() ? { playback: true } : {}),
       },
-    }).then((result) => {
+    }).then(async (result) => {
       if (!target.open) return;
       if (result._tag !== "Failure") {
         // Turn flags only ever turn on, so any answer may report them.
@@ -169,7 +168,7 @@ export function createStreamingDictation(input: {
         input.showPartial(partial);
         return;
       }
-      const message = `Dictation stopped: ${failureMessage(result)}`;
+      const message = `Dictation stopped: ${failureMessage(result, await getMessages())}`;
       target.loseChunk(message);
       if (session === target) input.interrupt(message);
     });
@@ -199,8 +198,8 @@ export function createStreamingDictation(input: {
       ready: run(dictationEnvironment.start, {
         environmentId,
         input: { handsFree, ...(voiceThreadId === null ? {} : { voiceThreadId }) },
-      }).then((started) => {
-        if (started._tag === "Failure") return failureMessage(started);
+      }).then(async (started) => {
+        if (started._tag === "Failure") return failureMessage(started, await getMessages());
         const { sessionId } = started.value;
         if (!target.open) {
           cancelOnServer(environmentId, sessionId);
@@ -258,7 +257,7 @@ export function createStreamingDictation(input: {
           if (finished._tag === "Failure") {
             throw new VoiceTranscriptionError({
               code: "transcription-failed",
-              message: failureMessage(finished),
+              message: failureMessage(finished, await getMessages()),
             });
           }
           current.open = false;

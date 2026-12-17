@@ -1,6 +1,5 @@
-import { msg, type Msg } from "gt-react-native";
+import { type M, mSource, msg, type Msg } from "gt-react-native";
 
-import { m } from "../../i18n/messages";
 import {
   describeVoiceEnd,
   type VoiceModePhase,
@@ -62,7 +61,10 @@ export interface VoiceModeNotice {
 }
 
 /** What to tell the user about a finished conversation. Null when they ended it themselves. */
-export function resolveVoiceModeNotice(state: VoiceModeState): VoiceModeNotice | null {
+export function resolveVoiceModeNotice(
+  state: VoiceModeState,
+  m: M = mSource,
+): VoiceModeNotice | null {
   if (state.phase !== "idle") return null;
   if (state.error) return { title: m(msg("Voice conversation failed")), message: state.error };
   if (state.endedReason) {

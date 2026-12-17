@@ -40,7 +40,7 @@ function createComposerDictationController(input: {
   const streaming = createStreamingDictation({
     registry: input.registry,
     resolveEnvironmentId: () => latest.current.environmentId,
-    interrupt: (message) => void controller?.interruptRecording(message),
+    interrupt: (message) => void controller?.interruptRecording({ message }),
     rewriteTranscript: (text) => latest.current.rewriteTranscript(text),
     showPartial: (text) => latest.current.showLiveText(text),
     handsFree: () => latest.current.handsFree?.() ?? false,
@@ -55,7 +55,7 @@ function createComposerDictationController(input: {
       const draft = latest.current.readDraft();
       return draft && { ...draft, ownerKey: latest.current.ownerKey, revision: 0 };
     },
-    commitDraft: (text, selection, inserted) => {
+    commitDraft: (text, selection, _rebase, inserted) => {
       committed.current = true;
       latest.current.commitDraft(text, selection, inserted);
     },

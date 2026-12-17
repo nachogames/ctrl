@@ -5,9 +5,8 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId } from "@t3tools/contracts";
 import * as Result from "effect/Result";
-import { msg } from "gt-react";
+import { msg, useMessages } from "gt-react";
 
-import { m } from "~/i18n/messages";
 import { mintPairingCodeOn } from "~/state/peerPairingCode";
 import { peerLinkEnvironment } from "~/state/peerLinks";
 import { useAtomCommand } from "~/state/use-atom-command";
@@ -18,6 +17,7 @@ import { useAtomCommand } from "~/state/use-atom-command";
  * for approval on the target. Resolves to a message on failure, or null.
  */
 export function useLinkAgentsTo() {
+  const m = useMessages();
   const link = useAtomCommand(peerLinkEnvironment.link, { reportFailure: false });
   return async (input: {
     readonly hostEnvironmentId: EnvironmentId;

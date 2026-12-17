@@ -29,6 +29,7 @@ import * as EventStore from "../orchestration-v2/EventStore.ts";
 import * as LegacyV1ThreadImporter from "../orchestration-v2/legacy/LegacyV1ThreadImporter.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
+import * as ThreadGroupStore from "../orchestration-v2/ThreadGroupStore.ts";
 import * as ThreadViewers from "../orchestration-v2/ThreadViewers.ts";
 import * as TurnItemPositionStore from "../orchestration-v2/TurnItemPositionStore.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
@@ -231,6 +232,7 @@ const makeHarness = Effect.fn(function* (options: {
         CommandReceiptStore.layer.pipe(Layer.provide(NodeCrypto.layerDigest)),
         EffectOutbox.layer,
         TurnItemPositionStore.layer,
+        ThreadGroupStore.layer,
         layerProjectionStore,
         ThreadViewers.layer,
       ).pipe(Layer.provide(layerDatabase)),

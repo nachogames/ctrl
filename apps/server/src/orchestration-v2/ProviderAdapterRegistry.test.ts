@@ -151,8 +151,12 @@ it.effect("reports a new instance build only after the instance is rebuilt", () 
       Effect.provide(
         ProviderAdapterRegistry.layerFromProviderInstanceRegistry.pipe(
           Layer.provide(
-            Layer.mock(ProviderInstanceRegistry.ProviderInstanceRegistry)({
+            Layer.succeed(ProviderInstanceRegistry.ProviderInstanceRegistry, {
               getInstance: () => Ref.get(current),
+              listInstances: Effect.map(Ref.get(current), (instance) => [instance]),
+              listUnavailable: Effect.succeed([]),
+              streamChanges: Stream.empty,
+              subscribeChanges: Effect.never,
             }),
           ),
           Layer.provide(ModelManifest.layerTest),

@@ -137,8 +137,8 @@ describe("global voice input", () => {
       expect(commit).toHaveBeenCalledWith(
         expected,
         { start: cursor, end: cursor },
-        expect.anything(),
         expect.any(Function),
+        expect.anything(),
       );
     },
   );
@@ -216,15 +216,15 @@ describe("global voice input", () => {
       expect(commit).toHaveBeenCalledWith(
         "typed spoken text",
         { start: 17, end: 17 },
-        expect.anything(),
         expect.any(Function),
+        expect.anything(),
       );
-      const rebase = commit.mock.calls[0]![3]!;
+      const rebase = commit.mock.calls[0]![2]!;
       expect(
         rebase({ ownerKey: "first", text: "typed!", selection: { start: 1, end: 6 } }),
       ).toMatchObject({
         kind: "commit",
-        text: "typed! spoken text",
+        text: "typed! Spoken text",
         selection: { start: 1, end: 6 },
       });
     }
@@ -256,7 +256,7 @@ describe("global voice input", () => {
     const edit = { value: "typed!", selection: { start: 6, end: 6 }, dictationId: 0 };
     expect(session.dictationEditFor("other").rebase(edit)).toBeUndefined();
     const merged = editor.rebase(edit);
-    expect(merged?.value).toBe("typed! spoken text");
+    expect(merged?.value).toBe("typed! Spoken text");
     text = merged!.value;
     expect(editor.idFor(text)).toBe(id);
     expect(editor.rebase({ ...edit, value: text + "!", dictationId: id! })).toBeUndefined();
@@ -345,8 +345,8 @@ describe("global voice input", () => {
     expect(commit).toHaveBeenCalledWith(
       "first spoken text",
       { start: 17, end: 17 },
-      expect.anything(),
       expect.any(Function),
+      expect.anything(),
     );
     expect(session.controller.currentState.phase).toBe("idle");
   });

@@ -774,6 +774,10 @@ export const probeClaudeInventory = Effect.fn("probeClaudeInventory")(
       claudeSettings.binaryPath,
       claudeEnvironment,
     );
+    const { query: claudeQuery } = yield* Effect.tryPromise({
+      try: () => import("@anthropic-ai/claude-agent-sdk"),
+      catch: (cause) => new ClaudeCapabilitiesProbeSdkError({ operation: "initialize", cause }),
+    });
     const q = claudeQuery({
       // Never yield, so no prompt reaches the API.
       // oxlint-disable-next-line require-yield

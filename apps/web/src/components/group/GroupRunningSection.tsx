@@ -21,10 +21,9 @@ import {
   TagIcon,
   XIcon,
 } from "lucide-react";
-import { msg, T, useGT, useMessages } from "gt-react";
+import { msg, T, useGT, useMessages, type M } from "gt-react";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { m } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
 import { useEnvironmentScope } from "~/state/session";
 import { threadGroupCommands } from "~/state/threadGroups";
@@ -48,7 +47,7 @@ import type { GroupScriptRunner } from "./useGroupScriptRunner";
 import type { ScriptStartState } from "./useGroupScriptRunner.logic";
 import { useOpenServerUrl } from "./useOpenServerUrl";
 
-function errorToast(title: string, error: unknown) {
+function errorToast(title: string, error: unknown, m: M) {
   toastManager.add(
     stackedThreadToast({
       type: "error",
@@ -129,7 +128,9 @@ export function GroupRunningSection(props: {
   });
 
   const open = (url: string) => {
-    void openServer(url).catch((error: unknown) => errorToast("Unable to open the link", error));
+    void openServer(url).catch((error: unknown) =>
+      errorToast("Unable to open the link", error, messages),
+    );
   };
 
   const remove = async (manualId: string) => {
@@ -141,7 +142,7 @@ export function GroupRunningSection(props: {
       input: { groupId: group.id, resourceId: manualId },
     });
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
-      errorToast("Failed to remove the resource", squashAtomCommandFailure(result));
+      errorToast("Failed to remove the resource", squashAtomCommandFailure(result), messages);
     }
   };
 
@@ -159,7 +160,7 @@ export function GroupRunningSection(props: {
       },
     });
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
-      errorToast("Failed to rename", squashAtomCommandFailure(result));
+      errorToast("Failed to rename", squashAtomCommandFailure(result), messages);
     }
   };
 

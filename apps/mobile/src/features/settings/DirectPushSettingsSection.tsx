@@ -19,7 +19,6 @@ import {
   subscribeDirectPushStatuses,
 } from "../agent-awareness/directPushRegistration";
 import { requestAgentNotificationPermission } from "../agent-awareness/notificationPermissions";
-import { m } from "../../i18n/messages";
 import { runtime } from "../../lib/runtime";
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -99,11 +98,16 @@ export function DirectPushSettingsSection() {
         );
         if (permission._tag === "Failure" || permission.value.type !== "granted") {
           Alert.alert(
-            m(msg("Notifications disabled")),
-            m(msg("Allow notifications for this app in Settings to receive agent alerts.")),
+            resolveMessage(msg("Notifications disabled")),
+            resolveMessage(
+              msg("Allow notifications for this app in Settings to receive agent alerts."),
+            ),
             [
-              { text: m(msg("Cancel")), style: "cancel" },
-              { text: m(msg("Open Settings")), onPress: () => void Linking.openSettings() },
+              { text: resolveMessage(msg("Cancel")), style: "cancel" },
+              {
+                text: resolveMessage(msg("Open Settings")),
+                onPress: () => void Linking.openSettings(),
+              },
             ],
           );
           return;
@@ -113,7 +117,7 @@ export function DirectPushSettingsSection() {
       const saved = await savePreferences({ directPushEnabled: next });
       if (saved._tag === "Success") requestDirectPushRegistration();
     },
-    [savePreferences],
+    [resolveMessage, savePreferences],
   );
 
   return (

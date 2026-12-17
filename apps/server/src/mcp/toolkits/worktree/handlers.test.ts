@@ -7,7 +7,9 @@ import {
   EventId,
   MessageId,
   ProjectId,
+  ProviderDriverKind,
   ProviderInstanceId,
+  ProviderThreadId,
   RunId,
   ThreadId,
   type ManagedPolicySummary,
@@ -27,9 +29,11 @@ import * as Stream from "effect/Stream";
 import * as McpToolkitSupport from "../../../../testkit/McpToolkitSupport.ts";
 import * as BackgroundPolicy from "../../../background/BackgroundPolicy.ts";
 import * as HostPowerMonitor from "../../../background/HostPowerMonitor.ts";
+import { CodexProviderCapabilities } from "../../../orchestration-v2/Adapters/CodexAdapterSupport.ts";
 import * as GitWorkflowService from "../../../git/GitWorkflowService.ts";
 import * as EventSink from "../../../orchestration-v2/EventSink.ts";
 import * as ProjectStore from "../../../orchestration-v2/ProjectStore.ts";
+import * as ProviderAdapterRegistry from "../../../orchestration-v2/ProviderAdapterRegistry.ts";
 import type * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as ManagedPolicy from "../../../policy/ManagedPolicy.ts";
 import * as ProjectSetupScriptRunner from "../../../project/ProjectSetupScriptRunner.ts";
@@ -50,6 +54,9 @@ const projectId = ProjectId.make("project:task-folders");
 const threadId = ThreadId.make("thread:handoff");
 const runId = RunId.make("run:handoff");
 const environmentId = EnvironmentId.make("environment:handoff");
+const codex = ProviderInstanceId.make("codex");
+const codexDriver = ProviderDriverKind.make("codex");
+const providerThreadId = ProviderThreadId.make("provider-thread:handoff");
 
 interface Modes {
   readonly runtimeMode: RuntimeMode;
@@ -121,6 +128,17 @@ const handoffFrom = <A, E>(
       capabilities: { repositoryIdentity: false },
     },
     ...(policyDocument === undefined ? {} : { managedPolicy: policyDocument }),
+    // Ctrl: a handoff always queues a continuation behind the live run, which needs the adapter.
+    adapterRegistry: ProviderAdapterRegistry.layerSingle(
+      McpToolkitSupport.makeScriptedProviderAdapter({
+        instanceId: codex,
+        driver: codexDriver,
+        model: "gpt-5",
+        cwd: process.cwd(),
+        capabilities: CodexProviderCapabilities,
+        turns: [],
+      }),
+    ),
   });
   const layerApprovals = Layer.effect(
     LayoutCommandApprovals.LayoutCommandApprovals,
@@ -242,6 +260,29 @@ const handoffFrom = <A, E>(
         payload: McpToolAccessTestkit.idleThreadProjection(shell).thread,
       },
       {
+        id: EventId.make("seed:provider-thread:handoff"),
+        type: "provider-thread.updated",
+        threadId,
+        occurredAt: DateTime.makeUnsafe(0),
+        payload: {
+          id: providerThreadId,
+          driver: codexDriver,
+          providerInstanceId: codex,
+          providerSessionId: null,
+          appThreadId: threadId,
+          ownerNodeId: null,
+          nativeThreadRef: { driver: codexDriver, nativeId: "native:handoff", strength: "strong" },
+          nativeConversationHeadRef: null,
+          status: "active",
+          firstRunOrdinal: 1,
+          lastRunOrdinal: 1,
+          handoffIds: [],
+          forkedFrom: null,
+          createdAt: DateTime.makeUnsafe(0),
+          updatedAt: DateTime.makeUnsafe(0),
+        },
+      },
+      {
         id: EventId.make("seed:run:handoff"),
         type: "run.created",
         threadId,
@@ -253,7 +294,7 @@ const handoffFrom = <A, E>(
           ordinal: 1,
           providerInstanceId: ProviderInstanceId.make("codex"),
           modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5" },
-          providerThreadId: null,
+          providerThreadId,
           userMessageId: MessageId.make("msg:handoff:1"),
           rootNodeId: null,
           activeAttemptId: null,

@@ -120,6 +120,8 @@ function makeTestWorkflowService(
     createRef: () => unimplemented("createRef"),
     switchRef: () => unimplemented("switchRef"),
     renameBranch: () => unimplemented("renameBranch"),
+    checkedOutPullRequest: () => Effect.succeed(false),
+    headContains: () => unimplemented("headContains"),
     ...overrides,
   });
 }

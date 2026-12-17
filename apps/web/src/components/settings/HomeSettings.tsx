@@ -14,11 +14,10 @@ import {
 } from "@t3tools/contracts";
 import { createModelSelection, modelSelectionCommandType } from "@t3tools/shared/model";
 import { useNavigate } from "@tanstack/react-router";
-import { msg, T, useGT } from "gt-react";
+import { msg, T, useGT, type M, useMessages } from "gt-react";
 import { useState } from "react";
 
 import { useOpenInPreferredEditor } from "../../editorPreferences";
-import { m } from "../../i18n/messages";
 import { useEnvironmentSettings } from "../../hooks/useSettings";
 import {
   getCustomModelOptionsByInstance,
@@ -128,7 +127,7 @@ export function HomeSettings() {
   );
 }
 
-function reportHomeFailure(title: string, error: unknown) {
+function reportHomeFailure(title: string, error: unknown, m: M) {
   toastManager.add({
     type: "error",
     title,
@@ -152,6 +151,7 @@ function useNavigateToThread() {
  */
 function HomeRows(props: { environmentId: EnvironmentId; homeWorkspaceRoot: string }) {
   const gt = useGT();
+  const m = useMessages();
   const searchableSetting = useSearchableSetting();
   const { environmentId, homeWorkspaceRoot } = props;
   const settings = useEnvironmentSettings(environmentId);
@@ -198,7 +198,7 @@ function HomeRows(props: { environmentId: EnvironmentId; homeWorkspaceRoot: stri
     const result = await action();
     setPending(false);
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result))
-      reportHomeFailure(title, squashAtomCommandFailure(result));
+      reportHomeFailure(title, squashAtomCommandFailure(result), m);
     return result;
   };
 
@@ -242,7 +242,7 @@ function HomeRows(props: { environmentId: EnvironmentId; homeWorkspaceRoot: stri
       `${homeWorkspaceRoot.replace(/[\\/]+$/, "")}${separator}AGENTS.md`,
     );
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
-      reportHomeFailure(gt`Could not open instructions`, squashAtomCommandFailure(result));
+      reportHomeFailure(gt`Could not open instructions`, squashAtomCommandFailure(result), m);
     }
   };
 

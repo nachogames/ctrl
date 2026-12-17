@@ -1308,10 +1308,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   // Ctrl's own voice is one conversation per window, which ThreadVoiceHost runs on one thread.
   const voiceDictationEnvironmentId = useDictationEnvironmentId(environmentId);
   const { state: voiceSpeechState } = useSpeechState(environmentId);
-  const voiceUnavailable = voiceUnavailableReason({
-    dictationReady: voiceDictationEnvironmentId !== null,
-    spokenRepliesReady: voiceSpeechState?.ready === true,
-  });
+  const voiceUnavailable = voiceUnavailableReason(
+    {
+      dictationReady: voiceDictationEnvironmentId !== null,
+      spokenRepliesReady: voiceSpeechState?.ready === true,
+    },
+    m,
+  );
   const threadVoiceTarget = useSyncExternalStore(threadVoice.subscribe, threadVoice.getTarget);
   const threadVoiceHere = isThreadVoiceOn(threadVoiceTarget, routeThreadRef);
   const threadVoiceTitle =

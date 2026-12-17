@@ -29,6 +29,7 @@ import * as ServerConfig from "../config.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import * as TailscaleHost from "../tailscale/TailscaleHost.ts";
 import * as Workflows from "../workflows/Workflows.ts";
 import { makeScheduledTaskServiceLayer } from "../../testkit/ScheduledTaskHarness.ts";
 import * as RelayDeliveryProof from "./RelayDeliveryProof.ts";
@@ -99,6 +100,7 @@ const makeWebhookRouteHarness = (
       Layer.provide(layerNode),
     );
     const layerEnvironment = ServerEnvironment.layer.pipe(
+      Layer.provide(TailscaleHost.layer),
       Layer.provide(
         Layer.mergeAll(layerConfig, layerSecretStore, ServerSettings.layerTest(), layerNode),
       ),
