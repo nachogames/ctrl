@@ -8,6 +8,7 @@ import {
   type TailscaleStatus,
 } from "@t3tools/tailscale";
 import * as Console from "effect/Console";
+import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
@@ -52,6 +53,18 @@ import { resolveHostCliCommand } from "./invocation.ts";
 import * as CliService from "./service.ts";
 import { readFailure, signInBlocker, turnOnRequireGrant } from "./tailscale.ts";
 import { createUpdateProgress } from "./updateProgress.ts";
+
+export const UpConnectHooks = Context.Reference<{
+  readonly hasCloudPublicConfig: boolean;
+  readonly linkEnvironmentForConnect: typeof linkEnvironmentForConnect;
+  readonly disconnectCloud: typeof disconnectCloud;
+}>("@t3tools/server/cli/up/UpConnectHooks", {
+  defaultValue: () => ({
+    hasCloudPublicConfig,
+    linkEnvironmentForConnect,
+    disconnectCloud,
+  }),
+});
 
 type Route = "tailscale" | "connect" | "lan";
 type Routes = Readonly<Record<Route, boolean>>;
@@ -123,9 +136,9 @@ const readSetup = Effect.fn("cli.up.read_setup")(function* () {
   const service = yield* (yield* BootService.BootService).status;
   const { entries } = yield* CliService.readServiceEnv(baseDir);
   const secrets = yield* ServerSecretStore.ServerSecretStore;
-  const connectRevoked =
-    hasCloudPublicConfig && Option.isSome(yield* secrets.get(CLOUD_LINK_REVOKED));
-  const connect = hasCloudPublicConfig
+  const { hasCloudPublicConfig: cloudEnabled } = yield* UpConnectHooks;
+  const connectRevoked = cloudEnabled && Option.isSome(yield* secrets.get(CLOUD_LINK_REVOKED));
+  const connect = cloudEnabled
     ? connectEnabled({
         cliDesired: yield* CliState.readCliDesiredCloudLink,
         cliMode: yield* CliState.readCliDesiredLinkMode,
@@ -571,6 +584,7 @@ const setUp = Effect.fn("cli.up")(function* (
   }
   const config = yield* ServerConfig.ServerConfig;
   const service = yield* BootService.BootService;
+  const connectHooks = yield* UpConnectHooks;
   const baseDirArgs = Option.match(flags.baseDir, {
     onNone: () => [],
     onSome: (dir) => ["--base-dir", dir],
@@ -594,7 +608,7 @@ const setUp = Effect.fn("cli.up")(function* (
   };
   // A publish-only link is not "on", but a rollback must put it back.
   const priorPublishOnly =
-    hasCloudPublicConfig &&
+    connectHooks.hasCloudPublicConfig &&
     (yield* CliState.readCliDesiredCloudLink) &&
     (yield* CliState.readCliDesiredLinkMode) === "publish_only";
   const other = Option.isSome(flags.tailscaleServe);
@@ -665,10 +679,14 @@ const setUp = Effect.fn("cli.up")(function* (
     Option.getOrUndefined(flags.tailscale) === false ||
     (interactive && plan.ask.includes("tailscale") && !routes.tailscale);
   const serveOffChosen = Option.getOrUndefined(flags.tailscaleServe) === false;
+  const disconnect = connectHooks.disconnectCloud({
+    baseDir: flags.baseDir,
+    clearAuthorization: false,
+  });
   // Nothing to run in the background, but a route left on still gets turned off.
   if (!before.service.installed && !routes.connect && !routes.lan && !routes.tailscale) {
     if (current.connect || before.connectRevoked) {
-      yield* disconnectCloud({ clearAuthorization: false });
+      yield* disconnect;
     }
     yield* CliService.writeServiceEnv(config.baseDir, {
       ...(current.lan ? { T3CODE_LAN: "false" } : {}),
@@ -818,7 +836,7 @@ const setUp = Effect.fn("cli.up")(function* (
     yield* turnOnRequireGrant(config.stateDir, "turned on with t3 up --require-grant");
   }
   if (routes.connect && !current.connect) {
-    const linked = yield* linkEnvironmentForConnect({
+    const linked = yield* connectHooks.linkEnvironmentForConnect({
       headless: flags.headless,
       installRelayClient: true,
     });
@@ -830,7 +848,7 @@ const setUp = Effect.fn("cli.up")(function* (
   // A running server unlinks live; when that fails, only a restart stops its tunnel.
   const unlinkFailed =
     !routes.connect && (current.connect || before.connectRevoked)
-      ? (yield* disconnectCloud({ clearAuthorization: false })).status === "failed"
+      ? (yield* disconnect).status === "failed"
       : false;
   // Settings land before the service starts, so it never runs with sign-in half set up.
   // Also with no service manager: the file records the choices that `t3 status` shows.
@@ -848,7 +866,7 @@ const setUp = Effect.fn("cli.up")(function* (
             ? Effect.void
             : priorPublishOnly
               ? CliState.setCliDesiredCloudLink(true, "publish_only")
-              : disconnectCloud({ clearAuthorization: false }).pipe(Effect.asVoid),
+              : disconnect.pipe(Effect.asVoid),
         ),
       )
     : Effect.void;

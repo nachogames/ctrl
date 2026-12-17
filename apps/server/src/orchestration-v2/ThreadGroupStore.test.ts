@@ -15,7 +15,7 @@ import {
   threadGroupCreatedEvent,
   threadGroupDeletedEvent,
   threadGroupMetaUpdatedEvent,
-} from "./testkit/threadGroupFixtures.ts";
+} from "../../testkit/threadGroupFixtures.ts";
 
 it.layer(
   Layer.mergeAll(ThreadGroupStore.layer, ProjectStore.layer).pipe(

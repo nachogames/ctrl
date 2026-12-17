@@ -75,6 +75,7 @@ export type EnvironmentSubscriptionRpcTag =
   | typeof WS_METHODS.reviewSessionsSubscribe
   | typeof WS_METHODS.pluginsSubscribe
   | typeof WS_METHODS.pluginsBandsSubscribe
+  | typeof WS_METHODS.homeWidgetsSubscribe
   | typeof WS_METHODS.workflowsSubscribe
   | typeof WS_METHODS.workflowsCounts
   | typeof WS_METHODS.serverGetStorageCleanupReport

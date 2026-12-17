@@ -1,5 +1,4 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import { m as resolveMessage } from "~/i18n/messages";
 import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
 import { AUTH_SCOPE_OPTIONS as PAIRING_SCOPE_OPTIONS } from "@t3tools/shared/authScopeOptions";
 import * as DateTime from "effect/DateTime";
@@ -265,7 +264,9 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
                 ? gt`Could not copy pairing URL`
                 : gt`Could not copy pairing code`
             : gt`Clipboard copy unavailable`,
-          description: canCopyToClipboard ? error.message : gt`Showing the full value instead.`,
+          description: canCopyToClipboard
+            ? (thrownErrorMessage(error, m) ?? error.message)
+            : gt`Showing the full value instead.`,
         }),
       );
     },
@@ -858,7 +859,7 @@ function AddDeviceDialog({
       const failure = squashAtomCommandFailure(result);
       setError(
         failure instanceof Error
-          ? (thrownErrorMessage(failure, resolveMessage) ?? failure.message)
+          ? (thrownErrorMessage(failure, m) ?? failure.message)
           : gt`Could not make a code.`,
       );
     }

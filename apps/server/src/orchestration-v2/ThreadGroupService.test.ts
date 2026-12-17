@@ -36,7 +36,7 @@ import * as RuntimeLayer from "./runtimeLayer.ts";
 import * as ThreadGroupService from "./ThreadGroupService.ts";
 import * as ThreadGroupStore from "./ThreadGroupStore.ts";
 import * as ThreadManagement from "./ThreadManagementService.ts";
-import { projectCreatedEvent, pullRequestLink } from "./testkit/threadGroupFixtures.ts";
+import { projectCreatedEvent, pullRequestLink } from "../../testkit/threadGroupFixtures.ts";
 
 const projectId = ProjectId.make("project:group-service");
 const otherProjectId = ProjectId.make("project:group-service:other");

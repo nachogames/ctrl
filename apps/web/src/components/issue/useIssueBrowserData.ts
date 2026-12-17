@@ -14,11 +14,10 @@ import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime"
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
 import type { EnvironmentId, IssueListCursors, IssueListInput } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
-import { msg } from "gt-react";
+import { msg, useMessages } from "gt-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { useLiveRefresh } from "~/hooks/useLiveRefresh";
-import { m } from "~/i18n/messages";
 import { issueEnvironment, useIssueList, type IssueListTarget } from "~/state/issues";
 import { useAtomCommand } from "~/state/use-atom-command";
 
@@ -31,6 +30,7 @@ const PAGE_SIZE = 200;
 
 /** A listing and the pages "Load more" has added to it, per environment. */
 function usePagedIssueList(targets: ReadonlyArray<IssueListTarget>) {
+  const m = useMessages();
   const list = useIssueList(targets);
   const [pagesAtom] = useState(() =>
     Atom.make<ReadonlyMap<EnvironmentId, HeldIssuePage>>(new Map()),
@@ -97,6 +97,7 @@ export function useIssueBrowserData({
   filters: IssueListPreferences;
   query: string;
 }) {
+  const m = useMessages();
   const input: IssueListInput = {
     state: "all",
     involvement: "all",

@@ -9,6 +9,7 @@
   "apps/server/src/home/HomeService.test.ts",
   "apps/server/src/mcp/homeRouting.test.ts",
   "apps/server/src/mcp/toolkits/group/handlers.test.ts",
+  "apps/server/src/mcp/toolkits/project/handlers.home.test.ts",
   "apps/server/src/mcp/toolkits/worktree/registration.test.ts",
   "apps/server/src/orchestration-v2/ProviderVoiceService.test.ts",
   "apps/server/src/orchestration-v2/ThreadGroupLaunchService.test.ts",

@@ -22,7 +22,8 @@ import {
   type SupervisorConnectionState,
 } from "./model.ts";
 import { tailnetRefusalVerdict } from "./tailnet.ts";
-import { mFallback, msg } from "gt-i18n";
+import { presentConnectionState } from "./presentation.ts";
+import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 export type ConnectionHopResult = "ok" | "failed" | "unchecked";
@@ -36,6 +37,7 @@ export interface ConnectionDiagnosisHop {
 export interface ConnectionDiagnosis {
   /** Names the part that failed, e.g. "Mac mini's tunnel is offline". */
   readonly headline: string;
+  readonly retryAttempt: number | null;
   readonly hops: ReadonlyArray<ConnectionDiagnosisHop>;
   readonly steps: ReadonlyArray<string>;
   readonly facts: ReadonlyArray<readonly [label: string, value: string]>;
@@ -87,7 +89,7 @@ export function everyTailnetRouteFailed(state: SupervisorConnectionState): boole
 }
 
 /** The latest outcome on one route, for a route list. */
-export function routeOutcomeText(outcome: ConnectionRouteOutcome, resolve: M = mFallback): string {
+export function routeOutcomeText(outcome: ConnectionRouteOutcome, resolve: M = mSource): string {
   if (outcome.result === "answered") return resolve(msg({ context: "route outcome" })`Answered`);
   return routeDidNotAnswer(outcome)
     ? resolve(msg({ context: "route outcome" })`Did not answer`)
@@ -101,7 +103,7 @@ export function routeOutcomeText(outcome: ConnectionRouteOutcome, resolve: M = m
  */
 export function offTailnetHint(
   state: SupervisorConnectionState,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string | null {
   if (!everyTailnetRouteFailed(state)) return null;
   const otherAnswered = state.routes.some(
@@ -667,7 +669,7 @@ function tailnetVerdict(
  */
 export function presentConnectionDiagnosis(
   input: ConnectionDiagnosisInput,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ConnectionDiagnosis | null {
   const located = locate(input);
   if (located === null) return null;
@@ -763,6 +765,8 @@ export function presentConnectionDiagnosis(
         : null;
   return {
     headline: verdict?.headline ?? headline(host, located, failure, resolve),
+    retryAttempt:
+      presentConnectionState(input.state).phase === "reconnecting" ? input.state.attempt : null,
     hops,
     steps: verdict?.steps ?? steps(host, located, failure, relayPath, resolve),
     facts,

@@ -13,7 +13,7 @@ import * as EventSink from "./EventSink.ts";
 import * as RuntimeLayer from "./runtimeLayer.ts";
 import { toShellApplicationEvent } from "./ShellStream.ts";
 import * as ThreadGroupStore from "./ThreadGroupStore.ts";
-import { threadGroupCreatedEvent } from "./testkit/threadGroupFixtures.ts";
+import { threadGroupCreatedEvent } from "../../testkit/threadGroupFixtures.ts";
 
 const layerTest = Layer.mergeAll(
   RuntimeLayer.layerEventSink,

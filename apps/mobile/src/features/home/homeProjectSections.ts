@@ -3,10 +3,10 @@ import { sortInboxThreadsByReturn } from "@t3tools/client-runtime/state/thread-i
 import { msg } from "gt-react-native";
 
 import {
-  resolveThreadListV2Status,
-  type ThreadListV2ListItem,
-  type ThreadListV2ThreadListItem,
-} from "../threads/threadListV2";
+  resolveThreadListStatus,
+  type ThreadListRowItem,
+  type ThreadListThreadRow,
+} from "../threads/threadList";
 import { m, type MessageResolver } from "../../i18n/messages";
 
 export interface HomeSectionListItem {
@@ -36,8 +36,8 @@ export interface HomeGroupListItem {
 }
 
 export type HomeListItem =
-  | ThreadListV2ListItem
-  | (ThreadListV2ThreadListItem & {
+  | ThreadListRowItem
+  | (ThreadListThreadRow & {
       readonly groupMember?: true;
       /** Sits under its project's name, so the row need not repeat it. */
       readonly underProject?: true;
@@ -58,7 +58,7 @@ export interface HomeThreadGroup {
 }
 
 export interface HomeProjectSectionsInput {
-  readonly items: ReadonlyArray<ThreadListV2ListItem>;
+  readonly items: ReadonlyArray<ThreadListRowItem>;
   /** False when one project is already selected: its name would repeat. */
   readonly showProjectHeaders: boolean;
   readonly projectOf: (thread: EnvironmentThreadShell) => HomeProject | null;
@@ -93,11 +93,11 @@ export interface HomeProjectSections {
 }
 
 function needsUser(thread: EnvironmentThreadShell): boolean {
-  const status = resolveThreadListV2Status(thread);
+  const status = resolveThreadListStatus(thread);
   return status === "approval" || status === "input";
 }
 
-function byReturn(entries: ReadonlyArray<ThreadListV2ThreadListItem>) {
+function byReturn(entries: ReadonlyArray<ThreadListThreadRow>) {
   const entryByThread = new Map(entries.map((entry) => [entry.item.thread, entry]));
   return sortInboxThreadsByReturn(entries.map((entry) => entry.item.thread)).map((thread) =>
     entryByThread.get(thread)!,
@@ -105,10 +105,10 @@ function byReturn(entries: ReadonlyArray<ThreadListV2ThreadListItem>) {
 }
 
 function withMoves(
-  entry: ThreadListV2ThreadListItem,
+  entry: ThreadListThreadRow,
   canMoveUp: boolean,
   canMoveDown: boolean,
-): ThreadListV2ThreadListItem {
+): ThreadListThreadRow {
   return entry.canMoveUp === canMoveUp && entry.canMoveDown === canMoveDown
     ? entry
     : { ...entry, canMoveUp, canMoveDown };
@@ -148,13 +148,13 @@ function arrangeInSlots<T>(
 }
 
 type ProjectRow =
-  | { readonly kind: "thread"; readonly key: string; readonly entry: ThreadListV2ThreadListItem }
+  | { readonly kind: "thread"; readonly key: string; readonly entry: ThreadListThreadRow }
   | {
       readonly kind: "group";
       readonly key: string;
       readonly groupKey: string;
       readonly title: string;
-      readonly members: ReadonlyArray<ThreadListV2ThreadListItem>;
+      readonly members: ReadonlyArray<ThreadListThreadRow>;
     };
 
 /**
@@ -169,10 +169,10 @@ export function buildHomeProjectSections(
   let leadEnd = 0;
   while (leadEnd < input.items.length) {
     const entry = input.items[leadEnd]!;
-    if (entry.type !== "v2-thread" || entry.item.variant !== "card" || entry.item.snoozed) break;
+    if (entry.type !== "list-thread" || entry.item.variant !== "card" || entry.item.snoozed) break;
     leadEnd += 1;
   }
-  const lead = input.items.slice(0, leadEnd) as ThreadListV2ThreadListItem[];
+  const lead = input.items.slice(0, leadEnd) as ThreadListThreadRow[];
   const pinned = lead.filter((entry) => entry.item.pinned);
   const active = lead.filter((entry) => !entry.item.pinned);
   const needs = active
@@ -216,7 +216,7 @@ export function buildHomeProjectSections(
     result.push(...live("pinned", pinned, (entry) => entry.key));
   }
 
-  const buckets = new Map<string, { title: string; entries: ThreadListV2ThreadListItem[] }>();
+  const buckets = new Map<string, { title: string; entries: ThreadListThreadRow[] }>();
   for (const entry of others) {
     const project = input.projectOf(entry.item.thread);
     const key = project?.key ?? "";
@@ -261,7 +261,7 @@ export function buildHomeProjectSections(
 
     const groupMembers = new Map<
       string,
-      { title: string; members: Array<{ entry: ThreadListV2ThreadListItem; index: number }> }
+      { title: string; members: Array<{ entry: ThreadListThreadRow; index: number }> }
     >();
     for (const entry of project.entries) {
       const group = input.groupOf(entry.item.thread);
@@ -314,7 +314,7 @@ export function buildHomeProjectSections(
         title: row.title,
         threads: row.members.map((member) => member.item.thread),
         workingCount: row.members.filter(
-          (member) => resolveThreadListV2Status(member.item.thread) === "working",
+          (member) => resolveThreadListStatus(member.item.thread) === "working",
         ).length,
         expanded,
         showTrailingDivider: false,
@@ -342,14 +342,18 @@ export function buildHomeProjectSections(
 /** Same hairline rule as the flat list: a row draws one when another row follows. */
 function stampDividers(result: HomeListItem[]): HomeListItem[] {
   return result.map((entry, index) => {
-    if (entry.type !== "v2-thread" && entry.type !== "v2-pending" && entry.type !== "home-group") {
+    if (
+      entry.type !== "list-thread" &&
+      entry.type !== "list-pending" &&
+      entry.type !== "home-group"
+    ) {
       return entry;
     }
     const next = result[index + 1];
     const showTrailingDivider =
-      next?.type === "v2-thread" ||
+      next?.type === "list-thread" ||
       next?.type === "home-group" ||
-      (next?.type === "v2-pending" && !next.showPendingDivider);
+      (next?.type === "list-pending" && !next.showPendingDivider);
     return showTrailingDivider === entry.showTrailingDivider
       ? entry
       : { ...entry, showTrailingDivider };
@@ -411,7 +415,7 @@ export function mergeArrangedKeys(
 export function homeListItemsAreEqual(
   previous: HomeListItem,
   item: HomeListItem,
-  threadItemsAreEqual: (previous: ThreadListV2ListItem, item: ThreadListV2ListItem) => boolean,
+  threadItemsAreEqual: (previous: ThreadListRowItem, item: ThreadListRowItem) => boolean,
 ): boolean {
   if (item.type === "home-section") {
     return (
@@ -438,8 +442,8 @@ export function homeListItemsAreEqual(
   }
   if (previous.type === "home-section" || previous.type === "home-group") return false;
   if (
-    item.type === "v2-thread" &&
-    previous.type === "v2-thread" &&
+    item.type === "list-thread" &&
+    previous.type === "list-thread" &&
     ("groupMember" in previous !== "groupMember" in item ||
       "underProject" in previous !== "underProject" in item)
   ) {

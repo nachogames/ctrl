@@ -27,7 +27,7 @@ import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import { CursorSettings } from "../settings.ts";
-import { makeCursorAdapterV2 } from "./adapter.ts";
+import { makeCursorAdapter } from "./adapter.ts";
 import * as CursorAgentSdk from "./CursorAgentSdk.ts";
 import {
   type CursorHookResponse,
@@ -60,12 +60,12 @@ const openApprovalSession = Effect.fnUntraced(function* (name: string) {
   const instanceId = ProviderInstanceId.make("cursor");
   const threadId = ThreadId.make(`cursor-${name}-thread`);
   const modelSelection = { instanceId, model: "composer-2.5" };
-  const runtimePolicy = ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
+  const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
     runtimeMode: "full-access",
     interactionMode: "default",
     cwd: workspace,
   });
-  const adapter = yield* makeCursorAdapterV2({
+  const adapter = yield* makeCursorAdapter({
     instanceId,
     settings: yield* decodeCursorSettings({ askBeforeMcpTools: true }),
     environment: { HOME: workspace },
@@ -190,7 +190,7 @@ const inTemporaryHome = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
     Effect.provide(testLayer),
   );
 
-describe("CursorAdapterV2 MCP approvals", () => {
+describe("CursorAdapter MCP approvals", () => {
   it.effect("holds a call until the user allows it, with a full-access card", () =>
     inTemporaryHome(
       Effect.gen(function* () {

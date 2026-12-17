@@ -30,7 +30,7 @@ import * as ThreadGroupService from "./ThreadGroupService.ts";
 import * as ThreadGroupStore from "./ThreadGroupStore.ts";
 import * as ThreadLaunch from "./ThreadLaunchService.ts";
 import * as ThreadManagement from "./ThreadManagementService.ts";
-import { projectCreatedEvent } from "./testkit/threadGroupFixtures.ts";
+import { projectCreatedEvent } from "../../testkit/threadGroupFixtures.ts";
 
 const projectId = ProjectId.make("project:group-launch");
 const environmentId = EnvironmentId.make("environment-group-launch");

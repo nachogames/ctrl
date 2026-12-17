@@ -6,15 +6,24 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
-import { EnvironmentId, RuntimeRequestId, ThreadId, IsoDateTime } from "./baseSchemas.ts";
+import {
+  EnvironmentId,
+  IsoDateTime,
+  NonNegativeInt,
+  RuntimeRequestId,
+  ThreadId,
+} from "./baseSchemas.ts";
 import { ModelSelection } from "./modelSelection.ts";
-import { OrchestrationV2DispatchCommandResult } from "./orchestrationV2.ts";
 import {
   ProviderApprovalDecision,
   ProviderApprovalOption,
   ProviderRequestKind,
   ProviderUserInputAnswers,
 } from "./providerPolicy.ts";
+
+// Local copy of OrchestrationV2DispatchCommandResult: importing orchestrationV2.ts here
+// closes an import cycle back to settings.ts and breaks module load.
+const OrchestrationV2DispatchCommandResult = Schema.Struct({ sequence: NonNegativeInt });
 
 /** Why Home watches a thread. Threads Home launched also stop notifying the user. */
 export const HomeWatchReason = Schema.Literals(["launched", "requested"]);

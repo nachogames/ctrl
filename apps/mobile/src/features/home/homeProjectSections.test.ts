@@ -3,7 +3,7 @@ import { EnvironmentId, ProjectId, RunId, ThreadId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import { makeThreadShellFixture } from "../../test-fixtures";
-import { buildThreadListV2Items, buildThreadListV2ListItems } from "../threads/threadListV2";
+import { buildThreadListItems, buildThreadListRowItems } from "../threads/threadList";
 import {
   buildHomeProjectSections,
   mergeArrangedKeys,
@@ -51,7 +51,7 @@ function sections(
     readonly movable?: boolean;
   } = {},
 ) {
-  const layout = buildThreadListV2Items({
+  const layout = buildThreadListItems({
     threads,
     environmentId: null,
     searchQuery: "",
@@ -59,7 +59,7 @@ function sections(
   });
   const groupIds = Object.keys(options.groups ?? {});
   return buildHomeProjectSections({
-    items: buildThreadListV2ListItems({
+    items: buildThreadListRowItems({
       items: layout.items,
       pendingTasks: [],
       settledCount: layout.settledCount,
@@ -102,7 +102,7 @@ function describeItems(items: ReadonlyArray<HomeListItem>): string[] {
         return `# ${item.label}`;
       case "home-group":
         return `[${item.title}: ${item.threads.map((member) => member.id).join(",")}]`;
-      case "v2-thread":
+      case "list-thread":
         return "groupMember" in item ? `  ${item.item.thread.id}` : item.item.thread.id;
       default:
         return item.type;
@@ -240,7 +240,7 @@ describe("buildHomeProjectSections", () => {
       { groups: { x1: "x", x2: "x" } },
     );
     const moves = items.flatMap((item) =>
-      item.type === "v2-thread"
+      item.type === "list-thread"
         ? [`${item.item.thread.id}:${item.canMoveUp ? "U" : ""}${item.canMoveDown ? "D" : ""}`]
         : [],
     );
@@ -283,7 +283,7 @@ describe("buildHomeProjectSections", () => {
       thread("a", "ctrl"),
       thread("done", "ctrl", { settledOverride: "settled" }),
     ]);
-    expect(describeItems(items)).toEqual(["# Project ctrl", "a", "v2-settled-shelf", "done"]);
+    expect(describeItems(items)).toEqual(["# Project ctrl", "a", "list-settled-shelf", "done"]);
   });
 });
 
