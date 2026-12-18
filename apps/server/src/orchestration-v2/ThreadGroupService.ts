@@ -1285,13 +1285,16 @@ const make = Effect.gen(function* () {
 
 /**
  * What a group takes from the groups its joiners leave empty: the first goal
- * when it has none, and the tickets and resources it lacks. Null when nothing changes.
+ * and icon when it has none, and the tickets and resources it lacks. Null when nothing changes.
  */
 function carriedGroupData(
-  destination: Pick<OrchestrationThreadGroupShell, "goal" | "links" | "manualResources">,
-  sources: ReadonlyArray<Pick<OrchestrationThreadGroupShell, "goal" | "links" | "manualResources">>,
+  destination: Pick<OrchestrationThreadGroupShell, "goal" | "icon" | "links" | "manualResources">,
+  sources: ReadonlyArray<
+    Pick<OrchestrationThreadGroupShell, "goal" | "icon" | "links" | "manualResources">
+  >,
 ): ThreadGroupUpdatePayload | null {
   const goal = destination.goal ?? sources.find((source) => source.goal !== null)?.goal ?? null;
+  const icon = destination.icon ?? sources.find((source) => source.icon !== null)?.icon ?? null;
   const links = [...destination.links];
   const linked = new Set(links.flatMap((entry) => [entry.id, entry.url]));
   for (const entry of sources.flatMap((source) => source.links)) {
@@ -1311,6 +1314,7 @@ function carriedGroupData(
   }
   const patch: ThreadGroupUpdatePayload = {
     ...(goal === destination.goal ? {} : { goal }),
+    ...(icon === destination.icon ? {} : { icon }),
     ...(links.length === destination.links.length ? {} : { links }),
     ...(manualResources.length === destination.manualResources.length ? {} : { manualResources }),
   };

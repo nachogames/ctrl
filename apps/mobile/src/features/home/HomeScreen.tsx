@@ -19,6 +19,7 @@ import { threadSearchMatchKey } from "@t3tools/client-runtime/state/thread-searc
 import type { ThreadSelectionState } from "@t3tools/client-runtime/state/thread-selection";
 import {
   type EnvironmentId,
+  type ProjectIconOverride,
   type SidebarProjectGroupingMode,
   type ThreadId,
 } from "@t3tools/contracts";
@@ -615,7 +616,12 @@ export function HomeScreen(props: HomeScreenProps) {
   const threadGroups = useAtomValue(environmentThreadGroups.threadGroupsAtom);
   const groupByThreadKey = new Map<
     string,
-    { readonly key: string; readonly title: string; readonly index: number }
+    {
+      readonly key: string;
+      readonly title: string;
+      readonly icon: ProjectIconOverride | null;
+      readonly index: number;
+    }
   >();
   for (const group of threadGroups) {
     if (!group.visible) continue;
@@ -624,6 +630,7 @@ export function HomeScreen(props: HomeScreenProps) {
       groupByThreadKey.set(scopedThreadKey(group.environmentId, threadId), {
         key,
         title: group.title,
+        icon: group.icon,
         index,
       });
     }
@@ -1174,6 +1181,7 @@ export function HomeScreen(props: HomeScreenProps) {
         <HomeGroupRow
           groupKey={item.groupKey}
           title={item.title}
+          icon={item.icon}
           threads={item.threads}
           workingCount={item.workingCount}
           expanded={item.expanded}

@@ -34,6 +34,7 @@ it.layer(
         url: "https://github.com/t3tools/t3code/issues/88",
         label: "#88",
       };
+      const icon = { kind: "lucide" as const, name: "rocket", color: "violet" as const };
       yield* projects.apply(projectCreatedEvent(projectId));
       yield* groups.apply(
         sequenced(threadGroupCreatedEvent({ groupId, projectId, pullRequest: pullRequestLink }), 2),
@@ -44,6 +45,7 @@ it.layer(
             goal: "Ship the sidebar.",
             manualResources: [resource],
             links: [link],
+            icon,
           }),
           3,
         ),
@@ -69,6 +71,7 @@ it.layer(
           pinnedAt: shell.pinnedAt,
           manualResources: shell.manualResources,
           links: shell.links,
+          icon: shell.icon,
           updatedAt: shell.updatedAt,
         },
         {
@@ -79,6 +82,7 @@ it.layer(
           pinnedAt: "2026-10-10T04:00:00.000Z",
           manualResources: [resource],
           links: [link],
+          icon,
           updatedAt: "2026-10-10T04:00:00.000Z",
         },
       );

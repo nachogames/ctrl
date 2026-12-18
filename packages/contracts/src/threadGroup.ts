@@ -9,6 +9,7 @@ import {
   ThreadId,
   TrimmedNonEmptyString,
 } from "./baseSchemas.ts";
+import { ProjectIconOverride } from "./project.ts";
 import { ThreadPullRequestLink } from "./threadPullRequest.ts";
 
 export const ThreadGroupManualResourceKind = Schema.Literals(["server", "container", "other"]);
@@ -93,6 +94,8 @@ export const OrchestrationThreadGroupShell = Schema.Struct({
   manualResources: Schema.Array(ThreadGroupManualResource),
   /** Absent from servers before links; decodes as none. */
   links: Schema.Array(ThreadGroupLink).pipe(Schema.withDecodingDefault(Effect.succeed([]))),
+  /** Absent from servers before group icons; decodes as none. */
+  icon: Schema.NullOr(ProjectIconOverride).pipe(Schema.withDecodingDefault(Effect.succeed(null))),
   createdAt: IsoDateTime,
   updatedAt: IsoDateTime,
 });
@@ -111,6 +114,7 @@ export const ThreadGroupUpdatePayload = Schema.Struct({
   settledAt: Schema.optional(Schema.NullOr(IsoDateTime)),
   manualResources: Schema.optional(Schema.Array(ThreadGroupManualResource)),
   links: Schema.optional(Schema.Array(ThreadGroupLink)),
+  icon: Schema.optional(Schema.NullOr(ProjectIconOverride)),
 });
 export type ThreadGroupUpdatePayload = typeof ThreadGroupUpdatePayload.Type;
 

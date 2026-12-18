@@ -1,8 +1,10 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
+import type { ProjectIconOverride } from "@t3tools/contracts";
 import { part, plural, useGT } from "gt-react-native";
 import { memo } from "react";
 import { View } from "react-native";
 
+import { ProjectFavicon } from "../../components/ProjectFavicon";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import { Menu } from "../../components/ui/Menu";
@@ -17,6 +19,7 @@ import { cn } from "../../lib/cn";
 export const HomeGroupRow = memo(function HomeGroupRow(props: {
   readonly groupKey: string;
   readonly title: string;
+  readonly icon: ProjectIconOverride | null;
   readonly threads: ReadonlyArray<EnvironmentThreadShell>;
   readonly workingCount: number;
   readonly expanded: boolean;
@@ -57,12 +60,21 @@ export const HomeGroupRow = memo(function HomeGroupRow(props: {
       >
         <View className={sidebarPane ? "px-3 py-2.5" : "px-5 py-2.5"}>
           <View className="flex-row items-center gap-1.5">
-            <SymbolView
-              name="bubble.left.and.bubble.right"
-              size={11}
-              tintColorClassName="accent-foreground-tertiary"
-              type="monochrome"
-            />
+            {props.icon !== null && props.threads[0] !== undefined ? (
+              <ProjectFavicon
+                environmentId={props.threads[0].environmentId}
+                projectTitle={props.title}
+                projectIcon={props.icon}
+                size={11}
+              />
+            ) : (
+              <SymbolView
+                name="bubble.left.and.bubble.right"
+                size={11}
+                tintColorClassName="accent-foreground-tertiary"
+                type="monochrome"
+              />
+            )}
             <Text className="text-xs text-foreground-tertiary">{gt`${plural({ count }, { one: part`${{ count }} chats`, other: part`${{ count }} chats` })}`}</Text>
             {props.workingCount > 0 ? (
               <Text className="text-xs text-adaptive-sky-600-400">

@@ -52,6 +52,7 @@ const group: OrchestrationThreadGroupShell = {
   settledAt: null,
   manualResources: [],
   links: [],
+  icon: null,
   createdAt: "2026-10-10T00:00:00.000Z",
   updatedAt: "2026-10-10T00:00:00.000Z",
 };

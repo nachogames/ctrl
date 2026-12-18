@@ -11,6 +11,9 @@ import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 
 import type { UnsequencedThreadGroupEvent } from "../persistence/OrchestrationEventStore.ts";
+import { countProjectMonogramGraphemes } from "@t3tools/shared/projectMonogram";
+
+import { graphemeSegmenter } from "../utils/graphemePrefix.ts";
 import type { ThreadGroupRow } from "./ThreadGroupStore.ts";
 
 export interface ThreadGroupCreateCommand {
@@ -175,6 +178,12 @@ export function planThreadGroupCommand(input: {
         if (new Set(ids).size !== ids.length) {
           return invariant("Link ids must be unique within a group.");
         }
+      }
+      if (
+        command.patch.icon?.kind === "monogram" &&
+        countProjectMonogramGraphemes(command.patch.icon.text, graphemeSegmenter()) > 2
+      ) {
+        return invariant("Group monograms must contain at most two characters.");
       }
       return Result.succeed({
         ...base,

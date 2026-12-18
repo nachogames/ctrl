@@ -21,6 +21,7 @@ describe("buildThreadGroupMenuItems", () => {
     expect(ids(baseState)).toEqual([
       "new-chat-in-group",
       "rename-group",
+      "change-group-icon",
       "pin-group",
       "snooze-group",
       "settle-group",
@@ -38,6 +39,7 @@ describe("buildThreadGroupMenuItems", () => {
     expect(ids({ ...baseState, isPinned: true, isSnoozed: true, isSettled: true })).toEqual([
       "new-chat-in-group",
       "rename-group",
+      "change-group-icon",
       "unpin-group",
       "unsnooze-group",
       "unsettle-group",
@@ -49,7 +51,14 @@ describe("buildThreadGroupMenuItems", () => {
   it("hides settle and snooze where the environment cannot settle or snooze chats", () => {
     expect(
       ids({ ...baseState, supports: { settlement: false, snooze: false, threadGroups: true } }),
-    ).toEqual(["new-chat-in-group", "rename-group", "pin-group", "open-group-panel", "ungroup"]);
+    ).toEqual([
+      "new-chat-in-group",
+      "rename-group",
+      "change-group-icon",
+      "pin-group",
+      "open-group-panel",
+      "ungroup",
+    ]);
   });
 
   it("only opens the panel where the server cannot run groups", () => {

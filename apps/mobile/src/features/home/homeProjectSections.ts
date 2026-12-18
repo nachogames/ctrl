@@ -1,4 +1,5 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
+import type { ProjectIconOverride } from "@t3tools/contracts";
 import { sortInboxThreadsByReturn } from "@t3tools/client-runtime/state/thread-inbox";
 import { mSource, msg } from "gt-react-native";
 
@@ -28,6 +29,7 @@ export interface HomeGroupListItem {
   readonly groupKey: string;
   readonly projectKey: string;
   readonly title: string;
+  readonly icon: ProjectIconOverride | null;
   /** Members shown in this project section, in the group's own order. */
   readonly threads: ReadonlyArray<EnvironmentThreadShell>;
   readonly workingCount: number;
@@ -53,6 +55,7 @@ export interface HomeProject {
 export interface HomeThreadGroup {
   readonly key: string;
   readonly title: string;
+  readonly icon: ProjectIconOverride | null;
   /** The thread's place in the group's stored order. */
   readonly index: number;
 }
@@ -154,6 +157,7 @@ type ProjectRow =
       readonly key: string;
       readonly groupKey: string;
       readonly title: string;
+      readonly icon: ProjectIconOverride | null;
       readonly members: ReadonlyArray<ThreadListThreadRow>;
     };
 
@@ -261,12 +265,20 @@ export function buildHomeProjectSections(
 
     const groupMembers = new Map<
       string,
-      { title: string; members: Array<{ entry: ThreadListThreadRow; index: number }> }
+      {
+        title: string;
+        icon: ProjectIconOverride | null;
+        members: Array<{ entry: ThreadListThreadRow; index: number }>;
+      }
     >();
     for (const entry of project.entries) {
       const group = input.groupOf(entry.item.thread);
       if (group === null) continue;
-      const known = groupMembers.get(group.key) ?? { title: group.title, members: [] };
+      const known = groupMembers.get(group.key) ?? {
+        title: group.title,
+        icon: group.icon,
+        members: [],
+      };
       known.members.push({ entry, index: group.index });
       groupMembers.set(group.key, known);
     }
@@ -286,6 +298,7 @@ export function buildHomeProjectSections(
         key: `home-group:${group.key}`,
         groupKey: group.key,
         title: known.title,
+        icon: known.icon,
         members: [...known.members]
           .sort((left, right) => left.index - right.index)
           .map((member) => member.entry),
@@ -312,6 +325,7 @@ export function buildHomeProjectSections(
         groupKey: row.groupKey,
         projectKey: project.key,
         title: row.title,
+        icon: row.icon,
         threads: row.members.map((member) => member.item.thread),
         workingCount: row.members.filter(
           (member) => resolveThreadListStatus(member.item.thread) === "working",
@@ -433,6 +447,7 @@ export function homeListItemsAreEqual(
       previous.type === "home-group" &&
       previous.key === item.key &&
       previous.title === item.title &&
+      previous.icon === item.icon &&
       previous.expanded === item.expanded &&
       previous.workingCount === item.workingCount &&
       previous.showTrailingDivider === item.showTrailingDivider &&

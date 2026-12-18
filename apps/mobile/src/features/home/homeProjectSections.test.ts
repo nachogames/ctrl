@@ -84,7 +84,12 @@ function sections(
       const group = options.groups?.[candidate.id];
       return group === undefined
         ? null
-        : { key: group, title: `Group ${group}`, index: groupIds.indexOf(candidate.id) };
+        : {
+            key: group,
+            title: `Group ${group}`,
+            icon: null,
+            index: groupIds.indexOf(candidate.id),
+          };
     },
     expandedGroupKeys: new Set(options.expanded ?? []),
     collapsedProjectKeys: new Set(options.collapsed ?? []),
