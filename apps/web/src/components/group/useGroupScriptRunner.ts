@@ -14,10 +14,9 @@ import {
   projectScriptTerminalId,
 } from "@t3tools/shared/projectScripts";
 import { loopbackPort } from "@t3tools/shared/threadGroups";
-import { msg } from "gt-react";
+import { msg, useMessages } from "gt-react";
 import { useEffect, useState } from "react";
 
-import { m } from "~/i18n/messages";
 import { useEnvironmentScope } from "~/state/session";
 import { terminalEnvironment } from "~/state/terminal";
 import { useKnownTerminalSessions } from "~/state/terminalSessions";
@@ -60,6 +59,7 @@ export function useGroupScriptRunner(
   scripts: ReadonlyArray<ProjectScript>,
   resources: ReadonlyArray<ThreadGroupRunningResource> | null,
 ): GroupScriptRunner {
+  const m = useMessages();
   const canOperate =
     useEnvironmentScope(group.environmentId, AuthTerminalOperateScope) && projectRoot !== null;
   const openTerminal = useAtomCommand(terminalEnvironment.open, { reportFailure: false });

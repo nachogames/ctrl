@@ -1,6 +1,6 @@
 import { msg } from "gt-react-native";
 
-import { m } from "../../i18n/messages";
+import { mNow as m } from "../../i18n/currentMessages";
 import type { EnvironmentRegistry } from "@t3tools/client-runtime/connection";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
@@ -183,7 +183,7 @@ voiceMode.subscribe(() => {
     voiceMode.dismiss();
     return;
   }
-  const notice = resolveVoiceModeNotice(state);
+  const notice = resolveVoiceModeNotice(state, m);
   if (!notice) return;
   voiceMode.dismiss();
   Alert.alert(notice.title, notice.message);

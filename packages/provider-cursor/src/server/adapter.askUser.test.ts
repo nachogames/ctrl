@@ -26,7 +26,7 @@ import * as TestProviderHost from "@t3tools/provider-testing/TestProviderHost";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
-import { makeCursorAdapterV2 } from "./adapter.ts";
+import { makeCursorAdapter } from "./adapter.ts";
 import * as CursorAgentSdk from "./CursorAgentSdk.ts";
 
 const decodeCursorSettings = Schema.decodeEffect(CursorSettings);
@@ -54,12 +54,12 @@ const openAskUserSession = Effect.fnUntraced(function* (name: string) {
   const instanceId = ProviderInstanceId.make("cursor");
   const threadId = ThreadId.make(`cursor-${name}-thread`);
   const modelSelection = { instanceId, model: "composer-2.5" };
-  const runtimePolicy = ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
+  const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
     runtimeMode: "full-access",
     interactionMode: "default",
     cwd: workspace,
   });
-  const adapter = yield* makeCursorAdapterV2({
+  const adapter = yield* makeCursorAdapter({
     instanceId,
     settings: yield* decodeCursorSettings({}),
     environment: { HOME: workspace },
@@ -178,7 +178,7 @@ const testLayer = Layer.mergeAll(IdAllocator.layer, McpProviderSessions.layer).p
   Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layerSecureRandom)),
 );
 
-describe("CursorAdapterV2 ask_user", () => {
+describe("CursorAdapter ask_user", () => {
   it.effect("raises a question card and returns the user's answer to the agent", () =>
     Effect.gen(function* () {
       const { runtime, finish, answer, asked, request, sent } =

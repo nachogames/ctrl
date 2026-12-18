@@ -3,9 +3,8 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import { msg, useMessages } from "gt-react";
 
-import { m } from "~/i18n/messages";
 import { authEnvironment } from "~/state/auth";
 import { connectionOffers } from "~/state/connectionOffers";
 import { desktopNetworkAccessStateAtom } from "~/state/desktopNetworkAccess";
@@ -27,6 +26,7 @@ const failureMessage = (result: Parameters<typeof squashAtomCommandFailure>[0]) 
  * connects here too and one pairing connects both ways. Resolves to a message on failure, or null.
  */
 export function useOfferConnectionBack() {
+  const m = useMessages();
   const primaryEnvironment = usePrimaryEnvironment();
   const network = useEnvironmentQuery(window.desktopBridge ? desktopNetworkAccessStateAtom : null);
   const createCode = useAtomCommand(authEnvironment.createPairingCredential, {

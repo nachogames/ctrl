@@ -12,12 +12,11 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
-import { msg, T, useGT, Var } from "gt-react";
+import { msg, T, useGT, Var, useMessages } from "gt-react";
 import { PlugIcon, RotateCwIcon } from "lucide-react";
 import { useEffect, useEffectEvent, useState } from "react";
 
 import { APP_BASE_NAME } from "~/branding";
-import { m } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
 import { serverEnvironment } from "~/state/server";
 import { useEnvironmentScope } from "~/state/session";
@@ -68,6 +67,7 @@ function reportFailure(title: string, result: AtomCommandResult<unknown, unknown
  * `restartingFrom` stays set until a check answers from the new process.
  */
 export function useRestartServerForCursorMcp(environmentId: EnvironmentId | null) {
+  const m = useMessages();
   const canMaintain = useEnvironmentScope(environmentId, AuthEnvironmentMaintainScope);
   const restartServer = useAtomCommand(serverEnvironment.cursorMcpRestartServer, {
     reportFailure: false,
@@ -116,6 +116,7 @@ export function useCursorMcpStatus(input: {
   /** The first message loads the folder, which changes the answer, so it re-checks. */
   readonly firstTurn: boolean;
 }) {
+  const m = useMessages();
   const { environmentId, folder } = input;
   const canRead = useEnvironmentScope(environmentId, AuthOrchestrationReadScope);
   const canManage = useEnvironmentScope(environmentId, AuthProvidersManageScope);

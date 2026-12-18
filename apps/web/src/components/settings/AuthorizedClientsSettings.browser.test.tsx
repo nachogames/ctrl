@@ -1,12 +1,15 @@
+import { RegistryContext } from "@effect/atom-react";
 import {
   AuthStandardClientScopes,
   EnvironmentId,
   managedCapabilityDenial,
   type ManagedPolicySummary,
 } from "@t3tools/contracts";
+import type { Atom } from "effect/reactivity";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import "~/index.css";
+import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { render } from "../../../test/render";
 import { AuthorizedClientsHeaderAction, PairingClientsList } from "./AuthorizedClientsSettings";
 
@@ -15,23 +18,30 @@ const serviceId = EnvironmentId.make("service");
 
 const state = vi.hoisted(() => ({
   primaryEnvironmentId: null as string | null,
-  policies: new Map<string, unknown>(),
+  policiesAtom: null as unknown,
 }));
 
 vi.mock(import("../../state/environments"), async (original) => ({
   ...(await original()),
   usePrimaryEnvironmentId: (() => state.primaryEnvironmentId) as never,
 }));
-vi.mock(import("../../state/entities"), async (original) => ({
-  ...(await original()),
-  useServerConfigs: (() =>
-    new Map(
-      [...state.policies].map(([environmentId, managedPolicy]) => [
-        environmentId,
-        { managedPolicy },
-      ]),
-    )) as never,
-}));
+vi.mock(import("../../state/server"), async (original) => {
+  const [actual, { Atom }] = await Promise.all([original(), import("effect/reactivity")]);
+  const policiesAtom = Atom.make<ReadonlyMap<string, ManagedPolicySummary>>(new Map());
+  state.policiesAtom = policiesAtom;
+  return {
+    ...actual,
+    serverEnvironment: {
+      ...actual.serverEnvironment,
+      configValueAtom: Atom.family((environmentId: EnvironmentId) =>
+        Atom.make((get) => {
+          const managedPolicy = get(policiesAtom).get(environmentId);
+          return managedPolicy === undefined ? undefined : { managedPolicy };
+        }),
+      ) as never,
+    },
+  };
+});
 vi.mock(import("../../state/use-atom-command"), async (original) => ({
   ...(await original()),
   useAtomCommand: (() => vi.fn()) as never,
@@ -45,25 +55,30 @@ const remoteClientsOff: ManagedPolicySummary = {
 
 function setup(policies: ReadonlyArray<readonly [EnvironmentId, ManagedPolicySummary]>) {
   state.primaryEnvironmentId = localId;
-  state.policies = new Map(policies);
+  appAtomRegistry.set(
+    state.policiesAtom as Atom.Writable<ReadonlyMap<string, ManagedPolicySummary>>,
+    new Map(policies),
+  );
 }
 
 const renderHeader = (environmentId: EnvironmentId) =>
   render(
-    <AuthorizedClientsHeaderAction
-      environmentId={environmentId}
-      onPairingLinkCreated={() => {}}
-      clientSessions={null}
-      isRevokingOtherClients={false}
-      onRevokeOtherClients={() => {}}
-      delegatableScopes={[]}
-      share={{
-        servedByEnvironment: true,
-        endpointUrl: null,
-        endpoints: [],
-        defaultEndpointKey: null,
-      }}
-    />,
+    <RegistryContext.Provider value={appAtomRegistry}>
+      <AuthorizedClientsHeaderAction
+        environmentId={environmentId}
+        onPairingLinkCreated={() => {}}
+        clientSessions={null}
+        isRevokingOtherClients={false}
+        onRevokeOtherClients={() => {}}
+        delegatableScopes={[]}
+        share={{
+          servedByEnvironment: true,
+          endpointUrl: null,
+          endpoints: [],
+          defaultEndpointKey: null,
+        }}
+      />
+    </RegistryContext.Provider>,
   );
 
 describe("AuthorizedClientsHeaderAction", () => {

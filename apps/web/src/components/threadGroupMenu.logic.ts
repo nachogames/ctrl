@@ -1,8 +1,8 @@
 import type { ContextMenuItem } from "@t3tools/contracts";
 import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
-import { msg } from "gt-react";
+import { mSource, msg } from "gt-react";
 
-import { m, type MessageResolver } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 
 import {
   buildMoveToProjectMenuItems,
@@ -62,7 +62,7 @@ export function isThreadGroupSnoozed(
 /** Snooze presets as a submenu, shared by the group menu and a grouped chat's menu. */
 export function groupSnoozeChildren(
   presets: ReadonlyArray<SnoozePreset>,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): ReadonlyArray<ContextMenuItem<`snooze-group:${string}`>> {
   return [
     ...presets.map((preset) => ({
@@ -75,7 +75,7 @@ export function groupSnoozeChildren(
 
 export function buildThreadGroupMenuItems(
   state: ThreadGroupMenuState,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): ReadonlyArray<ContextMenuItem<ThreadGroupMenuId>> {
   if (!state.supports.threadGroups) {
     return [{ id: "open-group-panel", label: resolve(msg("Open group panel")) }];

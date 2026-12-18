@@ -66,11 +66,13 @@ import * as TaskFolders from "../../../workspace/TaskFolders.ts";
 import * as WorkspaceFolders from "../../../workspace/WorkspaceFolders.ts";
 import * as McpSignIn from "../../../mcpApps/McpSignIn.ts";
 import * as Workflows from "../../../workflows/Workflows.ts";
+import * as HomeWidgets from "../../../homeWidgets.ts";
 import * as HostResources from "../../../resourceTelemetry/HostResources.ts";
 import * as ThreadImportService from "../../../orchestration-v2/ThreadImportService.ts";
 import * as ReviewSessions from "../../../persistence/ReviewSessions.ts";
 import * as ThreadWorkspaceService from "../../../project/ThreadWorkspaceService.ts";
-import * as HandoffTestkit from "../../../peer/handoff/ThreadHandoff.testkit.ts";
+import * as HandoffImport from "../../../peer/handoff/HandoffImport.ts";
+import * as ThreadHandoff from "../../../peer/handoff/ThreadHandoff.ts";
 
 const layerStubServices = Layer.mergeAll(
   ThreadViewers.layer,
@@ -118,8 +120,10 @@ const layerStubServices = Layer.mergeAll(
   Layer.mock(ThreadImportService.ThreadImportService)({}),
   Layer.mock(ThreadWorkspaceService.ThreadWorkspaceService)({}),
   Layer.mock(ReviewSessions.ReviewSessionRepository)({}),
-  HandoffTestkit.layerUnused,
-  Workflows.layerDisabled,
+  Layer.mock(ThreadHandoff.ThreadHandoff)({}),
+  Layer.mock(HandoffImport.HandoffImport)({}),
+  Layer.succeed(Workflows.Workflows, Workflows.off),
+  Layer.mock(HomeWidgets.HomeWidgetService)({}),
   MilestoneHub.layer,
   notHomeLayer,
   Layer.mock(RemoteMcpServers.RemoteMcpServers)({

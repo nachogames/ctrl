@@ -134,24 +134,24 @@ export function PullRequestListGroups({
       <Fragment key={entryKey}>
         {index > 0 ? <Separator /> : null}
         <PullRequestRow
-        statsKey={entryKey}
-        statsRef={statsRef}
-        entry={entry}
-        showProjectTitle
-        showProvider={showProvider}
-        {...(environmentLabel !== undefined ? { environmentLabel } : {})}
-        matchedElsewhere={
-          query.length > 0 && scorePullRequestMatch(entry, query) <= MATCHED_ELSEWHERE_SCORE
-        }
-        selected={isSelected(entry)}
-        onSelect={onSelect}
-        onIntent={onIntent}
-        hostActions={hostActionsOf(entry)}
-        onActed={onActed}
-        closing={closingKeys.has(entryKey)}
-        sweeping={sweepingKeys.has(entryKey)}
-        onCloseSweepStart={onCloseSweepStart}
-      />
+          statsKey={entryKey}
+          statsRef={statsRef}
+          entry={entry}
+          showProjectTitle
+          showProvider={showProvider}
+          {...(environmentLabel !== undefined ? { environmentLabel } : {})}
+          matchedElsewhere={
+            query.length > 0 && scorePullRequestMatch(entry, query) <= MATCHED_ELSEWHERE_SCORE
+          }
+          selected={isSelected(entry)}
+          onSelect={onSelect}
+          onIntent={onIntent}
+          hostActions={hostActionsOf(entry)}
+          onActed={onActed}
+          closing={closingKeys.has(entryKey)}
+          sweeping={sweepingKeys.has(entryKey)}
+          onCloseSweepStart={onCloseSweepStart}
+        />
       </Fragment>
     );
   };

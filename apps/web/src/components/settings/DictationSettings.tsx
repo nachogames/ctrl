@@ -6,7 +6,7 @@ import {
   type EnvironmentId,
   resolveEnvironmentMachineKind,
 } from "@t3tools/contracts";
-import { msg, T, useGT, useMessages } from "gt-react";
+import { mSource, msg, T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
 import {
@@ -14,7 +14,7 @@ import {
   useClientSettings,
   useClientSettingsHydrated,
 } from "~/hooks/useSettings";
-import { m, type MessageResolver } from "~/i18n/messages";
+import type { MessageResolver } from "~/i18n/messages";
 import { formatBytes } from "~/lib/formatBytes";
 import { cn } from "~/lib/utils";
 import {
@@ -47,7 +47,7 @@ function percent(state: Extract<DictationInstallState, { _tag: "installing" }>):
 /** Status of Apple's on-device language assets, which macOS fetches itself. */
 function appleStatus(
   state: DictationState,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): { readonly label: string; readonly failed: boolean } {
   const assets = state.apple.assets;
   if (assets._tag === "failed")
@@ -78,7 +78,7 @@ function appleStatus(
 /** Status of the active engine on one environment, and whether Retry applies. */
 function activeModelStatus(
   state: DictationState,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): {
   readonly label: string;
   readonly failed: boolean;
@@ -119,7 +119,7 @@ function activeModelStatus(
 }
 
 /** Short readiness label for an environment in the device picker. */
-function readinessLabel(state: DictationState | null, resolve: MessageResolver = m): string {
+function readinessLabel(state: DictationState | null, resolve: MessageResolver = mSource): string {
   if (state === null) return resolve(msg("Unavailable"));
   if (!state.supported) return resolve(msg("Not supported"));
   if (state.ready) return resolve(msg("Ready"));

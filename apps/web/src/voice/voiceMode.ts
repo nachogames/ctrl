@@ -1,5 +1,4 @@
-import { msg } from "gt-react";
-import { m } from "~/i18n/messages";
+import { getMessages, msg } from "gt-react";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
@@ -144,24 +143,27 @@ voiceMode.subscribe((state) => {
     EnvironmentId.make(state.target.environmentId),
     ThreadId.make(state.target.threadId),
   );
-  if (state.error !== null) {
-    toastManager.add(
-      stackedThreadToast({
-        type: "error",
-        title:
-          previousPhase === "active"
-            ? m(msg("Voice conversation ended"))
-            : m(msg("Couldn't start voice")),
-        description: state.error,
-        data: { threadRef },
-      }),
-    );
-  } else if (state.endedReason !== null) {
-    toastManager.add({
-      type: "info",
-      title: describeVoiceEnd(state.endedReason, m),
-      data: { threadRef },
-    });
-  }
+  const { error, endedReason } = state;
   voiceMode.dismiss();
+  void getMessages().then((m) => {
+    if (error !== null) {
+      toastManager.add(
+        stackedThreadToast({
+          type: "error",
+          title:
+            previousPhase === "active"
+              ? m(msg("Voice conversation ended"))
+              : m(msg("Couldn't start voice")),
+          description: error,
+          data: { threadRef },
+        }),
+      );
+    } else if (endedReason !== null) {
+      toastManager.add({
+        type: "info",
+        title: describeVoiceEnd(endedReason, m),
+        data: { threadRef },
+      });
+    }
+  });
 });

@@ -1,5 +1,4 @@
-import { msg } from "gt-react";
-import { m } from "~/i18n/messages";
+import { getMessages, type M, msg } from "gt-react";
 import { DICTATION_SAMPLE_RATE } from "@t3tools/contracts";
 
 import processorUrl from "./pcmProcessor.worklet.ts?worker&url";
@@ -9,7 +8,7 @@ const PROCESSOR_NAME = "t3-dictation-pcm";
 const FRAME_SAMPLES = DICTATION_SAMPLE_RATE / 10;
 const FLUSH_TIMEOUT_MS = 300;
 
-function microphoneErrorMessage(error: unknown): string {
+function microphoneErrorMessage(error: unknown, m: M): string {
   const name = error instanceof DOMException ? error.name : null;
   if (name === "NotAllowedError" || name === "SecurityError") {
     return m(
@@ -51,6 +50,7 @@ export class PcmCapture {
     this.release();
     const generation = this.generation;
     if (!navigator.mediaDevices?.getUserMedia || typeof AudioWorkletNode === "undefined") {
+      const m = await getMessages();
       return {
         granted: false,
         message: m(
@@ -76,10 +76,11 @@ export class PcmCapture {
       });
     } catch (error) {
       if (generation === this.generation) this.release();
-      return { granted: false, message: microphoneErrorMessage(error) };
+      return { granted: false, message: microphoneErrorMessage(error, await getMessages()) };
     }
     if (generation !== this.generation) {
       for (const track of stream.getTracks()) track.stop();
+      const m = await getMessages();
       return { granted: false, message: m(msg("Voice input was cancelled.")) };
     }
     this.stream = stream;

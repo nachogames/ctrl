@@ -80,6 +80,7 @@ export * from "./scheduledTask.ts";
 export * from "./plugins.ts";
 export * from "./reviewSession.ts";
 export * from "./cursorMcp.ts";
+export * from "./homeWidget.ts";
 export * from "./milestones.ts";
 export * from "./workflow.ts";
 export * from "./worktreeMcp.ts";

@@ -1,7 +1,7 @@
 import type { ContextMenuItem, ThreadGroupId } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import { mSource, msg } from "gt-react";
 
-import { m, type MessageResolver } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 
 /**
  * Ids for a chat's "Move to group…" submenu and "Remove from group". A target
@@ -29,7 +29,7 @@ export function buildMoveToGroupMenuItems(
     readonly groups: ReadonlyArray<MoveToGroupCandidate>;
     readonly currentGroupId: ThreadGroupId | null;
   },
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): ReadonlyArray<ContextMenuItem<MoveToGroupMenuId>> {
   const groups = input.groups
     .filter((group) => group.visible)

@@ -1,9 +1,8 @@
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, IssueRef } from "@t3tools/contracts";
-import { msg, T, useGT } from "gt-react";
+import { msg, T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
-import { m } from "~/i18n/messages";
 import { issueEnvironment } from "~/state/issues";
 import { useAtomCommand } from "~/state/use-atom-command";
 
@@ -27,6 +26,7 @@ export function IssueReplyBox({
   name: string;
   onDone: () => void;
 }) {
+  const m = useMessages();
   const gt = useGT();
   const [body, setBody] = useState("");
   const [posting, setPosting] = useState(false);

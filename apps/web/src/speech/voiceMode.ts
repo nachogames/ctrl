@@ -1,6 +1,5 @@
-import { msg } from "gt-react";
+import { type M, mSource, msg } from "gt-react";
 
-import { m } from "~/i18n/messages";
 import { useSyncExternalStore } from "react";
 
 import { replySpeaker } from "./replySpeaker";
@@ -37,10 +36,13 @@ export function useSpokenCaption() {
  * What voice needs that is missing in a thread without Codex voice, as a hint
  * naming where to turn it on; null when dictation and spoken replies are ready.
  */
-export function voiceUnavailableReason(input: {
-  readonly dictationReady: boolean;
-  readonly spokenRepliesReady: boolean;
-}): string | null {
+export function voiceUnavailableReason(
+  input: {
+    readonly dictationReady: boolean;
+    readonly spokenRepliesReady: boolean;
+  },
+  m: M = mSource,
+): string | null {
   if (!input.dictationReady && !input.spokenRepliesReady)
     return m(msg("Turn on Dictation and Spoken replies in Settings → Devices"));
   if (!input.dictationReady) return m(msg("Turn on Dictation in Settings → Devices"));

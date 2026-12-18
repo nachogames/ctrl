@@ -280,9 +280,9 @@ const sharingPlugin: NonNullable<ExpoConfig["plugins"]>[number] = [
 ];
 
 const MICROPHONE_PERMISSION =
-  "Allow Ctrl to use your microphone for voice input and voice conversations.";
+  "Allow Ctrl to use your microphone for voice input, voice conversations, and video recording.";
 const CAMERA_PERMISSION =
-  "Allow Ctrl to use your camera to scan pairing QR codes and take photos to attach.";
+  "Allow Ctrl to use your camera to scan pairing QR codes and capture photos and videos to attach.";
 
 // Match iOS PostScript names on Android so RN and the native composer share fonts before runtime loading.
 
@@ -291,7 +291,7 @@ const config: ExpoConfig = {
   slug: "ctrl",
   platforms: ["ios", "android"],
   scheme: variant.scheme,
-  version: repoEnv.T3CODE_MOBILE_VERSION ?? "2.5.0",
+  version: repoEnv.T3CODE_MOBILE_VERSION ?? "2.6.2",
   runtimeVersion: {
     // Skip costly fingerprinting on dev launches; preview and production OTAs require matching native projects.
     policy: runtimeVersionPolicy,
@@ -489,9 +489,9 @@ const config: ExpoConfig = {
       "expo-camera",
       {
         cameraPermission: CAMERA_PERMISSION,
-        microphonePermission: false,
+        microphonePermission: MICROPHONE_PERMISSION,
         barcodeScannerEnabled: true,
-        recordAudioAndroid: false,
+        recordAudioAndroid: true,
       },
     ],
     [

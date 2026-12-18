@@ -6,9 +6,9 @@ import type {
 } from "@t3tools/contracts";
 import { projectScriptTerminalId } from "@t3tools/shared/projectScripts";
 import { loopbackPort } from "@t3tools/shared/threadGroups";
-import { msg, part, plural } from "gt-react";
+import { mSource, msg, part, plural } from "gt-react";
 
-import { m, type MessageResolver } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 
 import { isRunnableScript, webUrl } from "./GroupGlanceCards.logic";
 
@@ -201,7 +201,7 @@ export function runningView(
     readonly currentThreadId: ThreadId;
     readonly now: number;
   },
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): RunningView {
   const manualResources = input.manual;
   const runnable = input.scripts.filter(isRunnableScript);

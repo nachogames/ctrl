@@ -1,10 +1,9 @@
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import { msg, useMessages } from "gt-react";
 
 import { useComposerDraftStore } from "~/composerDraftStore";
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
-import { m } from "~/i18n/messages";
 import { useRightPanelStore, type IssueSurfaceTarget } from "~/rightPanelStore";
 
 /**
@@ -12,6 +11,7 @@ import { useRightPanelStore, type IssueSurfaceTarget } from "~/rightPanelStore";
  * it, so the agent's model and mode are still picked before the first send.
  */
 export function useStartIssueChat() {
+  const m = useMessages();
   const newThread = useNewThreadHandler();
   return async (environmentId: EnvironmentId, issue: IssueSurfaceTarget, text: string) => {
     const opened = await newThread(

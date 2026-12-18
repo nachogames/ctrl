@@ -1,5 +1,4 @@
-import { msg } from "gt-react";
-import { m } from "~/i18n/messages";
+import { msg, useMessages } from "gt-react";
 import { RegistryContext } from "@effect/atom-react";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import {
@@ -49,6 +48,7 @@ export function ThreadVoiceHost() {
 }
 
 function ThreadVoiceSession(props: { readonly target: ScopedThreadRef }) {
+  const m = useMessages();
   const { target } = props;
   const registry = use(RegistryContext);
   const thread = useThreadShell(target);
@@ -62,6 +62,7 @@ function ThreadVoiceSession(props: { readonly target: ScopedThreadRef }) {
   const reply = useSpokenCaption();
 
   const resolveDictationEnvironment = useStableCallback(() => dictationEnvironmentId);
+  const resolveMessage = useStableCallback((message: string) => m(message));
   const send = useStableCallback((text: string, endOfTurnAt: number | null) => {
     if (thread === null) return;
     setHeard(text);
@@ -105,7 +106,7 @@ function ThreadVoiceSession(props: { readonly target: ScopedThreadRef }) {
     const streaming = createStreamingDictation({
       registry,
       resolveEnvironmentId: resolveDictationEnvironment,
-      interrupt: (message) => void controller?.interruptRecording(message),
+      interrupt: (message) => void controller?.interruptRecording({ message }),
       rewriteTranscript: (text) => text,
       showPartial: setHeard,
       handsFree: () => true,
@@ -132,7 +133,10 @@ function ThreadVoiceSession(props: { readonly target: ScopedThreadRef }) {
         if (stopped) return;
         if (state.phase === "error") {
           if (state.error !== NO_SPEECH_DETECTED_MESSAGE) {
-            toastManager.add({ type: "error", title: state.error ?? m(msg("Voice stopped")) });
+            toastManager.add({
+              type: "error",
+              title: state.error ?? resolveMessage(msg("Voice stopped")),
+            });
             threadVoice.stop();
             return;
           }
@@ -140,7 +144,7 @@ function ThreadVoiceSession(props: { readonly target: ScopedThreadRef }) {
           if (Date.now() - lastActivityAt > VOICE_IDLE_TIMEOUT_MS) {
             toastManager.add({
               type: "info",
-              title: m(msg("Voice ended after a minute of silence")),
+              title: resolveMessage(msg("Voice ended after a minute of silence")),
             });
             threadVoice.stop();
             return;
@@ -192,7 +196,7 @@ function ThreadVoiceSession(props: { readonly target: ScopedThreadRef }) {
       replySpeaker.stop();
       setVoiceMode(false);
     };
-  }, [registry, resolveDictationEnvironment, send, setVoiceMode, target]);
+  }, [registry, resolveDictationEnvironment, resolveMessage, send, setVoiceMode, target]);
 
   // Runs after the effect above attached the conversation, so the first update lands too.
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- mirrors mute and captions into localVoice, which every voice strip reads

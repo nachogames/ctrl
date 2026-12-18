@@ -19,7 +19,7 @@ import {
   type ThreadId,
 } from "@t3tools/contracts";
 import { useRouter } from "@tanstack/react-router";
-import { msg } from "gt-react";
+import { type M, msg, useMessages } from "gt-react";
 
 import {
   groupWithTarget,
@@ -32,7 +32,6 @@ import {
 import { sidebarActivityMs } from "../components/Sidebar.logic";
 import { THREAD_HANDOFF_PROMPT } from "../components/threadActionMenu.logic";
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
-import { m } from "../i18n/messages";
 import { readLocalApi } from "../localApi";
 import { useRightPanelStore } from "../rightPanelStore";
 import {
@@ -51,7 +50,7 @@ import { applyThreadGroupSettlement } from "./threadGroupSettlement";
 import * as ThreadUndo from "@t3tools/client-runtime/state/thread-undo";
 import { type NewThreadHandler, useNewThreadHandler } from "./useHandleNewThread";
 
-function failureToast(title: string, error: unknown) {
+function failureToast(title: string, error: unknown, m: M) {
   toastManager.add(
     stackedThreadToast({
       type: "error",
@@ -61,9 +60,9 @@ function failureToast(title: string, error: unknown) {
   );
 }
 
-function toastCommandFailure(title: string, result: AtomCommandResult<unknown, unknown>) {
+function toastCommandFailure(title: string, result: AtomCommandResult<unknown, unknown>, m: M) {
   if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
-    failureToast(title, squashAtomCommandFailure(result));
+    failureToast(title, squashAtomCommandFailure(result), m);
   }
 }
 
@@ -71,7 +70,7 @@ function toastCommandFailure(title: string, result: AtomCommandResult<unknown, u
  * Every menu hides group actions on a server without chat groups; this catches
  * the entry points that cannot (keybindings, stale views) before anything is sent.
  */
-function groupsUnavailable(environmentId: EnvironmentThreadShell["environmentId"]): boolean {
+function groupsUnavailable(environmentId: EnvironmentThreadShell["environmentId"], m: M): boolean {
   if (readEnvironmentSupportsThreadGroups(environmentId)) return false;
   toastManager.add({
     type: "error",
@@ -89,8 +88,9 @@ function groupsUnavailable(environmentId: EnvironmentThreadShell["environmentId"
 export async function startChatInGroup(
   group: EnvironmentThreadGroup,
   handleNewThread: NewThreadHandler,
+  m: M,
 ): Promise<void> {
-  if (groupsUnavailable(group.environmentId)) return;
+  if (groupsUnavailable(group.environmentId, m)) return;
   if (!readEnvironmentScope(group.environmentId, AuthOrchestrationOperateScope)) {
     toastManager.add({
       type: "error",
@@ -109,7 +109,7 @@ export async function startChatInGroup(
     }),
   );
   if (result._tag === "Failure") {
-    failureToast("Could not create chat", squashAtomCommandFailure(result));
+    failureToast("Could not create chat", squashAtomCommandFailure(result), m);
   }
 }
 
@@ -166,6 +166,7 @@ export function canHandOffThread(thread: Pick<EnvironmentThreadShell, "runtime">
 async function confirmWorkspaceSwitch(
   thread: Pick<EnvironmentThreadShell, "title">,
   group: Pick<EnvironmentThreadGroup, "title" | "branch" | "worktreePath">,
+  m: M,
 ): Promise<boolean> {
   const api = readLocalApi();
   if (!api) {
@@ -188,6 +189,7 @@ async function confirmWorkspaceSwitch(
  * failure with the server's message.
  */
 export function useThreadGroupActions() {
+  const m = useMessages();
   const router = useRouter();
   const handleNewThread = useNewThreadHandler();
   const updateGroup = useOrchestrationCommand(threadGroupCommands.update, {
@@ -226,7 +228,8 @@ export function useThreadGroupActions() {
       input: { groupId: group.id, patch },
     });
     if (result._tag === "Success") return true;
-    if (!isAtomCommandInterrupted(result)) failureToast(failure, squashAtomCommandFailure(result));
+    if (!isAtomCommandInterrupted(result))
+      failureToast(failure, squashAtomCommandFailure(result), m);
     return false;
   };
 
@@ -261,6 +264,7 @@ export function useThreadGroupActions() {
         failureToast(
           settled ? "Failed to settle group" : "Failed to un-settle group",
           squashAtomCommandFailure(outcome.result),
+          m,
         );
       }
       return;
@@ -272,6 +276,7 @@ export function useThreadGroupActions() {
           ? "Some chats in the group did not settle"
           : "Some chats in the group did not un-settle",
         squashAtomCommandFailure(memberFailure),
+        m,
       );
     }
     showThreadUndoNotice({
@@ -284,7 +289,7 @@ export function useThreadGroupActions() {
   };
 
   const newChatInGroup = (group: EnvironmentThreadGroup) =>
-    startChatInGroup(group, handleNewThread);
+    startChatInGroup(group, handleNewThread, m);
 
   /**
    * Moves a chat into `group`. A chat in another workspace asks first, then
@@ -294,7 +299,7 @@ export function useThreadGroupActions() {
     thread: EnvironmentThreadShell,
     group: Pick<EnvironmentThreadGroup, "id" | "title" | "branch" | "worktreePath">,
   ) => {
-    if (groupsUnavailable(thread.environmentId)) return false;
+    if (groupsUnavailable(thread.environmentId, m)) return false;
     const outcome = await moveWithWorkspaceConfirm({
       move: (adoptGroupWorkspace) =>
         moveThreadCommand({
@@ -307,9 +312,9 @@ export function useThreadGroupActions() {
         }),
       failureOf: (result) =>
         result._tag === "Failure" ? squashAtomCommandFailure(result) : undefined,
-      confirm: () => confirmWorkspaceSwitch(thread, group),
+      confirm: () => confirmWorkspaceSwitch(thread, group, m),
     });
-    if (outcome.kind === "failed") toastCommandFailure("Failed to move chat", outcome.result);
+    if (outcome.kind === "failed") toastCommandFailure("Failed to move chat", outcome.result, m);
     return outcome.kind === "moved";
   };
 
@@ -321,7 +326,7 @@ export function useThreadGroupActions() {
     },
   ) => {
     const first = threads[0];
-    if (first === undefined || groupsUnavailable(first.environmentId)) return null;
+    if (first === undefined || groupsUnavailable(first.environmentId, m)) return null;
     const result = await createGroup({
       environmentId: first.environmentId,
       input: {
@@ -333,7 +338,7 @@ export function useThreadGroupActions() {
     });
     if (result._tag === "Success") return result.value.group;
     if (!isAtomCommandInterrupted(result)) {
-      failureToast("Failed to create group", squashAtomCommandFailure(result));
+      failureToast("Failed to create group", squashAtomCommandFailure(result), m);
     }
     return null;
   };
@@ -410,18 +415,22 @@ export function useThreadGroupActions() {
      * workspace), then move the dragged chat in.
      */
     groupThreadWith: async (target: EnvironmentThreadShell, moved: EnvironmentThreadShell) => {
-      if (groupsUnavailable(target.environmentId)) return;
+      if (groupsUnavailable(target.environmentId, m)) return;
       const groupId = newThreadGroupId();
       const createCommandId = CommandId.make(`thread-group-create:${groupId}`);
       await groupWithTarget({
         needsWorkspaceSwitch: workspacesDiffer(moved, target),
         // The group takes the target's workspace and, before a rename, its branch as title.
         confirm: () =>
-          confirmWorkspaceSwitch(moved, {
-            title: `“${target.title}”`,
-            branch: target.branch,
-            worktreePath: target.worktreePath,
-          }),
+          confirmWorkspaceSwitch(
+            moved,
+            {
+              title: `“${target.title}”`,
+              branch: target.branch,
+              worktreePath: target.worktreePath,
+            },
+            m,
+          ),
         create: () => createGroupWith([target], { groupId, commandId: createCommandId }),
         move: async (group, adoptGroupWorkspace) => {
           const result = await moveThreadCommand({
@@ -432,7 +441,7 @@ export function useThreadGroupActions() {
               ...(adoptGroupWorkspace ? { adoptGroupWorkspace } : {}),
             },
           });
-          toastCommandFailure("Failed to move chat", result);
+          toastCommandFailure("Failed to move chat", result, m);
           return result._tag === "Success";
         },
         deleteGroup: async (group) => {
@@ -440,7 +449,7 @@ export function useThreadGroupActions() {
             environmentId: target.environmentId,
             input: { groupId: group.id, commandId: CommandId.make(`${createCommandId}:undo`) },
           });
-          toastCommandFailure("Failed to remove the new group", result);
+          toastCommandFailure("Failed to remove the new group", result, m);
           return result._tag === "Success";
         },
       });
@@ -450,7 +459,7 @@ export function useThreadGroupActions() {
         environmentId: thread.environmentId,
         input: { threadId: thread.id, groupId: null },
       });
-      toastCommandFailure("Failed to remove chat from group", result);
+      toastCommandFailure("Failed to remove chat from group", result, m);
     },
     /**
      * Asks the chat's own agent to write the handoff summary: the fixed
@@ -459,7 +468,7 @@ export function useThreadGroupActions() {
      */
     handOffThread: async (thread: EnvironmentThreadShell) => {
       // Without groups the agent has no t3_group_handoff, so the prompt would waste a turn.
-      if (groupsUnavailable(thread.environmentId)) return;
+      if (groupsUnavailable(thread.environmentId, m)) return;
       if (!readEnvironmentScope(thread.environmentId, AuthOrchestrationOperateScope)) {
         toastManager.add({
           type: "error",
@@ -492,14 +501,14 @@ export function useThreadGroupActions() {
           dispatchMode: "queue",
         },
       });
-      toastCommandFailure("Could not hand off", result);
+      toastCommandFailure("Could not hand off", result, m);
     },
     recreateWorktree: async (group: Pick<EnvironmentThreadGroup, "environmentId" | "id">) => {
       const result = await recreateWorktreeCommand({
         environmentId: group.environmentId,
         input: { groupId: group.id },
       });
-      toastCommandFailure("Failed to recreate worktree", result);
+      toastCommandFailure("Failed to recreate worktree", result, m);
     },
     pinGroup: (group: EnvironmentThreadGroup) =>
       patchGroup(group, { pinnedAt: new Date().toISOString() }, "Failed to pin group"),
@@ -537,7 +546,7 @@ export function useThreadGroupActions() {
         input: { groupId: group.id },
       });
       if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
-        failureToast("Failed to ungroup", squashAtomCommandFailure(result));
+        failureToast("Failed to ungroup", squashAtomCommandFailure(result), m);
       }
     },
     /**

@@ -4,10 +4,10 @@ import {
   type HostBattery,
   resolveEnvironmentMachineKind,
 } from "@t3tools/contracts";
-import { msg, useGT, useMessages } from "gt-react";
+import { mSource, msg, useGT, useMessages } from "gt-react";
 
 import { cn } from "../lib/utils";
-import { m, type MessageResolver } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 import { useEnvironment } from "../state/environments";
 import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "./ui/tooltip";
@@ -21,7 +21,7 @@ function batteryFillClassName(percent: number): string {
   return "fill-success";
 }
 
-export function batteryLabel(battery: HostBattery, resolve: MessageResolver = m): string {
+export function batteryLabel(battery: HostBattery, resolve: MessageResolver = mSource): string {
   const percent = battery.percent;
   return battery.pluggedIn
     ? resolve(msg`${{ percent }}% · Plugged in`)
