@@ -17,6 +17,7 @@ import CtrlMigration0006 from "./CtrlMigrations/006_ReviewPostAs.ts";
 import CtrlMigration0007 from "./CtrlMigrations/007_ReviewWriteup.ts";
 import CtrlMigration0008 from "./CtrlMigrations/008_ReviewPendingRequest.ts";
 import CtrlMigration0009 from "./CtrlMigrations/009_AuthTailnetDeviceBlocks.ts";
+import CtrlMigration0010 from "./CtrlMigrations/010_ThreadGroupIcon.ts";
 
 export const CTRL_MIGRATIONS_TABLE = "ctrl_sql_migrations";
 
@@ -30,6 +31,7 @@ export const ctrlMigrationEntries = [
   [7, "ReviewWriteup", CtrlMigration0007],
   [8, "ReviewPendingRequest", CtrlMigration0008],
   [9, "AuthTailnetDeviceBlocks", CtrlMigration0009],
+  [10, "ThreadGroupIcon", CtrlMigration0010],
 ] as const;
 
 /**
@@ -47,7 +49,7 @@ export interface RunCtrlMigrationsOptions {
   readonly toMigrationInclusive?: number | undefined;
 }
 
-const hasPendingCtrlMigrations = Effect.fn("hasPendingCtrlMigrations")(function* (
+export const hasPendingCtrlMigrations = Effect.fn("hasPendingCtrlMigrations")(function* (
   toMigrationInclusive: number | undefined,
 ) {
   const sql = yield* SqlClient.SqlClient;

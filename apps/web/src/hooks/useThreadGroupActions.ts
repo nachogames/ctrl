@@ -14,6 +14,7 @@ import {
 import {
   AuthOrchestrationOperateScope,
   CommandId,
+  type ProjectIconOverride,
   ThreadGroupId,
   type ThreadGroupUpdatePayload,
   type ThreadId,
@@ -529,6 +530,8 @@ export function useThreadGroupActions() {
       if (trimmed === group.title) return;
       await patchGroup(group, { title: trimmed }, "Failed to rename group");
     },
+    setGroupIcon: (group: EnvironmentThreadGroup, icon: ProjectIconOverride | null) =>
+      patchGroup(group, { icon }, "Failed to change group icon"),
     ungroup: async (group: EnvironmentThreadGroup) => {
       const api = readLocalApi();
       if (!api) return;

@@ -1,6 +1,7 @@
 import {
   type ApplicationThreadGroupEvent,
   IsoDateTime,
+  ProjectIconOverride,
   type OrchestrationThreadGroupShell,
   ProjectId,
   ThreadGroupHandoff,
@@ -44,6 +45,7 @@ export const ThreadGroupRow = Schema.Struct({
   settledAt: Schema.NullOr(IsoDateTime),
   manualResources: Schema.Array(ThreadGroupManualResource),
   links: Schema.Array(ThreadGroupLink),
+  icon: Schema.NullOr(ProjectIconOverride),
   createdAt: IsoDateTime,
   updatedAt: IsoDateTime,
   deletedAt: Schema.NullOr(IsoDateTime),
@@ -56,6 +58,7 @@ const ThreadGroupDbRow = Schema.Struct({
   lastHandoff: Schema.NullOr(Schema.fromJsonString(ThreadGroupHandoff)),
   manualResources: Schema.fromJsonString(Schema.Array(ThreadGroupManualResource)),
   links: Schema.fromJsonString(Schema.Array(ThreadGroupLink)),
+  icon: Schema.NullOr(Schema.fromJsonString(ProjectIconOverride)),
 });
 
 function toShell(row: ThreadGroupRow): OrchestrationThreadGroupShell {
@@ -73,6 +76,7 @@ function toShell(row: ThreadGroupRow): OrchestrationThreadGroupShell {
     settledAt: row.settledAt,
     manualResources: row.manualResources,
     links: row.links,
+    icon: row.icon,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -132,6 +136,7 @@ export const make = Effect.gen(function* () {
         settled_at AS "settledAt",
         manual_resources_json AS "manualResources",
         links_json AS "links",
+        icon_json AS "icon",
         created_at AS "createdAt",
         updated_at AS "updatedAt",
         deleted_at AS "deletedAt"
@@ -170,6 +175,7 @@ export const make = Effect.gen(function* () {
             settled_at,
             manual_resources_json,
             links_json,
+            icon_json,
             created_at,
             updated_at,
             deleted_at
@@ -188,6 +194,7 @@ export const make = Effect.gen(function* () {
             ${encoded.settledAt},
             ${encoded.manualResources},
             ${encoded.links},
+            ${encoded.icon},
             ${encoded.createdAt},
             ${encoded.updatedAt},
             ${encoded.deletedAt}
@@ -206,6 +213,7 @@ export const make = Effect.gen(function* () {
             settled_at = excluded.settled_at,
             manual_resources_json = excluded.manual_resources_json,
             links_json = excluded.links_json,
+            icon_json = excluded.icon_json,
             created_at = excluded.created_at,
             updated_at = excluded.updated_at,
             deleted_at = excluded.deleted_at
@@ -253,6 +261,7 @@ export const make = Effect.gen(function* () {
           settledAt: null,
           manualResources: [],
           links: [],
+          icon: null,
           createdAt: payload.createdAt,
           updatedAt: payload.updatedAt,
           deletedAt: null,
@@ -283,6 +292,7 @@ export const make = Effect.gen(function* () {
         ...(patch.settledAt === undefined ? {} : { settledAt: patch.settledAt }),
         ...(patch.manualResources === undefined ? {} : { manualResources: patch.manualResources }),
         ...(patch.links === undefined ? {} : { links: patch.links }),
+        ...(patch.icon === undefined ? {} : { icon: patch.icon }),
         updatedAt: patch.updatedAt,
       }).pipe(mapError("apply"));
     },

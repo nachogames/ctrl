@@ -13,6 +13,8 @@ import {
 } from "react";
 
 import { cn } from "~/lib/utils";
+import { groupIconColor, projectIconTintClassName } from "~/projectIconColors";
+import { ThreadGroupIcon } from "../ProjectFavicon";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { useSharedPullRequestSummary } from "~/state/pullRequests";
 import { formatRelativeTimeLabel } from "../../timestampFormat";
@@ -228,6 +230,7 @@ export const SidebarGroupRow = memo(function SidebarGroupRow(props: {
   };
 
   const parked = props.section === "settled" || props.section === "snoozed";
+  const tint = isDragging ? undefined : groupIconColor(group.icon ?? undefined);
   return (
     <li
       ref={setNodeRef}
@@ -246,6 +249,11 @@ export const SidebarGroupRow = memo(function SidebarGroupRow(props: {
         className={cn(
           "group/sidebar-group flex h-8 w-full cursor-pointer items-center gap-2 rounded-md px-1.5 text-left text-sm outline-none select-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           parked ? "text-secondary-label hover:text-sidebar-foreground" : "text-sidebar-foreground",
+          tint &&
+            cn(
+              "relative isolate before:absolute before:inset-0 before:-z-10 before:rounded-md",
+              projectIconTintClassName(tint),
+            ),
           // Lifted like a dragged chat: opaque, so rows passing beneath never show through.
           isDragging && SIDEBAR_LIFTED_ROW_CLASS,
         )}
@@ -275,7 +283,11 @@ export const SidebarGroupRow = memo(function SidebarGroupRow(props: {
             )}
           />
         </button>
-        <LayersIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+        {group.icon ? (
+          <ThreadGroupIcon icon={group.icon} className="size-3.5 shrink-0" />
+        ) : (
+          <LayersIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+        )}
         {props.isRenaming ? (
           <GroupTitleInput
             groupKey={groupKey}

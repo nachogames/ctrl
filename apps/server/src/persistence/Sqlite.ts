@@ -16,6 +16,7 @@ import {
   isDatabaseBusy,
   runMigrations,
 } from "./Migrations.ts";
+import { hasPendingCtrlMigrations } from "./CtrlMigrations.ts";
 import { missingDatabaseError } from "./databaseMigrationHead.ts";
 import { initializeV2Database } from "./initializeV2Database.ts";
 import * as ServerConfig from "../config.ts";
@@ -96,7 +97,8 @@ const makeLayerSetup = <E, R>(migrate: Effect.Effect<unknown, E, R>) =>
       yield* sql`PRAGMA checkpoint_fullfsync = ON;`;
       // PASSIVE checkpoints retain peak WAL size until the last connection closes.
       yield* sql.unsafe(`PRAGMA journal_size_limit = ${WAL_SIZE_LIMIT_BYTES};`);
-      if (latest < BUILD_MIGRATION_HEAD) {
+      // A Ctrl migration can land between upstream syncs, with upstream's ledger already current.
+      if (latest < BUILD_MIGRATION_HEAD || (yield* hasPendingCtrlMigrations(undefined))) {
         // Index builds sort the entire history. Let SQLite spill to disk on the writer worker.
         yield* sql`PRAGMA temp_store = FILE;`;
         yield* migrate;

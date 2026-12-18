@@ -12,6 +12,11 @@ import * as SqlClient from "effect/sql/SqlClient";
 import * as ServerConfig from "../config.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import * as ServerOwnership from "../serverOwnership.ts";
+import {
+  CTRL_MIGRATIONS_TABLE,
+  ctrlMigrationEntries,
+  runCtrlMigrations,
+} from "./CtrlMigrations.ts";
 import { BUILD_MIGRATION_HEAD, migrationManifest, runMigrations } from "./Migrations.ts";
 import * as SqlitePersistence from "./Sqlite.ts";
 
@@ -76,6 +81,33 @@ it.effect("upgrades an existing database on a read-write worker connection", () 
         (config) => config.filename === dbPath && config.writerWorker === true && !config.readonly,
       ),
     ).toBe(true);
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+it.effect("runs a pending Ctrl migration when upstream's ledger is already current", () =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const tempDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-sqlite-ctrl-" });
+    const dbPath = path.join(tempDir, "state.sqlite");
+    const latestCtrlId = ctrlMigrationEntries.at(-1)![0];
+
+    yield* Effect.gen(function* () {
+      yield* runMigrations({ toMigrationInclusive: BUILD_MIGRATION_HEAD });
+      yield* runCtrlMigrations({ toMigrationInclusive: latestCtrlId - 1 });
+    }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: dbPath })));
+
+    const recorded = yield* Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      return yield* sql<{ readonly id: number }>`
+        SELECT MAX(migration_id) AS id FROM ${sql(CTRL_MIGRATIONS_TABLE)}
+      `;
+    }).pipe(
+      Effect.provide(
+        SqlitePersistence.layerFromPath(dbPath).pipe(Layer.provide(NodeServices.layer)),
+      ),
+    );
+    assert.strictEqual(recorded[0]?.id, latestCtrlId);
   }).pipe(Effect.provide(NodeServices.layer)),
 );
 

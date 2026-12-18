@@ -54,6 +54,7 @@ const group = (
   settledAt: null,
   manualResources,
   links: [],
+  icon: null,
   createdAt: at,
   updatedAt: at,
 });

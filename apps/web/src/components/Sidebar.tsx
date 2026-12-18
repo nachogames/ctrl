@@ -94,7 +94,9 @@ import {
   UserFilledIcon,
 } from "./Icons";
 import {
+  lazy,
   memo,
+  Suspense,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -587,6 +589,11 @@ const HOME_ROW_STATUS: Record<
     className: "text-success",
   },
 };
+
+const loadProjectIconPicker = () => import("./settings/ProjectIconPickerDialog");
+const ProjectIconPickerDialog = lazy(() =>
+  loadProjectIconPicker().then((module) => ({ default: module.ProjectIconPickerDialog })),
+);
 
 /**
  * The fixed row for the current Home thread, above every other row. Home has
@@ -4337,6 +4344,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   );
 
   const [renamingGroupKey, setRenamingGroupKey] = useState<string | null>(null);
+  const [iconGroupKey, setIconGroupKey] = useState<string | null>(null);
+  const iconGroup = iconGroupKey === null ? undefined : groupEntryByKey.get(iconGroupKey)?.group;
   const cancelGroupRename = useStableCallback(() => setRenamingGroupKey(null));
   const commitGroupRename = useStableCallback((groupKey: string, title: string) => {
     setRenamingGroupKey(null);
@@ -4422,6 +4431,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             return;
           case "rename-group":
             setRenamingGroupKey(groupKey);
+            return;
+          case "change-group-icon":
+            // A dialog that mounts while the menu is still closing dismisses itself; load it first.
+            await loadProjectIconPicker();
+            setIconGroupKey(groupKey);
             return;
           case "pin-group":
             await groupActions.pinGroup(group);
@@ -5410,6 +5424,21 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         </SidebarGroup>
       </SidebarContent>
       <SidebarChromeFooter isElectron={isElectron} />
+      {iconGroup ? (
+        <Suspense fallback={null}>
+          <ProjectIconPickerDialog
+            open
+            current={iconGroup.icon}
+            projectName={iconGroup.title}
+            title={gt`Choose group icon`}
+            onOpenChange={(open) => {
+              if (!open) setIconGroupKey(null);
+            }}
+            onSelect={(icon) => void groupActions.setGroupIcon(iconGroup, icon)}
+            onRemove={() => void groupActions.setGroupIcon(iconGroup, null)}
+          />
+        </Suspense>
+      ) : null}
     </SidebarFolderDrop>
   );
 }

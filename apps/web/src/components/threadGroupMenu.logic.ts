@@ -14,6 +14,7 @@ import {
 export type ThreadGroupMenuId =
   | "new-chat-in-group"
   | "rename-group"
+  | "change-group-icon"
   | "pin-group"
   | "unpin-group"
   | "snooze-group"
@@ -87,6 +88,7 @@ export function buildThreadGroupMenuItems(
       icon: "message-square-plus",
     },
     { id: "rename-group", label: resolve(msg("Rename…")), icon: "pencil", separatorBefore: true },
+    { id: "change-group-icon", label: resolve(msg("Change icon…")) },
     state.isPinned
       ? { id: "unpin-group", label: resolve(msg("Unpin group")), icon: "pin-off" }
       : { id: "pin-group", label: resolve(msg("Pin group")), icon: "pin" },
@@ -117,7 +119,7 @@ export function buildThreadGroupMenuItems(
               },
         ]
       : []),
-    // Icons come from a closed set (contextMenuFallback.ts); these two have none.
+    // Icons come from a closed set (contextMenuFallback.ts); these have none.
     { id: "open-group-panel", label: resolve(msg("Open group panel")) },
     ...(state.moveToProject ? buildMoveToProjectMenuItems(state.moveToProject, resolve) : []),
     {

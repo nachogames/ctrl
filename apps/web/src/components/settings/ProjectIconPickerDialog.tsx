@@ -438,12 +438,18 @@ export function ProjectIconPickerDialog({
   open,
   onOpenChange,
   onSelect,
+  title,
+  onRemove,
 }: {
   readonly current: ProjectIconOverride | null;
   readonly projectName: string;
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly onSelect: (icon: ProjectIconOverride) => void;
+  /** Defaults to the project wording. */
+  readonly title?: string;
+  /** Offers Remove icon while `current` is set. */
+  readonly onRemove?: () => void;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -454,6 +460,8 @@ export function ProjectIconPickerDialog({
           projectName={projectName}
           onClose={() => onOpenChange(false)}
           onSelect={onSelect}
+          title={title}
+          onRemove={current === null ? undefined : onRemove}
         />
       </DialogPopup>
     </Dialog>
@@ -465,11 +473,15 @@ function ProjectIconPickerBody({
   projectName,
   onClose,
   onSelect,
+  title,
+  onRemove,
 }: {
   readonly current: ProjectIconOverride | null;
   readonly projectName: string;
   readonly onClose: () => void;
   readonly onSelect: (icon: ProjectIconOverride) => void;
+  readonly title: string | undefined;
+  readonly onRemove: (() => void) | undefined;
 }) {
   const gt = useGT();
   const [draft, setDraft] = useState(() => initialProjectIconDraft(current, projectName));
@@ -488,9 +500,7 @@ function ProjectIconPickerBody({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>
-          <T>Choose project icon</T>
-        </DialogTitle>
+        <DialogTitle>{title ?? <T>Choose project icon</T>}</DialogTitle>
         <DialogDescription>
           <T>Choose an icon, emoji, or monogram.</T>
         </DialogDescription>
@@ -526,6 +536,18 @@ function ProjectIconPickerBody({
         />
       </DialogPanel>
       <DialogFooter>
+        {onRemove ? (
+          <Button
+            variant="ghost-destructive"
+            className="sm:me-auto"
+            onClick={() => {
+              onRemove();
+              onClose();
+            }}
+          >
+            <T>Remove icon</T>
+          </Button>
+        ) : null}
         <Button variant="outline" onClick={onClose}>
           <T>Cancel</T>
         </Button>
