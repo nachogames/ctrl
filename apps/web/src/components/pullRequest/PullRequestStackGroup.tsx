@@ -4,7 +4,7 @@ import { ChevronRightIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
-import type { EnvironmentPullRequestEntry } from "./pullRequestList.logic";
+import type { EnvironmentPullRequestEntry } from "@t3tools/client-runtime/pull-request-list-merge";
 import { PullRequestGlyph } from "./pullRequestIcons";
 import type { PullRequestRowTarget } from "./PullRequestRow";
 import { PullRequestStackPopover } from "./PullRequestStackPopover";

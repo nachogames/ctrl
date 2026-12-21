@@ -189,7 +189,7 @@ export function sortLogicalProjectsByRanks<
  * Ctrl: the sidebar always uses the manual project order (no sort setting),
  * so this mirrors that instead of upstream's sorted order.
  */
-export function useSidebarProjectGroups() {
+export function useSidebarProjectGroups(excludedEnvironmentIds?: ReadonlySet<EnvironmentId>) {
   const projects = useProjects();
   const projectOrder = useUiStateStore((store) => store.projectOrder);
   const groupingSettings = useClientSettings(selectProjectGroupingSettings);
@@ -203,6 +203,7 @@ export function useSidebarProjectGroups() {
   return buildSidebarProjectSnapshots(
     {
       projects: orderedProjects,
+      excludedEnvironmentIds,
       groupScratchProjects: true,
       settings: groupingSettings,
       primaryEnvironmentId,

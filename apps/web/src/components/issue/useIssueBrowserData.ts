@@ -1,4 +1,4 @@
-import { useAtom } from "@effect/atom-react";
+import { useAtom, useAtomValue } from "@effect/atom-react";
 import {
   applyIssueContinuations,
   createIssuePageRereader,
@@ -11,6 +11,7 @@ import {
   type HeldIssuePage,
 } from "@t3tools/client-runtime/issue-list";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+import { leftOutEnvironmentIds } from "@t3tools/client-runtime/state/workspace";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
 import type { EnvironmentId, IssueListCursors, IssueListInput } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
@@ -19,6 +20,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { useLiveRefresh } from "~/hooks/useLiveRefresh";
 import { issueEnvironment, useIssueList, type IssueListTarget } from "~/state/issues";
+import { environmentSummaries } from "~/state/presentation";
 import { useAtomCommand } from "~/state/use-atom-command";
 
 import { pullRequestProjectKey } from "../pullRequest/PullRequestListFilters";
@@ -36,16 +38,21 @@ function usePagedIssueList(targets: ReadonlyArray<IssueListTarget>) {
     Atom.make<ReadonlyMap<EnvironmentId, HeldIssuePage>>(new Map()),
   );
   const [pages, setPages] = useAtom(pagesAtom);
-  const listKey = JSON.stringify(targets);
-  const held = holdIssuePages(list.answers, pages, listKey);
-  const activeListKey = useRef<string | null>(null);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Tracks which listing is mounted when a continuation settles.
+  // A peer joining or leaving does not change the pages loaded for this machine.
+  const keys = new Map(
+    targets.map(({ environmentId, input }) => [environmentId, JSON.stringify(input)] as const),
+  );
+  const held = holdIssuePages(list.answers, pages, keys);
+  const activeList = useRef<{ keys: typeof keys; readAnswers: typeof list.readAnswers } | null>(
+    null,
+  );
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Read the mounted targets and their latest answers when a continuation settles.
   useLayoutEffect(() => {
-    activeListKey.current = listKey;
+    activeList.current = { keys, readAnswers: list.readAnswers };
     return () => {
-      activeListKey.current = null;
+      activeList.current = null;
     };
-  }, [listKey]);
+  });
   const loadPage = useAtomCommand(issueEnvironment.listPage, { reportFailure: false });
   const readPage = async (environmentId: EnvironmentId, cursors: IssueListCursors) => {
     const input = targets.find((target) => target.environmentId === environmentId)?.input;
@@ -70,9 +77,10 @@ function usePagedIssueList(targets: ReadonlyArray<IssueListTarget>) {
     const cursors = page ? issueCursorsForHost(page.nextCursors, host) : {};
     if (!page || page.rereading || Object.keys(cursors).length === 0) return;
     const result = await readPage(environmentId, cursors);
-    if (activeListKey.current !== listKey) return;
+    const active = activeList.current;
+    if (active?.keys.get(environmentId) !== page.list) return;
     setPages((current) =>
-      applyIssueContinuations(current, list.readAnswers(), listKey, [
+      applyIssueContinuations(current, active.readAnswers(), active.keys, [
         { environmentId, page, result, cursors },
       ]),
     );
@@ -106,12 +114,18 @@ export function useIssueBrowserData({
     ...(query ? { query } : {}),
     ...(filters.order ? { sort: filters.order } : {}),
   };
-  const targets = issueListTargets(environmentIds, projects, filters.hideProjects, input);
+  const connections = useAtomValue(environmentSummaries.environmentsAtom);
+  const listedIds = new Set(environmentIds);
+  const leftOut = leftOutEnvironmentIds(
+    connections.filter((connection) => listedIds.has(connection.environmentId)),
+  );
+  const reachableIds = environmentIds.filter((environmentId) => !leftOut.has(environmentId));
+  const targets = issueListTargets(reachableIds, projects, filters.hideProjects, input);
   const main = usePagedIssueList(targets);
   const narrowed = filters.who !== "all";
   const involved = usePagedIssueList(
     narrowed
-      ? issueListTargets(environmentIds, projects, filters.hideProjects, {
+      ? issueListTargets(reachableIds, projects, filters.hideProjects, {
           ...input,
           involvement: filters.who,
         })

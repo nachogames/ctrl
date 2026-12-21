@@ -25,6 +25,7 @@ import * as Settings from "../../../serverSettings.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 
 const PreferenceFields = {
+  environmentName: ServerSettings.fields.environmentName,
   defaultThreadEnvMode: ServerSettings.fields.defaultThreadEnvMode,
   newWorktreesStartFromOrigin: ServerSettings.fields.newWorktreesStartFromOrigin,
   enableProviderUpdateChecks: ServerSettings.fields.enableProviderUpdateChecks,
@@ -88,9 +89,10 @@ const EnvironmentReadTool = Tool.make("t3_environment_read", {
 const EnvironmentPreferencesTool = Tool.make("t3_environment_preferences_update", {
   ...shared,
   description:
-    "Update environment-wide preferences. Live full-access or default caller thread only. Omitted fields are unchanged; `customInstructions: ''` clears it. reviewInstructions replaces the whole text of the user's review rules; read it first and keep the rules you were not asked to change. A project that overrides review rules in Settings keeps its own. localReviewPrompt: placeholders {url}, {round}, {review}; '' restores the default. reviewWritingStyle: selected is a built-in style (outcome, skimmable, plain) or a custom style's name; custom replaces the whole list of the user's own styles, so keep the ones you were not asked to change.",
+    "Update environment preferences. Live full-access or default caller only. Omitted fields stay; `''` clears. reviewInstructions replaces the user's whole review rules text: read it first, keep rules you were not asked to change; a project with its own review rules keeps them. localReviewPrompt: placeholders {url}, {round}, {review}; '' restores the default. reviewWritingStyle: selected is a built-in style (outcome, skimmable, plain) or a custom style's name; custom replaces the user's whole list of styles, so keep the ones you were not asked to change.",
   parameters: Schema.Struct({
     environmentId: OrchestratorMcpEnvironmentTarget,
+    environmentName: ServerSettingsPatch.fields.environmentName,
     defaultThreadEnvMode: ServerSettingsPatch.fields.defaultThreadEnvMode,
     newWorktreesStartFromOrigin: ServerSettingsPatch.fields.newWorktreesStartFromOrigin,
     enableProviderUpdateChecks: ServerSettingsPatch.fields.enableProviderUpdateChecks,

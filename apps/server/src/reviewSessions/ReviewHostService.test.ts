@@ -76,6 +76,7 @@ function harness(
       Layer.mergeAll(
         NodeCrypto.layer,
         Layer.mock(PullRequests.PullRequestService)({
+          pollsChecks: () => false,
           summary: () =>
             Effect.succeed({
               ...reference,

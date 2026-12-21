@@ -60,6 +60,7 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as ProjectCloneTracker from "../../../project/ProjectCloneTracker.ts";
 import * as EnvironmentTheme from "../../../environmentTheme.ts";
 import * as PullRequestService from "../../../pullRequest/PullRequestService.ts";
+import * as PullRequestSyncReactor from "../../../orchestration-v2/PullRequestSyncReactor.ts";
 import * as FeedbackStore from "../../../feedback/FeedbackStore.ts";
 import * as MilestoneHub from "../../../milestones/MilestoneHub.ts";
 import * as TaskFolders from "../../../workspace/TaskFolders.ts";
@@ -111,7 +112,8 @@ const layerStubServices = Layer.mergeAll(
   Layer.mock(PeerLinks.PeerLinks)({}),
   Layer.mock(RemoteDelegation.RemoteDelegation)({}),
   Layer.mock(EnvironmentTheme.EnvironmentThemeService)({}),
-  Layer.mock(PullRequestService.PullRequestService)({}),
+  Layer.mock(PullRequestService.PullRequestService)({ pollsChecks: () => false }),
+  Layer.mock(PullRequestSyncReactor.PullRequestSyncReactor)({}),
   Layer.mock(FeedbackStore.FeedbackStore)({}),
   Layer.mock(TaskFolders.TaskFolders)({}),
   Layer.mock(WorkspaceFolders.WorkspaceFolders)({}),

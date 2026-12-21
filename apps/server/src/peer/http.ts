@@ -71,6 +71,14 @@ export const layer = HttpApiBuilder.group(
         Effect.fn("environment.peerLink.clientPairing")(function* (args) {
           const caller = yield* linkCaller;
           return yield* issuer.issue(caller, args.payload).pipe(
+            // The session can be revoked while the pairing is issued.
+            Effect.catchIf(EnvironmentAuth.isServerAuthCredentialError, () =>
+              Effect.fail(
+                new EnvironmentHttpUnauthorizedError({
+                  message: "Only a linked environment's session is accepted here.",
+                }),
+              ),
+            ),
             Effect.catchTags({
               PeerClientPairingRefused: (error) =>
                 Effect.fail(new EnvironmentHttpForbiddenError({ message: error.message })),

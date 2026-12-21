@@ -70,6 +70,7 @@
   "a2b6a9bf7a33afb7": "更改项目文件夹",
   "e7bd97e7e42f893c": "选择工作区文件夹",
   "84b2622c626d0b01": "子智能体工作",
+  "8e13d7c081a05ceb": "编辑分组",
   "b66171431b1948db": "整理会话",
   "39727ba5f67a4a40": [["label"], " 上的会话"],
   "92e0c20d16914811": "标签",
@@ -423,6 +424,7 @@
   "434e56cd74e98446": "暂停",
   "da538f16f19de0d3": "加载中…",
   "c8f628c10dd40f1c": "播放",
+  "55d6547d5a55c878": "无法播放此音频。请重试，或保存后在其他应用中打开。",
   "8d035762fcba998e": "表格仅显示前 100 行和 30 列。其余内容请查看“源码”。",
   "a7723be8b02333ac": "此文件无法预览",
   "f21cba54359bc29e": "无法渲染文件。",
@@ -433,6 +435,7 @@
   "e415d3fa370ee1ca": "在浏览器中打开",
   "67e986f069cdaa44": "在 Safari 中打开",
   "6a46665bf291e113": "分享",
+  "e7f5f1c91048079e": "请在浏览器中打开，或分享到其他应用。",
   "aaa8d2ef5b9ce1ab": "保存视频",
   "e5d6452f7cc33d19": "保存图片",
   "803b8be95bc84f86": ["已保存到", ["folder"]],
@@ -597,11 +600,14 @@
   "c153f5c952ec25fd": [["count"], " 台机器需要处理"],
   "dbf65348c52b51c2": [["count"], " 台机器内存不足"],
   "a7bebb258ce00a08": [["count"], " 台机器的磁盘空间快用完了"],
+  "5941295d99a5750d": [["count"], " 台机器上有任务正在等待磁盘 I/O"],
   "363c45212a7c270b": [["count"], " 台机器负载过高"],
   "a5f1381358ff85c4": "内存不足",
   "17cd422cc04c96ad": [["name"], " 内存不足"],
   "73c1c19ec2b2398d": "磁盘空间即将用尽",
   "ac73cf5a2fe2e009": [["name"], " 的磁盘空间即将用尽"],
+  "761dcc4ab9495a43": "等待磁盘 I/O",
+  "7a223883fd320bba": [["name"], " 上有任务正在等待磁盘 I/O"],
   "d931ea4a823c5243": "机器负载过高",
   "20de429f218cecde": [["name"], " 负载过高"],
   "cc68f10e6c5a1150": "系统释放内存时智能体会反复等待，因此可能停止响应。停止占用最多的智能体可以帮助其余智能体。",
@@ -611,8 +617,8 @@
     ["free"],
     "。空间用尽后智能体会失败。请删除不再需要的工作树。"
   ],
-  "79c1175191d93fb9": "大部分时间工作都在等待空闲的 CPU，因此智能体和构建运行缓慢。",
-  "a6932d527b6e3772": "大部分时间工作都在等待磁盘读写，因此智能体运行缓慢。",
+  "a2ef71d438eccb33": "部分任务正在等待空闲的 CPU。",
+  "17fa2f20e4ca5c3f": "部分任务正在等待磁盘读取或写入完成。",
   "8331636ba4228be0": [["agent"], "（共享）"],
   "c1063e828b48acfd": "无法强制停止智能体",
   "64fc680292b5ee66": "强制停止智能体？",
@@ -630,6 +636,7 @@
   "70989c70aca57392": "未发送",
   "52bae2226f9ab016": "删除",
   "f2c2d92538d121a6": "失败",
+  "0f5b427987aa98b9": "草稿",
   "886e14ffa9ebceea": "重新连接后发送",
   "a71dbfe78544267d": ["删除 ", ["title"]],
   "f633934087f0e639": "已置顶",
@@ -651,6 +658,7 @@
   ],
   "1f2a2df3d9d79339": [["section"], "（", ["count"], "）"],
   "d5b0e09ba936e07b": "工作中",
+  "7a5fe3b80532692e": "稍后提醒我处理此分组",
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -661,6 +669,10 @@
     ]
   ],
   "9b51a3499fc09585": "自定义…",
+  "41a56c46e2dd681d": "取消置顶分组",
+  "4da8560a17b4d404": "置顶分组",
+  "11808094777900f8": "重新打开分组",
+  "6e8a03b314b28718": "完成分组",
   "9f6b439458af058c": "正在连接",
   "6709f3d2bb833134": "正在重新连接",
   "7ca97056e5a14fad": "离线",
@@ -762,11 +774,6 @@
   "97be0bc26acbaf9b": "无法移动会话",
   "81e765a9d8205e0d": "此环境的服务器不支持对这些会话重新排序。请更新服务器以调整顺序。",
   "a43197fc01c3931b": "无法移动该会话。",
-  "2c48d0c6ee3cc9ec": "现在",
-  "be0b1613de92e6ea": [["count"], " 分钟"],
-  "2623428ac6566efa": [["count"], " 小时"],
-  "0494da6b334ce1dc": [["count"], " 天"],
-  "740d0e527a516259": [["count"], " 周"],
   "b4ccae094c938f64": "已搞定的会话",
   "a8fc51f0b2663813": "设为稍后处理的会话",
   "01d4c303ea0528cd": "已取消置顶的会话",
@@ -794,8 +801,6 @@
   "49e9fd60a80f16b4": ["issue 状态，", ["state"]],
   "10970e64555d9978": "issue 状态",
   "dba9c00ab2c89e1a": "未知作者",
-  "1f2a1a01291a134d": [["time"], "前关闭"],
-  "e6b4b5bdcd6e1fdd": [["time"], "前打开"],
   "da726a0e478a93bd": "编辑",
   "c250e7baa84197cf": "添加标签",
   "f44329dc97a47c84": "无",
@@ -869,6 +874,7 @@
   "0e3278a840d97202": "线程行",
   "03bc8a7318d5c286": "管理环境",
   "c1d65ff684515b18": "定时任务",
+  "66029954dc3532cb": "MCP 服务器",
   "6c6f3fe0e66aed59": "用量",
   "3ef2f40a87c9dfca": "已归档会话",
   "2ea232f9a98b7594": "切换检查器",
@@ -1092,6 +1098,8 @@
   "f4cb675704a7484e": "添加行评论前，请重新加载更改。",
   "f54278ce75bb9ab5": "跳转到文件",
   "0ad6e26fba455611": "已更改的文件",
+  "21143872c444ccc5": "无法加载构件",
+  "3a72b1fe5eb40903": "此版本没有构件",
   "61ae015856b50086": "无法加载更改",
   "7bd4bc60d5154717": "正在加载更改",
   "0a0fade1731c8f3d": "没有文本更改",
@@ -1241,8 +1249,8 @@
     " 吗？"
   ],
   "f1a92226021b1db2": "私有",
-  "635cf59a04929016": [["time"], "前更新"],
   "d87f14c8d9a1e099": "概览",
+  "bbb056dfb2f5537f": "构件",
   "1fbb9b3b758e0d32": "导览",
   "abe99a26b344810d": "批准工作流",
   "b0476c8482e006fa": [
@@ -1571,6 +1579,8 @@
   "cbe632ee7db74b5b": "提供方上还有更多活动。",
   "9cafaac53d033b63": "允许维护者编辑",
   "30eb15110eddb5cc": ["在 ", ["provider"], " 上打开"],
+  "8a1f9bbe21d7c3c8": "上一页",
+  "5eb8c8980296dbfb": "下一页",
   "78b926809086135f": "正在删除…",
   "7d0b5223ec4c79e0": "重新连接以删除此分支。",
   "6c9068d271f17f91": ["从 ", ["repository"], " 删除 ", ["branch"], "？本地分支和工作树不会更改。"],
@@ -2323,14 +2333,16 @@
   "0c642bfe7530bfda": "当你要求时，会先看到一份简短报告，经你批准后再发送。",
   "7649181bd2173f19": "自动",
   "1c3550ca6f3e631a": "智能体还会主动报告自己遇到的 T3 Code 问题。",
+  "81db114dcfa23e26": "智能体反馈",
+  "84629ebbe25ce4a5": ["智能体反馈 · ", ["label"]],
   "7f4410b72f4ab572": ["测试版：", ["feature"]],
   "eaa192350a5a77de": "快速创建工作树",
   "852caba091be79ab": "在 Mac 上，从缓存在 T3 主目录中的工作副本克隆新的工作树，无需逐个写入每个文件。无法使用时改为 Git 的常规检出。关闭后会删除缓存。",
   "bfe8496c33b2169d": "后台压缩",
+  "889c35cc22f62748": "MCP 网关",
+  "4674823505f89562": "智能体通过 T3 Code 访问 HTTP MCP 服务器，由 T3 Code 登录，并且不把登录信息放进智能体的配置。在别处登录过的服务器需要在这里重新登录。已打开的会话会在其智能体重启后切换。",
   "6bcab932555ed08c": "报告会发送给 T3 团队。你要求的报告会先以卡片形式展示给你，并附上最近几轮的概要。在卡片中打开“包含对话”即可加入报告所涉及轮次的消息正文。",
   "e16a9dad2a2b646f": "连接一个环境以试用其测试版功能。",
-  "115808deb6cce3ae": "测试版：智能体反馈",
-  "0679c5c182b11ff5": ["测试版：智能体反馈 · ", ["label"]],
   "2e9a0d339c3466d9": "The bottom bar shows the first three enabled sections alongside Settings. Remaining sections appear at the top of Settings. Hidden sections appear only here. Settings always stays last. Saved on this device.",
   "55e1dbf06069a49a": "标签顺序",
   "2d1af586539c9b77": "已隐藏",
@@ -2504,6 +2516,7 @@
   "ee3624f690dee81b": "立即运行",
   "fd18f42dccbb6610": "删除任务？",
   "323911d52a848a99": "新建定时任务",
+  "6c58d7f5133ae3a8": "从示例开始",
   "151c342d587d346a": "此任务已不存在。",
   "acd51e3666266cfb": "选择模型",
   "a24d19fb446705f6": "没有可用的模型",
@@ -2670,6 +2683,8 @@
   "8a0d63098b57730b": "默认工作区",
   "87116d3aa4641da2": "默认权限",
   "6e01051c277edcf0": "流式响应",
+  "ab8c13ed56c1c28b": "建议下一条提示词",
+  "8c876bf61f962449": "对于支持的提供方，每轮回复完成后在空输入框中预测下一条消息。网页和桌面端按 Tab 使用，移动端按空格使用。每次预测都会在你的套餐上产生一次额外的缓存请求。已打开的会话可能需要重启才能应用更改。",
   "080216bcb7953282": "预览浏览器",
   "cc274ca68179cb42": "智能体浏览器访问",
   "f10b70ce3d236ea6": "允许智能体使用应用内预览浏览器。",
@@ -2791,11 +2806,18 @@
   "732ee0e54c1a3a7a": "默认权限",
   "be92b27f88d00bca": "流式响应",
   "1bc077d73c9484de": "浏览器访问",
+  "df8a013dbb54d56e": "建议下一条提示词",
+  "a68b70b8c6e78dfc": "tab 补全",
+  "04e194d3cc7ae81e": "自动补全",
   "9ee8326c8132871d": "自动搞定",
   "e3e59889b55da4b1": "自动化",
   "d1b6ae22b856c2b1": "定时规则",
   "2a2660f4ff5ab85f": "周期",
   "ce60d0ef054940d7": "webhook",
+  "6d094f19f872ffda": "工具",
+  "ee8e6f38359d106a": "MCP 服务器",
+  "5eaae12d8b0208db": "网关",
+  "57f61620a52a9a16": "连接器",
   "6eefc4a4a2fea182": "代码",
   "ecba5df38e97ffdd": "项目",
   "820956969bef9b61": "项目",
@@ -2999,6 +3021,12 @@
   "267814be0b7b15ce": "未安装模型 · 选择一个进行下载",
   "782933c101bfbfda": ["未安装模型 · 在 ", ["environment"], " 上使用 ", ["product"], " 添加"],
   "a30f97d7f85ecb99": "Selected",
+  "eeb001ea5e6cefc8": "无法卸载模型",
+  "dc6f407ba5e69d41": "模型内存",
+  "64b7380f4187297c": "语音识别引擎正忙。",
+  "0f9626425493a0bf": "未加载语音识别模型。",
+  "7a04546cd84a02fd": "下次转录时会重新加载模型。",
+  "4e571ddcd370f1fc": "立即卸载",
   "de8c535b20542f32": "移除",
   "c067130b3f0daf9d": ["忘记 ", ["title"]],
   "7fd64dbb5d3ef423": "云端提供方",
@@ -3309,6 +3337,7 @@
   "dd49d96a064a7fc3": "在回复中引用",
   "9291d0f6e8eeb956": "照片图库",
   "bff221736dc3a885": "选择文件",
+  "bb79a7ca8beeecaf": "添加密钥",
   "cfa7bb72203c70a8": "添加附件",
   "d6515e16e908a762": "拍照或录像",
   "a1aa5adb2216d8b8": ["来自 ", ["title"], " 的批准"],
@@ -3327,8 +3356,10 @@
   "d373676784a91203": "已关闭",
   "24b2406e0c651daa": "已合并",
   "4dd0ee6dfdf759be": "切换模型",
+  "d081e3732b61a373": "添加密钥或密码，不会显示在聊天中",
   "7622fc5f36567f48": "在新的侧聊中问一个旁支问题",
   "fc03ea4f0b8998b7": "与 /side 相同",
+  "18617c48ad63b6fb": "从最后一条回复分叉",
   "1569c234ac53787a": "以全新上下文重新开始",
   "a1959ad320a84f28": "命令",
   "3625049ca3119da9": "技能",
@@ -3705,6 +3736,15 @@
   "4cf9f622f256004d": "找不到工作区文件夹",
   "16b4c53c12aac779": "选择文件夹",
   "82bae19370780d87": "再次检查",
+  "0019e97b2f3494a0": "启用",
+  "10ebf59714ace649": "来自你的代理自身配置的服务器。请在网页版或桌面版中将其添加到 T3 Code。",
+  "9f91196ac3d30cab": "正在读取智能体的配置…",
+  "8deba54eb5e045d1": "无法读取智能体的配置",
+  "c0de756bfd28035a": "未找到 MCP 服务器",
+  "db6d9be9e4adf903": "Claude、Codex、Grok Build、Kiro、Antigravity 和 fx 的配置中都没有服务器。",
+  "5b58929ccaaf1135": "SSE 传输",
+  "e24849f4b9104688": "已添加",
+  "cef1b6a90a93731d": "不支持",
   "fcd156036dc2d6e9": "无法更改工作区。",
   "771498d98b72af60": "此对话将在空文件夹中继续，对话记录会保留在这里。",
   "c2998382ff71411f": "对话记录会随对话保留，文件仍留在原文件夹中。",
@@ -3737,6 +3777,7 @@
   "9993eae2878cea04": "正在压缩上下文",
   "c00fece8b9e39d92": "正在加载更早的活动…",
   "98445e1881643eb7": "加载更早的活动",
+  "f583165987358d39": "正在等待重试。",
   "d78f456d2f703d4b": [["date"], " 继续。"],
   "d9bd02973d2041d5": ["已于 ", ["date"], " 重置。"],
   "08dda9f2f412fd4b": [["date"], " 重置。"],
@@ -3747,6 +3788,7 @@
   "7d916906b652735a": "请求已复制。请将其发送给你的工作区管理员。",
   "f67e08a6379e5113": "你已达到工作区允许在其他应用中使用 ChatGPT 套餐的上限。复制一份申请，请工作区管理员提高用量限制。",
   "b152a7ea4ea18e5b": "在 ChatGPT 中查看你的用量设置。",
+  "248c22f54b1a8665": "已达到用量上限。正在等待重试。",
   "b67b773912cc66c3": ["已达到用量限制。", ["date"], " 继续。"],
   "848872c6a6fcce86": ["已达到用量限制。已于 ", ["date"], " 重置。"],
   "e071a7d8652e5d25": ["已达到用量限制。", ["date"], " 重置。"],
@@ -3792,6 +3834,17 @@
   "e83195b8efce45d6": "这段侧聊已不可用。",
   "9f2c6d51d49ab51c": "无法设置侧聊的权限模式。",
   "ca4a81232e0343af": "无法发送侧聊消息。",
+  "cc40fa7b1a0a2f5b": "私密保存此密钥？",
+  "2cb9e12025a5b275": "私密保存这些密钥？",
+  "be73d131bed13c80": [
+    ["names"],
+    " 看起来是 API 密钥。将其保存到私密文件后，聊天中只显示名称。智能体的命令可在 24 小时内读取它。"
+  ],
+  "fc14e544fd463669": [
+    ["names"],
+    " 看起来是 API 密钥。将它们保存到私密文件后，聊天中只显示名称。智能体的命令可在 24 小时内读取它们。"
+  ],
+  "701a74d85479226f": "添加密钥",
   "f79e35cb72c72980": "加入队列",
   "106be1e8dc6f2be8": "引导当前执行",
   "c09ec4b564598a2f": "重新开始",
@@ -3914,7 +3967,6 @@
   "71c5c59d780cc21a": "语音转写失败。",
   "d5c3087874b4aaba": "无法发送回答",
   "a39bd5adbd093b60": "等你处理",
-  "d468c34ed4d4c170": [["time"], "前提问"],
   "b309ef79a47395cb": "用一句话说明理由。无论你选哪个回答，它都会一并附上。",
   "2aba4111ef8b63ea": [["choice"], " 需要提供理由。"],
   "c1b3a8d67bf48697": "先问问智能体",
@@ -3930,7 +3982,6 @@
   "c5b5baa12282ba8b": "需重新注册其工作流版本后才能继续。",
   "3c1a42111c032ddc": "正在等你手动继续。",
   "a5c7dbc7c3a4452d": "它会自动重试，你也可以立即继续。",
-  "9c37dfce9fdbb448": [["workflow"], " · ", ["time"], "前开始"],
   "cc1e7cb932c643db": "正在加载此运行的步骤…",
   "2f5a7fc2b59e90be": "正在加载运行…",
   "1560ba9b106abab6": "无法加载此运行",
@@ -3943,9 +3994,6 @@
   "6f9212ed860d178f": "完成",
   "8594db67359d5fac": ["已回答：", ["choice"]],
   "65ce18ed9e68a629": ["已回答：", ["choice"], "（", ["reason"], "）"],
-  "366e81c3514df129": ["由你，", ["time"]],
-  "71c95a5976a3f601": [["time"], "前回答"],
-  "2f09590a7f4f03e3": ["由 ", ["who"], "，", ["time"]],
   "cd29db2808e23bcb": ["已由 ", ["by"], " 撤回。"],
   "f6f26af74f5e9ec3": ["已由 ", ["by"], " 撤回：", ["reason"]],
   "5cf1711f75abaf49": "实时查看",
@@ -4627,6 +4675,14 @@
   "8e204ff0a93b163a": "不会出现在聊天中，而是存放在一个私密文件里，此智能体的命令可在 24 小时内读取",
   "a378af4be3c2c500": "不会出现在聊天中，而是存放在私密文件里，此智能体的命令可在 24 小时内读取",
   "a5d0450a81e31cfa": "粘贴凭据",
+  "2006d0a0a9f8ebcb": "名称",
+  "8952c7b5414527c2": "添加到消息",
+  "6ea1dcffff0db492": "此消息中已有同名的密钥。",
+  "f5a4f5ff72463432": "请使用字母、数字和下划线，并以字母或下划线开头。",
+  "045c9363e47784ef": "无法保存密钥，请重试。",
+  "3e18133e696d7e8c": "作为文本粘贴",
+  "f68ff0d3f701cb10": "私密保存",
+  "be8d454af1a073e6": "密钥已从草稿中移除。请重新粘贴以重试。",
   "5b9acf8a434c232e": "已安全保存并保密",
   "383ec0d25615ca90": ["请使用类似 ", ["example"], " 的 1Password 引用。"],
   "6e0ac92f285866e9": ["此服务器上不可用：", ["hint"]],
@@ -4642,17 +4698,6 @@
     " 工具登录，或在此保存 token。"
   ],
   "98ab3de98919a4ea": ["无法验证 ", ["provider"], "。", ["detail"]],
-  "7c8917d2c83215d7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " group"],
-        "other": [["count"], " groups"]
-      }
-    ]
-  ],
-  "2f9ded179f42b38d": ["group ", ["title"]],
   "449bdf8b5897d197": [
     [
       "count",
@@ -5411,26 +5456,6 @@
       }
     ]
   ],
-  "a082ea1393322575": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Drew on your screen ", ["count"], " time"],
-        "other": ["Drew on your screen ", ["count"], " times"]
-      }
-    ]
-  ],
-  "e64898eb0c9c7348": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to draw on your screen ", ["count"], " time"],
-        "other": ["Tried to draw on your screen ", ["count"], " times"]
-      }
-    ]
-  ],
   "2fdb19ea67ff5c1b": [
     [
       "count",
@@ -6049,205 +6074,6 @@
       }
     ]
   ],
-  "92baebe32505946f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Listed plugins ", ["count"], " time"],
-        "other": ["Listed plugins ", ["count"], " times"]
-      }
-    ]
-  ],
-  "1b6db7144d0886be": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to list plugins ", ["count"], " time"],
-        "other": ["Tried to list plugins ", ["count"], " times"]
-      }
-    ]
-  ],
-  "59dfaabe8101bcbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Reloaded plugins ", ["count"], " time"],
-        "other": ["Reloaded plugins ", ["count"], " times"]
-      }
-    ]
-  ],
-  "bea931c89009314e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to reload plugins ", ["count"], " time"],
-        "other": ["Tried to reload plugins ", ["count"], " times"]
-      }
-    ]
-  ],
-  "758828153ce349f1": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Read ", ["count"], " group"],
-        "other": ["Read ", ["count"], " groups"]
-      }
-    ]
-  ],
-  "51f09b3b24615636": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to read ", ["count"], " group"],
-        "other": ["Tried to read ", ["count"], " groups"]
-      }
-    ]
-  ],
-  "7bd4493f4ab61bda": ["Read group ", ["title"]],
-  "660d87630798ad20": ["Tried to read group ", ["title"]],
-  "a68ea831ad238b0f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Created ", ["count"], " group"],
-        "other": ["Created ", ["count"], " groups"]
-      }
-    ]
-  ],
-  "30a896c7f1378587": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to create ", ["count"], " group"],
-        "other": ["Tried to create ", ["count"], " groups"]
-      }
-    ]
-  ],
-  "5d3b0a9fb25dcba9": ["Created group ", ["title"]],
-  "707fc3ebe96e8736": ["Tried to create group ", ["title"]],
-  "b53c5d451e72e01a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Updated ", ["count"], " group"],
-        "other": ["Updated ", ["count"], " groups"]
-      }
-    ]
-  ],
-  "18e256bde74103a7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to update ", ["count"], " group"],
-        "other": ["Tried to update ", ["count"], " groups"]
-      }
-    ]
-  ],
-  "2abb5607118842f9": ["Updated group ", ["title"]],
-  "b5fa6d0fdbe478e4": ["Tried to update group ", ["title"]],
-  "32e237eab368013a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " chat in ", ["groups"]],
-        "other": [["count"], " chats in ", ["groups"]]
-      }
-    ]
-  ],
-  "688e78d0a0bc1b6e": [["groups"], " → \"", ["title"], "\""],
-  "1aea7eb97a6ba4f6": ["Handed off to ", ["target"]],
-  "cc839f188c4095cf": "Tried to hand off to a new chat",
-  "1d9e3fde20b4af75": ["Started ", ["target"]],
-  "1fbe79e113eb45df": ["Tried to start ", ["target"]],
-  "a2d2f80e5f0f9676": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Took ", ["count"], " chat out of its group"],
-        "other": ["Took ", ["count"], " chats out of their groups"]
-      }
-    ]
-  ],
-  "df8f586a70d9364e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Moved ", ["count"], " chat to ", ["groups"]],
-        "other": ["Moved ", ["count"], " chats to ", ["groups"]]
-      }
-    ]
-  ],
-  "8ef93d7f78bfc7c0": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to move ", ["count"], " chat to ", ["groups"]],
-        "other": ["Tried to move ", ["count"], " chats to ", ["groups"]]
-      }
-    ]
-  ],
-  "8ccf068d58d86d10": "尝试将群组移动到另一个项目",
-  "debb692e3fa14974": "尝试将聊天移动到另一个项目",
-  "02b0aac9e4338792": "本轮结束后将此群组移动到另一个项目",
-  "7f0d3b5c79c41d02": "本轮结束后将此聊天移动到另一个项目",
-  "017e143ae5323ef3": "已将群组移动到另一个项目",
-  "4a1c41e8afb2ecff": "已将聊天移动到另一个项目",
-  "dc97349edfa2d5e9": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Added ", ["count"], " resource to ", ["groups"]],
-        "other": ["Added ", ["count"], " resources to ", ["groups"]]
-      }
-    ]
-  ],
-  "fd237f3bb38b36b9": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to add ", ["count"], " resource to ", ["groups"]],
-        "other": ["Tried to add ", ["count"], " resources to ", ["groups"]]
-      }
-    ]
-  ],
-  "8281a616f1e559b7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Removed ", ["count"], " resource from ", ["groups"]],
-        "other": ["Removed ", ["count"], " resources from ", ["groups"]]
-      }
-    ]
-  ],
-  "4d0638d0033866cd": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to remove ", ["count"], " resource from ", ["groups"]],
-        "other": ["Tried to remove ", ["count"], " resources from ", ["groups"]]
-      }
-    ]
-  ],
-  "3c22a2168ff46648": ["Updated resources of ", ["groups"]],
-  "e200b4be9831d5fa": ["Tried to update resources of ", ["groups"]],
   "d0318fa3dbd215cf": [
     [
       "attachments",
@@ -6720,46 +6546,6 @@
       }
     ]
   ],
-  "3da10d20109acb37": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Updated the review list ", ["count"], " time"],
-        "other": ["Updated the review list ", ["count"], " times"]
-      }
-    ]
-  ],
-  "22a26e7ce6376d78": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to update the review list ", ["count"], " time"],
-        "other": ["Tried to update the review list ", ["count"], " times"]
-      }
-    ]
-  ],
-  "4092f948cbe97acd": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Read the review list ", ["count"], " time"],
-        "other": ["Read the review list ", ["count"], " times"]
-      }
-    ]
-  ],
-  "d20b258e390979e7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to read the review list ", ["count"], " time"],
-        "other": ["Tried to read the review list ", ["count"], " times"]
-      }
-    ]
-  ],
   "7b7048dd26546035": [
     [
       "count",
@@ -6778,6 +6564,25 @@
       }
     ]
   ],
+  "9f218771174cc38d": "字母图标",
+  "e6923dd37872e51a": "灰色",
+  "f49d6ba6c406a5f7": "红色",
+  "0785d19a6f4077ec": "橙色",
+  "a00d971844a867cc": "琥珀色",
+  "8c80d344438840fa": "黄色",
+  "8eb77e1d870796b9": "青柠色",
+  "dc615616e350315f": "绿色",
+  "07002b88ac8fb6b8": "翠绿色",
+  "262b629fedc268a3": "蓝绿色",
+  "40a5dc7485c8277f": "青色",
+  "57e9fd618c72e663": "天蓝色",
+  "6e7978865df6e703": "蓝色",
+  "7994d267536a0f7b": "靛蓝色",
+  "f673f3346658d88e": "紫罗兰色",
+  "36e77667a9ed5c1a": "紫色",
+  "9bd3a944bac22f40": "紫红色",
+  "4650289399883fd1": "粉色",
+  "24ad1d8afab5ea75": "玫红色",
   "5887433c45d03e78": "已复制会话",
   "f8dd92a3549f906f": "无法复制会话",
   "86dc00963b0c0848": "已复制 PR 链接",
@@ -6800,6 +6605,32 @@
   "b069ded57ef01684": "审阅新手引导文案",
   "01f591cca48d38b4": "将编辑器升级到新 API",
   "10205cfa484b5416": "找出在分屏视图中调整窗口大小时侧边栏跳动的原因",
+  "cbf47c59b0ae22c4": "已登录",
+  "a41f942a5d5544d7": "需要登录",
+  "c7b3ae5f93e6f973": "其他服务器",
+  "e68dd637d9cfef4e": "MCP 网关已关闭，因此无法在此登录。",
+  "ebdbdde697bb064d": "MCP 网关已关闭，因此智能体不会使用这些登录信息。",
+  "8fe865d8891b046f": "MCP 网关已关闭。在实验功能中开启后即可在此使用登录信息。",
+  "62f675cebd956a18": "已停用",
+  "e2ee6e4a9f2bcaaa": "已在设置中关闭。T3 Code 仍保留其登录信息。",
+  "0462bb0803bc46c8": "本地",
+  "cc1a9b02fe13c9a9": "在本机运行。T3 Code 仍保留其登录信息。",
+  "4fb23f60717d69d3": "明文 HTTP",
+  "507dc2d8e54de112": "通往其他机器的未加密 HTTP，T3 Code 不会向其发送登录信息。T3 Code 仍保留其登录信息。",
+  "eb18941d08cbd941": "无法访问",
+  "56f2dbd498ad43c7": "无法连接到它以检查是否需要登录。",
+  "6e26e63dc5feafca": "使用标头",
+  "2c61b7165fa9c4bb": "使用此处设置的标头。此项目中的每个智能体都会获取它。",
+  "f32721eb9465ffc3": "使用此处设置的标头。每个智能体都会获取它。",
+  "599789f783e8fee1": "无需登录",
+  "c81395b5770debd2": "无需登录。此项目中的每个智能体都会获取它。",
+  "9eac33b5dfe37339": "无需登录。每个智能体都会获取它。",
+  "df44fd2648fe2216": "在本机运行，由智能体自行启动。",
+  "9707bea3eb79cb1a": "通往其他机器的未加密 HTTP，T3 Code 不会向其发送登录信息。",
+  "87f474254f5564fe": "已在设置中关闭。",
+  "d6064ab3de2ceb9b": "忘记本次发送尝试吗？",
+  "95f6e6eb39eb739a": "尚未确认送达。原消息仍有可能送达。",
+  "5862b59a59f2ffb3": "草稿将保留在这里。如果忘记本次尝试，再次发送时将开启另一个侧边聊天。",
   "df4fdf30955a7955": "正在缓存过期前压缩…",
   "01072a167f10eb08": "正在压缩…",
   "cd7b04b6cf312a8e": "已在缓存过期前自动压缩",
@@ -6860,10 +6691,6 @@
     "。"
   ],
   "c74f5d4944999841": ["此客户端需要更新的服务器。请更新 ", ["host"], " 上的 T3 Code 后再连接。"],
-  "fee8748f90bc70e9": "Answered",
-  "c7a7a00cbd83490f": "Did not answer",
-  "5488827c1a48edba": "失败",
-  "b841d0d5ca806522": "Check that Tailscale is on for this device.",
   "061db4286660c980": "此设备离线",
   "7ada273df5553bca": "此设备仍在加载 T3 Connect 登录状态",
   "bc1e9f13486ec3a5": [["host"], " 正在等待有人批准此设备"],
@@ -6887,11 +6714,6 @@
   "5ec39810fe974f5c": ["T3 Connect 无法访问 ", ["host"], " 的隧道"],
   "51ae508ed80acee6": [["host"], " 上的 T3 Code 未接受此设备"],
   "0bdc021cb93821d7": [["host"], " 上的 T3 Code 没有响应"],
-  "3ecf3d8170228c05": [
-    "On ",
-    ["host"],
-    ", check Settings > Connections or run `t3 connect status`."
-  ],
   "b3fb340aca1c3cf1": "请将此设备连接到互联网。T3 Code 会自动重新连接。",
   "6c121f1343c70355": "请稍等。T3 Code 会自动重试。",
   "50aa3d832d08ed63": "如果一直没有进展，请在此设备上重新加载或重启 T3 Code。",
@@ -6913,7 +6735,6 @@
   "2cdb53a074eaf3e2": ["请更新 ", ["host"], " 上的 T3 Code。"],
   "1bac9f2b328d0f1a": ["请在此设备和 ", ["host"], " 上开启自动日期与时间，然后重试。"],
   "959db46811a67482": "请确认此设备与主机登录了同一个 T3 Connect 账户。",
-  "22ef963a99c64546": ["On ", ["host"], ", open Settings > Connections and turn T3 Connect on."],
   "5aa542d96a0586e4": "请稍等片刻。T3 Code 会自动重试。",
   "da20a85d67fc4a71": "请等几分钟。T3 Code 会自动重试。",
   "e3f82d69d5f4af68": "如果仍然失败，请复制诊断信息并反馈。",
@@ -6942,34 +6763,12 @@
   "908211dc25baaa25": "请重试。如果仍然失败，请复制诊断信息。",
   "febd60fc49e52e52": [["host"], " 的隧道"],
   "77cf0dd437e97fc8": [["host"], " 上的 T3 Code"],
-  "7fc689241a16bc40": "Approve this device at https://login.tailscale.com/admin/machines. T3 Code reconnects on its own.",
-  "c45fb5d05b5da823": "Turn on Tailscale on this device and sign in. T3 Code reconnects on its own.",
-  "b7bc536620aa8551": [
-    ["host"],
-    " is online on T3 Connect, but its Tailscale address did not answer"
-  ],
-  "4cd7d14b2fa8565b": [["host"], " did not answer over Tailscale"],
-  "4739b5afb1fa1ede": [
-    "Check that Tailscale is on and signed in on this device and on ",
-    ["host"],
-    "."
-  ],
-  "c4961a7139f2530c": [["host"], " is not on this device's tailnet"],
-  "ad28f49253f5d313": ["Sign in to the same tailnet on this device and on ", ["host"], "."],
-  "9215d422307e2594": [["host"], " is offline on your tailnet"],
-  "cf3575fc103a2995": [["host"], " is offline on your tailnet (", ["seen"], ")"],
-  "cfa50e6e6b9708a7": ["Make sure ", ["host"], " is awake and Tailscale is on."],
-  "b03927d020cb3632": ["Check that no firewall on ", ["host"], " blocks its port."],
   "19525502f7f9d83d": "原因",
   "142615b813f083e3": "HTTP 状态",
   "5097e97ca9105f0b": "尝试次数",
   "5f9328ee267bd6f3": "下次重试",
   "ae183d0f5f35342f": "线路",
   "bb65b41e1b95fb8b": "直连",
-  "d7a0040fed8da2be": "Failed route",
-  "fcb90c79f2454696": "Tailscale on this device",
-  "5d9891252c5abf8b": "Tailscale peer",
-  "c267ae8d35fde4ae": "Tailscale on host",
   "d9f6965d342cec70": "应用版本",
   "575601234743a0b1": "主机版本",
   "7ce5c72d71db3d27": "错误",
@@ -6986,7 +6785,6 @@
   ],
   "6a7eefcdebd51956": "环境凭据无效。",
   "0a923bdf389555ac": "环境凭据未授予所需的访问权限。",
-  "6639403df23407d3": ["The environment credential does not grant ", ["access"], "."],
   "b554ce38015db36b": "环境拒绝了身份验证请求。",
   "db50d2b507e02eee": "找不到环境端点。",
   "4ae4eca99dafb0dc": "此设备正在等待主机批准。",
@@ -6996,11 +6794,9 @@
   "c8b5aa11f271a13f": [["host"], " 上的 T3 Code 太忙，未能响应。"],
   "8abbb805af80b2a5": "配对信息无效。",
   "f0d1a3ad1f6a872f": ["该地址指向另一台机器 ", ["host"], "。请将其添加为独立环境。"],
-  "69be0d4090a4ba8c": "This environment has no saved address to pair again. Paste a pairing link instead.",
   "9e0bfb0117e752dd": "环境 URL 无效。",
   "78b74c9039fcde9a": "只能编辑已保存的 bearer 环境。",
   "3aebd53b885b54da": "已保存的 bearer 凭据不可用。",
-  "4f0cba1a8d05ef3f": "A Tailscale machine's address must be its Tailscale name or 100.x address.",
   "b621c5f18bf15dbe": ["请手动更新 ", ["host"], " 上的 T3 Code；它无法自行更新。"],
   "eb5348123c451d7e": [["host"], " 重启后未运行兼容的 T3 Code 版本。"],
   "967e098b5f1cd486": "可用",
@@ -7018,103 +6814,12 @@
   "d1e6755c9ba29266": ["该地址标识为已保存的 ", ["host"], "。请在该环境的设置中将其添加为路由。"],
   "dbd54874f8c4c135": "路由顺序必须包含每条已保存的路由，且不能重复。",
   "35ae3cbd471897be": ["连接配置 ", ["connectionId"], " 不是 Bearer 连接。"],
-  "3d80d3b9e8f49e8c": "A Tailscale sign-in is only used on Tailscale addresses.",
   "da5aa1c1c5cb3638": ["连接配置 ", ["connectionId"], " 不是 SSH 连接。"],
   "05d5d32d5a866e9e": "Tailscale HTTPS",
   "ef14eca641b5417e": "远程连接",
   "8e52844c1ee827e5": [["host"], " 连接意外失败。"],
   "29896686c8f8f380": [["host"], " 在连接设置期间无响应。"],
   "9d272cd97e977ff6": [["host"], " 未响应连接健康检查。"],
-  "53494be9920c26ef": "或者改用配对码配对此设备。",
-  "6ee6628606daf333": [
-    "请在 ",
-    ["url"],
-    " 的 tailnet 策略中，为此设备授予 ",
-    ["host"],
-    " 上的 `",
-    ["capability"],
-    "`。"
-  ],
-  "a100d79adf39cbfa": [["host"], " 上的 Tailscale 登录已关闭"],
-  "c0cf55adc9241673": [
-    "请在 ",
-    ["host"],
-    " 上运行 `npx t3 up --tailscale`，或在设置中开启 Tailscale 登录。"
-  ],
-  "141c8879b4695d2d": [["host"], " 仅接受来自桌面端和移动端应用的 Tailscale 登录"],
-  "d60999faf344dc40": "使用配对码配对此浏览器。",
-  "26e97a7837aa7a50": [["host"], " 未在其 Tailscale 地址上看到此设备"],
-  "5a787b97a4789f34": "请在此设备上开启 Tailscale，如有提示请重新登录。已保存的机器会自动重试。",
-  "7b7e677298715a76": [
-    "请使用 Tailscale 名称或 100.x 地址添加 ",
-    ["host"],
-    "，而不是局域网或 HTTPS 地址。"
-  ],
-  "10fc95a2bbdc69a6": [["host"], " 无法向 Tailscale 查询此设备的身份"],
-  "a055077e928a1980": [
-    "请在 ",
-    ["host"],
-    " 上确认 Tailscale 正在运行，或运行 `t3 tailscale status`。"
-  ],
-  "7a94690f3c53a0bb": [["host"], " 上的 Tailscale 版本过旧，不支持登录"],
-  "6105013dc0952fb2": ["请更新 ", ["host"], " 上的 Tailscale。"],
-  "bfaae84daca65b8c": [["host"], " 不知道自己的所有者是谁"],
-  "6d3e75a1729a0fb4": ["或者在 ", ["host"], " 上运行 `npx t3 up --owner <your login>`。"],
-  "7018d581a4abb99f": ["此设备带有标签，且没有任何授权允许它进入 ", ["host"]],
-  "222e0b316b489912": ["此设备是从其他 tailnet 共享进来的，且没有任何授权允许它进入 ", ["host"]],
-  "8b4d13c66cf192ce": ["此设备属于另一位 Tailscale 用户，且没有任何授权允许它进入 ", ["host"]],
-  "9294bb5fef18c788": ["此设备就是 ", ["host"]],
-  "bfcc485800810c78": "请改用此设备自己的 T3 Code。",
-  "75ce165fd64470d0": "此设备是子网路由器，因此无法登录",
-  "232e3fc69bb570e4": "它转发的流量可能会以此设备的身份到达，因此任何授权都不会放行它。请停止在其上通告路由。",
-  "fcc76d4da3dd5381": [["host"], " 只放行 tailnet 策略授予了 T3 Code 权限的设备"],
-  "1f4df100a7f938aa": ["此设备在 ", ["host"], " 上的 T3 Code 授权中没有 T3 Code 认识的权限范围"],
-  "c708c8b5da67a89d": [
-    "请在 ",
-    ["url"],
-    " 的 tailnet 策略中修正该授权的权限范围。列表可填写 \"read\"、\"standard\"、\"admin\"，或单个权限范围，例如 \"orchestration:read\"。"
-  ],
-  "0bbbcc2117cb0f96": [
-    ["host"],
-    " 无法确定你的 tailnet 策略是否授予了 T3 Code，因此只放行已授权的设备"
-  ],
-  "5f2accfa46283e68": [
-    "请在 ",
-    ["host"],
-    " 上运行 `t3 tailscale require-grant` 查看原因。已保存的机器会自动重试。"
-  ],
-  "04f48662062bde77": [["host"], " 已阻止此设备"],
-  "6e4c38f3d450288d": [
-    "请在 ",
-    ["host"],
-    " 的“设置 > 连接”中解除阻止此设备，或在另一台能管理该处访问权限的设备上，于“设置 > 环境”中解除阻止。"
-  ],
-  "87626c6a7900ab86": [
-    "设备在 ",
-    ["host"],
-    " 上拥有 access:write 和 orchestration:read 时即可管理访问权限。使用默认 t3 pair 配对码配对的设备拥有这些权限，被授予 admin 的设备也有；在未授予任何权限且不要求授权时，你自己的设备同样拥有。"
-  ],
-  "129f94e155fd65af": "然后在此设备上重试：对已保存的机器，点击“立即重试”（移动端为重新连接按钮）；如果你当时正在添加它，请重新提交表单。",
-  "db5699f77c30939d": [
-    "或者在 ",
-    ["host"],
-    " 上运行 `t3 pair --scope orchestration:read --scope access:write`。在此设备上，把它打印的链接粘贴到“设置 > 环境”中 ",
-    ["host"],
-    " 下的“添加线路”；如果 ",
-    ["host"],
-    " 尚未保存，则粘贴到“添加环境”。如果链接中是局域网地址，请改为在 http://<",
-    ["host"],
-    " 的 Tailscale 地址>:<port> 输入其中的代码（在 ",
-    ["host"],
-    " 上运行 `tailscale ip -4` 或查看其 Tailscale 菜单即可看到地址）。"
-  ],
-  "dfb829bc8901f65a": [
-    "然后解除阻止此设备，并在 ",
-    ["host"],
-    " 的“设置 > 连接”中撤销该配对，让此设备重新通过 Tailscale 登录。在无界面主机上，请在那里运行 `t3 auth session list` 和 `t3 auth session revoke <id>`，然后重启此设备上的 T3 Code。"
-  ],
-  "cb668d6ae9d8c686": [["host"], " 要求此设备降低请求频率"],
-  "a3fabcd8be46db80": "请等一分钟后重试。已保存的机器会自动重试。",
   "be5dcef1ec279e2a": ["截屏失败（", ["status"], "），请重试。"],
   "8bf1ca24166bd111": ["设备租用已结束：", ["reason"]],
   "6c373bba6ca49e44": "未收到来自设备的视频，请重新连接后重试。",
@@ -7144,13 +6849,6 @@
   "d3136d981487784d": "你的 DNS 或防火墙可能阻止了 T3 Connect。请尝试其他网络，例如其他 Wi-Fi 或移动数据网络。",
   "6fe2a1d2cdd2b639": "它可能负载过高、处于睡眠状态或已断网。",
   "94bf1f38fc8b649e": [["host"], " 在 60 秒内未确认该消息。"],
-  "8b77bc6ea98c7791": "Unavailable: Ctrl's data folder is inside a Git repository",
-  "ae8f263a7809ebd3": [
-    "Unavailable: Ctrl's data folder is inside the Git repository at ",
-    ["path"]
-  ],
-  "e49b65255c6647f1": "Unavailable: Ctrl couldn't check its data folder with Git",
-  "f0a70f88c86e9ba2": "Unavailable on this machine",
   "43f8b64a91308514": "Git URL",
   "6e7f53f8debf9323": "URL",
   "ea08b989910e23f7": "请输入完整的所有者/仓库名称。",
@@ -7182,7 +6880,6 @@
   "ef1c3cc4ca798ef0": ["中继拒绝了环境关联证明（", ["reason"], "）。"],
   "f1d9007e232392b0": "中继没有此环境的有效关联。如果它已从 T3 Connect 注销，请在那台机器上重新关联。",
   "8589743dd6d95593": "此环境的 T3 Connect 隧道仍在设置中。",
-  "a896bb0d4d1bc46d": "This environment is linked only to publish agent activity, so it cannot accept connections. On that computer, open Settings > Connections and turn T3 Connect on.",
   "0185144978496216": ["中继拒绝了环境连接请求（", ["reason"], "）。"],
   "7862e9408c2e2094": "中继拒绝了环境连接请求。",
   "a7ae4d73f8f95762": ["中继无法访问环境端点（", ["reason"], "）。"],
@@ -7296,6 +6993,7 @@
     ]
   ],
   "5906e2d9c2a37c35": ["“", ["name"], "”超出了 ", ["size"], " 的附件大小限制。"],
+  "b4761d662bed1fc9": "无法从最后一条回复分叉。",
   "7a852a806bf97a90": "无法使用此账号通过 T3 Connect 访问该环境。",
   "2cab5cc58b8bf952": "尚未检查设备工具版本。",
   "faf9a54c3da0cfa0": "设备中心",
@@ -7555,404 +7253,6 @@
   "f35ed412353e4761": "环境未响应 PR 请求。",
   "fbd8f6c6e68baa18": "环境已被移除。",
   "d08ccb18ce9f350f": "环境 HTTP 连接尚未就绪。",
-  "d3c7d3d7c457c952": "你",
-  "61b5483c63643df1": "你的自审",
-  "ce5e870a347ccada": "无检查",
-  "5bf3ffe0e00953f0": [["failing"], " 项失败"],
-  "991b7e0e17e2f950": "运行中",
-  "155639ced9e80fd5": "通过",
-  "3f5f5af4bd643b76": ["第 ", ["round"], " 轮没有发现新问题。"],
-  "d51dc4ec02b4158c": ["第 ", ["round"], " 轮发现的问题比之前任何一轮都多。"],
-  "5300a6e463fd9cfb": [
-    "正在收敛：第 ",
-    ["firstRound"],
-    " 轮 ",
-    ["first"],
-    " 个，第 ",
-    ["round"],
-    " 轮 ",
-    ["found"],
-    " 个。"
-  ],
-  "729d2ac473ce11dc": "作者",
-  "853f92ab742abcac": "你的审查正在运行",
-  "23a6fed78b956d38": "完成后，它发现的问题会出现在这里供你排查。",
-  "d3509d030bae982f": [
-    "排查你的审查发现的 ",
-    [
-      "untriaged",
-      "plural",
-      {
-        "other": [["untriaged"], " 个问题"]
-      }
-    ]
-  ],
-  "082ec2bdb80d017a": "在任何内容发到 GitHub 之前，先决定要发布什么。",
-  "1f72e2f82ca80a46": "在 GitHub 上提交你待提交的审查",
-  "7321902373f70615": "在你提交之前，作者看不到它。",
-  "f398801cdffd7c63": "你已批准",
-  "acaf6a87a5fdc004": [
-    "没有需要做的了。如果 ",
-    ["author"],
-    " 再次请求或推送了新提交，这里会重新出现。"
-  ],
-  "ba01d20a6ab58572": [
-    "还有 ",
-    [
-      "openCount",
-      "plural",
-      {
-        "other": [["openCount"], " 个问题"]
-      }
-    ],
-    " 才能批准"
-  ],
-  "7c6f9eeed30402d1": [
-    ["author"],
-    " 请你再看一次，并修改了其中 ",
-    ["changed"],
-    " 个问题下的代码。"
-  ],
-  "2e9a042e5814d1c1": [["author"], " 请你再看一次。"],
-  "5f7c81ff1ecb0482": ["你审查之后的新提交涉及其中 ", ["changed"], " 个。"],
-  "bda327197cbe2ec5": "你审查之后有新提交。",
-  "d9671f3a6db720f5": ["正在等待 ", ["author"], " 推送修复。"],
-  "00c2e420ae1b1c30": "你提出的问题都已解决",
-  "ae4c0d3b5b2194d9": "你审查之后有新提交：检查后再批准。",
-  "126dad0c8c16807c": "满意后在 GitHub 上批准。",
-  "975f8410e6a6f369": "尚未提出任何问题",
-  "474de4c44b4a261c": "运行你的审查，获得独立的初步意见。",
-  "7c6e721a5d5c2b39": "你的问题",
-  "bf26dd9fcca004e5": "暂无",
-  "14554ec18c200819": ["已解决 ", ["resolved"], " / ", ["total"]],
-  "bdc3d3778903fccc": "他人提出的问题",
-  "257545202d21288b": "无",
-  "8af5b35314026355": "全部已解决",
-  "598700b582b24afa": [["othersOpen"], " 个未解决"],
-  "ded90823af88d9c8": "自你审查以来",
-  "398de831db1fe3d8": "尚未审查",
-  "52ae5bc7a6af72de": "新提交",
-  "ccec91e4682d8c06": "没有新代码",
-  "2aad3f6683942550": "自审查以来",
-  "375106f51a803f99": "你的自审正在运行",
-  "c00a6d020460d2d2": [
-    "排查你的自审发现的 ",
-    [
-      "untriaged",
-      "plural",
-      {
-        "other": [["untriaged"], " 个问题"]
-      }
-    ]
-  ],
-  "65103b6af50947ac": "在任何内容发到 GitHub 之前，先决定要修复什么。",
-  "13231d5e0616e276": [
-    [
-      "openCount",
-      "plural",
-      {
-        "other": [["openCount"], " 条评论"]
-      }
-    ],
-    "待回复"
-  ],
-  "b10449968f973e86": ["来自 ", ["names"], "。之后还需要一次批准。"],
-  "a433baef7d338048": ["来自 ", ["names"], "。"],
-  "d332ae1c3d907196": "修复失败的检查",
-  "695833572492f1d6": "所有评论都已解决。",
-  "6368f84d5212de03": "正在等待批准",
-  "cd5ecc149906cb2e": "可以合并",
-  "056570f930ccf927": "已批准，所有评论都已解决。",
-  "ac85c927dbc722f6": "所有评论都已解决",
-  "ace479613857714b": "合并前请确认其批准状态。",
-  "3eb572c1caa7c6f7": "未解决的评论",
-  "bc9d6d1b8ea610ed": [["openCount"], " 条未解决"],
-  "a400c4040bb2a105": "批准",
-  "2a83a266af3fbfe7": "未知",
-  "b18e3e588eda37c4": "已批准",
-  "6a9db27814224bf0": "尚未",
-  "148c7afa243d20d3": "目前已解决",
-  "c7ba47aaf791aff6": [
-    "在 ",
-    [
-      "roundCount",
-      "plural",
-      {
-        "other": [["roundCount"], " 轮"]
-      }
-    ],
-    "中解决了 ",
-    ["resolved"],
-    " 个"
-  ],
-  "bf33f6bf840bb82d": "需要决定",
-  "3091c49599294498": "修复",
-  "b3b64259d6648e1d": "不采纳",
-  "40929e8c086d5e8d": "发布",
-  "7d586422c067cc48": "在其讨论串中 +1",
-  "96aae78b7776e003": "发布我自己的",
-  "fa70d2a49fb3a393": "解决",
-  "5ecf4ad2b003c0c6": "保持未解决",
-  "c9b52596d9e065c0": "跳过",
-  "d772f512ef2285fd": "已评论",
-  "2efbf097cc555b4e": "你的审查 · 已发布",
-  "2552293e9219e511": "你",
-  "c453432b79af1fb3": "一位审查者",
-  "b9fb9b2ecf269ae1": "失败",
-  "d68811ce81b1937b": "待处理",
-  "8796a4d349ef7058": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个问题"]
-      }
-    ]
-  ],
-  "06e345d813b4a419": "运行中…",
-  "5f767fbd3b6602e8": "正在审查…",
-  "e80378b7ab1afefd": "已请求",
-  "ac75e9afbd2002c9": "未运行",
-  "670d6ff73868c8c6": ["无法审查 ", ["sha"]],
-  "a92771e7dd38d21d": "正在自己的聊天中运行",
-  "b36f63b225bded5c": [
-    "已在自己的聊天中运行 · ",
-    ["sha"],
-    " · ",
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个问题"]
-      }
-    ]
-  ],
-  "500e1d45e96a170d": [
-    "已在 ",
-    ["ranOn"],
-    " 上运行 · ",
-    ["sha"],
-    " · ",
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个问题"]
-      }
-    ]
-  ],
-  "6022385d627f21e3": [
-    "GitHub 上待提交 · ",
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 条评论"]
-      }
-    ],
-    " · 打开 pull request 以提交"
-  ],
-  "366396c9b07fd4f4": [
-    "已审查 ",
-    ["sha"],
-    " · GitHub 上 ",
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 条评论"]
-      }
-    ]
-  ],
-  "233af95ef8f473c1": [
-    "已审查 ",
-    ["sha"],
-    " · GitHub 上 ",
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 条评论"]
-      }
-    ],
-    " · ",
-    ["verdict"]
-  ],
-  "2598df1bacebc8ce": "曾被请求，之后请求被撤回",
-  "55a7843ba2da5d50": "已在 GitHub 上请求",
-  "f53d497ca837f2c5": "已修复",
-  "9e21a6f3577505f9": "已回复",
-  "6c1b0d0883013a8f": "已不采纳",
-  "4db3977c3633b79d": "未应用",
-  "87893abf4dafabea": "等待中",
-  "291e2eaefb72b8b4": "正在修复…",
-  "eea62745555b6c21": "正在回复…",
-  "216bcaf6bb7f0366": "已解决",
-  "701790f90acb8a76": [["first"], " 和 ", ["last"]],
-  "b7d852c1ffa6cf89": "你的审查",
-  "fba269e2c424e9dd": [
-    "已发布到你待提交的审查 · ",
-    [
-      "posted",
-      "plural",
-      {
-        "other": [["posted"], " 条评论"]
-      }
-    ],
-    " · 已解决 ",
-    ["resolved"],
-    " 个"
-  ],
-  "4e4419f0264671db": [
-    "已应用 · 已推送 ",
-    ["sha"],
-    " · ",
-    [
-      "replies",
-      "plural",
-      {
-        "other": [["replies"], " 条回复"]
-      }
-    ],
-    " · 已解决 ",
-    ["resolved"],
-    " 个"
-  ],
-  "87a177ad81a0fece": "正在准备你待提交的审查…",
-  "67e14d64cb266c47": ["正在准备你待提交的审查：正在处理 #", ["number"], "…"],
-  "553b6ca4dea977db": "正在应用…",
-  "0535daf179aa678b": ["正在应用：正在处理 #", ["number"], "…"],
-  "5d20a0631dc21c06": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["who"], " 已完成。"]
-      }
-    ]
-  ],
-  "06c7a6458d1a63e7": [["inLine"], " 正在等待 ", ["names"], "…"],
-  "142b1aa0f0ad612b": [["inLine"], " 可以排查了。"],
-  "af24a80790137b37": ["已排查 ", ["names"]],
-  "4ad92713896eb308": "正在等待审查",
-  "4cb8669947a092b2": "暂无审查",
-  "4ea81b1ecf67ac29": "排查",
-  "e866bde5be8c12c0": "排查两者",
-  "93f53574bebe9710": ["排查全部 ", ["count"], " 个"],
-  "fb2b811ae2491926": [
-    [
-      "total",
-      "plural",
-      {
-        "other": [["total"], " 个要点"]
-      }
-    ],
-    " · 已查看 ",
-    ["viewed"],
-    " 个 · 已讨论 ",
-    ["discussed"],
-    " 个"
-  ],
-  "2fb11a254fd5c379": [
-    [
-      "awaitingTriage",
-      "plural",
-      {
-        "other": [["awaitingTriage"], " 个问题待排查"]
-      }
-    ]
-  ],
-  "1e775e3422b6132f": "没有问题",
-  "14ea61d45d7dc867": ["全部已解决 · ", ["resolved"], "/", ["total"]],
-  "e642af5a671c822e": [["open"], " 个未解决 · ", ["resolved"], " 个已解决"],
-  "026e295d51c7d927": [
-    "发布 ",
-    [
-      "comments",
-      "plural",
-      {
-        "other": [["comments"], " 条新评论"]
-      }
-    ],
-    "。"
-  ],
-  "f4a5ce5da49ca353": [
-    "在 ",
-    [
-      "replies",
-      "plural",
-      {
-        "other": [["replies"], " 个他人已提出的讨论串"]
-      }
-    ],
-    "中回复 +1。"
-  ],
-  "0f111569b6e5478d": [
-    "跟进你的 ",
-    [
-      "followUps",
-      "plural",
-      {
-        "other": [["followUps"], " 个仍需处理的讨论串"]
-      }
-    ],
-    "。"
-  ],
-  "48edf9015fcaab2b": [
-    "解决你的 ",
-    [
-      "resolves",
-      "plural",
-      {
-        "other": [["resolves"], " 个已修复的讨论串"]
-      }
-    ],
-    "。"
-  ],
-  "78756f774f2701d9": "所有内容都会放进你在 GitHub 上待提交的审查。不会提交任何内容，也不会修改任何代码。",
-  "0fbd7a42e82e0ac1": "已跳过",
-  "d0326f0cc4e49fa0": "未发布",
-  "7329c84d85f4684e": "正在解决…",
-  "f44fdcacd03ce4ee": "正在发布…",
-  "07a87e1883da3406": "已 +1",
-  "33d10cde343490a7": "已跟进",
-  "2d07e1f90e5f3bbe": "已发布",
-  "927033e36b92b045": "GitHub 上待提交",
-  "d66aff9e74b52ee1": "已发布到 GitHub",
-  "7dd1e3a5e5057b5d": ["已发布到 GitHub · ", ["verdict"]],
-  "3aeb7aa784fb0857": "该讨论串",
-  "c52fb484e925505d": "已从聊天更新",
-  "c0dbb4cf593dc0d1": "正在排查…",
-  "994c85698320c7dc": ["针对新代码重新检查 ", ["recheck"]],
-  "9a615f571e7f587d": ["修复 ", ["numbers"], "，运行检查，然后提交并推送。绝不强制推送。"],
-  "2936998f186b6d4c": [
-    "用你批准的草稿回复 ",
-    [
-      "replies",
-      "plural",
-      {
-        "other": [["replies"], " 个讨论串"]
-      }
-    ],
-    "。"
-  ],
-  "1b539c2402746951": [
-    "将你的审查作为记录发布：其中 ",
-    ["findings"],
-    " 个问题以及对每个问题的决定。"
-  ],
-  "f8d3fcf0b2272063": "将你的审查作为决定记录发布。",
-  "4e4b8f00e27bfee0": [
-    "解决 ",
-    [
-      "resolves",
-      "plural",
-      {
-        "other": [["resolves"], " 个讨论串"]
-      }
-    ],
-    "（你的、Copilot 的和 Claude 的）。人工讨论串只会收到回复。"
-  ],
   "bc5b3e98befaf0e5": ["环境 ", ["environmentId"], " 已离线。"],
   "a73d2c3ed489108b": ["环境 ", ["environmentId"], " 已被阻止。"],
   "c1600e511e771dce": ["环境 ", ["environmentId"], " 未连接。"],
@@ -8157,8 +7457,8 @@
   "dd07bcf545851ad4": "无法向 OpenAI 发送反馈",
   "b194c0c461e28712": ["已向 OpenAI 发送反馈。会话 ID：`", ["feedbackId"], "`"],
   "a1dbcb6bfbe48af8": ["无法向 OpenAI 发送反馈。\n\n", ["errorMessage"]],
-  "7c3356f5c9b20257": "<1分钟",
   "99176868269d7231": "更多",
+  "945d51eefb352167": "访客向此会话发送了一条消息。请先查看，再将会话设为稍后处理。",
   "9d8419ae066f8832": "重新排序",
   "912fa18b4e5bb780": "恢复会话",
   "1fd83569bffef27c": "现在处理",
@@ -8381,12 +7681,6 @@
   "08a665e9d68c0120": "无法连接到实时转写。",
   "e5dd1bc7e06d05c5": "无法发送麦克风音频。",
   "2aa7bc5b038bc9b2": "无法完成实时转写。",
-  "e0587bbec55de44f": "语音对话已转移到另一个窗口或设备。",
-  "3c8aa837223a0d3a": "语音对话已结束。",
-  "fb24c6ab849de336": ["语音对话已结束：", ["reason"], "。"],
-  "d8b3760b9675b6d7": "麦克风访问被拒绝。",
-  "e6a2290123ca60a0": "未找到麦克风。",
-  "7856b6948aa7961b": "语音对话失败。",
   "35bce3e0c031e2f9": "上下文压缩失败",
   "e6f8df86f9a695b1": "上下文压缩已停止",
   "652d49a870f94e28": ["上下文已压缩：", ["before"], " → ", ["after"], " token"],
@@ -10096,11 +9390,41 @@
   "9e804a6f336ca577": "已请求批准",
   "07f0df035a3cea89": "已请求输入",
   "8ddb4a77c3d05bb4": "已创建检查点",
-  "01000067e75b58e8": "Moved to worktree",
   "e2927f34730718d0": "已请求中断",
   "bd4f319919f61b8c": "运行已中断",
   "499d4cb718be8538": "已达到用量上限",
   "257edec5a125ff6e": "提供方错误",
+  "8d7d4c2cb1e435e6": ["正在重试提供方（", ["progress"], "）"],
+  "263afa19a3ef31de": [
+    [
+      "attempt",
+      "plural",
+      {
+        "other": ["提供方已恢复（", ["progress"], " 次重试）"]
+      }
+    ]
+  ],
+  "52d574b7f1eaf3ce": [
+    [
+      "attempt",
+      "plural",
+      {
+        "other": ["重试 ", ["progress"], " 次后达到用量限制"]
+      }
+    ]
+  ],
+  "a0b431fe56ba143a": [
+    [
+      "attempt",
+      "plural",
+      {
+        "other": ["重试 ", ["progress"], " 次后提供方出错"]
+      }
+    ]
+  ],
+  "aa136a6a72e0aa8b": ["已停止重试提供方（", ["progress"], "）"],
+  "e30ed48a0b98a0ca": [["delay"], " 毫秒后重试。"],
+  "6a566abbb26c0730": [["delay"], " 秒后重试。"],
   "dd4c9171aa1932db": "上下文已移交",
   "93518930036bf744": "会话已分叉",
   "680804065f42e3a9": "会话已创建",
@@ -10183,6 +9507,48 @@
   "099eef32a2cf82a1": "图片模板",
   "26916b8f5cd2d44b": "邮件模板",
   "06b52c7c27f85367": "Slack 模板",
+  "1fa5fc7da32a345d": "Open VSX 返回了格式错误的主题详情。",
+  "c2e3c3c3b63ea680": "Open VSX 响应超时。",
+  "027f403ccd41459f": "Open VSX 搜索当前不可用。",
+  "4d61476f04edf4a9": "Open VSX 返回的响应过大。",
+  "2e694fc04d46f45a": "Open VSX 返回了无法读取的响应。",
+  "84f1da06fe6a969e": "Open VSX 返回了无法读取的搜索响应。",
+  "ec69f8d97868d1c4": "Open VSX 主题详情不可用。",
+  "6319cbefc79efd83": "Open VSX 返回的详情响应过大。",
+  "ebae9b409a1fa046": "Open VSX 返回的清单过大。",
+  "2d4b659296aa63ad": "扩展清单",
+  "f6984f01415c7949": "Open VSX 返回了无法读取的主题详情。",
+  "97bc0c1adce990b6": "Open VSX 主题详情当前不可用。",
+  "b1af34ecfb358375": [["description"], " 不是有效的 JSON。"],
+  "d7c1bbca6cd628f4": "主题路径不是安全的相对包路径。",
+  "ce1beeedeb1b46a6": "主题路径超出了扩展包范围。",
+  "9c16b6c4dda2ddbd": "该扩展包缺少 ZIP 目录。",
+  "8960d0b3fbb841c4": "该扩展包的 ZIP 目录无效。",
+  "037fb626ffb2a749": "该扩展包包含的文件过多。",
+  "71a445a24349db4f": "该扩展包包含不支持的 ZIP64 元数据。",
+  "470973131e369710": "该扩展包解压后超出安全导入上限。",
+  "d433b9cbdfdd059a": "该扩展包的压缩比不安全。",
+  "1c56b4b9364b22d4": ["扩展包中缺少 ", ["description"], "。"],
+  "95745db4630ee73f": [["description"], " 的大小元数据无法读取。"],
+  "9d8ceefbe758be27": [["description"], " 过大。"],
+  "331d927b0401fd43": "主题的包含层级过深。",
+  "a9fea5530c531a91": "主题的包含关系存在循环。",
+  "fecee82bdd64ccc9": "该扩展引用的主题文件过多。",
+  "91c6c1ad2a9d6a9c": "无法下载该 Open VSX 主题。",
+  "4af9ddcb8e34d86e": "该主题扩展过大，无法安全导入。",
+  "a70a730797ff0829": "Open VSX 扩展的清单无法读取。",
+  "1c63acc81dd47294": "Open VSX 扩展的清单过大。",
+  "7f5db54c4b687546": "该扩展不包含配色主题。",
+  "89d828d37f0323e9": "该扩展包含的配色主题过多，无法安全导入。",
+  "75c450c2fa57ab13": "Open VSX 主题的校验和无法读取。",
+  "0e3160abf579fbe3": "该 Open VSX 校验和响应无效。",
+  "d714ff16813afa89": "该 Open VSX 主题的校验和无效。",
+  "5567f39cde88160b": "该 Open VSX 主题未通过完整性检查。",
+  "4d514e1225a5edba": "无法打开该 Open VSX 扩展包。",
+  "fa5e7cd6b78fa81f": "该扩展包与所选的 Open VSX 主题不匹配。",
+  "db8f903a7fe7f4bc": "该扩展包与其声明的许可证不匹配。",
+  "1e04834c2ea257b5": "该扩展中有一个或多个配色主题无法安全导入。",
+  "c6b2ce032370ce8d": "该扩展没有可用的配色主题。",
   "a9fc75232c0c5868": [["ms"], " 毫秒"],
   "e52d745db2bfc09c": [["minutes"], " 分 ", ["seconds"], " 秒"],
   "69643c4709fff61e": [["hours"], " 小时 ", ["minutes"], " 分 ", ["seconds"], " 秒"],
@@ -10329,6 +9695,23 @@
   "adc1435d48c7bf60": "渲染 HTML 页面",
   "badd5d18a9ce67c5": "发送消息",
   "0a88f7770070aeed": ["终端 ", ["number"]],
+  "ad2f325760285323": ["“", ["role"], "”的颜色必须是字面量 CSS 颜色，例如 oklch(0.62 0.2 280)。"],
+  "d5dfb268e502f3b3": "主题颜色必须是对象。",
+  "dd60a46ac888eaea": ["“", ["role"], "”不是受支持的主题颜色角色。"],
+  "8a864eb35972718e": "主题文件至少要添加一个颜色角色。",
+  "e2d0451ba6d5d4b9": ["主题的“", ["name"], "”必须是字面量 CSS 颜色。"],
+  "3dd8c94d9649c4fd": "主题文件必须包含 JSON 对象。",
+  "707881616f159f66": ["此主题文件使用了不受支持的版本，需要 ", ["version"], "。"],
+  "5b6419104919e4c6": "主题文件需要名称（最多 48 个字符）。",
+  "fca3d4d32e9d71cf": "主题文件需要指定外观：“light”或“dark”。",
+  "5333882d6c788a59": "主题文件需要 colors 对象。",
+  "0e8dde6012141c76": "主题 ID 只能包含小写字母、数字和连字符。",
+  "3d51a008799623ef": ["主题 ID “", ["id"], "”为保留名称。"],
+  "1b5616c4e07395de": "主题集合需要有效的 ID 和名称。",
+  "ba7d611583efec3f": ["主题 CSS 必须是不超过 ", ["max"], " 个字符的文本。"],
+  "2824b01c94cdc642": "主题变体必须是对象。",
+  "cae547f9f04e2b93": "主题变体只能命名为“light”或“dark”。",
+  "52655ea85f8fb5ab": ["主题变体不能重复基础外观“", ["appearance"], "”。"],
   "c6fd2848c9e031cd": ["许可证条目 ", ["number"], " 不是对象。"],
   "2b05c9878fcc5d2a": ["许可证条目 ", ["number"], " 的结构无效。"],
   "16cb762620e33d30": "开源许可证清单的格式不受支持。",
@@ -10352,6 +9735,8 @@
   "68a6002c522ab033": ["已读取文件，另有 ", ["count"], " 个"],
   "27b24e3e8eaada60": ["已读取 ", ["path"], "，另有 ", ["count"], " 个"],
   "1eda8f0046341481": ["已读取 ", ["path"]],
+  "15166c1be00d83be": "不可用",
+  "9934be8a15d616f3": [["amount"], "（部分）"],
   "730cbd27813906fc": [
     [
       "count",
@@ -10414,6 +9799,9 @@
   "83f1507db48c66df": "已到重置时间",
   "39adbae8d6cc5a6e": ["还需 ", ["duration"]],
   "ef8e07afd76da1f0": ["↻ ", ["duration"]],
+  "5a9071da109c45cb": "主题文件不是有效的 JSON。",
+  "891e0ec4c7b45484": "VS Code 主题",
+  "a7bcc4ed3e4e3383": "该 VS Code 主题没有“editor.background”颜色，无法据此生成配色。",
   "816a5b426cba009e": "归档",
   "16da8b4d8924a6a2": "聊天",
   "e16a5f04ad34bea6": "编辑定时任务",
@@ -10428,13 +9816,7 @@
   "359a378d204fef31": "Dev",
   "5d4dcc8a1fbee6bf": "预览版",
   "72204cfcf2944f48": "实时编码环境的移动控制界面",
-  "e93291a20e64cefc": [["name"], ", Threads"],
   "4dff75c6cde64b6e": "T3 Code，会话",
-  "deb2ad52e865d723": "Could not reorder chats",
-  "70a253d0203f483c": "Update the T3 Code server for this environment to arrange a group's chats.",
-  "6b78936f139c7963": "Edit",
-  "f0954a11738e7526": "Done arranging",
-  "b7870937c733ee02": "Arrange projects, groups and threads",
   "fef8fba3d31d6e90": ["重试上传 ", ["name"]],
   "c487d01b5d9e8bf4": ["正在上传 ", ["name"], "，", ["percent"], "%"],
   "b7fc3c8b11777d62": ["打开 ", ["name"]],
@@ -10546,6 +9928,8 @@
   "fd9d2ae3840573a0": "此设备无法保存和分享文件。",
   "5190febb53736f24": "无法打开分享面板。请重试。",
   "b90994319a7ac242": "此设备上没有应用可以显示此格式。请保存或分享后在其他地方打开。",
+  "624eea0e74492d5d": "此文件会在文件查看器中打开。",
+  "6d55f7af5d5b5d2c": "打开",
   "cca98c0d56cffc58": "无法打开文件。请检查连接后重试。",
   "4d258e6c91caf3af": "无法下载附件。请检查连接后重试。",
   "9767cd85f2cdc1fd": "无法准备要分享的附件。",
@@ -10636,14 +10020,12 @@
   "643be3611cc2511b": "语音识别无法处理完整的录音。未添加任何文本。请重试听写。",
   "0a60a223d64956ab": ["语音转写无法准备此语言。请检查 ", ["service"], " 后重试。"],
   "aa738d5fa6a52e05": "此连接无法更改附件。",
-  "92f24c78534c05e0": "该二维码不是配对链接。",
-  "f08c1e1138f95ce8": "此手机无法连接到你扫描的电脑。请确保两者在同一网络或 tailnet 中。",
-  "afb7f3ef6b6928e7": "这是同一台电脑。请选择另一台进行连接。",
   "887ada5ce3e05577": "编辑此消息前，请先从输入框中移除附件。",
   "47405be6479f2642": "会话",
   "3326a14ee3ac5341": "添加到聊天",
   "3751256d2cd6d469": "复制完整路径",
   "a8d56811af708de0": "复制相对路径",
+  "0a669d9783403000": "打开差异",
   "e3c66e03f487e479": "复制 URL",
   "dc739255cb39d311": "在文件查看器中打开",
   "bfea4e1c08096661": "正在保存视频…",
@@ -10895,8 +10277,6 @@
   "a2727c6c78833ec4": "无法保留排队消息。",
   "c10c63f28bc019af": "无法恢复排队消息。",
   "25ea9413fd563724": "与环境配对失败。",
-  "e6284bdd785cb159": "That machine does not offer Tailscale sign-in. Paste a pairing link from it instead.",
-  "7977a7f720e933f6": "Failed to sign in through Tailscale.",
   "ba2b444c4aebc6ec": "此连接无法更新会话的分支。",
   "9ca21d8f7622f31a": "附件尚未就绪",
   "e8e508394f9ae7ab": "请等待上传完成，或重试失败的上传。",
@@ -11046,23 +10426,7 @@
   "2b9745f9017f252d": "长按以复制追踪 ID",
   "ce40c21be0818962": "复制追踪 ID",
   "c084c4ddc415080e": ["复制追踪 ID ", ["traceId"]],
-  "3bb4da3daf8df06f": ["Connecting ", ["environment"]],
-  "3fa0d119188bbd98": "Could not connect them",
-  "7a072423bde993d2": [
-    ["environment"],
-    " connects to the computer you scanned within a minute while Ctrl is open on it, then connects it back. Nothing to type on either."
-  ],
   "5cfe84c84ebab779": ["连接到 ", ["environment"]],
-  "ea682a3e734d2495": "studio 或 192.168.1.100:3774",
-  "0e7283a1d6a7a9ea": [
-    "在 ",
-    ["environment"],
-    " 的设置 → 连接 → Add a device 中或使用 `t3 auth pairing create` 创建配对码，然后在此输入。"
-  ],
-  "60b0e7d656bf0441": "For machines on your local network or tailnet. On your tailnet, a machine name needs no code.",
-  "fede7b4d5d4fd2ea": "Connects both ways, with no code to type",
-  "9e4a7d0cdcfc77f8": ["Scan the code from ", ["commands"], ", or desktop Connections settings"],
-  "d03ec99ee261786a": "Or connect one of your computers to it",
   "7faad0b047fe4aa9": "扫描二维码",
   "5aecefdf7630f733": "轻点以扫描",
   "230a7de3117292db": "或使用托管中继",
@@ -11134,71 +10498,9 @@
   "db1e3734340dd332": "无法保存 pull request 路由权限",
   "f7b7925a1f069786": "离开此页面前请重试。",
   "126e9cbfa92cec84": "选择你信任的环境，以共享 PR 数据并使用彼此的版本控制访问权限。需在两个环境上都启用。仅对此客户端生效。",
-  "e258fc2cc16d77b5": "无法阻止该设备",
-  "4f8d9e513ec80b29": "无法解除阻止",
-  "0eb4428724019917": ["阻止 ", ["name"], "？"],
-  "3ceaa479c3ffa12f": [
-    "这是你正在使用的设备，因此在解除阻止之前，它将失去对 ",
-    ["environment"],
-    " 的 Tailscale 访问权限。它在 ",
-    ["environment"],
-    " 上的 Tailscale 会话会立即结束，在你解除阻止之前也无法通过 Tailscale 登录。它用配对码建立的会话会保留，直到你在 ",
-    ["environment"],
-    " 的“设置 > 共享与访问”中撤销。重新加入 Tailscale 的设备会获得新的 ID，因此请再次阻止它，或将其从你的 tailnet 中移除。"
-  ],
-  "d77da96915dc2155": [
-    "它在 ",
-    ["environment"],
-    " 上的 Tailscale 会话会立即结束，在你解除阻止之前也无法通过 Tailscale 登录。它用配对码建立的会话会保留，直到你在 ",
-    ["environment"],
-    " 的“设置 > 共享与访问”中撤销。重新加入 Tailscale 的设备会获得新的 ID，因此请再次阻止它，或将其从你的 tailnet 中移除。"
-  ],
-  "ca0329462fbd34c3": "阻止",
-  "895361de76017599": [["environment"], " 上的 Tailscale 设备"],
-  "f78d1a55e170cdb5": "已阻止",
-  "7a3fbaac3170fbda": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个会话"]
-      }
-    ]
-  ],
-  "531ac4434c370d16": ["此设备 · ", ["status"]],
-  "5e235da5c5200dd8": "解除阻止",
   "98ea6718b81be04d": [["environment"], " 的权限已更改"],
   "84e3d9146dd3e79f": "此连接仍在使用旧权限，部分操作可能已不可用。请使用包含所需权限的新链接重新配对。",
   "c3aeaa45820bf6e8": "知道了",
-  "a7ce4d198886efc2": [
-    [
-      "count",
-      "plural",
-      {
-        "=1": ["已添加 ", ["label"]],
-        "other": ["已添加 ", ["count"], " 台机器"]
-      }
-    ]
-  ],
-  "608c3b0257506e9d": [
-    [
-      "count",
-      "plural",
-      {
-        "=1": ["在你的 tailnet 中找到了 ", ["names"], "。如不想再添加，请在“环境”中移除该机器。"],
-        "other": [
-          "在你的 tailnet 中找到了 ",
-          ["names"],
-          "。如不想再添加，请在“环境”中移除对应机器。"
-        ]
-      }
-    ]
-  ],
-  "f28c0ac2abdba82d": [["label"], " 在新地址上响应了"],
-  "2711d51954cf462a": [
-    ["address"],
-    " 不是它已保存的线路之一，因此未添加。请确认该地址确实是这台机器。"
-  ],
   "31951cb0a84889e1": "主屏幕",
   "a24a6ab86b80bbe6": "最大化设备",
   "fbe5b2ed4be9d1cc": "隐藏设备控件",
@@ -11239,15 +10541,6 @@
   "1dd993097b000338": "无法显示差异",
   "9f5803fbf9c4c9f2": "请尝试重新加载差异视图。",
   "6303d25312581389": "重试差异",
-  "228c344feaf357ab": "结束语音",
-  "de98ee376f160a79": "允许访问麦克风才能说话。",
-  "133d95f8818c61c6": "无法启动语音。",
-  "257f65098e6395eb": "麦克风已停止。",
-  "102a690799cf0d47": "语音对话",
-  "1554e860ecf99674": "正在准备语音…",
-  "ef84de1d6d09d9da": "已静音",
-  "1c4e8f979f5fe1f0": "正在聆听",
-  "28b6d58a3047819c": "语音对话失败",
   "053322d31afcd8d2": "正在文件查看器中打开...",
   "cf8945adc42c2347": "部分文件",
   "9aaf46b24c3eeb6f": "仅预览前 1 MB。保存或分享文件以完整阅读。",
@@ -11330,68 +10623,10 @@
       ]
     }
   ],
-  "a2386644be4602f0": ["重新排序 ", ["label"]],
-  "21242eaeca436426": "排列",
-  "7e4603a0d278fbd0": [
-    ["title"],
-    "，",
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个聊天"]
-      }
-    ],
-    "，",
-    ["working"],
-    " 个进行中"
-  ],
-  "cf80736a068faad3": [
-    ["title"],
-    "，",
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个聊天"]
-      }
-    ]
-  ],
-  "cf9109beb58a1258": "隐藏群组中的聊天",
-  "52b92c58af35034b": "显示群组中的聊天",
-  "ffb204be3370e418": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个聊天"]
-      }
-    ]
-  ],
-  "8511ecbee5bd9c22": ["· ", ["working"], " 个进行中"],
-  "a4ab7c290e8de524": [
-    ["label"],
-    "，",
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个会话"]
-      }
-    ]
-  ],
-  "b8145e442013126a": "显示此项目的会话。",
-  "079edc06b3c5c8e7": "隐藏此项目的会话。",
   "da26d922c7e1895b": ["强制停止 ", ["name"]],
-  "85ce4412f47696c0": "全部",
-  "95777969dc4e701b": "显示所有项目的会话",
   "c4664e872a13bbbb": "按环境筛选会话",
   "e0b74d6b4e32d3af": "重置会话筛选",
   "f046283284b14165": "打开环境设置",
-  "4b4347a583a51a97": "需要你处理",
-  "2a768a42899c7300": "已置顶",
-  "387bf5558c69589e": "其他",
-  "4be338a6e3332dea": "活跃",
   "c9490daa2b447b64": "丢弃草稿？",
   "002002033d8524aa": ["“", ["title"], "”将被移除。"],
   "1abf6226cbbaa6cb": "放弃",
@@ -11411,20 +10646,6 @@
   "c8d9ad531533cb32": [["status"], " 的 PR ", ["number"], "，", ["title"]],
   "ef739f0494c3851b": ["打开会话 ", ["title"]],
   "ccb1bd8c7385aa66": "正在加载 issue",
-  "dd9fcfe87ea82d44": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "前关闭"
-  ],
-  "a2660cb34c30e67d": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "前打开"
-  ],
   "115e0df4e8da2704": "受理人",
   "7dd58ad67a6de5ba": "无",
   "325276a3fe4e9d12": "已关联 PR",
@@ -11452,6 +10673,8 @@
   "276b8f37e4b18bd0": "调整检查器大小",
   "94aec532dda0da44": "无法显示检查器",
   "37f93cf8a394f529": "搜索",
+  "99787fcc8906b220": "表情",
+  "aa0df4eab06f5182": "字母",
   "c2d5baa7f1db1236": "最大化内容",
   "01b207e2441ffb52": "显示侧边栏",
   "12019a2608ba018f": "调整详情窗格大小",
@@ -11634,10 +10857,8 @@
     " ",
     ["number"]
   ],
-  "94bc870f46cbf0aa": "review waiting",
   "fd57edb494033050": ["堆叠第 ", ["position"], "/", ["size"], " 层"],
   "786ba7fdc0d8c3cb": "轻点两下以打开。长按以执行快捷操作。",
-  "5127cce06415a763": "Review",
   "66f3d1a4e9616bf6": ["查看附件：", ["caption"]],
   "9d1499418219e1eb": "正在加载 PR 详情",
   "ad14937d0c6903d6": "编辑",
@@ -11669,7 +10890,6 @@
   "fff1c3d17603f394": "此提供方接受审查者 ID，但无法列出候选人。",
   "bfafbe8a8ebfd36d": ["复制基础分支 ", ["branch"]],
   "740484ce384a4e99": ["复制头部分支 ", ["branch"]],
-  "a0601474f8b127c9": "待审查",
   "bdad1a43dd00bd8f": "更改",
   "e92e5e418cebaf3e": "差异选项",
   "b3ba5706e76376b1": "将草稿移到此行",
@@ -11709,14 +10929,6 @@
   ],
   "14ef7f4326f2df8f": "重试加载其余文件",
   "129a5cce3c991555": "没有与这些筛选条件匹配的活动。",
-  "eee7d2e73ea2c1eb": [
-    "更新于 ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "前"
-  ],
   "624da266e73f125b": "选择一个当前行，然后从其菜单中选择“将草稿移到此行”。",
   "8731a3896978fa9f": "分支已更改。添加行评论前请重新加载。",
   "099f09dc56979b98": "正在加载更多文件…",
@@ -11730,11 +10942,6 @@
     },
     "。打开某一层以审查，或将堆叠合并到该层为止。"
   ],
-  "a1e0862a9f0b8a3a": ["Stack into ", ["base"], ", ", ["shown"], " of ", ["size"], " here"],
-  "12ea45b2dd083a24": ["Stack into ", ["base"]],
-  "7a745ec1d03ea324": [["shown"], " of ", ["size"], " here"],
-  "e8927bd7ea1c36ea": ["Show the ", ["count"], " other layers of this stack"],
-  "53ae11ac35051433": ["+", ["count"], " more"],
   "c1cd09e3403de64f": [
     [
       "term",
@@ -11930,33 +11137,11 @@
   "b42f1e77c4462130": "所有用它进行听写的人都将失去访问权限。",
   "ecfde332cd778baf": "移除密钥",
   "a2f4d7c36423bbe5": "没有匹配的转写模型。",
-  "52e1290b1fa91585": "就绪",
-  "a3ab706835520aae": "未就绪：请更新此服务器或添加推送密钥",
-  "4f28ca1096e09df1": "此服务器不可用",
-  "1b4955295a93b6c6": "提问",
-  "a395d3d2ae2e3ea2": "智能体向你提问",
-  "0b5b324d08fb3331": "审批",
-  "8c6181d951f86893": "智能体需要权限才能继续",
-  "3b2c10222363aaf2": "已完成",
-  "631a80694ef3d609": "智能体完成工作",
-  "1631f284be42c86e": "失败",
-  "d81008c60720f3ed": "智能体运行失败",
-  "a7ba9fe02aa836f2": "请在设置中允许此应用的通知，以接收智能体提醒。",
-  "93ced4f995802be3": "来自你的服务器",
-  "6c48f6fe349fea70": "服务器通知",
-  "62abcd605c7058ef": "你的服务器会将提醒直接发送到此设备。无需 T3 Connect 账户。",
-  "95b03400bf1e560d": "正在等待连接",
-  "82077303353e4306": "重置提醒",
-  "d3c05d8164d33eb8": "获取新的提醒地址。当前未连接的电脑将无法再向此手机发送提醒。",
-  "840fb3fd8116a6fc": "重置提醒？",
-  "779ae494e416e8a2": "已连接的电脑会自动更新。其他电脑在你重新连接之前不会再向此手机发送提醒。",
-  "29f7b1e85df8352d": "重置",
   "13ae98076a9970ef": ["移除 ", ["route"], "？"],
   "78901263cee625c0": "你的权限",
   "d1df54e97a50d299": [["scope"], "：已允许"],
   "25f9f18dceae075d": [["scope"], "：未授予"],
   "b7839c9072cf0aa7": "添加线路",
-  "5e2002a2a98ee3b0": "Not used with Tailscale sign-in",
   "9baafd679777cbfd": "主机拒绝了此设备的登录。请通过“添加线路”重新配对此地址。",
   "7b7075fbefa09a51": ["移除 ", ["route"], " 线路"],
   "8b2c656056276495": "自动发现",
@@ -12114,8 +11299,6 @@
     "。"
   ],
   "b10ae6065e6c2f3f": "此平台不可用",
-  "60b330d6c0b5f65c": "Plugins",
-  "526eae6abdd3b8b3": "Not supported on mobile yet. Use web or desktop.",
   "2c4a1f91841daf05": "同一会话，同一对话",
   "f6073c3a3b8a7b7a": "同一会话，全新上下文",
   "767c5d67fe1a1da5": [["label"], "，", ["value"]],
@@ -12164,8 +11347,20 @@
       "v": "v"
     }
   ],
+  "a36c546f930bd744": "从示例开始",
   "9a37cdfacc43fef7": [["subtitle"], " ", ["reason"]],
   "3df28e6504fad0c4": "使用上方的筛选选择一个已连接的环境。",
+  "44b60fcd0e8fdf12": "此连接无权更改所选环境上的设置。",
+  "a9a28873cfcc18bd": "这些服务器适用于整个环境。选择“所有项目”即可更改。",
+  "b8b32c36a22b96b2": [["title"], " · ", ["label"]],
+  "ed16b7112186fcee": "在你的智能体中找到",
+  "8459848bb2b3b3ec": "正在检查你的 MCP 服务器…",
+  "01d3bf21b276a7dc": "无法检查你的 MCP 服务器",
+  "ab2634e4754978dc": "没有 MCP 服务器",
+  "474caea13d8fc842": "此环境尚未配置 MCP 服务器。",
+  "68175de4e6df4d1d": ["移除 ", ["server"], "？"],
+  "b29ec552c308203a": "如果没有其他配置使用此登录，T3 Code 将退出登录。",
+  "4f168b63675a02e1": "智能体不再从 T3 Code 获取它。",
   "5debd2174f396089": "所选项目工作副本使用的值不同",
   "2e07ac73a545eb58": "所选环境使用的值不同",
   "3c65f5fcf5915911": "各不相同",
@@ -12186,6 +11381,10 @@
   "c47dc3908b63dd1e": "换行至两行",
   "e829707b333ba513": [["item"], " 显示方式"],
   "7eb7d22f232d5a47": ["隐藏", ["item"]],
+  "3945df5ce3096fc9": ["退出登录：", ["server"]],
+  "ca1bdac0c5379462": ["重新检查 ", ["server"]],
+  "2354a8fa6832f30f": ["在 T3 Code 中为智能体重新启用 ", ["server"]],
+  "961326a902d7b9df": ["从 T3 Code 中移除 ", ["server"]],
   "51193c00b6c7443c": "此环境",
   "8fad9df87dfc16db": "搜索模型或语言",
   "840f960ceb691cbb": "关闭转写模型",
@@ -12218,7 +11417,6 @@
   "2c1b72057929c0eb": ["移除", ["item"]],
   "c8c52fccfab3ed12": "不活跃天数",
   "bd1801b4c1402c9f": "自动搞定默认值不一致",
-  "cba856591be17104": "Fold working and monitoring threads into a Working section. They return to the top of the list when they need you. While this is on, active threads are ordered by time and cannot be moved. Group by project turns it off on the home list.",
   "3a260203f2c67208": "报告会发送给 T3 团队。你要求的报告会先以卡片形式展示给你，并附上最近几轮的概要。在卡片中打开“包含对话”即可加入报告所涉及轮次的消息正文。",
   "dd96626316161779": ["下载 ", ["model"], "？"],
   "99efdf5c165f63db": [["environment"], " 将下载 ", ["size"], " 并将其用作转写模型。"],
@@ -12353,6 +11551,7 @@
   ],
   "43c5fbd02c6f330a": "收起",
   "918cd5477d0c0e9b": "显示完整消息",
+  "8d152cc8a5489b5d": "值",
   "4be158f9c86c2b99": "没有匹配的提及。",
   "9202658afc17a39b": "未找到技能。",
   "4381c94345c4140e": "没有匹配的命令。",
@@ -12710,7 +11909,6 @@
   "c8b554791f39f200": [["title"], " ", ["before"], " → ", ["after"], " token"],
   "a2195e7a986c1341": "待发送",
   "c2cd1abeed1da46d": "上下文压缩",
-  "8ff6250841f54d79": ["Sent by ", ["product"]],
   "c37f986818531665": "编辑待发送消息",
   "de5331276861cb54": "复制消息",
   "afe99176d9110617": "从这条回复分叉",
@@ -12791,7 +11989,6 @@
   "4f612bf1873cfdc6": "正在重试…",
   "4e7c2a355bae7758": [["title"], " 的子智能体"],
   "6dc6e15aee107fc5": ["来自 ", ["origin"]],
-  "c269fa945478b535": [["percent"], "% plugged in"],
   "41205c2f80ac7c09": "无法继续会话",
   "d775066d1e25943a": "无法恢复草稿",
   "d034ec1ac1e1d7ae": "已隐藏",
@@ -13025,7 +12222,6 @@
   "c28d4acb59f3bc45": "有待发送的排队消息",
   "c222cb94d9e147e5": "正在重新生成标题",
   "2dc9aa6d357cd5bd": "移除排队消息",
-  "70879cf48e0d87aa": "Works at the start of a message",
   "8354df41546ca2a0": [
     [
       "term",
@@ -13224,23 +12420,7 @@
   "6cd19936ba9f9f89": "重试听写",
   "136e886dfbe5951a": "录音器尚未就绪。请重试。",
   "8aa3e3ac3bbc5255": "更新 T3 Code 以在环境上转写。",
-  "ceb0119df74115a6": "结束语音对话",
-  "f9e2186b2d379f76": "开始语音对话",
-  "077f9ec884e17e9e": "取消麦克风静音",
-  "7777229329a92acb": "麦克风静音",
-  "d0e3a3e536618964": "无法启动语音",
-  "8fdad399ca4ceaa7": "已静音",
-  "a6ee015636021a15": "正在聆听",
-  "a6f2224c5653b587": "正在说话",
-  "04d009b65d979dc5": "语音对话已结束",
   "60fbd9ca94b40a70": [["title"], " 的理由"],
-  "5609160185fd6322": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "提问"
-  ],
   "15cf3d003cde7ed7": [
     {
       "i": 1,
@@ -13249,45 +12429,6 @@
     "需要填写理由。"
   ],
   "9de4e24c9273b496": "此连接可以查看运行，但无法回答。",
-  "de0fac3298075778": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " · ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    "开始"
-  ],
-  "4706e84535c91ec9": [
-    "你，",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "182751b6ee839a4a": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "回答"
-  ],
-  "9697d26849df3c8d": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "，",
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
   "f86e230035fbc5eb": "筛选 issue",
   "34bb3200495d37ad": "筛选 PR",
   "51e4c77f8ed218f0": [
@@ -13341,152 +12482,6 @@
   "8a79c29136eccfc5": "值得思考的问题",
   "b626be04f15c5cbd": ["在完整差异中打开 ", ["path"], " 第 ", ["line"], " 行"],
   "a28a72ca7a62c2a7": "无法开始审查导览。",
-  "b5b6520b459dd3e9": "正在加载审查…",
-  "6c1b993c14ab9aa1": "正在准备审查聊天和隔离的检出…",
-  "87ffea089557415b": "此 pull request 尚无审查。“运行你的审查”会创建一个审查聊天并开始独立审查。",
-  "88030dd7f90dff21": "运行你的审查",
-  "24beea6f2f2375ba": "无法重新打开审查",
-  "491eb5454e497e8a": "此审查已完成。各轮记录如下。",
-  "fb59b1b713b9b75d": "此审查已完成。重新打开即可继续你的审查。",
-  "e4d23e1b4136502d": "此审查已完成。重新打开将在最新提交上开始新一轮。",
-  "23b5cd0e9d68b93f": "重新打开审查",
-  "623a01cb69f64e37": [
-    "你在 GitHub 上已有一个包含 ",
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 条评论"]
-      }
-    ],
-    "的待提交审查。可以把这些添加进去，或重新开始（会先删除那份草稿）。"
-  ],
-  "cd894de43c1658ad": "它在你电脑上的审查聊天中运行。你在 GitHub 上阅读并提交审查。",
-  "c0e433f7e1588a3f": "它在你电脑上的审查聊天中运行。如果检查失败，不会推送任何内容，智能体会在那里说明。",
-  "4371cba9da8a0c52": ["在 PR #", ["number"], " 上准备你待提交的审查？"],
-  "da027c00c7fd5889": ["将已批准的问题应用到 PR #", ["number"], "？"],
-  "4945abc3318d213c": "准备审查",
-  "e39b84b5a06356fd": "应用",
-  "f414a262d92484df": "重新开始",
-  "9e926d5a44422a53": "添加到待提交",
-  "d331e46b9b3c80d0": "无法再次请求审查",
-  "c0632754a7f9a225": ["第 ", ["round"], " 轮"],
-  "e13c25fafb0f0fe1": "正在排查审查…",
-  "04e4e97eaf163759": "重新请求",
-  "7f1c63726c2331f6": ["请 ", ["name"], " 再次审查"],
-  "f5741987290ec556": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个问题"]
-      }
-    ],
-    " · 已查看 ",
-    ["viewed"],
-    " 个"
-  ],
-  "c2512cb1937263df": "正在审查聊天中开始应用…",
-  "689b86d2c3010e27": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个需要决定。"]
-      }
-    ]
-  ],
-  "4f2ffd697fe0b9d5": "将你批准的评论、+1 和跟进放入 GitHub 上待提交的审查。由你在那里提交。",
-  "16ea90889825e09d": "在你电脑上的审查聊天中，修复你选择的内容，发布你的审查、回复并解决讨论串。",
-  "57384bba7d8017af": "准备待提交的审查",
-  "669825919535e4f7": "应用本轮",
-  "b86252610a5ce507": "批准",
-  "25a4d16667d2bf41": "一次审查",
-  "6713e8835c00587f": [["author"], " 再次请你审查。"],
-  "312bb69efce36747": ["正在等待 ", ["author"], " 推送修复并再次请求。"],
-  "0a63237b0bc51e4b": ["你提交了：", ["submittedVerdict"], "。", ["next"]],
-  "61c4658c593cb75a": [
-    "你待提交的审查已在 GitHub 上。请在那里阅读并提交：建议 ",
-    ["verdict"],
-    "。"
-  ],
-  "16a5684c9ab2c1d1": ["正在准备你待提交的审查…然后在 GitHub 上提交：建议 ", ["verdict"], "。"],
-  "0269f48b135d5ecc": [
-    "本轮没有发布任何内容。请在 GitHub 上提交你的结论：建议 ",
-    ["verdict"],
-    "。"
-  ],
-  "03ec711b0bd99f32": "在 GitHub 上打开",
-  "e586bbfc4aaf9f70": "下一轮",
-  "eee1f059cedb74b9": "重新审查新代码",
-  "946cf35bb37d1056": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["历史 · ", ["count"], " 轮"]
-      }
-    ]
-  ],
-  "6c4a97606ebab359": "失败 · 未产生审查",
-  "d728129b9651b6ff": "运行你的审查",
-  "4dae4e011b74debf": "在你的电脑上",
-  "702cd211c70494e9": "需要决定",
-  "5cd6960b034f111d": ["问题 ", ["number"], "：", ["title"], "，", ["state"], "，已查看"],
-  "c2de9b4583f58c9a": ["问题 ", ["number"], "：", ["title"], "，", ["state"]],
-  "08055d7fd649a659": "上下文",
-  "e75b66f678fcae23": ["已在同一堆叠的 #", ["number"], " 中修复。"],
-  "2ae1918fd11fde13": "尚未决定。",
-  "40feeb169f91eb57": ["我的决定：", ["call"], "。"],
-  "fa327bfae95210d9": "已查看",
-  "83150eb1bbef0dc3": "标记为已查看",
-  "9288a41812a3be7c": "· 较早的提交，代码已更改",
-  "7a5c795078c112e8": "· 较早的提交，未改动",
-  "88e2498a552df26a": "由他人提出，不是你的审查发现的。无需你决定。",
-  "ccc251946010f465": ["打开 ", ["path"]],
-  "42858145984063af": ["打开 ", ["path"], " 第 ", ["line"], " 行"],
-  "7ad16be4e5df0235": "审查进度",
-  "089614183da7375b": [
-    "你的目标 · ",
-    [
-      "goal",
-      "select",
-      {
-        "approve": "批准",
-        "merge": "合并",
-        "other": ""
-      }
-    ]
-  ],
-  "f3b0e4c1311ae9c0": "另一种风格",
-  "c149dd8edb07a58e": "旧格式",
-  "b5f67f25d8b9351a": "写作风格",
-  "55df8f5529501182": "隐藏示例",
-  "4b982025750ce2d1": "查看示例",
-  "128af72e29ab032c": "新建风格",
-  "9ec2c67ba14a841c": "新建写作风格",
-  "c7115b4249ac069d": "风格名称",
-  "4d695749df89215b": "每个问题应该怎么写？",
-  "6ba429d57170a392": "每个问题应该怎么写？例如：一句话说明哪里出错，然后以清单形式给出修复。",
-  "563674f570564f48": ["基于 ", ["style"], " 开始"],
-  "a13a491c63877488": "删除",
-  "c9753573c762705a": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个未解决的要点使用"]
-      }
-    ],
-    " ",
-    ["style"],
-    "。"
-  ],
-  "b955a869b7427437": ["用 ", ["style"], " 重写未解决的要点"],
-  "8fd6cd4f66668db0": "写作风格",
-  "676d691c3c24133c": "编辑",
-  "ecd1773fa9bab14b": "示例",
-  "9a59a520c4fc51ff": "智能体遵循的规则",
   "74676ac4a7cd9524": "分支前缀",
   "ea59a37d51ad7dd7": "分支命名指令",
   "2bc57a197d6e6d26": "将说明附加到命名提示词中。",
@@ -13598,9 +12593,6 @@
   "562eeedc0de805fe": "没有其他仓库",
   "e290137d462c8040": "敏捷的棕色狐狸跳过了那只懒狗。",
   "db6e935f737ae3c0": "消息、标签和标题会随此大小缩放。",
-  "9eceaac14de26931": "应用图标",
-  "1515f68a1b1a21d9": "同时更改主屏幕图标。iOS 会确认每次更改。",
-  "826909845c713bd5": "同时更改主屏幕图标。启动器可能会短暂刷新。",
   "742e09370bcf1022": "渲染数学公式",
   "9ff87c5ddac074d5": "仅设置浅色外观",
   "c27acfb3ef5aa68c": "仅设置深色外观",
@@ -13628,7 +12620,6 @@
   "c8b8bfa02ce2575d": "等待加入的机器",
   "9a4c4e1a10272353": ["自报：", ["platform"], " ", ["arch"], "，", ["product"], " ", ["version"]],
   "e126665a344fb619": ["来源：", ["observed"]],
-  "ae12614ead202764": ["请求于 ", ["time"]],
   "7edc09b5a4d33940": "仅当机器显示此代码时才添加。",
   "e302302d2510a1fc": "正在等待机器连接",
   "b62ac288a6997417": "此请求的密钥不匹配。请拒绝它。",
@@ -13653,11 +12644,14 @@
   "ed5a32eddd489a9d": "正在等待机器连接",
   "60886391b6fa0380": "此请求的密钥不匹配。请拒绝它。",
   "305873990baf4738": "按项目文件夹对侧边栏的会话分组。置顶会话保留在顶部，“稍后处理”和“已搞定”分组显示在文件夹下方。",
+  "76d55f86413808ad": "分组颜色背景",
   "36cb362e5532a52c": "关闭简洁侧边栏",
   "2538540e3b2f58ed": "开启简洁侧边栏",
   "ccc1e5c173b087a2": "简洁侧边栏（按项目分组）",
-  "e383e5fef833243b": "重命名分组",
   "016a8894ec3445da": "取消分组",
+  "dabce79473702a2b": "唤醒分组",
+  "eb14d290369ac632": "稍后提醒我处理此分组…",
+  "4c8a1ee83d5e3939": "无法将分组设为稍后处理",
   "0d3c18666db35887": ["分组「", ["name"], "」的操作"],
   "f5deed8066f7edd5": "移到分组",
   "56b266bf0bdd0a1c": "添加到分组",
@@ -13680,9 +12674,6 @@
   "3399ff8d8652ca56": "会话会留在当前列表中。",
   "9f93cd2411723c4a": "长按会话，选择“更多”→“添加到分组”。已分组的会话请选择“更多”→“分组”。分叉和智能体发起的会话会自动加入分组。子智能体保持独立。",
   "3842b7c563d94e76": "长按会话，打开“更多”，如有“整理”子菜单，请将其打开。选择“添加到分组”或“移到分组”。分叉和智能体发起的会话会自动加入分组。子智能体保持独立。",
-  "74e5c49937a6b79f": "Thread list",
-  "ccbbc3e6068263d0": "Group by project",
-  "7e5cc92c29cbe777": "Show active threads under their project, with chats in the same group stacked into one row. Threads that need you stay at the top. Tap Edit beside the project chips to arrange them.",
   "47cd1f3aafc890ef": [
     [
       "count",
@@ -13697,6 +12688,7 @@
   "5de57696f3ecc2e5": "隐藏分组中的会话。",
   "1055bdbfa8f7525f": "同一分组的会话会列在一起，也可跨项目和机器。",
   "1d712cbfb1c36bc6": "分组名称",
+  "908656813038aaad": "移除图标",
   "2f50aa20dc2b1bf0": "会话分组",
   "d8869422c5aa73ba": "简洁侧边栏",
   "389e6062b31e2e28": "按项目分组",
@@ -13713,8 +12705,6 @@
   "d386d27d93fd803a": ["置顶 ", ["environment"]],
   "3f48a92617b7e6ce": "已置顶",
   "f505b62311ba6476": "其他环境",
-  "5fa550438c9bc146": ["电量 ", ["percent"], "%，已接通电源"],
-  "874e952d7c3bdf18": ["电量 ", ["percent"], "%，使用电池"],
   "3b4b7b3a42fdd919": ["取消置顶 ", ["title"]],
   "d026e4c5624bd14c": ["置顶 ", ["title"]],
   "4b3c32488aeb6888": ["此设备在 ", ["host"], " 上的登录状态已过期"],
@@ -13728,8 +12718,6 @@
     ["host"],
     " 上的登录状态已过期。请重试，或退出 T3 Connect 后重新登录。"
   ],
-  "a572f41f58a9f9fb": ["On ", ["host"], ", open Settings > Connections and choose Add a device."],
-  "220fc3922e8d43af": "Pair this device with that code again. Its routes and settings stay as they are.",
   "055014fc8f5555d6": [
     "此设备对 ",
     ["host"],
@@ -13780,6 +12768,130 @@
   "e86e515f1ecc08b7": "此环境的登录状态已被撤销。请重新配对此设备以恢复访问权限。",
   "efe351f7ec99eea8": "无法朗读此回复。",
   "15dd6ee655517763": "无法继续朗读。",
+  "e91952ce5869d80c": "刚刚",
+  "a97d902d2ae15d65": [["count"], " 分钟"],
+  "0cb3ef0a31d378bd": [["count"], " 小时"],
+  "1c5bbc27975de5fd": [["count"], " 天"],
+  "b14f3ea04823081f": "刚刚",
+  "e8218ab1e3f848fe": [["count"], " 分钟前"],
+  "2ca22ce96f00d9a1": [["count"], " 小时前"],
+  "fa500368c74b6c98": [["count"], " 天前"],
+  "72cd46bcad05b934": "前",
+  "9f42ea1a264a99bd": [
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], " 小时前打开"],
+        "minutes": [["count"], " 分钟前打开"],
+        "now": "刚刚打开",
+        "other": [["count"], " 天前打开"]
+      }
+    ]
+  ],
+  "dd64ea6549b72a54": [
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], " 小时前关闭"],
+        "minutes": [["count"], " 分钟前关闭"],
+        "now": "刚刚关闭",
+        "other": [["count"], " 天前关闭"]
+      }
+    ]
+  ],
+  "0ae5631a48a3f69f": [
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], " 小时前更新"],
+        "minutes": [["count"], " 分钟前更新"],
+        "now": "刚刚更新",
+        "other": [["count"], " 天前更新"]
+      }
+    ]
+  ],
+  "9da2c420fd6b4f71": [
+    "请求于 ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], " 小时前"],
+        "minutes": [["count"], " 分钟前"],
+        "now": "刚刚",
+        "other": [["count"], " 天前"]
+      }
+    ]
+  ],
+  "6788f89a9d8b676d": [
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], " 小时前提问"],
+        "minutes": [["count"], " 分钟前提问"],
+        "now": "刚刚提问",
+        "other": [["count"], " 天前提问"]
+      }
+    ]
+  ],
+  "82db057fe2984d62": [
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], " 小时前回答"],
+        "minutes": [["count"], " 分钟前回答"],
+        "now": "刚刚回答",
+        "other": [["count"], " 天前回答"]
+      }
+    ]
+  ],
+  "87b26e723e2264c4": [
+    "由你，",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], " 小时前"],
+        "minutes": [["count"], " 分钟前"],
+        "now": "刚刚",
+        "other": [["count"], " 天前"]
+      }
+    ]
+  ],
+  "f1acf6250b2122a1": [
+    "由 ",
+    ["who"],
+    "，",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], " 小时前"],
+        "minutes": [["count"], " 分钟前"],
+        "now": "刚刚",
+        "other": [["count"], " 天前"]
+      }
+    ]
+  ],
+  "0423fedc1a75d222": [
+    ["workflow"],
+    " · ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], " 小时前开始"],
+        "minutes": [["count"], " 分钟前开始"],
+        "now": "刚刚开始",
+        "other": [["count"], " 天前开始"]
+      }
+    ]
+  ],
   "a64fc1719e73c34e": "从这里朗读",
   "96596a9c1cf43dcc": "无法朗读",
   "728880184d08afe6": [["speed"], "×"],
@@ -13887,16 +12999,6 @@
   ],
   "172bd168010e1783": "没有匹配的语音模型。",
   "15cf1e5f6faf65ee": "没有匹配的声音。",
-  "ccd2d88e2ac218aa": "回复语音",
-  "194dd8f1060f2a6e": [["provider"], " · ", ["voice"]],
-  "18a59d0c2d91dd10": "此电脑已关闭语音回复",
-  "1e4894569ffee27b": "语音回复",
-  "13fd2a2d7fceb2f4": "开",
-  "3c7f749f158e6ddd": "关闭",
-  "c1899370994a56c8": "提供方",
-  "b456c2bf6daf02a2": ["请在 ", ["environment"], " 的 设置 → 设备 → 语音回复 中添加 API 密钥。"],
-  "a7e2518956de3911": "电脑自带的语音",
-  "8155088a5247de3a": "没有 API 密钥",
   "2a2fa55f8a6965af": "目标内容",
   "a49ef781dc54ea85": "复制目标",
   "8a4854e7c82b6069": "显示目标内容和用量",
@@ -14198,6 +13300,15 @@
   "a49146194dd37d55": "等待当前轮次结束，然后开始新一轮。",
   "db00c929f2ff47c0": "引导或开始",
   "8f978068b714399f": "当前轮次可以接收新输入时进行引导；否则与“排队”相同，在会话空闲时开始新一轮。",
+  "e28153207f21dbf5": "每天 02:00",
+  "c7ad0565a997b609": "每晚检查依赖",
+  "a9578aef80c2bf95": "更新过时的依赖，测试通过后创建 PR。",
+  "e8026bc1ecebaeb9": "工作日 09:30",
+  "6e3e60deba762662": "分拣新 issue",
+  "4d9fd9a664938601": "为昨天以来新建的 issue 添加标签并总结。",
+  "3a213909e52af774": "每 6 小时",
+  "6cb54d08789d796f": "关注不稳定的测试",
+  "0b56144cfba079e9": "重新运行不稳定的测试套件，并报告失败两次的测试。",
   "ed38905fcb789a13": ["你在 ", ["targetName"], " 上的会话无法创建配对码。"],
   "1ea17acfdb86b419": "改用配对码",
   "0f383e3376d7de0b": ["正在检查 ", ["target"], " 的访问权限…"],
@@ -14261,6 +13372,7 @@
   "025dcc42eb22e58a": "在你的最后一条消息处打开线程",
   "3b2d9ef9d4799c03": "打开线程",
   "a4b4399b75cd2179": "将你最后发送的消息显示在顶部、回复显示在其下方，而不是跳到末尾。",
+  "b7a6a8d6c37949f6": ["将 ", ["name"], " 移到另一台机器"],
   "d181b3bad4079daa": [
     [
       "count",
@@ -14424,5 +13536,1182 @@
   "1200e62a6d540c14": [["hop"], " · 未检查"],
   "35191466396e93e0": ["现在 +", ["percent"], "%"],
   "eb1790e015a8b351": ["+", ["percent"], "% 即将重置"],
-  "8e371011c030c973": [["duration"], " 后 +", ["percent"], "%"]
+  "8e371011c030c973": [["duration"], " 后 +", ["percent"], "%"],
+  "69b9a667f6add019": [["source"], "中的引用"],
+  "7c8917d2c83215d7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " group"],
+        "other": [["count"], " groups"]
+      }
+    ]
+  ],
+  "2f9ded179f42b38d": ["group ", ["title"]],
+  "a082ea1393322575": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Drew on your screen ", ["count"], " time"],
+        "other": ["Drew on your screen ", ["count"], " times"]
+      }
+    ]
+  ],
+  "e64898eb0c9c7348": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to draw on your screen ", ["count"], " time"],
+        "other": ["Tried to draw on your screen ", ["count"], " times"]
+      }
+    ]
+  ],
+  "92baebe32505946f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Listed plugins ", ["count"], " time"],
+        "other": ["Listed plugins ", ["count"], " times"]
+      }
+    ]
+  ],
+  "1b6db7144d0886be": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to list plugins ", ["count"], " time"],
+        "other": ["Tried to list plugins ", ["count"], " times"]
+      }
+    ]
+  ],
+  "59dfaabe8101bcbf": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Reloaded plugins ", ["count"], " time"],
+        "other": ["Reloaded plugins ", ["count"], " times"]
+      }
+    ]
+  ],
+  "bea931c89009314e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to reload plugins ", ["count"], " time"],
+        "other": ["Tried to reload plugins ", ["count"], " times"]
+      }
+    ]
+  ],
+  "758828153ce349f1": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Read ", ["count"], " group"],
+        "other": ["Read ", ["count"], " groups"]
+      }
+    ]
+  ],
+  "51f09b3b24615636": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to read ", ["count"], " group"],
+        "other": ["Tried to read ", ["count"], " groups"]
+      }
+    ]
+  ],
+  "7bd4493f4ab61bda": ["Read group ", ["title"]],
+  "660d87630798ad20": ["Tried to read group ", ["title"]],
+  "a68ea831ad238b0f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Created ", ["count"], " group"],
+        "other": ["Created ", ["count"], " groups"]
+      }
+    ]
+  ],
+  "30a896c7f1378587": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to create ", ["count"], " group"],
+        "other": ["Tried to create ", ["count"], " groups"]
+      }
+    ]
+  ],
+  "5d3b0a9fb25dcba9": ["Created group ", ["title"]],
+  "707fc3ebe96e8736": ["Tried to create group ", ["title"]],
+  "b53c5d451e72e01a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Updated ", ["count"], " group"],
+        "other": ["Updated ", ["count"], " groups"]
+      }
+    ]
+  ],
+  "18e256bde74103a7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to update ", ["count"], " group"],
+        "other": ["Tried to update ", ["count"], " groups"]
+      }
+    ]
+  ],
+  "2abb5607118842f9": ["Updated group ", ["title"]],
+  "b5fa6d0fdbe478e4": ["Tried to update group ", ["title"]],
+  "32e237eab368013a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " chat in ", ["groups"]],
+        "other": [["count"], " chats in ", ["groups"]]
+      }
+    ]
+  ],
+  "688e78d0a0bc1b6e": [["groups"], " → \"", ["title"], "\""],
+  "1aea7eb97a6ba4f6": ["Handed off to ", ["target"]],
+  "cc839f188c4095cf": "Tried to hand off to a new chat",
+  "1d9e3fde20b4af75": ["Started ", ["target"]],
+  "1fbe79e113eb45df": ["Tried to start ", ["target"]],
+  "a2d2f80e5f0f9676": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Took ", ["count"], " chat out of its group"],
+        "other": ["Took ", ["count"], " chats out of their groups"]
+      }
+    ]
+  ],
+  "df8f586a70d9364e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Moved ", ["count"], " chat to ", ["groups"]],
+        "other": ["Moved ", ["count"], " chats to ", ["groups"]]
+      }
+    ]
+  ],
+  "8ef93d7f78bfc7c0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to move ", ["count"], " chat to ", ["groups"]],
+        "other": ["Tried to move ", ["count"], " chats to ", ["groups"]]
+      }
+    ]
+  ],
+  "8ccf068d58d86d10": "尝试将群组移动到另一个项目",
+  "debb692e3fa14974": "尝试将聊天移动到另一个项目",
+  "02b0aac9e4338792": "本轮结束后将此群组移动到另一个项目",
+  "7f0d3b5c79c41d02": "本轮结束后将此聊天移动到另一个项目",
+  "017e143ae5323ef3": "已将群组移动到另一个项目",
+  "4a1c41e8afb2ecff": "已将聊天移动到另一个项目",
+  "dc97349edfa2d5e9": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Added ", ["count"], " resource to ", ["groups"]],
+        "other": ["Added ", ["count"], " resources to ", ["groups"]]
+      }
+    ]
+  ],
+  "fd237f3bb38b36b9": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to add ", ["count"], " resource to ", ["groups"]],
+        "other": ["Tried to add ", ["count"], " resources to ", ["groups"]]
+      }
+    ]
+  ],
+  "8281a616f1e559b7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Removed ", ["count"], " resource from ", ["groups"]],
+        "other": ["Removed ", ["count"], " resources from ", ["groups"]]
+      }
+    ]
+  ],
+  "4d0638d0033866cd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to remove ", ["count"], " resource from ", ["groups"]],
+        "other": ["Tried to remove ", ["count"], " resources from ", ["groups"]]
+      }
+    ]
+  ],
+  "3c22a2168ff46648": ["Updated resources of ", ["groups"]],
+  "e200b4be9831d5fa": ["Tried to update resources of ", ["groups"]],
+  "3da10d20109acb37": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Updated the review list ", ["count"], " time"],
+        "other": ["Updated the review list ", ["count"], " times"]
+      }
+    ]
+  ],
+  "22a26e7ce6376d78": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to update the review list ", ["count"], " time"],
+        "other": ["Tried to update the review list ", ["count"], " times"]
+      }
+    ]
+  ],
+  "4092f948cbe97acd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Read the review list ", ["count"], " time"],
+        "other": ["Read the review list ", ["count"], " times"]
+      }
+    ]
+  ],
+  "d20b258e390979e7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to read the review list ", ["count"], " time"],
+        "other": ["Tried to read the review list ", ["count"], " times"]
+      }
+    ]
+  ],
+  "fee8748f90bc70e9": "Answered",
+  "c7a7a00cbd83490f": "Did not answer",
+  "5488827c1a48edba": "失败",
+  "b841d0d5ca806522": "Check that Tailscale is on for this device.",
+  "3ecf3d8170228c05": [
+    "On ",
+    ["host"],
+    ", check Settings > Connections or run `t3 connect status`."
+  ],
+  "22ef963a99c64546": ["On ", ["host"], ", open Settings > Connections and turn T3 Connect on."],
+  "7fc689241a16bc40": "Approve this device at https://login.tailscale.com/admin/machines. T3 Code reconnects on its own.",
+  "c45fb5d05b5da823": "Turn on Tailscale on this device and sign in. T3 Code reconnects on its own.",
+  "b7bc536620aa8551": [
+    ["host"],
+    " is online on T3 Connect, but its Tailscale address did not answer"
+  ],
+  "4cd7d14b2fa8565b": [["host"], " did not answer over Tailscale"],
+  "4739b5afb1fa1ede": [
+    "Check that Tailscale is on and signed in on this device and on ",
+    ["host"],
+    "."
+  ],
+  "c4961a7139f2530c": [["host"], " is not on this device's tailnet"],
+  "ad28f49253f5d313": ["Sign in to the same tailnet on this device and on ", ["host"], "."],
+  "9215d422307e2594": [["host"], " is offline on your tailnet"],
+  "cf3575fc103a2995": [["host"], " is offline on your tailnet (", ["seen"], ")"],
+  "cfa50e6e6b9708a7": ["Make sure ", ["host"], " is awake and Tailscale is on."],
+  "b03927d020cb3632": ["Check that no firewall on ", ["host"], " blocks its port."],
+  "d7a0040fed8da2be": "Failed route",
+  "fcb90c79f2454696": "Tailscale on this device",
+  "5d9891252c5abf8b": "Tailscale peer",
+  "c267ae8d35fde4ae": "Tailscale on host",
+  "6639403df23407d3": ["The environment credential does not grant ", ["access"], "."],
+  "69be0d4090a4ba8c": "This environment has no saved address to pair again. Paste a pairing link instead.",
+  "4f0cba1a8d05ef3f": "A Tailscale machine's address must be its Tailscale name or 100.x address.",
+  "3d80d3b9e8f49e8c": "A Tailscale sign-in is only used on Tailscale addresses.",
+  "53494be9920c26ef": "或者改用配对码配对此设备。",
+  "6ee6628606daf333": [
+    "请在 ",
+    ["url"],
+    " 的 tailnet 策略中，为此设备授予 ",
+    ["host"],
+    " 上的 `",
+    ["capability"],
+    "`。"
+  ],
+  "a100d79adf39cbfa": [["host"], " 上的 Tailscale 登录已关闭"],
+  "c0cf55adc9241673": [
+    "请在 ",
+    ["host"],
+    " 上运行 `npx t3 up --tailscale`，或在设置中开启 Tailscale 登录。"
+  ],
+  "141c8879b4695d2d": [["host"], " 仅接受来自桌面端和移动端应用的 Tailscale 登录"],
+  "d60999faf344dc40": "使用配对码配对此浏览器。",
+  "26e97a7837aa7a50": [["host"], " 未在其 Tailscale 地址上看到此设备"],
+  "5a787b97a4789f34": "请在此设备上开启 Tailscale，如有提示请重新登录。已保存的机器会自动重试。",
+  "7b7e677298715a76": [
+    "请使用 Tailscale 名称或 100.x 地址添加 ",
+    ["host"],
+    "，而不是局域网或 HTTPS 地址。"
+  ],
+  "10fc95a2bbdc69a6": [["host"], " 无法向 Tailscale 查询此设备的身份"],
+  "a055077e928a1980": [
+    "请在 ",
+    ["host"],
+    " 上确认 Tailscale 正在运行，或运行 `t3 tailscale status`。"
+  ],
+  "7a94690f3c53a0bb": [["host"], " 上的 Tailscale 版本过旧，不支持登录"],
+  "6105013dc0952fb2": ["请更新 ", ["host"], " 上的 Tailscale。"],
+  "bfaae84daca65b8c": [["host"], " 不知道自己的所有者是谁"],
+  "6d3e75a1729a0fb4": ["或者在 ", ["host"], " 上运行 `npx t3 up --owner <your login>`。"],
+  "7018d581a4abb99f": ["此设备带有标签，且没有任何授权允许它进入 ", ["host"]],
+  "222e0b316b489912": ["此设备是从其他 tailnet 共享进来的，且没有任何授权允许它进入 ", ["host"]],
+  "8b4d13c66cf192ce": ["此设备属于另一位 Tailscale 用户，且没有任何授权允许它进入 ", ["host"]],
+  "9294bb5fef18c788": ["此设备就是 ", ["host"]],
+  "bfcc485800810c78": "请改用此设备自己的 T3 Code。",
+  "75ce165fd64470d0": "此设备是子网路由器，因此无法登录",
+  "232e3fc69bb570e4": "它转发的流量可能会以此设备的身份到达，因此任何授权都不会放行它。请停止在其上通告路由。",
+  "fcc76d4da3dd5381": [["host"], " 只放行 tailnet 策略授予了 T3 Code 权限的设备"],
+  "1f4df100a7f938aa": ["此设备在 ", ["host"], " 上的 T3 Code 授权中没有 T3 Code 认识的权限范围"],
+  "c708c8b5da67a89d": [
+    "请在 ",
+    ["url"],
+    " 的 tailnet 策略中修正该授权的权限范围。列表可填写 \"read\"、\"standard\"、\"admin\"，或单个权限范围，例如 \"orchestration:read\"。"
+  ],
+  "0bbbcc2117cb0f96": [
+    ["host"],
+    " 无法确定你的 tailnet 策略是否授予了 T3 Code，因此只放行已授权的设备"
+  ],
+  "5f2accfa46283e68": [
+    "请在 ",
+    ["host"],
+    " 上运行 `t3 tailscale require-grant` 查看原因。已保存的机器会自动重试。"
+  ],
+  "04f48662062bde77": [["host"], " 已阻止此设备"],
+  "6e4c38f3d450288d": [
+    "请在 ",
+    ["host"],
+    " 的“设置 > 连接”中解除阻止此设备，或在另一台能管理该处访问权限的设备上，于“设置 > 环境”中解除阻止。"
+  ],
+  "87626c6a7900ab86": [
+    "设备在 ",
+    ["host"],
+    " 上拥有 access:write 和 orchestration:read 时即可管理访问权限。使用默认 t3 pair 配对码配对的设备拥有这些权限，被授予 admin 的设备也有；在未授予任何权限且不要求授权时，你自己的设备同样拥有。"
+  ],
+  "129f94e155fd65af": "然后在此设备上重试：对已保存的机器，点击“立即重试”（移动端为重新连接按钮）；如果你当时正在添加它，请重新提交表单。",
+  "db5699f77c30939d": [
+    "或者在 ",
+    ["host"],
+    " 上运行 `t3 pair --scope orchestration:read --scope access:write`。在此设备上，把它打印的链接粘贴到“设置 > 环境”中 ",
+    ["host"],
+    " 下的“添加线路”；如果 ",
+    ["host"],
+    " 尚未保存，则粘贴到“添加环境”。如果链接中是局域网地址，请改为在 http://<",
+    ["host"],
+    " 的 Tailscale 地址>:<port> 输入其中的代码（在 ",
+    ["host"],
+    " 上运行 `tailscale ip -4` 或查看其 Tailscale 菜单即可看到地址）。"
+  ],
+  "dfb829bc8901f65a": [
+    "然后解除阻止此设备，并在 ",
+    ["host"],
+    " 的“设置 > 连接”中撤销该配对，让此设备重新通过 Tailscale 登录。在无界面主机上，请在那里运行 `t3 auth session list` 和 `t3 auth session revoke <id>`，然后重启此设备上的 T3 Code。"
+  ],
+  "cb668d6ae9d8c686": [["host"], " 要求此设备降低请求频率"],
+  "a3fabcd8be46db80": "请等一分钟后重试。已保存的机器会自动重试。",
+  "8b77bc6ea98c7791": "Unavailable: Ctrl's data folder is inside a Git repository",
+  "ae8f263a7809ebd3": [
+    "Unavailable: Ctrl's data folder is inside the Git repository at ",
+    ["path"]
+  ],
+  "e49b65255c6647f1": "Unavailable: Ctrl couldn't check its data folder with Git",
+  "f0a70f88c86e9ba2": "Unavailable on this machine",
+  "a896bb0d4d1bc46d": "This environment is linked only to publish agent activity, so it cannot accept connections. On that computer, open Settings > Connections and turn T3 Connect on.",
+  "d3c7d3d7c457c952": "你",
+  "61b5483c63643df1": "你的自审",
+  "ce5e870a347ccada": "无检查",
+  "5bf3ffe0e00953f0": [["failing"], " 项失败"],
+  "991b7e0e17e2f950": "运行中",
+  "155639ced9e80fd5": "通过",
+  "3f5f5af4bd643b76": ["第 ", ["round"], " 轮没有发现新问题。"],
+  "d51dc4ec02b4158c": ["第 ", ["round"], " 轮发现的问题比之前任何一轮都多。"],
+  "5300a6e463fd9cfb": [
+    "正在收敛：第 ",
+    ["firstRound"],
+    " 轮 ",
+    ["first"],
+    " 个，第 ",
+    ["round"],
+    " 轮 ",
+    ["found"],
+    " 个。"
+  ],
+  "729d2ac473ce11dc": "作者",
+  "853f92ab742abcac": "你的审查正在运行",
+  "23a6fed78b956d38": "完成后，它发现的问题会出现在这里供你排查。",
+  "d3509d030bae982f": [
+    "排查你的审查发现的 ",
+    [
+      "untriaged",
+      "plural",
+      {
+        "other": [["untriaged"], " 个问题"]
+      }
+    ]
+  ],
+  "082ec2bdb80d017a": "在任何内容发到 GitHub 之前，先决定要发布什么。",
+  "1f72e2f82ca80a46": "在 GitHub 上提交你待提交的审查",
+  "7321902373f70615": "在你提交之前，作者看不到它。",
+  "f398801cdffd7c63": "你已批准",
+  "acaf6a87a5fdc004": [
+    "没有需要做的了。如果 ",
+    ["author"],
+    " 再次请求或推送了新提交，这里会重新出现。"
+  ],
+  "ba01d20a6ab58572": [
+    "还有 ",
+    [
+      "openCount",
+      "plural",
+      {
+        "other": [["openCount"], " 个问题"]
+      }
+    ],
+    " 才能批准"
+  ],
+  "7c6f9eeed30402d1": [
+    ["author"],
+    " 请你再看一次，并修改了其中 ",
+    ["changed"],
+    " 个问题下的代码。"
+  ],
+  "2e9a042e5814d1c1": [["author"], " 请你再看一次。"],
+  "5f7c81ff1ecb0482": ["你审查之后的新提交涉及其中 ", ["changed"], " 个。"],
+  "bda327197cbe2ec5": "你审查之后有新提交。",
+  "d9671f3a6db720f5": ["正在等待 ", ["author"], " 推送修复。"],
+  "00c2e420ae1b1c30": "你提出的问题都已解决",
+  "ae4c0d3b5b2194d9": "你审查之后有新提交：检查后再批准。",
+  "126dad0c8c16807c": "满意后在 GitHub 上批准。",
+  "975f8410e6a6f369": "尚未提出任何问题",
+  "474de4c44b4a261c": "运行你的审查，获得独立的初步意见。",
+  "7c6e721a5d5c2b39": "你的问题",
+  "bf26dd9fcca004e5": "暂无",
+  "14554ec18c200819": ["已解决 ", ["resolved"], " / ", ["total"]],
+  "bdc3d3778903fccc": "他人提出的问题",
+  "257545202d21288b": "无",
+  "8af5b35314026355": "全部已解决",
+  "598700b582b24afa": [["othersOpen"], " 个未解决"],
+  "ded90823af88d9c8": "自你审查以来",
+  "398de831db1fe3d8": "尚未审查",
+  "52ae5bc7a6af72de": "新提交",
+  "ccec91e4682d8c06": "没有新代码",
+  "2aad3f6683942550": "自审查以来",
+  "375106f51a803f99": "你的自审正在运行",
+  "c00a6d020460d2d2": [
+    "排查你的自审发现的 ",
+    [
+      "untriaged",
+      "plural",
+      {
+        "other": [["untriaged"], " 个问题"]
+      }
+    ]
+  ],
+  "65103b6af50947ac": "在任何内容发到 GitHub 之前，先决定要修复什么。",
+  "13231d5e0616e276": [
+    [
+      "openCount",
+      "plural",
+      {
+        "other": [["openCount"], " 条评论"]
+      }
+    ],
+    "待回复"
+  ],
+  "b10449968f973e86": ["来自 ", ["names"], "。之后还需要一次批准。"],
+  "a433baef7d338048": ["来自 ", ["names"], "。"],
+  "d332ae1c3d907196": "修复失败的检查",
+  "695833572492f1d6": "所有评论都已解决。",
+  "6368f84d5212de03": "正在等待批准",
+  "cd5ecc149906cb2e": "可以合并",
+  "056570f930ccf927": "已批准，所有评论都已解决。",
+  "ac85c927dbc722f6": "所有评论都已解决",
+  "ace479613857714b": "合并前请确认其批准状态。",
+  "3eb572c1caa7c6f7": "未解决的评论",
+  "bc9d6d1b8ea610ed": [["openCount"], " 条未解决"],
+  "a400c4040bb2a105": "批准",
+  "2a83a266af3fbfe7": "未知",
+  "b18e3e588eda37c4": "已批准",
+  "6a9db27814224bf0": "尚未",
+  "148c7afa243d20d3": "目前已解决",
+  "c7ba47aaf791aff6": [
+    "在 ",
+    [
+      "roundCount",
+      "plural",
+      {
+        "other": [["roundCount"], " 轮"]
+      }
+    ],
+    "中解决了 ",
+    ["resolved"],
+    " 个"
+  ],
+  "bf33f6bf840bb82d": "需要决定",
+  "3091c49599294498": "修复",
+  "b3b64259d6648e1d": "不采纳",
+  "40929e8c086d5e8d": "发布",
+  "7d586422c067cc48": "在其讨论串中 +1",
+  "96aae78b7776e003": "发布我自己的",
+  "fa70d2a49fb3a393": "解决",
+  "5ecf4ad2b003c0c6": "保持未解决",
+  "c9b52596d9e065c0": "跳过",
+  "d772f512ef2285fd": "已评论",
+  "2efbf097cc555b4e": "你的审查 · 已发布",
+  "2552293e9219e511": "你",
+  "c453432b79af1fb3": "一位审查者",
+  "b9fb9b2ecf269ae1": "失败",
+  "d68811ce81b1937b": "待处理",
+  "8796a4d349ef7058": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 个问题"]
+      }
+    ]
+  ],
+  "06e345d813b4a419": "运行中…",
+  "5f767fbd3b6602e8": "正在审查…",
+  "e80378b7ab1afefd": "已请求",
+  "ac75e9afbd2002c9": "未运行",
+  "670d6ff73868c8c6": ["无法审查 ", ["sha"]],
+  "a92771e7dd38d21d": "正在自己的聊天中运行",
+  "b36f63b225bded5c": [
+    "已在自己的聊天中运行 · ",
+    ["sha"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 个问题"]
+      }
+    ]
+  ],
+  "500e1d45e96a170d": [
+    "已在 ",
+    ["ranOn"],
+    " 上运行 · ",
+    ["sha"],
+    " · ",
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 个问题"]
+      }
+    ]
+  ],
+  "6022385d627f21e3": [
+    "GitHub 上待提交 · ",
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 条评论"]
+      }
+    ],
+    " · 打开 pull request 以提交"
+  ],
+  "366396c9b07fd4f4": [
+    "已审查 ",
+    ["sha"],
+    " · GitHub 上 ",
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 条评论"]
+      }
+    ]
+  ],
+  "233af95ef8f473c1": [
+    "已审查 ",
+    ["sha"],
+    " · GitHub 上 ",
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 条评论"]
+      }
+    ],
+    " · ",
+    ["verdict"]
+  ],
+  "2598df1bacebc8ce": "曾被请求，之后请求被撤回",
+  "55a7843ba2da5d50": "已在 GitHub 上请求",
+  "f53d497ca837f2c5": "已修复",
+  "9e21a6f3577505f9": "已回复",
+  "6c1b0d0883013a8f": "已不采纳",
+  "4db3977c3633b79d": "未应用",
+  "87893abf4dafabea": "等待中",
+  "291e2eaefb72b8b4": "正在修复…",
+  "eea62745555b6c21": "正在回复…",
+  "216bcaf6bb7f0366": "已解决",
+  "701790f90acb8a76": [["first"], " 和 ", ["last"]],
+  "b7d852c1ffa6cf89": "你的审查",
+  "fba269e2c424e9dd": [
+    "已发布到你待提交的审查 · ",
+    [
+      "posted",
+      "plural",
+      {
+        "other": [["posted"], " 条评论"]
+      }
+    ],
+    " · 已解决 ",
+    ["resolved"],
+    " 个"
+  ],
+  "4e4419f0264671db": [
+    "已应用 · 已推送 ",
+    ["sha"],
+    " · ",
+    [
+      "replies",
+      "plural",
+      {
+        "other": [["replies"], " 条回复"]
+      }
+    ],
+    " · 已解决 ",
+    ["resolved"],
+    " 个"
+  ],
+  "87a177ad81a0fece": "正在准备你待提交的审查…",
+  "67e14d64cb266c47": ["正在准备你待提交的审查：正在处理 #", ["number"], "…"],
+  "553b6ca4dea977db": "正在应用…",
+  "0535daf179aa678b": ["正在应用：正在处理 #", ["number"], "…"],
+  "5d20a0631dc21c06": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["who"], " 已完成。"]
+      }
+    ]
+  ],
+  "06c7a6458d1a63e7": [["inLine"], " 正在等待 ", ["names"], "…"],
+  "142b1aa0f0ad612b": [["inLine"], " 可以排查了。"],
+  "af24a80790137b37": ["已排查 ", ["names"]],
+  "4ad92713896eb308": "正在等待审查",
+  "4cb8669947a092b2": "暂无审查",
+  "4ea81b1ecf67ac29": "排查",
+  "e866bde5be8c12c0": "排查两者",
+  "93f53574bebe9710": ["排查全部 ", ["count"], " 个"],
+  "fb2b811ae2491926": [
+    [
+      "total",
+      "plural",
+      {
+        "other": [["total"], " 个要点"]
+      }
+    ],
+    " · 已查看 ",
+    ["viewed"],
+    " 个 · 已讨论 ",
+    ["discussed"],
+    " 个"
+  ],
+  "2fb11a254fd5c379": [
+    [
+      "awaitingTriage",
+      "plural",
+      {
+        "other": [["awaitingTriage"], " 个问题待排查"]
+      }
+    ]
+  ],
+  "1e775e3422b6132f": "没有问题",
+  "14ea61d45d7dc867": ["全部已解决 · ", ["resolved"], "/", ["total"]],
+  "e642af5a671c822e": [["open"], " 个未解决 · ", ["resolved"], " 个已解决"],
+  "026e295d51c7d927": [
+    "发布 ",
+    [
+      "comments",
+      "plural",
+      {
+        "other": [["comments"], " 条新评论"]
+      }
+    ],
+    "。"
+  ],
+  "f4a5ce5da49ca353": [
+    "在 ",
+    [
+      "replies",
+      "plural",
+      {
+        "other": [["replies"], " 个他人已提出的讨论串"]
+      }
+    ],
+    "中回复 +1。"
+  ],
+  "0f111569b6e5478d": [
+    "跟进你的 ",
+    [
+      "followUps",
+      "plural",
+      {
+        "other": [["followUps"], " 个仍需处理的讨论串"]
+      }
+    ],
+    "。"
+  ],
+  "48edf9015fcaab2b": [
+    "解决你的 ",
+    [
+      "resolves",
+      "plural",
+      {
+        "other": [["resolves"], " 个已修复的讨论串"]
+      }
+    ],
+    "。"
+  ],
+  "78756f774f2701d9": "所有内容都会放进你在 GitHub 上待提交的审查。不会提交任何内容，也不会修改任何代码。",
+  "0fbd7a42e82e0ac1": "已跳过",
+  "d0326f0cc4e49fa0": "未发布",
+  "7329c84d85f4684e": "正在解决…",
+  "f44fdcacd03ce4ee": "正在发布…",
+  "07a87e1883da3406": "已 +1",
+  "33d10cde343490a7": "已跟进",
+  "2d07e1f90e5f3bbe": "已发布",
+  "927033e36b92b045": "GitHub 上待提交",
+  "d66aff9e74b52ee1": "已发布到 GitHub",
+  "7dd1e3a5e5057b5d": ["已发布到 GitHub · ", ["verdict"]],
+  "3aeb7aa784fb0857": "该讨论串",
+  "c52fb484e925505d": "已从聊天更新",
+  "c0dbb4cf593dc0d1": "正在排查…",
+  "994c85698320c7dc": ["针对新代码重新检查 ", ["recheck"]],
+  "9a615f571e7f587d": ["修复 ", ["numbers"], "，运行检查，然后提交并推送。绝不强制推送。"],
+  "2936998f186b6d4c": [
+    "用你批准的草稿回复 ",
+    [
+      "replies",
+      "plural",
+      {
+        "other": [["replies"], " 个讨论串"]
+      }
+    ],
+    "。"
+  ],
+  "1b539c2402746951": [
+    "将你的审查作为记录发布：其中 ",
+    ["findings"],
+    " 个问题以及对每个问题的决定。"
+  ],
+  "f8d3fcf0b2272063": "将你的审查作为决定记录发布。",
+  "4e4b8f00e27bfee0": [
+    "解决 ",
+    [
+      "resolves",
+      "plural",
+      {
+        "other": [["resolves"], " 个讨论串"]
+      }
+    ],
+    "（你的、Copilot 的和 Claude 的）。人工讨论串只会收到回复。"
+  ],
+  "e0587bbec55de44f": "语音对话已转移到另一个窗口或设备。",
+  "3c8aa837223a0d3a": "语音对话已结束。",
+  "fb24c6ab849de336": ["语音对话已结束：", ["reason"], "。"],
+  "d8b3760b9675b6d7": "麦克风访问被拒绝。",
+  "e6a2290123ca60a0": "未找到麦克风。",
+  "7856b6948aa7961b": "语音对话失败。",
+  "01000067e75b58e8": "Moved to worktree",
+  "e93291a20e64cefc": [["name"], ", Threads"],
+  "deb2ad52e865d723": "Could not reorder chats",
+  "70a253d0203f483c": "Update the T3 Code server for this environment to arrange a group's chats.",
+  "6b78936f139c7963": "Edit",
+  "f0954a11738e7526": "Done arranging",
+  "b7870937c733ee02": "Arrange projects, groups and threads",
+  "92f24c78534c05e0": "该二维码不是配对链接。",
+  "f08c1e1138f95ce8": "此手机无法连接到你扫描的电脑。请确保两者在同一网络或 tailnet 中。",
+  "afb7f3ef6b6928e7": "这是同一台电脑。请选择另一台进行连接。",
+  "e6284bdd785cb159": "That machine does not offer Tailscale sign-in. Paste a pairing link from it instead.",
+  "7977a7f720e933f6": "Failed to sign in through Tailscale.",
+  "3bb4da3daf8df06f": ["Connecting ", ["environment"]],
+  "3fa0d119188bbd98": "Could not connect them",
+  "7a072423bde993d2": [
+    ["environment"],
+    " connects to the computer you scanned within a minute while Ctrl is open on it, then connects it back. Nothing to type on either."
+  ],
+  "ea682a3e734d2495": "studio 或 192.168.1.100:3774",
+  "0e7283a1d6a7a9ea": [
+    "在 ",
+    ["environment"],
+    " 的设置 → 连接 → Add a device 中或使用 `t3 auth pairing create` 创建配对码，然后在此输入。"
+  ],
+  "60b0e7d656bf0441": "For machines on your local network or tailnet. On your tailnet, a machine name needs no code.",
+  "fede7b4d5d4fd2ea": "Connects both ways, with no code to type",
+  "9e4a7d0cdcfc77f8": ["Scan the code from ", ["commands"], ", or desktop Connections settings"],
+  "d03ec99ee261786a": "Or connect one of your computers to it",
+  "e258fc2cc16d77b5": "无法阻止该设备",
+  "4f8d9e513ec80b29": "无法解除阻止",
+  "0eb4428724019917": ["阻止 ", ["name"], "？"],
+  "3ceaa479c3ffa12f": [
+    "这是你正在使用的设备，因此在解除阻止之前，它将失去对 ",
+    ["environment"],
+    " 的 Tailscale 访问权限。它在 ",
+    ["environment"],
+    " 上的 Tailscale 会话会立即结束，在你解除阻止之前也无法通过 Tailscale 登录。它用配对码建立的会话会保留，直到你在 ",
+    ["environment"],
+    " 的“设置 > 共享与访问”中撤销。重新加入 Tailscale 的设备会获得新的 ID，因此请再次阻止它，或将其从你的 tailnet 中移除。"
+  ],
+  "d77da96915dc2155": [
+    "它在 ",
+    ["environment"],
+    " 上的 Tailscale 会话会立即结束，在你解除阻止之前也无法通过 Tailscale 登录。它用配对码建立的会话会保留，直到你在 ",
+    ["environment"],
+    " 的“设置 > 共享与访问”中撤销。重新加入 Tailscale 的设备会获得新的 ID，因此请再次阻止它，或将其从你的 tailnet 中移除。"
+  ],
+  "ca0329462fbd34c3": "阻止",
+  "895361de76017599": [["environment"], " 上的 Tailscale 设备"],
+  "f78d1a55e170cdb5": "已阻止",
+  "7a3fbaac3170fbda": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 个会话"]
+      }
+    ]
+  ],
+  "531ac4434c370d16": ["此设备 · ", ["status"]],
+  "5e235da5c5200dd8": "解除阻止",
+  "a7ce4d198886efc2": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": ["已添加 ", ["label"]],
+        "other": ["已添加 ", ["count"], " 台机器"]
+      }
+    ]
+  ],
+  "608c3b0257506e9d": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": ["在你的 tailnet 中找到了 ", ["names"], "。如不想再添加，请在“环境”中移除该机器。"],
+        "other": [
+          "在你的 tailnet 中找到了 ",
+          ["names"],
+          "。如不想再添加，请在“环境”中移除对应机器。"
+        ]
+      }
+    ]
+  ],
+  "f28c0ac2abdba82d": [["label"], " 在新地址上响应了"],
+  "2711d51954cf462a": [
+    ["address"],
+    " 不是它已保存的线路之一，因此未添加。请确认该地址确实是这台机器。"
+  ],
+  "228c344feaf357ab": "结束语音",
+  "de98ee376f160a79": "允许访问麦克风才能说话。",
+  "133d95f8818c61c6": "无法启动语音。",
+  "257f65098e6395eb": "麦克风已停止。",
+  "102a690799cf0d47": "语音对话",
+  "1554e860ecf99674": "正在准备语音…",
+  "ef84de1d6d09d9da": "已静音",
+  "1c4e8f979f5fe1f0": "正在聆听",
+  "28b6d58a3047819c": "语音对话失败",
+  "a2386644be4602f0": ["重新排序 ", ["label"]],
+  "21242eaeca436426": "排列",
+  "7e4603a0d278fbd0": [
+    ["title"],
+    "，",
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 个聊天"]
+      }
+    ],
+    "，",
+    ["working"],
+    " 个进行中"
+  ],
+  "cf80736a068faad3": [
+    ["title"],
+    "，",
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 个聊天"]
+      }
+    ]
+  ],
+  "cf9109beb58a1258": "隐藏群组中的聊天",
+  "52b92c58af35034b": "显示群组中的聊天",
+  "ffb204be3370e418": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 个聊天"]
+      }
+    ]
+  ],
+  "8511ecbee5bd9c22": ["· ", ["working"], " 个进行中"],
+  "a4ab7c290e8de524": [
+    ["label"],
+    "，",
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 个会话"]
+      }
+    ]
+  ],
+  "b8145e442013126a": "显示此项目的会话。",
+  "079edc06b3c5c8e7": "隐藏此项目的会话。",
+  "85ce4412f47696c0": "全部",
+  "95777969dc4e701b": "显示所有项目的会话",
+  "4b4347a583a51a97": "需要你处理",
+  "2a768a42899c7300": "已置顶",
+  "387bf5558c69589e": "其他",
+  "4be338a6e3332dea": "活跃",
+  "94bc870f46cbf0aa": "review waiting",
+  "5127cce06415a763": "Review",
+  "a0601474f8b127c9": "待审查",
+  "a1e0862a9f0b8a3a": ["Stack into ", ["base"], ", ", ["shown"], " of ", ["size"], " here"],
+  "12ea45b2dd083a24": ["Stack into ", ["base"]],
+  "7a745ec1d03ea324": [["shown"], " of ", ["size"], " here"],
+  "e8927bd7ea1c36ea": ["Show the ", ["count"], " other layers of this stack"],
+  "53ae11ac35051433": ["+", ["count"], " more"],
+  "52e1290b1fa91585": "就绪",
+  "a3ab706835520aae": "未就绪：请更新此服务器或添加推送密钥",
+  "4f28ca1096e09df1": "此服务器不可用",
+  "1b4955295a93b6c6": "提问",
+  "a395d3d2ae2e3ea2": "智能体向你提问",
+  "0b5b324d08fb3331": "审批",
+  "8c6181d951f86893": "智能体需要权限才能继续",
+  "3b2c10222363aaf2": "已完成",
+  "631a80694ef3d609": "智能体完成工作",
+  "1631f284be42c86e": "失败",
+  "d81008c60720f3ed": "智能体运行失败",
+  "a7ba9fe02aa836f2": "请在设置中允许此应用的通知，以接收智能体提醒。",
+  "93ced4f995802be3": "来自你的服务器",
+  "6c48f6fe349fea70": "服务器通知",
+  "62abcd605c7058ef": "你的服务器会将提醒直接发送到此设备。无需 T3 Connect 账户。",
+  "95b03400bf1e560d": "正在等待连接",
+  "82077303353e4306": "重置提醒",
+  "d3c05d8164d33eb8": "获取新的提醒地址。当前未连接的电脑将无法再向此手机发送提醒。",
+  "840fb3fd8116a6fc": "重置提醒？",
+  "779ae494e416e8a2": "已连接的电脑会自动更新。其他电脑在你重新连接之前不会再向此手机发送提醒。",
+  "29f7b1e85df8352d": "重置",
+  "5e2002a2a98ee3b0": "Not used with Tailscale sign-in",
+  "60b330d6c0b5f65c": "Plugins",
+  "526eae6abdd3b8b3": "Not supported on mobile yet. Use web or desktop.",
+  "cba856591be17104": "Fold working and monitoring threads into a Working section. They return to the top of the list when they need you. While this is on, active threads are ordered by time and cannot be moved. Group by project turns it off on the home list.",
+  "8ff6250841f54d79": ["Sent by ", ["product"]],
+  "c269fa945478b535": [["percent"], "% plugged in"],
+  "70879cf48e0d87aa": "Works at the start of a message",
+  "ceb0119df74115a6": "结束语音对话",
+  "f9e2186b2d379f76": "开始语音对话",
+  "077f9ec884e17e9e": "取消麦克风静音",
+  "7777229329a92acb": "麦克风静音",
+  "d0e3a3e536618964": "无法启动语音",
+  "8fdad399ca4ceaa7": "已静音",
+  "a6ee015636021a15": "正在聆听",
+  "a6f2224c5653b587": "正在说话",
+  "04d009b65d979dc5": "语音对话已结束",
+  "b5b6520b459dd3e9": "正在加载审查…",
+  "6c1b993c14ab9aa1": "正在准备审查聊天和隔离的检出…",
+  "87ffea089557415b": "此 pull request 尚无审查。“运行你的审查”会创建一个审查聊天并开始独立审查。",
+  "88030dd7f90dff21": "运行你的审查",
+  "24beea6f2f2375ba": "无法重新打开审查",
+  "491eb5454e497e8a": "此审查已完成。各轮记录如下。",
+  "fb59b1b713b9b75d": "此审查已完成。重新打开即可继续你的审查。",
+  "e4d23e1b4136502d": "此审查已完成。重新打开将在最新提交上开始新一轮。",
+  "23b5cd0e9d68b93f": "重新打开审查",
+  "623a01cb69f64e37": [
+    "你在 GitHub 上已有一个包含 ",
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 条评论"]
+      }
+    ],
+    "的待提交审查。可以把这些添加进去，或重新开始（会先删除那份草稿）。"
+  ],
+  "cd894de43c1658ad": "它在你电脑上的审查聊天中运行。你在 GitHub 上阅读并提交审查。",
+  "c0e433f7e1588a3f": "它在你电脑上的审查聊天中运行。如果检查失败，不会推送任何内容，智能体会在那里说明。",
+  "4371cba9da8a0c52": ["在 PR #", ["number"], " 上准备你待提交的审查？"],
+  "da027c00c7fd5889": ["将已批准的问题应用到 PR #", ["number"], "？"],
+  "4945abc3318d213c": "准备审查",
+  "e39b84b5a06356fd": "应用",
+  "f414a262d92484df": "重新开始",
+  "9e926d5a44422a53": "添加到待提交",
+  "d331e46b9b3c80d0": "无法再次请求审查",
+  "c0632754a7f9a225": ["第 ", ["round"], " 轮"],
+  "e13c25fafb0f0fe1": "正在排查审查…",
+  "04e4e97eaf163759": "重新请求",
+  "7f1c63726c2331f6": ["请 ", ["name"], " 再次审查"],
+  "f5741987290ec556": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 个问题"]
+      }
+    ],
+    " · 已查看 ",
+    ["viewed"],
+    " 个"
+  ],
+  "c2512cb1937263df": "正在审查聊天中开始应用…",
+  "689b86d2c3010e27": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 个需要决定。"]
+      }
+    ]
+  ],
+  "4f2ffd697fe0b9d5": "将你批准的评论、+1 和跟进放入 GitHub 上待提交的审查。由你在那里提交。",
+  "16ea90889825e09d": "在你电脑上的审查聊天中，修复你选择的内容，发布你的审查、回复并解决讨论串。",
+  "57384bba7d8017af": "准备待提交的审查",
+  "669825919535e4f7": "应用本轮",
+  "b86252610a5ce507": "批准",
+  "25a4d16667d2bf41": "一次审查",
+  "6713e8835c00587f": [["author"], " 再次请你审查。"],
+  "312bb69efce36747": ["正在等待 ", ["author"], " 推送修复并再次请求。"],
+  "0a63237b0bc51e4b": ["你提交了：", ["submittedVerdict"], "。", ["next"]],
+  "61c4658c593cb75a": [
+    "你待提交的审查已在 GitHub 上。请在那里阅读并提交：建议 ",
+    ["verdict"],
+    "。"
+  ],
+  "16a5684c9ab2c1d1": ["正在准备你待提交的审查…然后在 GitHub 上提交：建议 ", ["verdict"], "。"],
+  "0269f48b135d5ecc": [
+    "本轮没有发布任何内容。请在 GitHub 上提交你的结论：建议 ",
+    ["verdict"],
+    "。"
+  ],
+  "03ec711b0bd99f32": "在 GitHub 上打开",
+  "e586bbfc4aaf9f70": "下一轮",
+  "eee1f059cedb74b9": "重新审查新代码",
+  "946cf35bb37d1056": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["历史 · ", ["count"], " 轮"]
+      }
+    ]
+  ],
+  "6c4a97606ebab359": "失败 · 未产生审查",
+  "d728129b9651b6ff": "运行你的审查",
+  "4dae4e011b74debf": "在你的电脑上",
+  "702cd211c70494e9": "需要决定",
+  "5cd6960b034f111d": ["问题 ", ["number"], "：", ["title"], "，", ["state"], "，已查看"],
+  "c2de9b4583f58c9a": ["问题 ", ["number"], "：", ["title"], "，", ["state"]],
+  "08055d7fd649a659": "上下文",
+  "e75b66f678fcae23": ["已在同一堆叠的 #", ["number"], " 中修复。"],
+  "2ae1918fd11fde13": "尚未决定。",
+  "40feeb169f91eb57": ["我的决定：", ["call"], "。"],
+  "fa327bfae95210d9": "已查看",
+  "83150eb1bbef0dc3": "标记为已查看",
+  "9288a41812a3be7c": "· 较早的提交，代码已更改",
+  "7a5c795078c112e8": "· 较早的提交，未改动",
+  "88e2498a552df26a": "由他人提出，不是你的审查发现的。无需你决定。",
+  "ccc251946010f465": ["打开 ", ["path"]],
+  "42858145984063af": ["打开 ", ["path"], " 第 ", ["line"], " 行"],
+  "7ad16be4e5df0235": "审查进度",
+  "089614183da7375b": [
+    "你的目标 · ",
+    [
+      "goal",
+      "select",
+      {
+        "approve": "批准",
+        "merge": "合并",
+        "other": ""
+      }
+    ]
+  ],
+  "f3b0e4c1311ae9c0": "另一种风格",
+  "c149dd8edb07a58e": "旧格式",
+  "b5f67f25d8b9351a": "写作风格",
+  "55df8f5529501182": "隐藏示例",
+  "4b982025750ce2d1": "查看示例",
+  "128af72e29ab032c": "新建风格",
+  "9ec2c67ba14a841c": "新建写作风格",
+  "c7115b4249ac069d": "风格名称",
+  "4d695749df89215b": "每个问题应该怎么写？",
+  "6ba429d57170a392": "每个问题应该怎么写？例如：一句话说明哪里出错，然后以清单形式给出修复。",
+  "563674f570564f48": ["基于 ", ["style"], " 开始"],
+  "a13a491c63877488": "删除",
+  "c9753573c762705a": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 个未解决的要点使用"]
+      }
+    ],
+    " ",
+    ["style"],
+    "。"
+  ],
+  "b955a869b7427437": ["用 ", ["style"], " 重写未解决的要点"],
+  "8fd6cd4f66668db0": "写作风格",
+  "676d691c3c24133c": "编辑",
+  "ecd1773fa9bab14b": "示例",
+  "9a59a520c4fc51ff": "智能体遵循的规则",
+  "9eceaac14de26931": "应用图标",
+  "1515f68a1b1a21d9": "同时更改主屏幕图标。iOS 会确认每次更改。",
+  "826909845c713bd5": "同时更改主屏幕图标。启动器可能会短暂刷新。",
+  "74e5c49937a6b79f": "Thread list",
+  "ccbbc3e6068263d0": "Group by project",
+  "7e5cc92c29cbe777": "Show active threads under their project, with chats in the same group stacked into one row. Threads that need you stay at the top. Tap Edit beside the project chips to arrange them.",
+  "5fa550438c9bc146": ["电量 ", ["percent"], "%，已接通电源"],
+  "874e952d7c3bdf18": ["电量 ", ["percent"], "%，使用电池"],
+  "a572f41f58a9f9fb": ["On ", ["host"], ", open Settings > Connections and choose Add a device."],
+  "220fc3922e8d43af": "Pair this device with that code again. Its routes and settings stay as they are.",
+  "ccd2d88e2ac218aa": "回复语音",
+  "194dd8f1060f2a6e": [["provider"], " · ", ["voice"]],
+  "18a59d0c2d91dd10": "此电脑已关闭语音回复",
+  "1e4894569ffee27b": "语音回复",
+  "13fd2a2d7fceb2f4": "开",
+  "3c7f749f158e6ddd": "关闭",
+  "c1899370994a56c8": "提供方",
+  "b456c2bf6daf02a2": ["请在 ", ["environment"], " 的 设置 → 设备 → 语音回复 中添加 API 密钥。"],
+  "a7e2518956de3911": "电脑自带的语音",
+  "8155088a5247de3a": "没有 API 密钥"
 }

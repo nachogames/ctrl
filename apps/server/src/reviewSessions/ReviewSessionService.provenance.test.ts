@@ -127,6 +127,7 @@ const layerTest = ReviewSessionService.layer.pipe(
       Layer.mock(ThreadGroupService.ThreadGroupService)({}),
       layerLaunches,
       Layer.mock(PullRequestService.PullRequestService)({
+        pollsChecks: () => false,
         reviewRound: () => Effect.succeed(null),
         summary: () => Effect.succeed({ state: "open" } as never),
         watchFingerprint: () => Effect.succeed(null),

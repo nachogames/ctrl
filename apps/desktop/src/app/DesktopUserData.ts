@@ -34,12 +34,16 @@ export class DesktopUserDataInitializationError extends Schema.TaggedError<Deskt
 export const resolveUserDataPath = Effect.fn("desktop.userData.resolveUserDataPath")(
   function* (input: {
     readonly appDataDirectory: string;
+    readonly userDataDirectoryOverride?: string | undefined;
     readonly isDevelopment: boolean;
     readonly platform: NodeJS.Platform;
   }) {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     // Ctrl keeps its own Electron profile so it can run beside official T3 Code.
+    if (input.isDevelopment && input.userDataDirectoryOverride !== undefined) {
+      return path.resolve(input.userDataDirectoryOverride);
+    }
     const names = input.isDevelopment
       ? { current: "ctrl-dev", legacy: "Ctrl (Dev)" }
       : { current: "ctrl", legacy: "Ctrl (Alpha)" };

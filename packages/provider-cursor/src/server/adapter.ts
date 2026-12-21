@@ -49,6 +49,7 @@ import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
 import * as Scope from "effect/Scope";
 import * as Schema from "effect/Schema";
+import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 
 import * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
@@ -70,7 +71,11 @@ import {
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as McpProviderSession from "@t3tools/provider-core/server/mcpSession";
 import { CursorTransportFailure } from "./transportFailure.ts";
-import { cursorContextWindowTokens, cursorSdkModelSelection } from "./sdkModel.ts";
+import {
+  cursorContextWindowTokens,
+  cursorSdkModelSelection,
+  cursorSdkReasoningEffort,
+} from "./sdkModel.ts";
 import {
   appendCursorInvokedSkills,
   cursorSlashSkillNames,
@@ -678,7 +683,7 @@ function nestedLsDirectory(rawNode: unknown): CursorLsDirectoryNode {
 
 function nestedToolCallFromEnvelope(
   envelope: Record<string, unknown>,
-): { readonly callId: string; readonly toolCall: ToolCall } | undefined {
+): { readonly callId: string | undefined; readonly toolCall: ToolCall } | undefined {
   const callId = typeof envelope.toolCallId === "string" ? envelope.toolCallId : undefined;
   const wrapperEntry = Object.entries(envelope).find(([key]) => key.endsWith("ToolCall"));
   if (wrapperEntry === undefined) {
@@ -690,8 +695,6 @@ function nestedToolCallFromEnvelope(
     return undefined;
   }
   const args = unknownRecord(call.args) ?? {};
-  const fallbackCallId = `nested-${wrapperName}`;
-  const nestedCallId = callId ?? fallbackCallId;
 
   switch (wrapperName) {
     case "readToolCall": {
@@ -703,7 +706,7 @@ function nestedToolCallFromEnvelope(
             ? success.path
             : "<unknown path>";
       return {
-        callId: nestedCallId,
+        callId,
         toolCall: {
           type: "read",
           args: { path },
@@ -717,7 +720,7 @@ function nestedToolCallFromEnvelope(
     }
     case "globToolCall":
       return {
-        callId: nestedCallId,
+        callId,
         toolCall: {
           type: "glob",
           args: {
@@ -738,7 +741,7 @@ function nestedToolCallFromEnvelope(
       };
     case "grepToolCall":
       return {
-        callId: nestedCallId,
+        callId,
         toolCall: {
           type: "grep",
           args: {
@@ -767,7 +770,7 @@ function nestedToolCallFromEnvelope(
             ? permissionDenied.command
             : "<unknown command>";
       return {
-        callId: nestedCallId,
+        callId,
         toolCall: {
           type: "shell",
           args: { command },
@@ -783,7 +786,7 @@ function nestedToolCallFromEnvelope(
     }
     case "lsToolCall":
       return {
-        callId: nestedCallId,
+        callId,
         toolCall: {
           type: "ls",
           args: { path: typeof args.path === "string" ? args.path : "" },
@@ -794,7 +797,7 @@ function nestedToolCallFromEnvelope(
       };
     case "readLintsToolCall":
       return {
-        callId: nestedCallId,
+        callId,
         toolCall: {
           type: "readLints",
           args: {
@@ -828,7 +831,7 @@ function nestedToolCallFromEnvelope(
       };
     case "mcpToolCall":
       return {
-        callId: nestedCallId,
+        callId,
         toolCall: {
           type: "mcp",
           args,
@@ -844,7 +847,7 @@ function nestedToolCallFromEnvelope(
     default: {
       const type = wrapperName.slice(0, -"ToolCall".length);
       return {
-        callId: nestedCallId,
+        callId,
         toolCall: {
           type,
           args,
@@ -857,7 +860,7 @@ function nestedToolCallFromEnvelope(
 
 function toolCallsFromConversationSteps(
   steps: ReadonlyArray<unknown>,
-): ReadonlyArray<{ readonly callId: string; readonly toolCall: ToolCall }> {
+): ReadonlyArray<{ readonly callId: string | undefined; readonly toolCall: ToolCall }> {
   return steps.flatMap((step) => {
     const record = unknownRecord(step);
     if (record?.type === "toolCall") {
@@ -865,7 +868,7 @@ function toolCallsFromConversationSteps(
       return typeof message?.type === "string"
         ? [
             {
-              callId: typeof record.callId === "string" ? record.callId : `nested-${message.type}`,
+              callId: typeof record.callId === "string" ? record.callId : undefined,
               toolCall: message as ToolCall,
             },
           ]
@@ -958,7 +961,15 @@ interface ActiveCursorTextSegment {
   readonly startedAt: DateTime.Utc;
   readonly ordinal: number;
   text: string;
+  // The running node and first text have been emitted.
+  emitted: boolean;
+  // Text changed since the last emission; a delayed flush is scheduled.
+  dirty: boolean;
 }
+
+// A segment's first text and its completion emit at once; later chunks coalesce
+// into one full-text snapshot per interval instead of one per token.
+const CURSOR_TEXT_FLUSH_INTERVAL = "50 millis";
 
 interface ActiveCursorTextStream {
   current: ActiveCursorTextSegment | null;
@@ -1443,6 +1454,12 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
           if (segment === null || segment.text.length === 0) {
             return;
           }
+          // The node carries no text, so it changes only when the segment opens and completes.
+          const emitsNode = completed || !segment.emitted;
+          segment.emitted = true;
+          segment.dirty = false;
+          // Chunks appended while this yields mark the segment dirty for the next flush or close.
+          const text = segment.text;
           const now = yield* DateTime.now;
           const nodeId = idAllocator.derive.nodeFromProviderItem({
             driver: CursorAgentSdk.CURSOR_PROVIDER,
@@ -1461,27 +1478,29 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
             nativeId: segment.nativeItemId,
             strength: "weak" as const,
           };
-          yield* emitProviderEvent({
-            type: "node.updated",
-            driver: CursorAgentSdk.CURSOR_PROVIDER,
-            node: {
-              id: nodeId,
-              threadId: target.threadId,
-              runId: target.runId,
-              parentNodeId: target.parentNodeId,
-              rootNodeId: target.rootNodeId,
-              kind: "assistant_message",
-              status: completed ? "completed" : "running",
-              countsForRun: false,
-              providerThreadId: target.providerThreadId,
-              providerTurnId: target.providerTurnId,
-              nativeItemRef,
-              runtimeRequestId: null,
-              checkpointScopeId: null,
-              startedAt: segment.startedAt,
-              completedAt: completed ? now : null,
-            },
-          });
+          if (emitsNode) {
+            yield* emitProviderEvent({
+              type: "node.updated",
+              driver: CursorAgentSdk.CURSOR_PROVIDER,
+              node: {
+                id: nodeId,
+                threadId: target.threadId,
+                runId: target.runId,
+                parentNodeId: target.parentNodeId,
+                rootNodeId: target.rootNodeId,
+                kind: "assistant_message",
+                status: completed ? "completed" : "running",
+                countsForRun: false,
+                providerThreadId: target.providerThreadId,
+                providerTurnId: target.providerTurnId,
+                nativeItemRef,
+                runtimeRequestId: null,
+                checkpointScopeId: null,
+                startedAt: segment.startedAt,
+                completedAt: completed ? now : null,
+              },
+            });
+          }
           yield* emitProviderEvent({
             type: "message.updated",
             driver: CursorAgentSdk.CURSOR_PROVIDER,
@@ -1493,7 +1512,7 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
               runId: target.runId,
               nodeId,
               role: "assistant",
-              text: segment.text,
+              text,
               attachments: [],
               streaming: !completed,
               createdAt: segment.startedAt,
@@ -1520,7 +1539,7 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
               updatedAt: now,
               type: "assistant_message",
               messageId,
-              text: segment.text,
+              text,
               streaming: !completed,
             },
           });
@@ -1534,6 +1553,12 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
           if (segment === null || segment.text.length === 0) {
             return;
           }
+          // The node carries no text, so it changes only when the segment opens and completes.
+          const emitsNode = completed || !segment.emitted;
+          segment.emitted = true;
+          segment.dirty = false;
+          // Chunks appended while this yields mark the segment dirty for the next flush or close.
+          const text = segment.text;
           const now = yield* DateTime.now;
           const nodeId = idAllocator.derive.nodeFromProviderItem({
             driver: CursorAgentSdk.CURSOR_PROVIDER,
@@ -1548,27 +1573,29 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
             nativeId: segment.nativeItemId,
             strength: "weak" as const,
           };
-          yield* emitProviderEvent({
-            type: "node.updated",
-            driver: CursorAgentSdk.CURSOR_PROVIDER,
-            node: {
-              id: nodeId,
-              threadId: target.threadId,
-              runId: target.runId,
-              parentNodeId: target.parentNodeId,
-              rootNodeId: target.rootNodeId,
-              kind: "reasoning",
-              status: completed ? "completed" : "running",
-              countsForRun: false,
-              providerThreadId: target.providerThreadId,
-              providerTurnId: target.providerTurnId,
-              nativeItemRef,
-              runtimeRequestId: null,
-              checkpointScopeId: null,
-              startedAt: segment.startedAt,
-              completedAt: completed ? now : null,
-            },
-          });
+          if (emitsNode) {
+            yield* emitProviderEvent({
+              type: "node.updated",
+              driver: CursorAgentSdk.CURSOR_PROVIDER,
+              node: {
+                id: nodeId,
+                threadId: target.threadId,
+                runId: target.runId,
+                parentNodeId: target.parentNodeId,
+                rootNodeId: target.rootNodeId,
+                kind: "reasoning",
+                status: completed ? "completed" : "running",
+                countsForRun: false,
+                providerThreadId: target.providerThreadId,
+                providerTurnId: target.providerTurnId,
+                nativeItemRef,
+                runtimeRequestId: null,
+                checkpointScopeId: null,
+                startedAt: segment.startedAt,
+                completedAt: completed ? now : null,
+              },
+            });
+          }
           yield* emitProviderEvent({
             type: "turn_item.updated",
             driver: CursorAgentSdk.CURSOR_PROVIDER,
@@ -1588,11 +1615,64 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
               completedAt: completed ? now : null,
               updatedAt: now,
               type: "reasoning",
-              text: segment.text,
+              text,
               streaming: !completed,
             },
           });
         });
+
+        const textEmissionPermit = yield* Semaphore.make(1);
+        const writeTextSegment = (
+          target: CursorProjectionTarget,
+          kind: "assistant" | "reasoning",
+          segment: ActiveCursorTextSegment,
+          completed: boolean,
+        ) =>
+          kind === "assistant"
+            ? emitAssistant(target, segment, completed)
+            : emitReasoning(target, segment, completed);
+
+        /**
+         * Publishes a text change. A pending flush emits only while its segment is
+         * still current and dirty; the permit keeps it from landing after the close.
+         */
+        const publishTextSegment = Effect.fnUntraced(function* (
+          target: CursorProjectionTarget,
+          stream: ActiveCursorTextStream,
+          kind: "assistant" | "reasoning",
+        ) {
+          const segment = stream.current;
+          if (segment === null || segment.dirty) return;
+          if (!segment.emitted) {
+            return yield* textEmissionPermit.withPermit(
+              writeTextSegment(target, kind, segment, false),
+            );
+          }
+          segment.dirty = true;
+          yield* textEmissionPermit
+            .withPermit(
+              Effect.suspend(() =>
+                stream.current === segment && segment.dirty
+                  ? writeTextSegment(target, kind, segment, false)
+                  : Effect.void,
+              ),
+            )
+            .pipe(Effect.delay(CURSOR_TEXT_FLUSH_INTERVAL), Effect.forkIn(sessionScope));
+        });
+
+        const closeTextSegment = (
+          target: CursorProjectionTarget,
+          stream: ActiveCursorTextStream,
+          kind: "assistant" | "reasoning",
+        ) =>
+          textEmissionPermit.withPermit(
+            Effect.suspend(() => {
+              const segment = stream.current;
+              if (segment === null) return Effect.void;
+              stream.current = null;
+              return writeTextSegment(target, kind, segment, true);
+            }),
+          );
 
         const appendTextSegment = Effect.fnUntraced(function* (input: {
           readonly context: ActiveCursorTurn;
@@ -1608,26 +1688,18 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
               startedAt: yield* DateTime.now,
               ordinal: yield* resolveItemOrdinal(input.context, nativeItemId),
               text: "",
+              emitted: false,
+              dirty: false,
             };
           }
           input.stream.current.text += input.text;
         });
 
-        const completeAssistant = Effect.fnUntraced(function* (context: ActiveCursorTurn) {
-          if (context.assistant.current === null) {
-            return;
-          }
-          yield* emitAssistant(parentTarget(context), context.assistant.current, true);
-          context.assistant.current = null;
-        });
+        const completeAssistant = (context: ActiveCursorTurn) =>
+          closeTextSegment(parentTarget(context), context.assistant, "assistant");
 
-        const completeReasoning = Effect.fnUntraced(function* (context: ActiveCursorTurn) {
-          if (context.reasoning.current === null) {
-            return;
-          }
-          yield* emitReasoning(parentTarget(context), context.reasoning.current, true);
-          context.reasoning.current = null;
-        });
+        const completeReasoning = (context: ActiveCursorTurn) =>
+          closeTextSegment(parentTarget(context), context.reasoning, "reasoning");
 
         const emitToolArtifacts = Effect.fnUntraced(function* (input: {
           readonly active: ActiveCursorToolCall;
@@ -2268,7 +2340,9 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
             const savedTools = toolCallsFromConversationSteps(result?.conversationSteps ?? []);
             for (const tool of subagent.tools.values()) {
               const saved = savedTools.find(
-                (nestedTool) => `${nativeItemId}:child-tool:${nestedTool.callId}` === tool.callId,
+                (nestedTool) =>
+                  nestedTool.callId !== undefined &&
+                  `${nativeItemId}:child-tool:${nestedTool.callId}` === tool.callId,
               );
               if (saved !== undefined) {
                 tool.toolCall = saved.toolCall;
@@ -2281,12 +2355,18 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
             }
             subagent.tools.clear();
             for (const [index, nestedTool] of savedTools.entries()) {
-              if (subagent.liveToolCallIds.has(nestedTool.callId)) {
+              if (
+                nestedTool.callId !== undefined &&
+                subagent.liveToolCallIds.has(nestedTool.callId)
+              ) {
                 continue;
               }
               // A subagent's question was its card, as in a live turn.
               if (isAskUserToolCall(nestedTool.toolCall)) continue;
-              const callId = `${nativeItemId}:child-tool:${nestedTool.callId || index + 1}`;
+              // Ordinals get their own path so they cannot collide with a real Cursor call ID like "1".
+              const callId = nestedTool.callId
+                ? `${nativeItemId}:child-tool:${nestedTool.callId}`
+                : `${nativeItemId}:saved-child-tool:${index + 1}`;
               const startedAt = task.startedAt ?? now;
               const active: ActiveCursorToolCall = {
                 callId,
@@ -2354,30 +2434,18 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
               startedAt: yield* DateTime.now,
               ordinal: ++input.subagent.nextChildOrdinal,
               text: "",
+              emitted: false,
+              dirty: false,
             };
           }
           input.stream.current.text += input.text;
         });
 
-        const completeSubagentAssistant = Effect.fnUntraced(function* (
-          subagent: ActiveCursorSubagent,
-        ) {
-          if (subagent.assistant.current === null) {
-            return;
-          }
-          yield* emitAssistant(childProjectionTarget(subagent), subagent.assistant.current, true);
-          subagent.assistant.current = null;
-        });
+        const completeSubagentAssistant = (subagent: ActiveCursorSubagent) =>
+          closeTextSegment(childProjectionTarget(subagent), subagent.assistant, "assistant");
 
-        const completeSubagentReasoning = Effect.fnUntraced(function* (
-          subagent: ActiveCursorSubagent,
-        ) {
-          if (subagent.reasoning.current === null) {
-            return;
-          }
-          yield* emitReasoning(childProjectionTarget(subagent), subagent.reasoning.current, true);
-          subagent.reasoning.current = null;
-        });
+        const completeSubagentReasoning = (subagent: ActiveCursorSubagent) =>
+          closeTextSegment(childProjectionTarget(subagent), subagent.reasoning, "reasoning");
 
         const handleTaskUpdate = Effect.fnUntraced(function* (
           context: ActiveCursorTurn,
@@ -2398,10 +2466,10 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
                 kind: "assistant",
                 text: taskUpdate.text,
               });
-              yield* emitAssistant(
+              yield* publishTextSegment(
                 childProjectionTarget(subagent),
-                subagent.assistant.current,
-                false,
+                subagent.assistant,
+                "assistant",
               );
               return;
             case "thinking-delta":
@@ -2412,10 +2480,10 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
                 kind: "reasoning",
                 text: taskUpdate.text,
               });
-              yield* emitReasoning(
+              yield* publishTextSegment(
                 childProjectionTarget(subagent),
-                subagent.reasoning.current,
-                false,
+                subagent.reasoning,
+                "reasoning",
               );
               return;
             case "thinking-completed":
@@ -2565,7 +2633,7 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
                 kind: "assistant",
                 text: update.text,
               });
-              yield* emitAssistant(parentTarget(context), context.assistant.current, false);
+              yield* publishTextSegment(parentTarget(context), context.assistant, "assistant");
               return;
             case "thinking-delta":
               yield* completeAssistant(context);
@@ -2575,7 +2643,7 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
                 kind: "reasoning",
                 text: update.text,
               });
-              yield* emitReasoning(parentTarget(context), context.reasoning.current, false);
+              yield* publishTextSegment(parentTarget(context), context.reasoning, "reasoning");
               return;
             case "thinking-completed":
               yield* completeReasoning(context);
@@ -3101,6 +3169,9 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
             agentFeedback: mcpServers === undefined ? "off" : (turnInput.agentFeedback ?? "off"),
             harness: "Cursor",
             model: turnInput.modelSelection.model,
+            reasoningEffort: cursorSdkReasoningEffort(
+              cursorSdkModelSelection(turnInput.modelSelection, adapterOptions.getModels?.() ?? []),
+            ),
             runtimePolicy: turnInput.runtimePolicy,
           })}\n\n${ASK_USER_INSTRUCTIONS}`;
           // Resend only on a new/compacted/rewound conversation or when the instructions change.
