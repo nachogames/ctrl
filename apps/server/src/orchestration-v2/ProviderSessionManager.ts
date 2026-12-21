@@ -3830,7 +3830,7 @@ export const layerWithOptions = (
                   ),
                 ),
                 () =>
-                  markIdle(providerSessionId, providerThread.id, voiceOrdinal, runtime).pipe(
+                  markIdle(providerSessionId, providerThread.id, voiceOrdinal, entry.runtime).pipe(
                     Effect.ignore,
                   ),
               );

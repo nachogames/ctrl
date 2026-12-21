@@ -1043,9 +1043,11 @@ function AddDeviceDialog({
                   <T>Name (optional)</T>
                 </span>
                 <Input
+                  data-broadcast-field
                   value={label}
                   onChange={(event) => setLabel(event.target.value)}
                   placeholder={gt`e.g. Living room iPad`}
+                  dir="auto"
                   disabled={creating}
                 />
               </label>
