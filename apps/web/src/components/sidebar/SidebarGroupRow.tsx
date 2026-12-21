@@ -2,7 +2,7 @@ import type {
   EnvironmentThreadGroup,
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/models";
-import { msg, part, plural, T, useGT, useMessages } from "gt-react";
+import { mSource, msg, part, plural, T, useGT, useMessages } from "gt-react";
 import { ChevronRightIcon, LayersIcon, PlusIcon, SquarePenIcon } from "lucide-react";
 import {
   memo,
@@ -17,7 +17,7 @@ import { groupIconColor, projectIconTintClassName } from "~/projectIconColors";
 import { ThreadGroupIcon } from "../ProjectFavicon";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { useSharedPullRequestSummary } from "~/state/pullRequests";
-import { formatRelativeTimeLabel } from "../../timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { resolvePullRequestState } from "../pullRequest/pullRequestPresentation";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 import {
@@ -44,7 +44,7 @@ const STATUS_DOT: Partial<Record<SidebarThreadStatus, { label: string; className
 
 function relativeLabel(ms: number): string {
   return Number.isFinite(ms)
-    ? compactSidebarTimeLabel(formatRelativeTimeLabel(new Date(ms).toISOString()))
+    ? compactSidebarTimeLabel(formatRelativeTimeLabel(new Date(ms).toISOString(), mSource))
     : "";
 }
 

@@ -150,6 +150,7 @@ it.effect("keeps sweeping after a sweep dies", () => {
         ReviewSessions.layer,
         ReviewSessionChanges.layer,
         Layer.mock(PullRequestService.PullRequestService)({
+          pollsChecks: () => false,
           reviewRound: () => Effect.succeed(null),
           watchFingerprint: () => {
             fingerprints += 1;

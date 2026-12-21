@@ -1,7 +1,7 @@
 import type { EnvironmentId } from "@t3tools/contracts";
 import type { ServerClientSessionRecord } from "~/environments/primary";
 import { useNowSecond } from "../../hooks/useNowSecond";
-import { formatRelativeTimeLabel } from "../../timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { Button } from "../ui/button";
 import { thisMachineNoun } from "./deviceNoun";
 import {
@@ -9,7 +9,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { connectionRoutes, routeHttpBaseUrl } from "@t3tools/client-runtime/connection";
-import { T, useGT, Var } from "gt-react";
+import { mSource, T, useGT, Var } from "gt-react";
 import { useState } from "react";
 
 import { requestConfirmDialog } from "~/confirmDialog";
@@ -86,7 +86,7 @@ function SignedInHereLine({
   const used = session.connected
     ? "connected now"
     : session.lastConnectedAt
-      ? `used ${formatRelativeTimeLabel(session.lastConnectedAt, nowMs)}`
+      ? `used ${formatRelativeTimeLabel(session.lastConnectedAt, mSource, nowMs)}`
       : "not used yet";
   const signOut = async () => {
     const confirmed = await (requestConfirmDialog(

@@ -595,6 +595,7 @@ export function AddEnvironmentDialog({
           <T>Link or code</T>
         </span>
         <Input
+          data-broadcast-field
           value={savedBackendPairingCode}
           onChange={(event) => setSavedBackendPairingCode(event.target.value)}
           placeholder={gt`Paste the link from Add a device, or its code`}

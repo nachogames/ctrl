@@ -1631,8 +1631,10 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                   : undefined
               }
               summary={summarizeAuthorizedClients(
-                deviceClientSessions,
-                visibleDesktopPairingLinks,
+                authAccessChanges.data?.type === "snapshot"
+                  ? { sessions: deviceClientSessions, links: visibleDesktopPairingLinks }
+                  : null,
+                isLoadingDesktopAccessManagement,
                 m,
               )}
               control={

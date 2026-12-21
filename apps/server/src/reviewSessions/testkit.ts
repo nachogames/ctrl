@@ -183,6 +183,7 @@ export const makeSyncLayer = (harness: SyncHarness) =>
         ReviewSessions.layer,
         ReviewSessionChanges.layer,
         Layer.mock(PullRequestService.PullRequestService)({
+          pollsChecks: () => false,
           reviewRound: () =>
             Effect.suspend(() => harness.duringRead ?? Effect.void).pipe(
               Effect.map(() => harness.read),
@@ -391,6 +392,7 @@ export const makeReviewServiceLayer = (
             }),
         }),
         Layer.mock(PullRequestService.PullRequestService)({
+          pollsChecks: () => false,
           reviewRound: () => Effect.sync(() => harness.read),
           summary: () =>
             Effect.sync(
