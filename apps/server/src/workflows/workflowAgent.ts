@@ -53,6 +53,8 @@ export interface AgentOptions<A, I> extends AgentLaunch {
    * thread. Only for a thread on this server, not one in a linked `environment`.
    */
   readonly issue?: IssueAddress;
+  /** List the new thread in its project's thread list. Step threads are hidden by default. */
+  readonly listed?: boolean;
   /** How long the agent has. Past it the thread is stopped and the step has failed. */
   readonly timeout?: Duration.Input;
   /**
@@ -245,7 +247,12 @@ const attempt = Effect.fn("workflow.agent")(function* <A, I>(
     agents
       .start({
         key: `${run.runId}/${name}/${key}`,
-        origin: { runId: run.runId, workflow: run.workflow, step: name },
+        origin: {
+          runId: run.runId,
+          workflow: run.workflow,
+          step: name,
+          ...(options.listed === true ? { listed: true } : {}),
+        },
         title: options.title ?? `${run.workflow}: ${name}`,
         // Only the step's own `thread` is refused them; a correction on the thread it made is not.
         launch: thread === undefined || thread === options.thread ? launch : undefined,

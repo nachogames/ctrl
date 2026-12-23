@@ -135,7 +135,8 @@ export function projectThreadAwarenessV2(
   input: ProjectThreadAwarenessV2Input,
 ): AgentAwarenessState | null {
   const { thread } = input;
-  if (!isListedThreadLineage(thread.lineage)) return null;
+  // Workflow steps are listed, but the run reports on them, so they announce nothing themselves.
+  if (!isListedThreadLineage(thread.lineage) || thread.lineage.workflowStep === true) return null;
   const subagentRequest = input.pendingSubagentRequest ?? null;
   const phase = resolveThreadAwarenessPhaseV2(thread, subagentRequest);
   if (phase === null) {

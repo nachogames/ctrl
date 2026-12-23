@@ -1306,6 +1306,27 @@ describe("filterVisibleThreadListThreads", () => {
       "thread-left",
     ]);
   });
+
+  it("lists a workflow step in its project only when its run asked for that", () => {
+    const environmentId = EnvironmentId.make("environment-here");
+    const thread = (id: string, lineage: Record<string, unknown>) => ({
+      environmentId,
+      id: ThreadId.make(id),
+      projectId: "project",
+      archivedAt: null,
+      lineage: {
+        rootThreadId: ThreadId.make(id),
+        parentThreadId: null,
+        relationshipToParent: null,
+        ...lineage,
+      },
+    });
+    const visible = filterVisibleThreadListThreads([
+      thread("workflow:hidden", { workflowStep: true }),
+      thread("workflow:listed", { workflowStep: true, workflowStepListed: true }),
+    ]);
+    expect(visible.map((entry) => entry.id)).toEqual(["workflow:listed"]);
+  });
 });
 
 describe("runningSubagentCount", () => {
