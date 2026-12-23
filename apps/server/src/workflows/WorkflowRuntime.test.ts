@@ -769,3 +769,44 @@ it.effect(
       }).pipe(Effect.scoped, Effect.raceFirst(Effect.forever(TestClock.adjust("1 second"))));
     }).pipe(Effect.provide(NodeServices.layer), Effect.scoped),
 );
+
+it.effect("an agent step takes `listed`, and asks for its new thread to be listed", () =>
+  Effect.gen(function* () {
+    const origins = yield* Queue.unbounded<{ readonly step: string; readonly listed?: boolean }>();
+    const { fileSystem, at, runtime } = yield* setup({
+      agents: {
+        start: (input) =>
+          Effect.as(Queue.offer(origins, input.origin), { threadId: "thread", turnId: input.key }),
+        result: () => Effect.succeed({ ending: "completed", detail: "", reply: "fixed" }),
+        interrupt: () => Effect.succeed("ended" as const),
+      },
+    });
+    yield* fileSystem.writeFileString(
+      at("fix.ts"),
+      `T3.workflow("fix", { version: 1, payload: Schema.Struct({}), returns: Schema.String }, () =>
+  Effect.gen(function* () {
+    const fix = yield* T3.agent.try("fix", { brief: "Fix it.", project: "p", listed: true });
+    yield* T3.agent("check", { brief: "Check it.", project: "p" });
+    return fix.outcome;
+  }),
+);
+`,
+    );
+    yield* Effect.gen(function* () {
+      const workflows = yield* Workflows.Workflows;
+      const run = yield* workflows.start("fix", {}, { idempotencyKey: "a" });
+      const done = yield* workflows.waitFor(
+        run.runId,
+        (row) => row.status === "completed" || row.status === "paused",
+      );
+      assert.equal(done.status, "completed");
+      const fix = yield* Queue.take(origins);
+      const check = yield* Queue.take(origins);
+      assert.deepEqual([fix.step, fix.listed], ["fix", true]);
+      assert.deepEqual([check.step, check.listed], ["check", undefined]);
+    }).pipe(
+      Effect.provide(runtime),
+      Effect.raceFirst(Effect.forever(TestClock.adjust("1 second"))),
+    );
+  }).pipe(Effect.provide(NodeServices.layer), Effect.scoped),
+);

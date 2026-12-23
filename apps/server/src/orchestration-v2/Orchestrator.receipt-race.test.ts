@@ -2,6 +2,8 @@ import { vi } from "vite-plus/test";
 import { assert, it } from "@effect/vitest";
 import {
   CommandId,
+  EnvironmentId,
+  isListedThreadLineage,
   ProjectId,
   ProviderDriverKind,
   ProviderInstanceId,
@@ -164,5 +166,45 @@ it.effect("a command id reused concurrently for two threads succeeds for only on
         winnerExit.value.storedEvents.map((stored) => stored.sequence),
       );
     }
+  }).pipe(Effect.provide(layerTest)),
+);
+
+it.effect("a workflow step thread is listed only when its run asked for that", () =>
+  Effect.gen(function* () {
+    const orchestrator = yield* Orchestrator.OrchestratorV2;
+    const projections = yield* ProjectionStore.ProjectionStoreV2;
+    const create = (id: string, listed: boolean) =>
+      orchestrator.dispatch({
+        type: "thread.create",
+        commandId: CommandId.make(`create:${id}`),
+        threadId: ThreadId.make(id),
+        projectId: ProjectId.make("project:receipt-race"),
+        title: id,
+        modelSelection,
+        runtimeMode: "full-access",
+        interactionMode: "default",
+        branch: null,
+        worktreePath: null,
+        createdBy: "system",
+        creationSource: "server",
+        workflowRun: {
+          environmentId: EnvironmentId.make("environment:here"),
+          runId: "run-1",
+          workflow: "report",
+          step: id,
+          ...(listed ? { listed: true } : {}),
+        },
+      });
+    yield* create("workflow:listed", true);
+    yield* create("workflow:hidden", false);
+    const lineageOf = (id: string) =>
+      projections
+        .getThreadShell(ThreadId.make(id))
+        .pipe(Effect.map((shell) => shell?.lineage ?? null));
+    const listed = yield* lineageOf("workflow:listed");
+    const hidden = yield* lineageOf("workflow:hidden");
+    assert.isTrue(listed !== null && isListedThreadLineage(listed));
+    assert.isTrue(listed?.workflowStepListed === true);
+    assert.isTrue(hidden !== null && !isListedThreadLineage(hidden));
   }).pipe(Effect.provide(layerTest)),
 );

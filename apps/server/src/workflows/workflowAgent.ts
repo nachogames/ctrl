@@ -84,6 +84,7 @@ const AGENT_OPTIONS = [
   "workspace",
   "runtimeMode",
   "interactionMode",
+  "listed",
 ];
 
 // What only shapes a new thread: a continued one keeps its project, machine, model and modes.
@@ -95,6 +96,7 @@ const NEW_THREAD_OPTIONS = [
   "workspace",
   "runtimeMode",
   "interactionMode",
+  "listed",
 ] as const;
 
 /** What the engine needs to see one turn of an agent step through to its end. */
