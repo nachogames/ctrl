@@ -6009,7 +6009,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       (thread.snoozedUntil == null || DateTime.isLessThanOrEqualTo(thread.snoozedUntil, now))
     ) {
       // Only listed members count: older subagents still carry their parent's group, and
-      // nothing snoozes them, a side chat or a workflow step.
+      // nothing snoozes them or a side chat.
       const members = (yield* projectionStore
         .getShellSnapshot({ location: "active", unsettledOnly: true, groupId: command.group.id })
         .pipe(mapDispatchError(command))).threads.filter((member) =>

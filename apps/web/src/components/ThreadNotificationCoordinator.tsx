@@ -331,7 +331,9 @@ export function startThreadNotifications(
           { environmentId, threadId: rawThread.id },
           rawThread.lineage,
           delegatedUnderParent,
-        )
+        ) ||
+        // Listed, but the workflow run reports on its steps.
+        rawThread.lineage.workflowStep === true
       ) {
         continue;
       }

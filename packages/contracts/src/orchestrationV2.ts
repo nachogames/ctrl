@@ -261,13 +261,11 @@ export const sideChatContextThreadId = (lineage: OrchestrationV2AppThreadLineage
   lineage.sideChat === true ? lineage.parentThreadId : (lineage.sideChatContextThreadId ?? null);
 
 /**
- * Subagents and side chats live inside their parent's view, and a workflow run's agent steps
- * inside the run's, never in thread lists.
+ * Subagents and side chats live inside their parent's view, never in thread lists. A workflow
+ * run's agent steps are listed in their project like any other thread.
  */
 export const isListedThreadLineage = (lineage: OrchestrationV2AppThreadLineage): boolean =>
-  lineage.relationshipToParent !== "subagent" &&
-  lineage.sideChat !== true &&
-  lineage.workflowStep !== true;
+  lineage.relationshipToParent !== "subagent" && lineage.sideChat !== true;
 
 export const OrchestrationV2ContextTransferType = Schema.Literals([
   "fork",

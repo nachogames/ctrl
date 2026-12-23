@@ -191,7 +191,9 @@ export function filterSearchableThreads<
       thread.archivedAt === null &&
       thread.handoff?.state !== "departed" &&
       thread.delegatedFrom == null &&
-      isListedThreadLineage(thread.lineage),
+      isListedThreadLineage(thread.lineage) &&
+      // Matches the server's search index, which leaves workflow steps out.
+      thread.lineage.workflowStep !== true,
   );
 }
 

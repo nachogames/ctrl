@@ -1306,6 +1306,31 @@ describe("filterVisibleThreadListThreads", () => {
       "thread-left",
     ]);
   });
+
+  it("lists a workflow run's agent step in its project, but not a side chat", () => {
+    const environmentId = EnvironmentId.make("environment-here");
+    const thread = (id: string, lineage: Record<string, unknown>) => ({
+      environmentId,
+      id: ThreadId.make(id),
+      projectId: "project",
+      archivedAt: null,
+      lineage: {
+        rootThreadId: ThreadId.make(id),
+        parentThreadId: null,
+        relationshipToParent: null,
+        ...lineage,
+      },
+    });
+    const visible = filterVisibleThreadListThreads([
+      thread("workflow:step", { workflowStep: true }),
+      thread("side-chat", {
+        parentThreadId: ThreadId.make("workflow:step"),
+        relationshipToParent: "fork",
+        sideChat: true,
+      }),
+    ]);
+    expect(visible.map((entry) => entry.id)).toEqual(["workflow:step"]);
+  });
 });
 
 describe("runningSubagentCount", () => {
