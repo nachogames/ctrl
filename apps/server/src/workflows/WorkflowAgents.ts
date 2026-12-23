@@ -79,7 +79,13 @@ export class WorkflowAgents extends Context.Service<
     readonly start: (input: {
       readonly key: string;
       /** The run and step this turn is for, which a new thread is marked with. */
-      readonly origin: { readonly runId: string; readonly workflow: string; readonly step: string };
+      readonly origin: {
+        readonly runId: string;
+        readonly workflow: string;
+        readonly step: string;
+        /** List a new thread in its project, which workflow steps are not by default. */
+        readonly listed?: boolean;
+      };
       readonly title: string;
       readonly prompt: string;
       readonly outputSchema: Readonly<Record<string, Schema.Json>> | undefined;

@@ -179,6 +179,8 @@ export const OrchestrationV2WorkflowOrigin = Schema.Struct({
   runId: TrimmedNonEmptyString,
   workflow: TrimmedNonEmptyString,
   step: TrimmedNonEmptyString,
+  /** The step asked for its thread to be listed in its project, which steps are not by default. */
+  listed: Schema.optional(Schema.Boolean),
 });
 export type OrchestrationV2WorkflowOrigin = typeof OrchestrationV2WorkflowOrigin.Type;
 
@@ -254,6 +256,8 @@ export const OrchestrationV2AppThreadLineage = Schema.Struct({
   sideChatContextThreadId: Schema.optional(ThreadId),
   /** An agent step of a workflow run, which the thread's `workflowRun` names. */
   workflowStep: Schema.optional(Schema.Boolean),
+  /** A workflow step whose run asked for it to be listed in its project like other threads. */
+  workflowStepListed: Schema.optional(Schema.Boolean),
 });
 export type OrchestrationV2AppThreadLineage = typeof OrchestrationV2AppThreadLineage.Type;
 
@@ -261,11 +265,13 @@ export const sideChatContextThreadId = (lineage: OrchestrationV2AppThreadLineage
   lineage.sideChat === true ? lineage.parentThreadId : (lineage.sideChatContextThreadId ?? null);
 
 /**
- * Subagents and side chats live inside their parent's view, never in thread lists. A workflow
- * run's agent steps are listed in their project like any other thread.
+ * Subagents and side chats live inside their parent's view, and a workflow run's agent steps
+ * inside the run's, never in thread lists.
  */
 export const isListedThreadLineage = (lineage: OrchestrationV2AppThreadLineage): boolean =>
-  lineage.relationshipToParent !== "subagent" && lineage.sideChat !== true;
+  lineage.relationshipToParent !== "subagent" &&
+  lineage.sideChat !== true &&
+  (lineage.workflowStep !== true || lineage.workflowStepListed === true);
 
 export const OrchestrationV2ContextTransferType = Schema.Literals([
   "fork",

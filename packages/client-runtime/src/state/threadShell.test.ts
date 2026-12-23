@@ -1307,7 +1307,7 @@ describe("filterVisibleThreadListThreads", () => {
     ]);
   });
 
-  it("lists a workflow run's agent step in its project, but not a side chat", () => {
+  it("lists a workflow step in its project only when its run asked for that", () => {
     const environmentId = EnvironmentId.make("environment-here");
     const thread = (id: string, lineage: Record<string, unknown>) => ({
       environmentId,
@@ -1322,14 +1322,10 @@ describe("filterVisibleThreadListThreads", () => {
       },
     });
     const visible = filterVisibleThreadListThreads([
-      thread("workflow:step", { workflowStep: true }),
-      thread("side-chat", {
-        parentThreadId: ThreadId.make("workflow:step"),
-        relationshipToParent: "fork",
-        sideChat: true,
-      }),
+      thread("workflow:hidden", { workflowStep: true }),
+      thread("workflow:listed", { workflowStep: true, workflowStepListed: true }),
     ]);
-    expect(visible.map((entry) => entry.id)).toEqual(["workflow:step"]);
+    expect(visible.map((entry) => entry.id)).toEqual(["workflow:listed"]);
   });
 });
 
