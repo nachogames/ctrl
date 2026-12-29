@@ -83,7 +83,7 @@ import {
   type RevokeStep,
   sessionRevokeRun,
 } from "./AccessRevokeDialog";
-import { formatAccessTimestamp } from "./ConnectionsSettings.logic";
+import { clientSignOutNotice, formatAccessTimestamp } from "./ConnectionsSettings.logic";
 import { openUseInAnotherApp } from "../mcp/useInAnotherAppDialogStore";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { AccessScopeSummary, PairingLinkListRow } from "./AuthorizedClientsSettings";
@@ -675,6 +675,11 @@ function ClientDetails(props: {
                 environment={environment}
                 details={accessPlaceDetails(place, row.kind, formatDate, m)}
                 state={accessPlaceLabel(place, nowMs, m)}
+                signOutNotice={
+                  sessions[0] === undefined || environment.read !== "ready"
+                    ? null
+                    : clientSignOutNotice(sessions[0], nowMs, m)
+                }
                 scopes={[...new Set(sessions.flatMap((session) => session.scopes))]}
                 onRevoke={broadcasting ? undefined : revoke}
               />
@@ -709,6 +714,7 @@ function PlaceRow(props: {
   readonly environment: AccessEnvironment;
   readonly details: string;
   readonly state: string;
+  readonly signOutNotice: string | null;
   readonly scopes: ReadonlyArray<AuthEnvironmentScope>;
   readonly onRevoke: (() => void) | undefined;
 }) {
@@ -738,7 +744,14 @@ function PlaceRow(props: {
           )}
         </p>
       </div>
-      <span className="shrink-0 text-xs text-muted-foreground">{props.state}</span>
+      <span
+        className={cn(
+          "shrink-0 text-xs",
+          props.signOutNotice === null ? "text-muted-foreground" : "text-warning-foreground",
+        )}
+      >
+        {props.signOutNotice ?? props.state}
+      </span>
       {props.onRevoke === undefined ? null : (
         <Button
           size="xs"
