@@ -1,4 +1,4 @@
-import type { ThreadGroupRunningResource } from "@t3tools/contracts";
+import type { ThreadGroupRunningResource } from "@t3tools/contracts/threadGroup";
 import { projectScriptTerminalId } from "@t3tools/shared/projectScripts";
 
 /** How long a Start click shows "Starting…" when no scan confirms the server. */

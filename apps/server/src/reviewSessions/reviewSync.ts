@@ -6,8 +6,8 @@ import type {
   ReviewRoundState,
   ReviewSource,
   ReviewSourceComment,
-} from "@t3tools/contracts";
-import { reviewRole } from "@t3tools/contracts";
+} from "@t3tools/contracts/reviewSession";
+import { reviewRole } from "@t3tools/contracts/reviewSession";
 import type { ProviderChangeRequestReviewRound } from "@t3tools/source-control-core/server/PullRequestProvider";
 
 const COPILOT_LOGIN = /^(copilot|copilot-pull-request-reviewer)(\[bot\])?$/i;

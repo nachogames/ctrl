@@ -1,16 +1,13 @@
 import { expect, it } from "@effect/vitest";
-import {
-  EnvironmentId,
-  ProjectId,
-  ProviderInstanceId,
-  ThreadGroupId,
-  ThreadId,
-  type OrchestrationThreadGroupShell,
-  type OrchestrationV2ThreadShell,
-  type ThreadGroupLink,
-  type ThreadGroupManualResource,
-  type ThreadGroupRunningResource,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, ThreadGroupId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type {
+  OrchestrationThreadGroupShell,
+  ThreadGroupLink,
+  ThreadGroupManualResource,
+  ThreadGroupRunningResource,
+} from "@t3tools/contracts/threadGroup";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -88,7 +85,12 @@ interface Recorded {
   readonly newThreads: Array<ThreadGroupLaunch.ThreadGroupNewThreadInput>;
   readonly handoffs: Array<ThreadGroupLaunch.ThreadGroupHandoffInput>;
   readonly updates: Array<ThreadGroup.ThreadGroupUpdateInput>;
-  readonly settled: Array<{ threadId: ThreadId; commandId: string; byOwnAgent: boolean }>;
+  readonly settled: Array<{
+    action: "settle" | "archive";
+    threadId: ThreadId;
+    commandId: string;
+    byOwnAgent: boolean;
+  }>;
   readonly projectMoves: Array<unknown>;
   readonly waited: Array<ThreadId>;
 }
@@ -135,7 +137,7 @@ const makeHarness = (options: {
         getThreadShell: (threadId) => Effect.succeed(shells.get(threadId) ?? null),
         listProjectThreadShells: () =>
           Effect.succeed([...shells.values()].filter((shell) => shell.groupId === groupId)),
-        settleThread: (input) => {
+        closeThread: (input) => {
           recorded.settled.push(input);
           return Effect.succeed({ sequence: 1 });
         },
@@ -552,8 +554,18 @@ it.effect("settling a group settles its unsettled chats, the caller's after its 
     expect(recorded.updates[0]?.patch.settledAt).toEqual(expect.any(String));
     const commandId = recorded.updates[0]!.commandId;
     expect(recorded.settled).toEqual([
-      { threadId: callerId, commandId: `${commandId}:settle:${callerId}`, byOwnAgent: true },
-      { threadId: buildId, commandId: `${commandId}:settle:${buildId}`, byOwnAgent: false },
+      {
+        action: "settle",
+        threadId: callerId,
+        commandId: `${commandId}:settle:${callerId}`,
+        byOwnAgent: true,
+      },
+      {
+        action: "settle",
+        threadId: buildId,
+        commandId: `${commandId}:settle:${buildId}`,
+        byOwnAgent: false,
+      },
     ]);
     expect(result).toMatchObject({ group: { title: "Auth refactor" } });
     expect(yield* handle("t3_group_update", {})).toMatchObject({ code: "invalid_request" });

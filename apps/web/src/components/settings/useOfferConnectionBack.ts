@@ -2,7 +2,7 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { msg, useMessages } from "gt-react";
 
 import { authEnvironment } from "~/state/auth";
@@ -63,7 +63,7 @@ export function useOfferConnectionBack() {
       endpoints,
       defaultEndpointKey: null,
       servedByEnvironment: true,
-      currentHostname: window.location.hostname,
+      currentHref: window.location.href,
     });
     if (pairingUrl === null) {
       await revokeCode({ environmentId: hostId, input: { id: code.value.id } });

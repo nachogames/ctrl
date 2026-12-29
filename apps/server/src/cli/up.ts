@@ -1,4 +1,4 @@
-import { TAILNET_APP_CAPABILITY, tailnetGrantSnippet } from "@t3tools/contracts";
+import { TAILNET_APP_CAPABILITY, tailnetGrantSnippet } from "@t3tools/contracts/tailnet";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as NetService from "@t3tools/shared/Net";
 import {
@@ -15,7 +15,10 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Result from "effect/Result";
 import * as Path from "effect/Path";
-import { Command, Flag, GlobalFlag, Prompt } from "effect/cli";
+import * as Command from "effect/cli/Command";
+import * as Flag from "effect/cli/Flag";
+import * as GlobalFlag from "effect/cli/GlobalFlag";
+import * as Prompt from "effect/cli/Prompt";
 import * as CliError from "effect/cli/CliError";
 
 import packageJson from "../../package.json" with { type: "json" };
@@ -208,8 +211,11 @@ const CHOICES = {
     title: "Tailscale",
     description: "Devices your policy grants, else your untagged devices. No pairing code.",
   },
-  connect: { title: "T3 Connect", description: "Creates a tunnel to control your PC." },
-  lan: { title: "Local network", description: "LAN and tailnet. Pairing code required." },
+  connect: {
+    title: "T3 Connect",
+    description: "Your signed-in devices, from anywhere. Direct on the same network.",
+  },
+  lan: { title: "Local network", description: "Any device on your LAN or tailnet, with a code." },
 } satisfies Record<Route, { readonly title: string; readonly description: string }>;
 
 /** The commands hints name, run with the caller's --base-dir and launcher. */
@@ -277,7 +283,9 @@ const formatSetup = (setup: Setup, hints: Hints) => {
           ? "on · kept from an older install"
           : settings.lan
             ? "on · pairing code only"
-            : "off",
+            : setup.connect
+              ? "T3 Connect devices only"
+              : "off",
     ],
   ];
   const notes = [

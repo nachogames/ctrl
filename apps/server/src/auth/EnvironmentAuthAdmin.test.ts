@@ -1,4 +1,5 @@
-import { type ManagedPolicyDocument, TAILNET_SUBJECT_PREFIX } from "@t3tools/contracts";
+import type { ManagedPolicyDocument } from "@t3tools/contracts/managedPolicy";
+import { TAILNET_SUBJECT_PREFIX } from "@t3tools/contracts/tailnet";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, expect, it } from "@effect/vitest";

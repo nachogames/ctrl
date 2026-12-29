@@ -1,10 +1,10 @@
-import { reviewRole } from "@t3tools/contracts";
+import { reviewRole } from "@t3tools/contracts/reviewSession";
 import type {
   ReviewItem,
   ReviewSession,
   ReviewSource,
   ReviewTurnRequest,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/reviewSession";
 import { renderLocalReviewPrompt } from "@t3tools/shared/localReviewPrompt";
 import { formatReviewPointTag } from "@t3tools/shared/reviewPointTag";
 import type { ReviewWritingStyle } from "@t3tools/shared/reviewWritingStyles";

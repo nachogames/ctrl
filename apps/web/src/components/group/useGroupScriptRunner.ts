@@ -2,12 +2,10 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import {
-  AuthTerminalOperateScope,
-  type ProjectScript,
-  type ThreadGroupRunningResource,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { AuthTerminalOperateScope } from "@t3tools/contracts/auth";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ProjectScript } from "@t3tools/contracts/project";
+import type { ThreadGroupRunningResource } from "@t3tools/contracts/threadGroup";
 import {
   projectScriptCwd,
   projectScriptRuntimeEnv,

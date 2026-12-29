@@ -3,7 +3,8 @@ import * as NodeCrypto from "node:crypto";
 
 import * as NodeEffectCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { AuthStandardClientScopes, TAILNET_APP_CAPABILITY } from "@t3tools/contracts";
+import { AuthStandardClientScopes } from "@t3tools/contracts/auth";
+import { TAILNET_APP_CAPABILITY } from "@t3tools/contracts/tailnet";
 import { computeDpopJwkThumbprint, type DpopPublicJwk } from "@t3tools/shared/dpop";
 import { parseTailscaleStatus, parseTailscaleWhois } from "@t3tools/tailscale";
 import { describe, expect, it } from "@effect/vitest";

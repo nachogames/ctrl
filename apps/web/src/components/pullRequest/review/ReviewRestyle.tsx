@@ -3,12 +3,11 @@ import {
   pointsToRestyle,
   type ReviewRoundView,
 } from "@t3tools/client-runtime/state/review-sessions";
+import type { EnvironmentId, ReviewSessionId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   ReviewCustomWritingStyle,
-  ReviewSessionId,
   ReviewWritingStyleSettings,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
 import {
   deleteReviewStyle,
   MAX_CUSTOM_REVIEW_STYLES,

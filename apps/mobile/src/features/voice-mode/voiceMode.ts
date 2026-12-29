@@ -13,9 +13,9 @@ import {
   type VoicePeerConnection,
   type VoiceSessionTarget,
 } from "@t3tools/client-runtime/voice-mode";
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
-import { AtomRegistry } from "effect/reactivity";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { Alert, AppState, NativeModules } from "react-native";
 import type * as WebRTC from "react-native-webrtc";

@@ -1,10 +1,8 @@
-import type {
-  EnvironmentId,
-  OrchestrationV2ShellSnapshot,
-  ScopedThreadGroupRef,
-  ThreadPullRequestLink,
-} from "@t3tools/contracts";
-import { Atom } from "effect/reactivity";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadGroupRef } from "@t3tools/contracts/environment";
+import type { OrchestrationV2ShellSnapshot } from "@t3tools/contracts/orchestrationV2";
+import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
+import * as Atom from "effect/reactivity/Atom";
 
 import { type EnvironmentCatalogState, enabledEnvironmentIds } from "./connections.ts";
 import { arrayElementsEqual, parseThreadGroupKey, threadGroupKey } from "./entities.ts";

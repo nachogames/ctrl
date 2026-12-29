@@ -1,5 +1,8 @@
 // oxlint-disable effecttsgo/global-timers -- WebRTC lifecycle runs on platform callbacks, outside an Effect runtime.
-import type { ProviderVoiceSessionEvent, ProviderVoiceTranscriptRole } from "@t3tools/contracts";
+import type {
+  ProviderVoiceSessionEvent,
+  ProviderVoiceTranscriptRole,
+} from "@t3tools/contracts/provider";
 import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 

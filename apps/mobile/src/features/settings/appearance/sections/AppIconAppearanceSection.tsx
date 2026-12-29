@@ -1,7 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
-import { APP_ICONS } from "@t3tools/contracts";
+import { APP_ICONS } from "@t3tools/contracts/settings";
 import { APP_ICON_ARTWORK } from "@t3tools/shared/appIcons";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useGT } from "gt-react-native";
 import { Platform, View } from "react-native";
 

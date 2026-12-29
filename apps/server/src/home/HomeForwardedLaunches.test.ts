@@ -1,11 +1,7 @@
 import { expect, it } from "@effect/vitest";
-import {
-  DEFAULT_HOME_SETTINGS,
-  EnvironmentId,
-  type HomeSettings,
-  ProviderInstanceId,
-  ThreadId,
-} from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { DEFAULT_HOME_SETTINGS, type HomeSettings } from "@t3tools/contracts/home";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 

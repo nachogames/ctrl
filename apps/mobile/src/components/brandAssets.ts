@@ -1,4 +1,4 @@
-import type { AppIcon } from "@t3tools/contracts";
+import type { AppIcon } from "@t3tools/contracts/settings";
 
 import type { BrandMarkVariant } from "../lib/mobileBranding";
 

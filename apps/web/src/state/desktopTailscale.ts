@@ -1,7 +1,8 @@
-import type { DesktopBridge, DesktopTailscaleStatus } from "@t3tools/contracts";
+import type { DesktopBridge, DesktopTailscaleStatus } from "@t3tools/contracts/ipc";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 
 function getDesktopTailscaleBridge(): Pick<DesktopBridge, "getTailscaleStatus"> | undefined {
   return typeof window === "undefined" ? undefined : window.desktopBridge;

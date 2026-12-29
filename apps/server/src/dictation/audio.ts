@@ -1,4 +1,4 @@
-import { DICTATION_SAMPLE_RATE } from "@t3tools/contracts";
+import { DICTATION_SAMPLE_RATE } from "@t3tools/contracts/dictation";
 
 /** Validate and convert the wire PCM without accepting containers or truncated samples. */
 export function decodePcm(pcm: string): Float32Array {

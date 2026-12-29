@@ -1,7 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { useNavigate } from "@tanstack/react-router";
-import type { EnvironmentId, ReviewSessionId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ReviewSessionId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { T, useGT } from "gt-react";
 import { EllipsisIcon, SplitIcon } from "lucide-react";
 import { useState } from "react";

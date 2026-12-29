@@ -6,13 +6,11 @@ import {
   type VoiceModeState,
   type VoiceSessionTarget,
 } from "@t3tools/client-runtime/voice-mode";
+import { EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   ComposerContextId,
-  EnvironmentId,
-  MessageId,
-  ThreadId,
   type OrchestrationMessageContext,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
 import {
   TURN_COMPLETE_PROBABILITY,
   createBargeInGate,

@@ -1,4 +1,4 @@
-import type { PushRelayMessage } from "@t3tools/contracts";
+import type { PushRelayMessage } from "@t3tools/contracts/directPush";
 import {
   apnsAlertPayload,
   apnsClearPayload,

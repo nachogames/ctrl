@@ -6,14 +6,18 @@ import {
   reviewerPointKind,
   reviewRole,
   reviewWaitsOnUser,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/reviewSession";
 import {
   CommandId,
   MessageId,
-  ReviewSessionError,
   ReviewSessionId,
-  type OrchestrationV2ThreadShell,
   type ProjectId,
+  ThreadGroupId,
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
+import {
+  ReviewSessionError,
   type ReviewAlreadyFixedIn,
   type ReviewApplyState,
   type ReviewDecision,
@@ -32,10 +36,8 @@ import {
   type ReviewSourceComment,
   type ReviewSuggestedDecision,
   type ReviewTurnRequest,
-  ThreadGroupId,
-  ThreadId,
-  type ThreadPullRequestKey,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/reviewSession";
+import type { ThreadPullRequestKey } from "@t3tools/contracts/threadPullRequest";
 import { parseReviewPointTag } from "@t3tools/shared/reviewPointTag";
 import { isOpenReviewPoint, sourceNeedsTriage } from "@t3tools/shared/reviewPoints";
 import {

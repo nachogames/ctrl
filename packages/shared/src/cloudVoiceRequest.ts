@@ -4,7 +4,7 @@
  * raw or in WAV, so replies play the same whichever is chosen. Shared by the
  * server and by clients that call the provider themselves.
  */
-import type { CloudSpeechVoiceProvider } from "@t3tools/contracts";
+import type { CloudSpeechVoiceProvider } from "@t3tools/contracts/speech";
 
 export const CLOUD_VOICE_SAMPLE_RATE = 24_000;
 

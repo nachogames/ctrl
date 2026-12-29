@@ -1,9 +1,6 @@
-import {
-  type DesktopTailscaleStatus as DesktopTailscaleStatusResult,
-  EnvironmentId,
-  type TailnetPeerEnvironment,
-  tailscaleStateFromBackend,
-} from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { DesktopTailscaleStatus as DesktopTailscaleStatusResult } from "@t3tools/contracts/ipc";
+import { type TailnetPeerEnvironment, tailscaleStateFromBackend } from "@t3tools/contracts/tailnet";
 import {
   isTailscaleIpv4Address,
   readT3EnvironmentId,

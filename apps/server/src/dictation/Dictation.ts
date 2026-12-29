@@ -1,4 +1,5 @@
 import * as SecureRandom from "effect/crypto/SecureRandom";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   DICTATION_MAX_SECONDS,
   DICTATION_SAMPLE_RATE,
@@ -19,8 +20,7 @@ import {
   type DictationStartInput,
   type DictationStartResult,
   type DictationState,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/dictation";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";

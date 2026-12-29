@@ -36,7 +36,7 @@ import {
   signsInThroughConnect,
   unusedWithTailnetSignIn,
 } from "@t3tools/client-runtime/connection";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { GripVerticalIcon, PlusIcon, XIcon } from "lucide-react";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import {

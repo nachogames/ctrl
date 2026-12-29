@@ -1,6 +1,6 @@
 /** Thread-scoped WebRTC signaling; audio stays between the client and OpenAI.
  * Client handoffs start Codex turns, then append their final answer to live speech. */
-import type { ProviderVoiceSessionEvent } from "@t3tools/contracts";
+import type { ProviderVoiceSessionEvent } from "@t3tools/contracts/provider";
 import * as Cause from "effect/Cause";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

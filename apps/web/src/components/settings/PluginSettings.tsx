@@ -1,4 +1,6 @@
-import { AuthSettingsWriteScope, type EnvironmentId, type PluginSummary } from "@t3tools/contracts";
+import { AuthSettingsWriteScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { PluginSummary } from "@t3tools/contracts/plugins";
 import { T, msg, useGT, useMessages } from "gt-react";
 import { RefreshCwIcon } from "lucide-react";
 

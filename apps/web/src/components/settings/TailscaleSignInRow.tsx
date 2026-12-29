@@ -1,5 +1,6 @@
 import { TAILNET_SIGN_IN_PORT } from "@t3tools/client-runtime/connection";
-import { type DesktopServerExposureState, TAILNET_APP_CAPABILITY } from "@t3tools/contracts";
+import type { DesktopServerExposureState } from "@t3tools/contracts/ipc";
+import { TAILNET_APP_CAPABILITY } from "@t3tools/contracts/tailnet";
 import { T, useGT, Var } from "gt-react";
 import { useState } from "react";
 

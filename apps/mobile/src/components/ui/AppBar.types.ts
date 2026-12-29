@@ -1,4 +1,4 @@
-import type { HostBattery } from "@t3tools/contracts";
+import type { HostBattery } from "@t3tools/contracts/server";
 import type { ReactNode, RefObject } from "react";
 import type { ColorValue, TextInputInstance } from "react-native";
 import type { AppSymbolName } from "./AppSymbol";
@@ -11,12 +11,12 @@ export interface AppBarAction {
   readonly loading?: boolean;
   readonly selected?: boolean;
   readonly tintColor?: ColorValue;
-  /** Android overflow menu: the row's second line. */
+  /** Overflow menu: the row's second line. */
   readonly subtitle?: string;
   readonly destructive?: boolean;
   /** Android: scales the toolbar glyph, for one that overshoots its neighbours' bounds. */
   readonly iconScale?: number;
-  /** Android: always in the overflow menu, never a toolbar button. */
+  /** Always in the overflow menu, never a toolbar button. */
   readonly overflowOnly?: boolean;
   /** iOS: false shares one glass capsule with neighbouring items. Defaults to true. */
   readonly separateBackground?: boolean;
@@ -55,6 +55,8 @@ export interface AppBarMenu {
 
 export interface AppBarConfirm {
   readonly label: string;
+  /** Goes on to another page. iOS then draws an arrow, as a checkmark says it is done. */
+  readonly forward?: boolean;
   readonly onPress: () => void;
   readonly disabled?: boolean;
   readonly loading?: boolean;
@@ -100,7 +102,8 @@ export interface AppBarProps {
    */
   readonly refresh?: Pick<AppBarAction, "accessibilityLabel" | "disabled" | "onPress">;
   readonly menus?: ReadonlyArray<AppBarMenu>;
-  readonly search?: AppBarSearch;
+  /** Null takes away the search the same screen showed before: header options merge. */
+  readonly search?: AppBarSearch | null;
   readonly hideBarWithBottomSearch?: boolean;
   readonly onBack?: () => void;
   /** Back runs `onBack` and swipe-back is off, so a `usePreventRemove` guard sees it first. */

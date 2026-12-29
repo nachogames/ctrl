@@ -2,7 +2,7 @@ import type {
   EnvironmentThreadGroup,
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/models";
-import type { ThreadGroupId } from "@t3tools/contracts";
+import type { ThreadGroupId } from "@t3tools/contracts/baseSchemas";
 import { resolveNewestCurrentPullRequestLink } from "@t3tools/client-runtime/thread-pull-requests";
 
 /**

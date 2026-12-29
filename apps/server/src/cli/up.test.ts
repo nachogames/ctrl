@@ -13,7 +13,7 @@ import * as Option from "effect/Option";
 import * as Queue from "effect/Queue";
 import * as Terminal from "effect/Terminal";
 import * as TestConsole from "effect/testing/TestConsole";
-import { Command } from "effect/cli";
+import * as Command from "effect/cli/Command";
 import * as Tailscale from "@t3tools/tailscale";
 import { afterEach, beforeEach, vi } from "vite-plus/test";
 
@@ -35,6 +35,7 @@ import {
 const TAGGED_HOST: Tailscale.TailscaleStatus = {
   version: "1.90.0",
   running: true,
+  stopped: false,
   magicDnsName: "box.example.ts.net",
   tailnetIpv4Addresses: ["100.64.0.2"],
   httpsServeEnabled: null,

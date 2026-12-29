@@ -1,9 +1,7 @@
 import { assert, it } from "@effect/vitest";
-import type {
-  DictationInstallState,
-  ServerSettings as Settings,
-  SpeechState,
-} from "@t3tools/contracts";
+import type { DictationInstallState } from "@t3tools/contracts/dictation";
+import type { ServerSettings as Settings } from "@t3tools/contracts/settings";
+import type { SpeechState } from "@t3tools/contracts/speech";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Layer from "effect/Layer";

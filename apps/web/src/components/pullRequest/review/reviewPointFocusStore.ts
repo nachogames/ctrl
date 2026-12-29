@@ -3,7 +3,7 @@
  * The tab writes it; the composer chip and the message tags read it. Not persisted: a reload
  * starts with nothing open, and opening a point attaches it again.
  */
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { formatReviewPointTag } from "@t3tools/shared/reviewPointTag";
 import { create } from "zustand";
 

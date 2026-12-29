@@ -1,4 +1,4 @@
-import type { EnvironmentId, ProjectId, ThreadGroupId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ThreadGroupId } from "@t3tools/contracts/baseSchemas";
 
 /** A draft that may carry a group from "New chat in group". */
 export interface DraftGroupTarget {

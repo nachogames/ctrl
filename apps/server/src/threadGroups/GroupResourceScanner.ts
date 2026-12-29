@@ -3,17 +3,15 @@
  * Member terminals, worktree cwds and compose `working_dir` attribute them; failures only
  * shrink results. Watchers of one target share a scan loop so panels never multiply `lsof`.
  */
+import type { ProjectId, ThreadGroupId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { DiscoveredLocalServer } from "@t3tools/contracts/preview";
+import type { ProjectScript } from "@t3tools/contracts/project";
+import type { TerminalSummary } from "@t3tools/contracts/terminal";
 import type {
-  DiscoveredLocalServer,
-  ProjectId,
-  ProjectScript,
-  TerminalSummary,
-  ThreadGroupId,
   ThreadGroupManualResource,
   ThreadGroupResourcesTarget,
   ThreadGroupRunningResource,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadGroup";
 import { resolveProjectScripts, scriptIdFromTerminalId } from "@t3tools/shared/projectScripts";
 import { getTerminalLabel } from "@t3tools/shared/terminalLabels";
 import { loopbackPort } from "@t3tools/shared/threadGroups";

@@ -1,12 +1,10 @@
+import { CommandId, ThreadGroupId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { DEFAULT_MODEL } from "@t3tools/contracts/model";
+import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { DEFAULT_PROVIDER_INTERACTION_MODE } from "@t3tools/contracts/providerPolicy";
 import {
-  CommandId,
-  DEFAULT_MODEL,
-  DEFAULT_PROVIDER_INTERACTION_MODE,
-  ProviderInstanceId,
   ReviewSessionError,
-  ThreadGroupId,
-  ThreadId,
-  type OrchestrationV2ThreadShell,
   type ReviewHostInput,
   type ReviewHostResult,
   type ReviewRequestInput,
@@ -15,7 +13,7 @@ import {
   type ReviewSessionSnapshot,
   type ReviewStartInput,
   type ReviewThreadResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/reviewSession";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { makeReadReviewCheckout, reviewChatIdPrefix } from "./reviewCheckout.ts";
 import * as Context from "effect/Context";

@@ -1,4 +1,4 @@
-import type { PeerLinkVoiceSetup } from "@t3tools/contracts";
+import type { PeerLinkVoiceSetup } from "@t3tools/contracts/peerLink";
 
 /**
  * Last write wins, per part: the voice choice is one part and each provider's key is another, so

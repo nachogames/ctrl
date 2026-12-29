@@ -1,6 +1,6 @@
 import * as NodeModule from "node:module";
 import * as NodeOS from "node:os";
-import { SpeechError } from "@t3tools/contracts";
+import { SpeechError } from "@t3tools/contracts/speech";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

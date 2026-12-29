@@ -7,15 +7,10 @@ import {
   reviewResolutionLabel,
   reviewRoundStatusLine,
 } from "@t3tools/client-runtime/state/review-sessions";
-import type {
-  EnvironmentId,
-  PullRequestRef,
-  ReviewItem,
-  ReviewSessionId,
-  ReviewSource,
-  ServerProvider,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ReviewSessionId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { PullRequestRef } from "@t3tools/contracts/pullRequest";
+import type { ReviewItem, ReviewSource } from "@t3tools/contracts/reviewSession";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { BotIcon, ChevronRightIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";

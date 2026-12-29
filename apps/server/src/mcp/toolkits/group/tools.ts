@@ -1,21 +1,24 @@
 import {
-  ModelSelection,
-  OrchestrationThreadGroupShell,
-  OrchestrationV2ShellThreadStatus,
-  OrchestratorMcpFailure,
   ProjectId,
-  ProviderInteractionMode,
-  RuntimeMode,
   ThreadGroupId,
+  ThreadId,
+  TrimmedNonEmptyString,
+} from "@t3tools/contracts/baseSchemas";
+import { ModelSelection } from "@t3tools/contracts/modelSelection";
+import { OrchestrationV2ShellThreadStatus } from "@t3tools/contracts/orchestrationV2";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/providerPolicy";
+import {
+  OrchestrationThreadGroupShell,
   ThreadGroupManualResource,
   ThreadGroupManualResourceKind,
   ThreadGroupRunningResource,
-  ThreadId,
-  TrimmedNonEmptyString,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadGroup";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Schema from "effect/Schema";
-import { McpSchema, Tool, Toolkit } from "effect/ai";
+import * as McpSchema from "effect/ai/McpSchema";
+import * as Tool from "effect/ai/Tool";
+import * as Toolkit from "effect/ai/Toolkit";
 
 import * as ThreadGroupLaunchService from "../../../orchestration-v2/ThreadGroupLaunchService.ts";
 import * as ThreadGroupService from "../../../orchestration-v2/ThreadGroupService.ts";

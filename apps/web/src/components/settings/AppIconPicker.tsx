@@ -1,4 +1,4 @@
-import { APP_ICONS, type AppIcon } from "@t3tools/contracts";
+import { APP_ICONS, type AppIcon } from "@t3tools/contracts/settings";
 import { APP_ICON_ARTWORK } from "@t3tools/shared/appIcons";
 import { useGT } from "gt-react";
 

@@ -8,7 +8,7 @@ import {
   CLOUD_VOICE_CATALOG,
   CLOUD_VOICE_PROVIDERS,
   type CloudSpeechVoiceProvider,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/speech";
 
 export { CLOUD_VOICE_PROVIDERS };
 

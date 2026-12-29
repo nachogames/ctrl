@@ -1,9 +1,9 @@
+import type { ProviderDisabledInventory } from "@t3tools/contracts/providerInstance";
 import type {
-  ProviderDisabledInventory,
   ProviderInventoryItem,
   ProviderInventoryStatus,
-  ServerProviderSkill,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerInventory";
+import type { ServerProviderSkill } from "@t3tools/contracts/server";
 import type {
   McpServerStatus,
   Settings as ClaudeSdkSettings,

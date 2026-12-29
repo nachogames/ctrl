@@ -1,5 +1,5 @@
 import type { VoiceSessionTarget } from "@t3tools/client-runtime/voice-mode";
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as DateTime from "effect/DateTime";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 

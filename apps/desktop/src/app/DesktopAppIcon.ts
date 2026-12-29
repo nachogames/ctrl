@@ -1,4 +1,4 @@
-import { APP_ICONS, DEFAULT_CLIENT_SETTINGS, type AppIcon } from "@t3tools/contracts";
+import { APP_ICONS, DEFAULT_CLIENT_SETTINGS, type AppIcon } from "@t3tools/contracts/settings";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

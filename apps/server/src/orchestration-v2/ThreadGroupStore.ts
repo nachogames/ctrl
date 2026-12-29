@@ -1,15 +1,13 @@
+import type { ApplicationThreadGroupEvent } from "@t3tools/contracts/applicationEvent";
+import { IsoDateTime, ProjectId, ThreadGroupId } from "@t3tools/contracts/baseSchemas";
+import { ProjectIconOverride } from "@t3tools/contracts/project";
 import {
-  type ApplicationThreadGroupEvent,
-  IsoDateTime,
-  ProjectIconOverride,
   type OrchestrationThreadGroupShell,
-  ProjectId,
   ThreadGroupHandoff,
-  ThreadGroupId,
   ThreadGroupLink,
   ThreadGroupManualResource,
-  ThreadPullRequestLink,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadGroup";
+import { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

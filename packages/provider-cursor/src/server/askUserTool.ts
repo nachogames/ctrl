@@ -4,10 +4,8 @@
  * @module askUserTool
  */
 import type { SDKCustomToolResult, SDKJsonValue } from "@cursor/sdk";
-import type {
-  OrchestrationV2UserInputQuestion,
-  ProviderUserInputAnswers,
-} from "@t3tools/contracts";
+import type { OrchestrationV2UserInputQuestion } from "@t3tools/contracts/orchestrationV2";
+import type { ProviderUserInputAnswers } from "@t3tools/contracts/providerPolicy";
 
 export const ASK_USER_TOOL_NAME = "ask_user";
 /** The MCP server the SDK exposes host tools under. */

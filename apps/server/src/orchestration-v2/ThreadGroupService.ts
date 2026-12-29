@@ -1,17 +1,16 @@
-import {
-  CommandId,
-  type OrchestrationThreadGroupShell,
-  type OrchestrationV2Command,
-  type OrchestrationV2ThreadShell,
-  ProjectId,
-  ThreadGroupId,
-  type ThreadGroupLink,
-  type ThreadGroupManualResource,
-  type ThreadGroupMutation,
-  type ThreadGroupMutationFailureReason,
-  type ThreadGroupUpdatePayload,
-  ThreadId,
-} from "@t3tools/contracts";
+import { CommandId, ProjectId, ThreadGroupId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type {
+  OrchestrationV2Command,
+  OrchestrationV2ThreadShell,
+} from "@t3tools/contracts/orchestrationV2";
+import type {
+  OrchestrationThreadGroupShell,
+  ThreadGroupLink,
+  ThreadGroupManualResource,
+  ThreadGroupMutation,
+  ThreadGroupMutationFailureReason,
+  ThreadGroupUpdatePayload,
+} from "@t3tools/contracts/threadGroup";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as KeyedLock from "@t3tools/shared/KeyedLock";
 import type { GroupOrderItem } from "@t3tools/shared/groupOrder";
@@ -1156,7 +1155,7 @@ const make = Effect.gen(function* () {
         // A folder deleted outside T3 stays registered in git, and
         // `git worktree add` refuses a registered path until it is pruned.
         yield* git
-          .pruneWorktrees({ cwd })
+          .pruneWorktrees({ cwd, path: worktreePath, branch })
           .pipe(
             Effect.andThen(git.createWorktree({ cwd, refName: branch, path: worktreePath })),
             Effect.mapError(recreateError),

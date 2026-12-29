@@ -1,11 +1,8 @@
 import { assert, describe, it } from "@effect/vitest";
-import {
-  AuthSessionId,
-  type ServerSettings as ServerSettingsValue,
-  type AuthMcpClientAccess,
-  EnvironmentId,
-  type PeerLinkVoiceSetup,
-} from "@t3tools/contracts";
+import type { AuthMcpClientAccess } from "@t3tools/contracts/auth";
+import { AuthSessionId, EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { PeerLinkVoiceSetup } from "@t3tools/contracts/peerLink";
+import type { ServerSettings as ServerSettingsValue } from "@t3tools/contracts/settings";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

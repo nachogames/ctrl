@@ -24,6 +24,7 @@ const running: TailscaleStatus = {
   tailnetIpv4Addresses: ["100.64.0.1"],
   httpsServeEnabled: true,
   running: true,
+  stopped: false,
   backendState: "Running",
   version: "1.102.2",
   users: [],
@@ -97,7 +98,12 @@ describe("classifyTailscaleHealth", () => {
       "needs_machine_approval",
       ["needs_machine_approval"],
     ],
-    ["stopped", Result.succeed({ ...running, backendState: "Stopped" }), "stopped", ["stopped"]],
+    [
+      "stopped",
+      Result.succeed({ ...running, running: false, stopped: true, backendState: "Stopped" }),
+      "stopped",
+      ["stopped"],
+    ],
     [
       "expired key",
       Result.succeed({ ...running, backendState: "NeedsLogin", keyExpired: true }),

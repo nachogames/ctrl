@@ -1,4 +1,5 @@
-import type { ReviewRanOn, ServerProvider } from "@t3tools/contracts";
+import type { ReviewRanOn } from "@t3tools/contracts/reviewSession";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import { parseReviewPointTag } from "@t3tools/shared/reviewPointTag";
 
 import { getDisplayModelName } from "../../chat/providerIconUtils";

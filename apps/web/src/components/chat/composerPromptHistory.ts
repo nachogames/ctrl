@@ -2,9 +2,9 @@ import "../../composer-markdown-math";
 import { resolveUserMessagePresentation } from "@t3tools/client-runtime/user-message";
 import {
   EnvironmentContextRecord,
-  type OrchestrationMessageContext,
   ThreadContextRecord,
-} from "@t3tools/contracts";
+  type OrchestrationMessageContext,
+} from "@t3tools/contracts/composerContext";
 import {
   ATTACHMENT_ONLY_BOOTSTRAP_PROMPT,
   collectComposerContextReferences,
@@ -18,7 +18,7 @@ import { restoreTrailingTokenSpace } from "@t3tools/shared/composerInlineTokens"
 import { parseIssueTag } from "@t3tools/shared/issueTag";
 import { parseReviewPointTag } from "@t3tools/shared/reviewPointTag";
 import { trimMessageText } from "@t3tools/shared/model";
-import { Schema } from "effect";
+import * as Schema from "effect/Schema";
 import { collectComposerPromptInlineTokens } from "@t3tools/client-runtime/composer-editor/mentions";
 import { PLAN_IMPLEMENTATION_PROMPT_PREFIX } from "../../proposedPlan";
 

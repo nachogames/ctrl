@@ -3,7 +3,7 @@
  * the composer strip for that issue. Derived from the panel, so opening another issue moves the
  * focus with no extra writes. Not persisted.
  */
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { formatIssueTag } from "@t3tools/shared/issueTag";
 import { create } from "zustand";

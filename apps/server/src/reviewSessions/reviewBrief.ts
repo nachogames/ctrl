@@ -1,4 +1,4 @@
-import { reviewRole, type ReviewSession } from "@t3tools/contracts";
+import { reviewRole, type ReviewSession } from "@t3tools/contracts/reviewSession";
 import {
   REVIEW_WRITING_STYLE_PRESETS,
   type ReviewWritingStyle,

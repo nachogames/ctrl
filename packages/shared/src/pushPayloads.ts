@@ -8,7 +8,7 @@ import type {
   PushAlertMessage,
   PushClearMessage,
   PushRelayMessage,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/directPush";
 import { hashTelemetryId } from "./telemetryId.ts";
 
 const STATUS: Record<DirectPushAlertKind, string> = {

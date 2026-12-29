@@ -1,5 +1,6 @@
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
-import { AuthPreviewOperateScope, type EnvironmentId } from "@t3tools/contracts";
+import { AuthPreviewOperateScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { AnyRouter } from "@tanstack/react-router";
 import { msg, mSource, type M } from "gt-react";
 
@@ -25,6 +26,7 @@ import { getClientSettings } from "../hooks/useSettings";
 import { startChatInGroup } from "../hooks/useThreadGroupActions";
 import { orderSidebarProjects } from "../hooks/useSidebarProjectGroups";
 import { scopeThreadActionContext, startNewThreadFromContext } from "../lib/chatThreadActions";
+import { readNewThreadProjectRef } from "../lib/newThreadProject";
 import {
   pickableProjectGroups,
   selectProjectGroupingSettings,
@@ -37,6 +39,7 @@ import {
 } from "../sidebarProjectGrouping";
 import { readProjects, readThreadShell } from "../state/entities";
 import { defaultProjectFallbackReadyAtom } from "../state/projects";
+import { readPagePanelRef } from "../state/pagePanel";
 import { environmentPresentations, environmentSummaries } from "../state/presentation";
 import { primaryEnvironmentIdAtom } from "../state/primaryEnvironment";
 import { primaryServerConfigAtom } from "../state/server";
@@ -132,7 +135,11 @@ export function installChatRouteCommands(router: AnyRouter, m: M = mSource): () 
               appAtomRegistry.get(primaryServerConfigAtom)?.homeWorkspaceRoot ?? null,
           },
         ),
-        handleNewThread,
+        // The machine filter pins new threads to its machine; otherwise pick one with a usable provider.
+        handleNewThread:
+          environmentScopeId === null
+            ? (ref, options) => handleNewThread(readNewThreadProjectRef(ref), options)
+            : handleNewThread,
       },
       environmentScopeId,
       scopedProject ? scopeProjectRef(scopedProject.environmentId, scopedProject.id) : null,
@@ -241,7 +248,7 @@ export function installChatRouteCommands(router: AnyRouter, m: M = mSource): () 
         });
         if (scopedProjectRef) {
           claim(event);
-          void handleNewThread(scopedProjectRef);
+          void handleNewThread(readNewThreadProjectRef(scopedProjectRef));
           return;
         }
         if (
@@ -302,7 +309,9 @@ export function installChatRouteCommands(router: AnyRouter, m: M = mSource): () 
                 threadRef,
               ).terminalOpen
             : false,
-          rightPanelOpen: isRightPanelOpen(threadRef),
+          rightPanelOpen: isRightPanelOpen(
+            threadRef ?? readPagePanelRef(router.state.location.pathname),
+          ),
           previewOpen: readPreviewOpen(),
           draftThreadRoute: readRouteTarget()?.kind === "draft",
         };

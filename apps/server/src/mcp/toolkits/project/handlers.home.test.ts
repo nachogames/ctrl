@@ -1,16 +1,11 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
-import {
-  EnvironmentId,
-  type HomeSettings,
-  isHomeLaunchedThreadId,
-  type OrchestrationV2ThreadShell,
-  type Project as ProjectRecord,
-  ProjectId,
-  ProviderInstanceId,
-  ThreadId,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type HomeSettings, isHomeLaunchedThreadId } from "@t3tools/contracts/home";
+import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
+import type { Project as ProjectRecord } from "@t3tools/contracts/project";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
@@ -28,6 +23,7 @@ import * as DocumentText from "../../../provider/DocumentText.ts";
 import * as ProviderRegistry from "../../../provider/ProviderRegistry.ts";
 import * as ServerSettings from "../../../serverSettings.ts";
 import * as GitVcsDriver from "../../../vcs/GitVcsDriver.ts";
+import * as LaunchNotices from "../../LaunchNotices.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import * as ProjectHandlers from "./handlers.ts";
@@ -56,6 +52,7 @@ it.effect("makes Home name a project and watches the thread before launching it"
       Layer.mock(GitVcsDriver.GitVcsDriver)({}),
       Layer.mock(PeerForwarding.PeerForwarding)({}),
       Layer.mock(ProjectCloneTracker.ProjectCloneTracker)({}),
+      Layer.mock(LaunchNotices.LaunchNotices)({}),
       Layer.mock(HomeService.HomeService)({
         available: true,
         isHome: () => Effect.succeed(true),

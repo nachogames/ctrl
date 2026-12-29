@@ -1,7 +1,12 @@
 import { isHomeProject, isScratchProject } from "@t3tools/client-runtime/state/projects";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, ProjectId, ThreadGroupId, ThreadId } from "@t3tools/contracts";
+import type {
+  EnvironmentId,
+  ProjectId,
+  ThreadGroupId,
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
 import { msg, useMessages } from "gt-react";
 
 import { readableFailure } from "../components/pullRequest/pullRequestDetail.logic";

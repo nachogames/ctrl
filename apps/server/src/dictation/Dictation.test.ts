@@ -1,13 +1,13 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { assert, it } from "@effect/vitest";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   DICTATION_MAX_SECONDS,
   DictationError,
   type DictationState,
   type DictationInstallState,
   type DictationModelId,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/dictation";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
@@ -145,7 +145,8 @@ const testLayer = (
         ServerSettings.ServerSettingsService,
         Effect.gen(function* () {
           const original = yield* ServerSettings.ServerSettingsService;
-          const changes = yield* PubSub.unbounded<import("@t3tools/contracts").ServerSettings>();
+          const changes =
+            yield* PubSub.unbounded<import("@t3tools/contracts/settings").ServerSettings>();
           return {
             ...original,
             updateSettings: (patch) =>

@@ -1,5 +1,5 @@
 import type { EnvironmentThreadGroup } from "@t3tools/client-runtime/state/models";
-import type { ThreadPullRequestLink } from "@t3tools/contracts";
+import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 
 import { useServerConfigs } from "~/state/entities";
 import { pullRequestEnvironment } from "~/state/pullRequests";

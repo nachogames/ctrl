@@ -1,9 +1,12 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import { EnvironmentId, ProjectId, RunId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import { makeThreadShellFixture } from "../../test-fixtures";
-import { buildThreadListItems, buildThreadListRowItems } from "../threads/threadList";
+import {
+  buildThreadListItems,
+  buildThreadListRowItems,
+} from "@t3tools/client-runtime/state/thread-list";
 import {
   buildHomeProjectSections,
   mergeArrangedKeys,

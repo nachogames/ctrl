@@ -1,15 +1,14 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { deriveThreadTitleSeed } from "@t3tools/client-runtime/operations";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type {
   DesktopBridge,
   DesktopScreenCompanionCapture,
   DesktopScreenCompanionClicked,
   DesktopScreenCompanionEvent,
   DesktopScreenCompanionIsland,
-  EnvironmentId,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/ipc";
 import type { ScreenDrawReference } from "@t3tools/shared/screenDraw";
 import {
   htmlRenderFileName,

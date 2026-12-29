@@ -2,16 +2,17 @@ import { assert, it } from "@effect/vitest";
 import {
   CommandId,
   EnvironmentId,
-  GitCommandError,
-  type OrchestrationV2Command,
-  type OrchestrationV2ServerCommand,
-  type OrchestrationV2ThreadShell,
   ProjectId,
   ThreadGroupId,
-  type ThreadGroupMutation,
-  type ThreadGroupUpdatePayload,
   ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import { GitCommandError } from "@t3tools/contracts/git";
+import type {
+  OrchestrationV2Command,
+  OrchestrationV2ServerCommand,
+  OrchestrationV2ThreadShell,
+} from "@t3tools/contracts/orchestrationV2";
+import type { ThreadGroupMutation, ThreadGroupUpdatePayload } from "@t3tools/contracts/threadGroup";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -843,7 +844,9 @@ it.effect("recreates a missing worktree on the group's branch from the project r
     const service = yield* createGroupOfA;
     const error = yield* service.recreateWorktree(groupId).pipe(Effect.flip);
     assert.deepStrictEqual(calls, [
-      { prune: { cwd: `/repo/${projectId}` } },
+      {
+        prune: { cwd: `/repo/${projectId}`, path: groupWorktree, branch: "feat/auth-refactor" },
+      },
       { create: { cwd: `/repo/${projectId}`, refName: "feat/auth-refactor", path: groupWorktree } },
     ]);
     assert.equal(error._tag, "ThreadGroupOperationError");

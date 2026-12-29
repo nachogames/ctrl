@@ -1,5 +1,5 @@
 import * as NodeModule from "node:module";
-import { DICTATION_SAMPLE_RATE, DictationError } from "@t3tools/contracts";
+import { DICTATION_SAMPLE_RATE, DictationError } from "@t3tools/contracts/dictation";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

@@ -1,10 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
-import type {
-  EnvironmentId,
-  ReviewItem,
-  ReviewReplyStyle,
-  ReviewSessionId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ReviewSessionId } from "@t3tools/contracts/baseSchemas";
+import type { ReviewItem, ReviewReplyStyle } from "@t3tools/contracts/reviewSession";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { BotIcon, PencilIcon } from "lucide-react";
 import { useState } from "react";

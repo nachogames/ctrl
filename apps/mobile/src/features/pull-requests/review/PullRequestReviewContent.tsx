@@ -25,21 +25,20 @@ import {
   suggestedReviewVerdict,
   triageButton,
 } from "@t3tools/client-runtime/state/review-sessions";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { PullRequestDetail, PullRequestReviewDecision } from "@t3tools/contracts/pullRequest";
 import {
-  EnvironmentId,
   isViewerSource,
   latestViewerReview,
   reReviewReason,
   reviewRole,
-  type PullRequestDetail,
-  type PullRequestReviewDecision,
   type ReviewDecision,
   type ReviewItem,
   type ReviewPendingChoice,
   type ReviewPostAs,
   type ReviewSessionSnapshot,
   type ReviewSource,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/reviewSession";
 import { isOpenReviewPoint } from "@t3tools/shared/reviewPoints";
 import { msg, part, plural, T, useGT, useMessages } from "gt-react-native";
 import { useRef, useState, type ReactNode } from "react";

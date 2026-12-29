@@ -1,4 +1,5 @@
-import type { PullRequestCheck, ReviewItem, ReviewSource } from "@t3tools/contracts";
+import type { PullRequestCheck } from "@t3tools/contracts/pullRequest";
+import type { ReviewItem, ReviewSource } from "@t3tools/contracts/reviewSession";
 import { describe, expect, it } from "vite-plus/test";
 
 import { reviewProgress, type ReviewProgressInput } from "./reviewProgress.ts";

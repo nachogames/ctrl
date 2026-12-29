@@ -1,4 +1,5 @@
-import { CommandId, ThreadGroupId, ThreadGroupMutationError } from "@t3tools/contracts";
+import { CommandId, ThreadGroupId } from "@t3tools/contracts/baseSchemas";
+import { ThreadGroupMutationError } from "@t3tools/contracts/threadGroup";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

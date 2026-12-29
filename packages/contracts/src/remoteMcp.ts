@@ -1,4 +1,4 @@
-import { Schema } from "effect";
+import * as Schema from "effect/Schema";
 
 // Plain field types on purpose: the server validates ids and URLs, and richer
 // schemas here push the WebSocket handler layer past TypeScript's depth limit.

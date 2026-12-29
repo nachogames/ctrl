@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ReviewWritingStyle } from "@t3tools/shared/reviewWritingStyles";
 
 import { T } from "gt-react";

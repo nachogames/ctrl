@@ -1,4 +1,4 @@
-import type { ReviewWritingStyleSettings } from "@t3tools/contracts";
+import type { ReviewWritingStyleSettings } from "@t3tools/contracts/settings";
 import {
   DEFAULT_REVIEW_WRITING_STYLE,
   deleteReviewStyle,

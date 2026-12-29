@@ -1,4 +1,4 @@
-import type { PullRequestStackMembership } from "@t3tools/contracts";
+import type { PullRequestStackMembership } from "@t3tools/contracts/pullRequest";
 import { useGT } from "gt-react-native";
 import { Pressable, View } from "react-native";
 

@@ -1,4 +1,5 @@
-import type { DictationModelId, KokoroVoiceId } from "@t3tools/contracts";
+import type { DictationModelId } from "@t3tools/contracts/dictation";
+import type { KokoroVoiceId } from "@t3tools/contracts/speech";
 import { SILERO_VAD_MODEL, SMART_TURN_MODEL } from "@t3tools/shared/voiceModels";
 import { cleanWhisperText } from "./audio.ts";
 

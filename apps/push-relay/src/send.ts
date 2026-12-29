@@ -1,4 +1,4 @@
-import { PushRelaySendRequest } from "@t3tools/contracts";
+import { PushRelaySendRequest } from "@t3tools/contracts/directPush";
 import * as Schema from "effect/Schema";
 
 import { deliver } from "./delivery.ts";

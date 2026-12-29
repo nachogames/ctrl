@@ -1,7 +1,9 @@
-import type { ProjectScript, ThreadGroupRunningResource } from "@t3tools/contracts";
+import type { ProjectScript } from "@t3tools/contracts/project";
+import type { ThreadGroupRunningResource } from "@t3tools/contracts/threadGroup";
 import { describe, expect, it } from "vite-plus/test";
 
-import { formatElapsedDurationLabel } from "../../timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
+import { mSource } from "gt-react";
 import {
   type GlanceCard,
   type GlanceInput,
@@ -195,7 +197,7 @@ describe("groupActivity", () => {
     ).toEqual({
       working: 2,
       idle: 1,
-      lastActivityLabel: formatElapsedDurationLabel(new Date(at).toISOString(), NOW),
+      lastActivityLabel: formatRelativeTimeLabel(new Date(at).toISOString(), mSource, NOW),
     });
     expect(groupActivity([], NOW).lastActivityLabel).toBeNull();
   });

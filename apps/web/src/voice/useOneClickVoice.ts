@@ -1,7 +1,7 @@
 import { msg, useMessages } from "gt-react";
 import { deriveThreadTitleSeed } from "@t3tools/client-runtime/operations";
 import { threadRuntimeIsActive } from "@t3tools/client-runtime/state/models";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useEffect, useRef, useState } from "react";
 
 import { newMessageId } from "~/lib/utils";

@@ -1,7 +1,7 @@
 import * as NodePath from "@effect/platform-node/NodePath";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
-import { APP_ICONS, DEFAULT_CLIENT_SETTINGS, type AppIcon } from "@t3tools/contracts";
+import { APP_ICONS, DEFAULT_CLIENT_SETTINGS, type AppIcon } from "@t3tools/contracts/settings";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";

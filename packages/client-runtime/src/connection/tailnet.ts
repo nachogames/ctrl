@@ -1,12 +1,12 @@
+import type { AuthClientPresentationMetadata } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  type AuthClientPresentationMetadata,
-  type EnvironmentId,
   TailnetIpv4,
   type TailnetPeerEnvironment,
   TAILNET_APP_CAPABILITY,
   TAILNET_POLICY_URL,
   type TailnetSignInRefusedReason,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/tailnet";
 import { isSharedAddressSpaceHost, normalizeHostname } from "@t3tools/shared/hostClassification";
 import * as Schema from "effect/Schema";
 import { mSource, msg } from "gt-i18n";

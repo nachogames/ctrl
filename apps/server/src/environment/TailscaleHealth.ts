@@ -2,9 +2,8 @@ import {
   type ServerTailscaleIssue,
   type ServerTailscaleStatus,
   tailscaleIssueHeadline,
-  tailscaleStateFromBackend,
-  type TailscaleState,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/server";
+import { tailscaleStateFromBackend, type TailscaleState } from "@t3tools/contracts/tailnet";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
   readTailscaleStatus,

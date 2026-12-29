@@ -1,19 +1,21 @@
 import {
+  ReviewSessionId,
+  type ProjectId,
+  type ThreadGroupId,
+  type ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import {
   ReviewItem,
   ReviewRanOn,
   ReviewRound,
   ReviewSession,
-  ReviewSessionId,
   ReviewSource,
   ReviewSourceComment,
   ReviewAlreadyFixedIn,
   ReviewPendingRequest,
   type ReviewGithubState,
-  type ProjectId,
-  type ThreadGroupId,
-  type ThreadId,
-  type ThreadPullRequestKey,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/reviewSession";
+import type { ThreadPullRequestKey } from "@t3tools/contracts/threadPullRequest";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

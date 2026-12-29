@@ -1,6 +1,7 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadGroup } from "@t3tools/client-runtime/state/models";
-import type { ThreadId, ThreadPullRequestLink } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import {
   ChevronDownIcon,
   GitBranchIcon,

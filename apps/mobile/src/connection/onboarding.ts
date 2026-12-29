@@ -4,7 +4,8 @@ import {
   createRuntimeCommand,
 } from "@t3tools/client-runtime/state/runtime";
 import { discoverTailnetMachines as discoverTailnetMachinesEffect } from "@t3tools/client-runtime/state/tailnet";
-import type { EnvironmentId, TailnetPeerEnvironment } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { TailnetPeerEnvironment } from "@t3tools/contracts/tailnet";
 import * as Effect from "effect/Effect";
 
 import { connectionAtomRuntime } from "./runtime";

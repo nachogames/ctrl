@@ -1,7 +1,9 @@
 import { REMOTE_MCP_OAUTH_CALLBACK_PATH } from "@t3tools/contracts/remoteMcp";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
-import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
+import * as HttpRouter from "effect/http/HttpRouter";
+import * as HttpServerRequest from "effect/http/HttpServerRequest";
+import * as HttpServerResponse from "effect/http/HttpServerResponse";
 
 import { renderNoticePage } from "../auth/mcpOAuthHtml.ts";
 import * as RemoteMcpServers from "./RemoteMcpServers.ts";

@@ -1,5 +1,7 @@
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-import type { IssueTrackerKind, ProjectId, ScopedThreadRef } from "@t3tools/contracts";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { IssueTrackerKind } from "@t3tools/contracts/issue";
 import { T, useGT } from "gt-react";
 import { XIcon } from "lucide-react";
 import type { PointerEvent } from "react";

@@ -1,4 +1,8 @@
-import type { PluginUiChild, PluginUiElement, PluginUiPressTarget } from "@t3tools/contracts";
+import type {
+  PluginUiChild,
+  PluginUiElement,
+  PluginUiPressTarget,
+} from "@t3tools/contracts/plugins";
 import type { CSSProperties, ReactNode } from "react";
 
 /**

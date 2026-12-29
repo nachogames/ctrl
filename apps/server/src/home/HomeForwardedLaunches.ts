@@ -3,7 +3,7 @@
  * knows the id, so the watch is saved when the forwarded launch returns.
  * See docs/internals/home.md.
  */
-import { ThreadId } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";

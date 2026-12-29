@@ -1,5 +1,5 @@
 import { nestPullRequestStacks } from "@t3tools/client-runtime/pull-request-stack-nesting";
-import type { PullRequestStackMembership } from "@t3tools/contracts";
+import type { PullRequestStackMembership } from "@t3tools/contracts/pullRequest";
 
 import {
   pullRequestListRowsAreEqual,

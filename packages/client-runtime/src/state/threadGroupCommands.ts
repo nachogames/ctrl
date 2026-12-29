@@ -1,6 +1,7 @@
-import { type ScopedThreadGroupRef, type ScopedThreadRef, WS_METHODS } from "@t3tools/contracts";
+import type { ScopedThreadGroupRef, ScopedThreadRef } from "@t3tools/contracts/environment";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as SecureRandom from "effect/crypto/SecureRandom";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 
 import type { EnvironmentRegistry } from "../connection/registry.ts";
 import {

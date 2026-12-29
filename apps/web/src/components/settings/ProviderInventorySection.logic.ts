@@ -1,9 +1,11 @@
 import type {
   ProviderDisabledInventory,
-  ProviderInventoryItem,
   ProviderInventoryKind,
+} from "@t3tools/contracts/providerInstance";
+import type {
+  ProviderInventoryItem,
   ProviderInventoryStatus,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerInventory";
 
 const INVENTORY_KINDS = [
   "connectors",

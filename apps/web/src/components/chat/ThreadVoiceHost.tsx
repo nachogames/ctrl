@@ -5,7 +5,7 @@ import {
   NO_SPEECH_DETECTED_MESSAGE,
   VoiceInputController,
 } from "@t3tools/client-runtime/voice-input";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { use, useEffect, useState, useSyncExternalStore } from "react";
 
 import { createStreamingDictation } from "~/dictation/streamingDictation";

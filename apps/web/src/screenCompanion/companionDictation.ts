@@ -1,6 +1,6 @@
 import { VoiceInputController, type VoiceInputState } from "@t3tools/client-runtime/voice-input";
-import type { EnvironmentId } from "@t3tools/contracts";
-import type { AtomRegistry } from "effect/reactivity";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import { createStreamingDictation } from "../dictation/streamingDictation";
 

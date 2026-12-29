@@ -1,6 +1,7 @@
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { spokenOpening } from "@t3tools/client-runtime/spoken-opening";
-import type { EnvironmentId, SpeechCloudVoiceAccess } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { SpeechCloudVoiceAccess } from "@t3tools/contracts/speech";
 import { cloudVoiceRequest } from "@t3tools/shared/cloudVoiceRequest";
 
 import { directVoiceNative } from "../../native/directVoiceNative";

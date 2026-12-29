@@ -1,11 +1,8 @@
 import { EnvironmentRegistry } from "@t3tools/client-runtime/connection";
 import { request } from "@t3tools/client-runtime/rpc";
-import {
-  DEFAULT_DIRECT_PUSH_ALERT_KINDS,
-  type EnvironmentId,
-  PushRelayTokens,
-  WS_METHODS,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { DEFAULT_DIRECT_PUSH_ALERT_KINDS, PushRelayTokens } from "@t3tools/contracts/directPush";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
 import * as Effect from "effect/Effect";

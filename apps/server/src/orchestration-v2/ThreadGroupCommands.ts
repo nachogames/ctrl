@@ -3,9 +3,9 @@ import {
   type EventId,
   type ProjectId,
   ThreadGroupId,
-  type ThreadGroupUpdatePayload,
-  type ThreadPullRequestLink,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import type { ThreadGroupUpdatePayload } from "@t3tools/contracts/threadGroup";
+import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import * as DateTime from "effect/DateTime";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
@@ -13,7 +13,7 @@ import * as Schema from "effect/Schema";
 import type { UnsequencedThreadGroupEvent } from "../persistence/OrchestrationEventStore.ts";
 import { countProjectMonogramGraphemes } from "@t3tools/shared/projectMonogram";
 
-import { graphemeSegmenter } from "../utils/graphemePrefix.ts";
+import { graphemeSegmenter } from "@t3tools/shared/graphemes";
 import type { ThreadGroupRow } from "./ThreadGroupStore.ts";
 
 export interface ThreadGroupCreateCommand {

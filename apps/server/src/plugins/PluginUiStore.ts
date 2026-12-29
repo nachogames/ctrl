@@ -3,6 +3,7 @@
  * cleared with their producer. Clients get change signals and read current state, so a slow
  * client holds one pending signal, never a backlog of snapshots.
  */
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   PLUGIN_STATUS_MAX_ITEMS_PER_SOURCE,
   PLUGIN_STATUS_TEXT_MAX_LENGTH,
@@ -16,8 +17,7 @@ import {
   type PluginUiElement,
   type PluginUiSource,
   pluginUiSourceKey,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

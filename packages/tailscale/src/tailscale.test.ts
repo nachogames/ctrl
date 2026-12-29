@@ -8,8 +8,9 @@ import * as PlatformError from "effect/PlatformError";
 import * as Result from "effect/Result";
 import * as Sink from "effect/Sink";
 import * as Stream from "effect/Stream";
-import { HttpClient, HttpClientResponse } from "effect/http";
-import { ChildProcessSpawner } from "effect/process";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 
 import {
@@ -20,6 +21,7 @@ import {
   parseTailscaleStatus,
   parseTailscaleWhois,
   probeTailscaleHttpsEndpoint,
+  readTailscaleServeRootHolder,
   readTailscaleStatus,
   readTailscaleWhois,
   releaseTailscaleServe,
@@ -184,8 +186,8 @@ function layerServeFixture(
         }),
       };
     }
-    // Serve reads status first for the HTTPS capability; that read writes nothing.
-    if (args.join(" ") === "status --json") return {};
+    // Status reads (the HTTPS capability, the current machine name) write nothing.
+    if (args[0] === "status") return {};
     writes.push(args);
     if (args.includes("--bg")) root = racer ?? args.at(-1)!;
     return {};
@@ -318,6 +320,7 @@ describe("tailscale", () => {
       assert.deepEqual(status, {
         version: null,
         running: null,
+        stopped: false,
         magicDnsName: "desktop.tail.ts.net",
         tailnetIpv4Addresses: ["100.100.100.100"],
         httpsServeEnabled: null,
@@ -642,7 +645,7 @@ describe("tailscale", () => {
     });
   });
 
-  it.effect("counts a Serve URL as reachable only when it answers as this environment", () =>
+  it.effect("tells this server from any other HTTPS answer on the Serve URL", () =>
     Effect.gen(function* () {
       const probe = (response: () => Response) =>
         probeTailscaleHttpsEndpoint({
@@ -652,10 +655,37 @@ describe("tailscale", () => {
 
       const descriptor = (environmentId: string) =>
         new Response(JSON.stringify({ environmentId, label: "desktop" }));
-      assert.isTrue(yield* probe(() => descriptor("this-server")));
-      assert.isFalse(yield* probe(() => descriptor("other-server")));
-      assert.isFalse(yield* probe(() => new Response("<html>proxy</html>")));
-      assert.isFalse(yield* probe(() => new Response(null, { status: 502 })));
+      assert.equal(yield* probe(() => descriptor("this-server")), "matched");
+      assert.equal(yield* probe(() => descriptor("other-server")), "other-https");
+      // Any answer proves HTTPS owns the port.
+      assert.equal(yield* probe(() => new Response("<html>proxy</html>")), "other-https");
+      assert.equal(yield* probe(() => new Response(null, { status: 502 })), "other-https");
+    }),
+  );
+
+  it.effect("counts its own Serve root under a former machine name as dead", () =>
+    Effect.gen(function* () {
+      const holderAs = (machineName: string) =>
+        readTailscaleServeRootHolder(443, { host: "127.0.0.1", port: 3774 }).pipe(
+          Effect.provide(
+            layerMockSpawner((_command, args) =>
+              args[0] === "status"
+                ? { stdout: JSON.stringify({ Self: { DNSName: `${machineName}.` } }) }
+                : {
+                    stdout: JSON.stringify({
+                      TCP: { "443": { HTTPS: true } },
+                      Web: {
+                        "old.tail.ts.net:443": {
+                          Handlers: { "/": { Proxy: "http://127.0.0.1:3774" } },
+                        },
+                      },
+                    }),
+                  },
+            ),
+          ),
+        );
+      assert.equal(yield* holderAs("old.tail.ts.net"), "ours");
+      assert.equal(yield* holderAs("renamed.tail.ts.net"), "dead");
     }),
   );
 
@@ -735,7 +765,7 @@ describe("tailscale", () => {
         let status: string = stdout;
         const layer = layerMockSpawner((_command, args) => {
           if (args.join(" ") === "serve status --json") return { stdout: status };
-          if (args.join(" ") === "status --json") return {};
+          if (args[0] === "status") return {};
           writes.push(args);
           status = JSON.stringify({
             TCP: { "443": { HTTPS: true } },

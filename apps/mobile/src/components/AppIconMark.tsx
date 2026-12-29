@@ -1,4 +1,4 @@
-import type { AppIcon } from "@t3tools/contracts";
+import type { AppIcon } from "@t3tools/contracts/settings";
 import { APP_ICON_ARTWORK, APP_ICON_MARK_VIEWBOX } from "@t3tools/shared/appIcons";
 import type { ColorValue } from "react-native";
 import Svg, { Path } from "react-native-svg";

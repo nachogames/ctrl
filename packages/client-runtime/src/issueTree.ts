@@ -1,4 +1,4 @@
-import type { IssueGroupRef } from "@t3tools/contracts";
+import type { IssueGroupRef } from "@t3tools/contracts/issue";
 
 import type { EnvironmentIssueEntry } from "./issueList.ts";
 

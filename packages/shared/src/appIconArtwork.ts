@@ -1,4 +1,4 @@
-import type { AppIcon } from "@t3tools/contracts";
+import type { AppIcon } from "@t3tools/contracts/settings";
 
 export interface AppIconShape {
   readonly d: string;

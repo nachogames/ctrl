@@ -5,14 +5,13 @@ import {
   reviewProgress,
   reviewResolutionLabel,
 } from "@t3tools/client-runtime/state/review-sessions";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type {
-  EnvironmentId,
   PullRequestDetailView,
   PullRequestRef,
   PullRequestReviewDecision,
-  ScopedThreadRef,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 import { T, useGT, useMessages } from "gt-react";
 import { useEffect, useState } from "react";
 import { useEnvironmentQuery } from "~/state/query";
