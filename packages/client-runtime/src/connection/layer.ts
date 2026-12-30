@@ -186,16 +186,19 @@ export type ConnectionLayerOptions = RpcSession.RpcSessionOptions &
   };
 
 export function layerWithOptions(options: ConnectionLayerOptions) {
+  const layerRouteOrder = Layer.succeed(
+    ConnectionDriver.ConnectionRouteOrder,
+    options.routeOrder ?? "responsive",
+  );
   const layerDriver = ConnectionDriver.layer.pipe(
     Layer.provide(
-      Layer.mergeAll(
-        ConnectionResolver.layer,
-        RpcSession.layer(options),
-        Layer.succeed(ConnectionDriver.ConnectionRouteOrder, options.routeOrder ?? "responsive"),
-      ),
+      Layer.mergeAll(ConnectionResolver.layer, RpcSession.layer(options), layerRouteOrder),
     ),
   );
-  const layerRegistry = EnvironmentRegistry.layer.pipe(Layer.provide(layerDriver));
+  // Ctrl: supervisors read the route order too, so a saved order (Android) leads every connect.
+  const layerRegistry = EnvironmentRegistry.layer.pipe(
+    Layer.provide(Layer.merge(layerDriver, layerRouteOrder)),
+  );
   const layerOnboarding = ConnectionOnboarding.layer.pipe(Layer.provide(layerRegistry));
   const layerDiscovery = Layer.effect(
     RelayEnvironmentDiscovery.RelayEnvironmentDiscovery,

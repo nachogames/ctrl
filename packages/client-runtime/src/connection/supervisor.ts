@@ -410,6 +410,8 @@ export const make = Effect.fn("EnvironmentSupervisor.make")(function* (
   const connectivity = yield* Connectivity.Connectivity;
   const driver = yield* ConnectionDriver.ConnectionDriver;
   const wakeups = yield* ConnectionWakeups.ConnectionWakeups;
+  // Ctrl: with a saved route order (Android) the saved order always leads, never the last route.
+  const leadsWithLastRoute = (yield* ConnectionDriver.ConnectionRouteOrder) === "responsive";
   // The primary environment served this client or runs beside it on loopback,
   // so the device reporting offline (often wrongly) never parks it. The report
   // still probes its live session, like any other network change.
@@ -507,7 +509,11 @@ export const make = Effect.fn("EnvironmentSupervisor.make")(function* (
     );
   // The route that worked last connects first, so a LAN the device has left does not hold up
   // every reconnect. A better route that answers takes over beside the live session.
-  const lastRouteId = yield* Ref.make(options?.initialPreferredRouteId ?? Option.none<string>());
+  const lastRouteId = yield* Ref.make(
+    leadsWithLastRoute
+      ? (options?.initialPreferredRouteId ?? Option.none<string>())
+      : Option.none<string>(),
+  );
   const routeCooldowns = yield* Ref.make<ReadonlyMap<string, SilentRoute>>(new Map());
   // Outlives sessions so a reconnect shows a refusal seen earlier; a route leaves once it connects.
   const refusedRoutes = yield* Ref.make(NO_REFUSED_ROUTES);
@@ -1159,7 +1165,9 @@ export const make = Effect.fn("EnvironmentSupervisor.make")(function* (
         ),
       ),
     ).pipe(Effect.ignore, Effect.timeoutOption(RESUME_HOST_CHECK_LIMIT));
-    const plan = yield* planFrom(Option.some(connectionRouteId(lease.prepared.target)));
+    const plan = yield* planFrom(
+      leadsWithLastRoute ? Option.some(connectionRouteId(lease.prepared.target)) : Option.none(),
+    );
     return yield* connectBeside(lease, plan.entry, plan.options, setup.record);
   });
   // Uninterruptible: an interrupt between taking the fiber and closing its
@@ -1834,7 +1842,7 @@ export const make = Effect.fn("EnvironmentSupervisor.make")(function* (
       retryAt: null,
       refusedRouteIds,
     });
-    yield* Ref.set(lastRouteId, Option.some(activeRouteId));
+    if (leadsWithLastRoute) yield* Ref.set(lastRouteId, Option.some(activeRouteId));
     // Ctrl: connecting on a route resets its doubling cooldown.
     yield* Ref.update(routeCooldowns, (current) => {
       if (!current.has(activeRouteId)) return current;

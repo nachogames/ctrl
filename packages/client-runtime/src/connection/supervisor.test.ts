@@ -129,3 +129,45 @@ it.effect("a resume does not adopt a route withdrawn while its replacement conne
     expect(connectionRouteId(active.target)).toBe(connectionRouteId(RELAY));
   }),
 );
+
+it.effect("Ctrl: a saved route order leads with the saved first route, not the last one", () =>
+  Effect.gen(function* () {
+    const firstDial = (routeOrder: ConnectionDriver.RouteOrder) =>
+      Effect.gen(function* () {
+        const dialed = yield* Deferred.make<string>();
+        const dependencies = Layer.mergeAll(
+          Layer.succeed(
+            Connectivity.Connectivity,
+            Connectivity.Connectivity.of({
+              status: Effect.succeed("online"),
+              changes: Stream.never,
+            }),
+          ),
+          Layer.succeed(
+            ConnectionWakeups.ConnectionWakeups,
+            ConnectionWakeups.ConnectionWakeups.of({ changes: Stream.never }),
+          ),
+          Layer.succeed(ConnectionDriver.ConnectionRouteOrder, routeOrder),
+          Layer.succeed(
+            ConnectionDriver.ConnectionDriver,
+            ConnectionDriver.ConnectionDriver.of({
+              connect: (entry) =>
+                Deferred.succeed(dialed, connectionRouteId(entry.target)).pipe(
+                  Effect.andThen(Effect.never),
+                ),
+              preflight: () => Effect.succeed("silent"),
+              checkHost: () => Effect.succeed("unchecked"),
+            }),
+          ),
+        );
+        yield* EnvironmentSupervisor.make(LEARNED_THEN_RELAY_ENTRY, {
+          initiallyDesired: true,
+          initialPreferredRouteId: Option.some(connectionRouteId(RELAY)),
+        }).pipe(Effect.provide(dependencies));
+        return yield* Deferred.await(dialed);
+      }).pipe(Effect.scoped);
+
+    expect(yield* firstDial("responsive")).toBe(connectionRouteId(RELAY));
+    expect(yield* firstDial("saved")).toBe(connectionRouteId(LEARNED));
+  }),
+);

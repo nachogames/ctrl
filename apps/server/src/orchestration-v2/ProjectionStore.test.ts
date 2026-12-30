@@ -3688,6 +3688,7 @@ it.effect("SQL list older settled threads below a cursor", () =>
       readonly project?: string;
       readonly subagent?: boolean;
       readonly workflowStep?: boolean;
+      readonly workflowStepListed?: boolean;
       readonly delegatedFrom?: OrchestrationV2DelegatedFrom;
       readonly archived?: boolean;
       readonly snoozedUntilDay?: number;
@@ -3703,6 +3704,7 @@ it.effect("SQL list older settled threads below a cursor", () =>
               relationshipToParent: input.subagent === true ? "subagent" : null,
               rootThreadId: input.subagent === true ? id("b") : id(input.name),
               ...(input.workflowStep === true ? { workflowStep: true } : {}),
+              ...(input.workflowStepListed === true ? { workflowStepListed: true } : {}),
             },
             delegatedFrom: input.delegatedFrom,
             archivedAt: input.archived === true ? now : null,
@@ -3781,6 +3783,23 @@ it.effect("SQL list older settled threads below a cursor", () =>
     assert.isTrue(step?.lineage.workflowStep);
     assert.deepEqual(yield* list(before, 0, [ProjectId.make("project:b")]), scoped);
     assert.notInclude((yield* list(before, 10)).threadIds, id("step"));
+    // Ctrl: a step its run asked to list stays in thread lists like any other thread.
+    yield* createThread({
+      name: "listed-step",
+      project: "project:b",
+      settledDay: 4,
+      workflowStep: true,
+      workflowStepListed: true,
+    });
+    const listedStep = (yield* store.listActiveShellIndex()).find(
+      (entry) => entry.id === id("listed-step"),
+    );
+    assert.isTrue(listedStep?.lineage.workflowStepListed);
+    assert.include((yield* list(before, 10)).threadIds, id("listed-step"));
+    assert.deepEqual(yield* list(before, 0, [ProjectId.make("project:b")]), {
+      threadIds: [],
+      counts: [{ projectId: ProjectId.make("project:b"), count: 2 }],
+    });
   }).pipe(Effect.provide(layerTest)),
 );
 

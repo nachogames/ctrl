@@ -1993,6 +1993,7 @@ const shellIndexLineage = (row: {
   readonly root_thread_id: string;
   readonly side_chat: number | null;
   readonly workflow_step: number | null;
+  readonly workflow_step_listed?: number | null;
 }): OrchestrationV2ThreadShell["lineage"] => ({
   parentThreadId: row.parent_thread_id === null ? null : ThreadId.make(row.parent_thread_id),
   relationshipToParent:
@@ -2002,6 +2003,7 @@ const shellIndexLineage = (row: {
   rootThreadId: ThreadId.make(row.root_thread_id),
   ...(row.side_chat === null ? {} : { sideChat: row.side_chat === 1 }),
   ...(row.workflow_step === null ? {} : { workflowStep: row.workflow_step === 1 }),
+  ...(row.workflow_step_listed === 1 ? { workflowStepListed: true } : {}),
 });
 
 const encodeIdList = Schema.encodeSync(Schema.fromJsonString(Schema.Array(Schema.String)));
@@ -13416,6 +13418,12 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       sql.literal(
         `CASE WHEN json_valid(t.payload_json) THEN ${read}(t.payload_json, '${path}') END`,
       );
+    // Ctrl: a workflow's agent steps stay out of thread lists unless its run asked to list them.
+    // Listed is read from the payload only for step rows, after the indexed step check.
+    const listedWorkflowStepSql = (
+      read: (path: string) => Statement.Fragment | Statement.Statement<unknown>,
+    ) =>
+      sql`(${read("$.lineage.workflowStep")} IS NOT 1 OR ${read("$.lineage.workflowStepListed")} IS 1)`;
 
     // Mirrors threadShellFromProjection: a provider-native subagent's live runless root turn.
     const runlessWorkShellColumn = (column: "status" | "started_at") => {
@@ -14720,7 +14728,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       AND t.archived_at IS NULL
       AND ${indexedField("$.lineage.relationshipToParent")} IS NOT 'subagent'
       AND ${indexedField("$.lineage.sideChat")} IS NOT 1
-      AND ${indexedField("$.lineage.workflowStep")} IS NOT 1
+      AND ${listedWorkflowStepSql(indexedField)}
     `;
 
     const getAgentAwarenessSnapshot = Effect.fn("ProjectionStore.getAgentAwarenessSnapshot")(
@@ -14968,6 +14976,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         readonly root_thread_id: string;
         readonly side_chat: number | null;
         readonly workflow_step: number | null;
+        readonly workflow_step_listed: number | null;
         readonly delegated_from_environment_id: string | null;
         readonly delegated_from_thread_id: string | null;
         readonly delegated_from_title: string | null;
@@ -14987,6 +14996,8 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
           ${indexedField("$.lineage.rootThreadId")} AS root_thread_id,
           ${indexedField("$.lineage.sideChat")} AS side_chat,
           ${indexedField("$.lineage.workflowStep")} AS workflow_step,
+          CASE WHEN ${indexedField("$.lineage.workflowStep")} = 1
+            THEN ${indexedField("$.lineage.workflowStepListed")} END AS workflow_step_listed,
           ${indexedField("$.delegatedFrom.environmentId")} AS delegated_from_environment_id,
           ${indexedField("$.delegatedFrom.threadId")} AS delegated_from_thread_id,
           ${indexedField("$.delegatedFrom.title")} AS delegated_from_title,
@@ -15058,7 +15069,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       const candidates = sql`
         SELECT t.thread_id, t.updated_at FROM orchestration_v2_projection_threads t ${source}
           AND ${indexedField("$.lineage.sideChat")} IS NOT 1
-          AND ${indexedField("$.lineage.workflowStep")} IS NOT 1
+          AND ${listedWorkflowStepSql(indexedField)}
           ${
             excludeLocalSubagents
               ? sql`AND ${indexedField("$.lineage.relationshipToParent")} IS NOT 'subagent'`
@@ -15328,7 +15339,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
           AND t.archived_at IS NULL
           AND ${field("$.lineage.relationshipToParent")} IS NOT 'subagent'
           AND ${field("$.lineage.sideChat")} IS NOT 1
-          AND ${field("$.lineage.workflowStep")} IS NOT 1
+          AND ${listedWorkflowStepSql(field)}
           AND ${field("$.settledOverride")} = 'settled'
           ${projectIds === undefined ? sql`` : sql`AND t.project_id IN ${sql.in(projectIds)}`}
       `;

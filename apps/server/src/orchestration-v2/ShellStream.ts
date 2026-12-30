@@ -487,7 +487,11 @@ function selectSubscriberThreads(
       : entry;
   const stepBeforeMs = newestSettledCutMs(index.map(asListed));
   const isOlderSettled = (entry: ActiveShellIndexEntry) => {
-    const cutMs = entry.lineage.workflowStep === true ? stepBeforeMs : beforeMs;
+    // Ctrl: a step its run listed counts as listed, so it takes the listed cut.
+    const cutMs =
+      entry.lineage.workflowStep === true && entry.lineage.workflowStepListed !== true
+        ? stepBeforeMs
+        : beforeMs;
     return cutMs !== undefined && isOlderSettledThreadShell(asListed(entry), cutMs);
   };
   const ids = index.flatMap((entry) =>
