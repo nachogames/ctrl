@@ -13,6 +13,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as PubSub from "effect/PubSub";
 import * as Ref from "effect/Ref";
+import * as Schedule from "effect/Schedule";
 import type * as Scope from "effect/Scope";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
@@ -276,10 +277,32 @@ export const make = Effect.gen(function* () {
     );
   }
 
+  // Ctrl: Tailscale sign-in binds loopback, so each tailnet address gets its own listener and the
+  // LAN never reaches the port. Polled because nothing else notices Tailscale coming up.
+  const listensOnTailnet = config.tailscaleOnly === true && isWildcardHost(config.host);
+  let tailnetListening: ReadonlySet<string> = new Set();
+  const resolveTailnet = Effect.gen(function* () {
+    const endpoints = yield* resolveBound(config.host);
+    const listening = yield* listener.listen(
+      endpoints.map((endpoint) => new URL(endpoint.httpBaseUrl).hostname),
+    );
+    const changed =
+      listening.size !== tailnetListening.size ||
+      [...listening].some((address) => !tailnetListening.has(address));
+    tailnetListening = listening;
+    if (changed) yield* PubSub.publish(changes, undefined);
+    return endpoints.filter((endpoint) => listening.has(new URL(endpoint.httpBaseUrl).hostname));
+  }).pipe(connectLock.withPermits(1));
+  if (listensOnTailnet) {
+    yield* resolveTailnet.pipe(Effect.repeat(Schedule.spaced("5 seconds")), Effect.forkScoped);
+  }
+
   const resolveAvailable = Effect.fn("DirectEndpoints.resolveAvailable")(function* () {
     const endpoints = yield* config.loopbackByDefault
       ? resolveConnectOnly
-      : resolveBound(config.host);
+      : listensOnTailnet
+        ? resolveTailnet
+        : resolveBound(config.host);
     const { servedUrl, httpsOwnsPort, tailnetIpv4Addresses } = yield* Ref.get(serveState);
     // Serve answers plain HTTP on its HTTPS port with a 400, so those addresses cannot connect.
     const usable = httpsOwnsPort

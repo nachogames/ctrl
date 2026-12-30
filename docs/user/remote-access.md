@@ -185,8 +185,9 @@ too:
 | `T3CODE_LAN=true`               | `--lan`                  | Also accept connections from the local network |
 | `T3CODE_TAILSCALE_OWNER=<id>`   | `--tailscale-owner <id>` | Owner's Tailscale user ID on a tagged host     |
 
-With Tailscale sign-in on and the local network off, T3 Code accepts only
-loopback and tailnet connections.
+With Tailscale sign-in on and the local network off, T3 Code listens only on
+loopback and this machine's Tailscale addresses, so the local network cannot
+reach the port.
 
 Tailscale sign-in needs Tailscale 1.80 or newer on the machine and a Tailscale
 IPv4 address, and does not work with userspace networking, which is common in LXC

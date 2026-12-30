@@ -617,6 +617,55 @@ describe("DirectEndpoints over T3 Connect", () => {
   );
 });
 
+describe("Ctrl: DirectEndpoints with Tailscale sign-in", () => {
+  effectIt.effect("listens on the tailnet address only, and advertises it once it listens", () =>
+    Effect.gen(function* () {
+      const listened = yield* Queue.unbounded<ReadonlyArray<string>>();
+      const opens = yield* Ref.make(false);
+      const service = yield* DirectEndpoints.make.pipe(
+        Effect.provide(
+          Layer.mergeAll(
+            Layer.effect(
+              ServerConfig.ServerConfig,
+              Effect.map(ServerConfig.ServerConfig, (config) => ({
+                ...config,
+                host: "0.0.0.0",
+                tailscaleOnly: true,
+                tailscaleServeEnabled: false,
+              })),
+            ).pipe(Layer.provide(layerServeConfig("0.0.0.0"))),
+            Layer.succeed(ServerEnvironment.ServerEnvironment, {
+              getEnvironmentId: Effect.succeed(EnvironmentId.make("tailnet-test")),
+              getDescriptor: Effect.die("unused"),
+            }),
+            layerConnect(Stream.empty, (addresses) =>
+              Queue.offer(listened, addresses).pipe(
+                Effect.andThen(Ref.get(opens)),
+                Effect.map((open) => new Set(open ? addresses : [])),
+              ),
+            ),
+            Layer.succeed(HostProcess.Platform, "darwin"),
+            Layer.succeed(HostProcess.NetworkInterfaces, () => INTERFACES),
+            NodeFileSystem.layer,
+            layerTailscaleUp,
+            Layer.succeed(
+              HttpClient.HttpClient,
+              HttpClient.make((request) => Effect.succeed(serveProbeResponse(request, 200))),
+            ),
+          ),
+        ),
+      );
+      // Opened at startup, before any device asks; the LAN address never gets a listener.
+      expect(yield* Queue.take(listened)).toEqual(["100.101.102.103"]);
+      expect(yield* service.resolveAvailable()).toEqual([]);
+      yield* Ref.set(opens, true);
+      expect(yield* service.resolveAvailable()).toEqual([
+        { kind: "tailnet", httpBaseUrl: "http://100.101.102.103:3773/" },
+      ]);
+    }),
+  );
+});
+
 describe("probeCloudMetadata", () => {
   const probeAgainst = (onConnection: (socket: NodeNet.Socket) => void) =>
     Effect.acquireRelease(
