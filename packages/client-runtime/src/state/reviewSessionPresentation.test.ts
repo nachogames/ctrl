@@ -1,4 +1,4 @@
-import type { ReviewItem, ReviewRound, ReviewSource } from "@t3tools/contracts";
+import type { ReviewItem, ReviewRound, ReviewSource } from "@t3tools/contracts/reviewSession";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

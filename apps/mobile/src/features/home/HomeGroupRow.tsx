@@ -1,5 +1,5 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import type { ProjectIconOverride } from "@t3tools/contracts";
+import type { ProjectIconOverride } from "@t3tools/contracts/project";
 import { part, plural, useGT } from "gt-react-native";
 import { memo } from "react";
 import { View } from "react-native";

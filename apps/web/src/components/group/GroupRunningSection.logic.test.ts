@@ -1,5 +1,6 @@
-import { ThreadId } from "@t3tools/contracts";
-import type { ProjectScript, ThreadGroupRunningResource } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ProjectScript } from "@t3tools/contracts/project";
+import type { ThreadGroupRunningResource } from "@t3tools/contracts/threadGroup";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

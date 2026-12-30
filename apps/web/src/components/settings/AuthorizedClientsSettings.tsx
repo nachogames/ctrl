@@ -1,49 +1,53 @@
+import {
+  type AccessPairingLink,
+  accessScopeCountLabel,
+  isHostedAppPairingUrl,
+  isTailscaleHttpsEndpoint,
+  pairingScopePreset,
+  pairingScopeWarning,
+  pairingShareOptions,
+  resolveAdvertisedEndpointPairingUrl,
+  resolveCurrentOriginPairingUrl,
+  resolveDirectPairingUrl,
+  resolveHostedPairingUrl,
+  selectedPairingScopes,
+  selectPairingEndpoint,
+  selectPairingShareOption,
+  togglePairingScopeSelection,
+} from "@t3tools/client-runtime/environment-access";
+import { toServerClock } from "@t3tools/client-runtime/clock";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import { formatExpiresInLabel } from "@t3tools/client-runtime/relative-time";
+
 import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
 import { AUTH_SCOPE_OPTIONS as PAIRING_SCOPE_OPTIONS } from "@t3tools/shared/authScopeOptions";
 import * as DateTime from "effect/DateTime";
-import { CheckIcon, EllipsisIcon, PlugIcon, PlusIcon, QrCodeIcon } from "lucide-react";
-import { type ReactNode, memo, useId, useRef, useState } from "react";
-import { msg, T, useGT, useMessages, plural, part, type Msg } from "gt-react";
+import { CheckIcon, PlusIcon, QrCodeIcon } from "lucide-react";
+import { type ReactNode, memo, useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import { msg, T, useGT, useMessages, Var } from "gt-react";
 import {
   AuthAccessWriteScope,
-  AuthDiagnosticsReadScope,
-  AuthOrchestrationReadScope,
-  AuthFilesystemReadScope,
-  AuthRelayConfigureScope,
   AuthStandardClientScopes,
-  AuthTerminalOperateScope,
-  AuthTerminalReadScope,
-  type AuthClientMetadata,
   type AuthEnvironmentScope,
   type AuthGrantScope,
   type AuthPairingCredentialResult,
-  type AdvertisedEndpoint,
-  type EnvironmentId,
-  type PairedDeviceIdleLimit,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { AdvertisedEndpoint } from "@t3tools/contracts/remoteAccess";
+import type { PairedDeviceIdleLimit } from "@t3tools/contracts/settings";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 
-import { useBroadcastModeEnabled } from "../../hooks/useBroadcastMode";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
-import { useClientSettings } from "../../hooks/useSettings";
-import { cn } from "../../lib/utils";
-import { formatElapsedDurationLabel, formatExpiresInLabel } from "../../timestampFormat";
-import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
-import { resolveDesktopPairingUrl, resolveHostedPairingUrl } from "./pairingUrls";
 import {
-  canRevokeOtherClients,
-  clientSignOutNotice,
-  isQrShareableEndpoint,
-  type PairingIntent,
-  resolveShareablePairingUrl,
-  selectQrEndpointOption,
-  togglePairingScopeSelection,
-  withPairingIntent,
-} from "./ConnectionsSettings.logic";
+  useClientSettings,
+  useEnvironmentSettings,
+  useUpdateEnvironmentSettings,
+} from "../../hooks/useSettings";
+import { cn } from "../../lib/utils";
+import { configuredHostedAppUrl } from "../../hostedPairing";
 import { useNowSecond } from "../../hooks/useNowSecond";
 import { Input } from "../ui/input";
 import { Checkbox } from "../ui/checkbox";
@@ -57,7 +61,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../ui/dialog";
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { Switch } from "../ui/switch";
@@ -65,32 +68,28 @@ import { QRCodeSvg } from "../ui/qr-code";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Button } from "../ui/button";
 import { Textarea } from "../ui/textarea";
-import {
-  type ServerClientSessionRecord,
-  type ServerPairingLinkRecord,
-} from "~/environments/primary";
 import { authEnvironment } from "~/state/auth";
 import { readEnvironmentScope } from "~/state/session";
 import { useManagedPolicy, usePrimaryManagedPolicy } from "~/state/managedPolicy";
 import { useAtomCommand } from "~/state/use-atom-command";
-import { useEnvironmentSettings, useUpdateEnvironmentSettings } from "~/hooks/useSettings";
 import { ManagedControl } from "../ManagedPolicy";
-import { openUseInAnotherApp } from "../mcp/useInAnotherAppDialogStore";
 import { ConnectionStatusDot } from "../ConnectionStatusDot";
 import { ITEM_ROW_CLASSNAME, ITEM_ROW_INNER_CLASSNAME } from "./itemRows";
 import {
   formatAccessTimestamp,
-  selectPairingEndpoint,
-  isTailscaleHttpsEndpoint,
-  endpointDefaultPreferenceKey,
-  resolveAdvertisedEndpointPairingUrl,
-  resolveCurrentOriginPairingUrl,
-  isHostedAppPairingUrl,
-  endpointShareHint,
+  type PairingIntent,
+  resolveShareablePairingUrl,
+  withPairingIntent,
 } from "./ConnectionsSettings.logic";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
-function AccessScopeSummary({
+/** The server stamps expiry and connection times, so they are read against its clock. */
+function useServerNowSecond(environmentId: EnvironmentId | null): number {
+  const nowMs = useNowSecond();
+  return environmentId === null ? nowMs : toServerClock(environmentId, nowMs);
+}
+
+export function AccessScopeSummary({
   scopes,
   label,
 }: {
@@ -98,13 +97,8 @@ function AccessScopeSummary({
   readonly label: string;
 }) {
   const gt = useGT();
-  const scopeCountLabel = gt`${plural(
-    { count: scopes.length },
-    {
-      one: part`${{ count: scopes.length }} scope`,
-      other: part`${{ count: scopes.length }} scopes`,
-    },
-  )}`;
+  const m = useMessages();
+  const scopeCountLabel = accessScopeCountLabel(scopes, m);
 
   return (
     <Popover>
@@ -151,7 +145,10 @@ function endpointRowClassName(isAvailable: boolean) {
 }
 
 type PairingLinkListRowProps = {
-  pairingLink: ServerPairingLinkRecord;
+  environmentId: EnvironmentId | null;
+  pairingLink: AccessPairingLink;
+  /** The environment isn't answering, so the link may have ended since it was listed. */
+  mayBeUsed?: boolean;
   credential: string | undefined;
   defaultShareOpen: boolean;
   /** Whether this page is served by the environment the link pairs with. */
@@ -159,26 +156,30 @@ type PairingLinkListRowProps = {
   endpointUrl: string | null | undefined;
   endpoints: ReadonlyArray<AdvertisedEndpoint>;
   defaultEndpointKey: string | null;
+  canEnableNetworkAccess: boolean;
   revokingPairingLinkId: string | null;
   onRevoke: (id: string) => void;
   canRevoke: boolean;
 };
 
-const PairingLinkListRow = memo(function PairingLinkListRow({
+export const PairingLinkListRow = memo(function PairingLinkListRow({
+  environmentId,
   pairingLink,
+  mayBeUsed = false,
   credential,
   defaultShareOpen,
   servedByEnvironment,
   endpointUrl,
   endpoints,
   defaultEndpointKey,
+  canEnableNetworkAccess,
   revokingPairingLinkId,
   onRevoke,
   canRevoke,
 }: PairingLinkListRowProps) {
   const gt = useGT();
   const m = useMessages();
-  const nowMs = useNowSecond();
+  const nowMs = useServerNowSecond(environmentId);
   const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
   const expiresAtMs = new Date(pairingLink.expiresAt).getTime();
   const [isRevealDialogOpen, setIsRevealDialogOpen] = useState(false);
@@ -192,47 +193,27 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
   const [qrEndpointId, setQrEndpointId] = useState<string | null>(null);
   const qrPanelId = useId();
 
-  const currentOriginPairingUrl = credential ? resolveCurrentOriginPairingUrl(credential) : null;
+  const hostedAppUrl = configuredHostedAppUrl();
+  const currentOriginPairingUrl = credential
+    ? resolveCurrentOriginPairingUrl(credential, window.location.href)
+    : null;
   const hostedPairingUrl =
     credential && endpointUrl != null && endpointUrl !== ""
-      ? resolveHostedPairingUrl(endpointUrl, credential)
+      ? resolveHostedPairingUrl(endpointUrl, credential, hostedAppUrl)
       : null;
   const endpointPairingUrl = (() => {
     const endpoint = selectPairingEndpoint(endpoints, defaultEndpointKey);
     return endpoint && credential
-      ? resolveAdvertisedEndpointPairingUrl(endpoint, credential)
+      ? resolveAdvertisedEndpointPairingUrl(endpoint, credential, hostedAppUrl)
       : null;
   })();
-  const endpointCopyOptions = (() => {
-    const options: Array<{
-      readonly id: string;
-      readonly preferenceKey: string;
-      readonly label: string;
-      readonly url: string;
-      readonly detail: string;
-      readonly qrShareable: boolean;
-    }> = [];
-    if (!credential) return options;
-    for (const endpoint of endpoints) {
-      if (endpoint.status === "unavailable") {
-        continue;
-      }
-      const url = resolveAdvertisedEndpointPairingUrl(endpoint, credential);
-      options.push({
-        id: endpoint.id,
-        preferenceKey: endpointDefaultPreferenceKey(endpoint),
-        label: endpoint.label,
-        url,
-        detail: endpointShareHint(endpoint, url, m),
-        qrShareable: isQrShareableEndpoint(endpoint),
-      });
-    }
-    return options;
-  })();
+  const endpointCopyOptions = credential
+    ? pairingShareOptions({ endpoints, credential, hostedAppUrl }, m)
+    : [];
   const shareablePairingUrl =
     endpointPairingUrl ??
     (credential && endpointUrl != null && endpointUrl !== ""
-      ? (hostedPairingUrl ?? resolveDesktopPairingUrl(endpointUrl, credential))
+      ? (hostedPairingUrl ?? resolveDirectPairingUrl(endpointUrl, credential))
       : servedByEnvironment
         ? currentOriginPairingUrl
         : null);
@@ -291,7 +272,7 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
   const expiresAbsolute = formatAccessTimestamp(pairingLink.expiresAt, timestampFormat);
 
   const primaryLabel = pairingLink.label ?? gt`Pairing link`;
-  const selectedQrOption = selectQrEndpointOption(
+  const selectedQrOption = selectPairingShareOption(
     endpointCopyOptions,
     qrEndpointId,
     defaultEndpointKey,
@@ -323,16 +304,29 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
             <span aria-hidden> · </span>
             <AccessScopeSummary scopes={pairingLink.scopes} label={gt`Pairing link scopes`} />
           </p>
+          {mayBeUsed ? (
+            <p className="text-xs text-muted-foreground">
+              {gt`It may have been used already. This connection can't tell.`}
+            </p>
+          ) : null}
           {!credential ? (
             <p className="text-2xs text-muted-foreground/70">
               <T>Create a new link to share from this client.</T>
             </p>
           ) : shareablePairingUrl === null ? (
             <p className="text-2xs text-muted-foreground/70">
-              <T>
-                Copy the token and pair from another client using this backend&apos;s reachable
-                host.
-              </T>
+              {canEnableNetworkAccess ? (
+                <T>
+                  Network access is off, so this link has no QR code. To pair over your local
+                  network, turn on Network access in Sharing &amp; access. After <Var>T3 Code</Var>{" "}
+                  restarts, create a new link.
+                </T>
+              ) : (
+                <T>
+                  Copy the token and pair from another client using this backend&apos;s reachable
+                  host.
+                </T>
+              )}
             </p>
           ) : null}
         </div>
@@ -453,7 +447,7 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
                       role="radio"
                       aria-checked={isSelected}
                       className={cn(
-                        "flex w-full items-baseline gap-2 rounded-lg border px-2.5 py-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-dashed forced-colors:focus-visible:-outline-offset-2 forced-colors:aria-checked:focus-visible:outline-4 forced-colors:aria-checked:focus-visible:outline-double forced-colors:aria-checked:focus-visible:-outline-offset-4",
+                        "flex w-full flex-wrap items-baseline gap-x-2 rounded-lg border px-2.5 py-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-dashed forced-colors:focus-visible:-outline-offset-2 forced-colors:aria-checked:focus-visible:outline-4 forced-colors:aria-checked:focus-visible:outline-double forced-colors:aria-checked:focus-visible:-outline-offset-4",
                         isSelected
                           ? "border-foreground/60 bg-muted/30 forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
                           : "border-border/50 hover:bg-muted/20",
@@ -468,7 +462,7 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
                       >
                         {option.label}
                       </span>
-                      <span className="min-w-0 truncate text-2xs text-muted-foreground/70">
+                      <span className="min-w-0 text-2xs text-muted-foreground/70">
                         {option.detail}
                       </span>
                     </button>
@@ -529,126 +523,237 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
   );
 });
 
-const DEVICE_TYPE_LABELS: Record<
-  Exclude<AuthClientMetadata["deviceType"], "unknown">,
-  string | Msg
-> = {
-  desktop: msg({ context: "kind of device a signed-in client runs on" })`Desktop`,
-  mobile: msg({ context: "kind of device a signed-in client runs on" })`Mobile`,
-  tablet: msg({ context: "kind of device a signed-in client runs on" })`Tablet`,
-  bot: msg({ context: "kind of device a signed-in client runs on" })`Bot`,
+type CreatePairingLinkProps = {
+  /** Opens the dialog for a new pairing link right away. */
+  readonly initiallyOpen?: boolean;
+  environmentId: EnvironmentId;
+  /** `watched`: the dialog that made it stayed open, so nothing else is on screen by now. */
+  onPairingLinkCreated: (result: AuthPairingCredentialResult, watched: boolean) => void;
+  delegatableScopes: ReadonlyArray<AuthEnvironmentScope>;
 };
 
-function ConnectedDurationTooltip({ lastConnectedAt }: { lastConnectedAt: string }) {
+export const CreatePairingLink = memo(function CreatePairingLink({
+  environmentId,
+  onPairingLinkCreated,
+  delegatableScopes,
+  initiallyOpen = false,
+}: CreatePairingLinkProps) {
   const gt = useGT();
   const m = useMessages();
-  const nowMs = useNowSecond();
-  return gt`Connected for ${{ duration: formatElapsedDurationLabel(lastConnectedAt, nowMs, m) }}`;
-}
+  const pairingDenial = managedCapabilityDenial(
+    useManagedPolicy(environmentId),
+    "remoteClients",
+    m,
+  );
+  const createPairingCredential = useAtomCommand(authEnvironment.createPairingCredential, {
+    reportFailure: false,
+  });
+  const [dialogOpen, setDialogOpen] = useState(initiallyOpen);
+  const pairingDialogSessionRef = useRef(0);
+  const [pairingLabel, setPairingLabel] = useState("");
+  const [pairingScopes, setPairingScopes] = useState<ReadonlyArray<AuthGrantScope>>([
+    ...AuthStandardClientScopes,
+  ]);
+  const selectedScopes = selectedPairingScopes(pairingScopes, delegatableScopes);
+  const [isCreatingPairingLink, setIsCreatingPairingLink] = useState(false);
 
-type ConnectedClientListRowProps = {
-  clientSession: ServerClientSessionRecord;
-  revokingClientSessionId: string | null;
-  onRevokeSession: (sessionId: ServerClientSessionRecord["sessionId"]) => void;
-  canRevoke: boolean;
-};
+  const handlePairingDialogOpenChange = (open: boolean) => {
+    setDialogOpen(open);
+    if (!open) {
+      pairingDialogSessionRef.current += 1;
+      setPairingLabel("");
+      setPairingScopes(pairingScopePreset("standard", delegatableScopes));
+    }
+  };
 
-const ConnectedClientListRow = memo(function ConnectedClientListRow({
-  clientSession,
-  revokingClientSessionId,
-  onRevokeSession,
-  canRevoke,
-}: ConnectedClientListRowProps) {
-  const gt = useGT();
-  const m = useMessages();
-  // Ctrl's "Used …" line and sign-out notice count from now.
-  const nowMs = useNowSecond();
-  const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
-  const isLive = clientSession.current || clientSession.connected;
-  const lastConnectedAt = clientSession.lastConnectedAt;
-  const statusLabel = isLive
-    ? gt`Connected`
-    : lastConnectedAt
-      ? gt`Last connected at ${{ time: formatAccessTimestamp(lastConnectedAt, timestampFormat) }}`
-      : gt`Not connected yet.`;
-  const { deviceType } = clientSession.client;
-  const deviceInfoBits = [
-    deviceType !== "unknown" ? m(DEVICE_TYPE_LABELS[deviceType]) : null,
-    clientSession.client.os ?? null,
-    clientSession.client.browser ?? null,
-    clientSession.client.ipAddress ?? null,
-  ].filter((value): value is string => value !== null);
-  const primaryLabel =
-    clientSession.client.label ??
-    ([clientSession.client.os, clientSession.client.browser].filter(Boolean).join(" · ") ||
-      clientSession.subject);
-  const usage = isLive
-    ? gt`Connected now`
-    : lastConnectedAt
-      ? gt`Used ${{ time: formatRelativeTimeLabel(lastConnectedAt, m, nowMs) }}`
-      : gt`Not used yet`;
-  const signOutNotice = clientSignOutNotice(clientSession, nowMs, m);
+  const handleCreatePairingLink = async () => {
+    if (
+      selectedScopes.length === 0 ||
+      !readEnvironmentScope(environmentId, AuthAccessWriteScope) ||
+      !selectedScopes.every((scope) => readEnvironmentScope(environmentId, scope))
+    )
+      return;
+    const dialogSession = pairingDialogSessionRef.current;
+    setIsCreatingPairingLink(true);
+    const trimmedLabel = pairingLabel.trim();
+    const result = await createPairingCredential({
+      environmentId,
+      input: { ...(trimmedLabel ? { label: trimmedLabel } : {}), scopes: selectedScopes },
+    });
+    if (result._tag === "Success") {
+      const watched = dialogSession === pairingDialogSessionRef.current;
+      onPairingLinkCreated(result.value, watched);
+      if (watched) handlePairingDialogOpenChange(false);
+    } else if (!isAtomCommandInterrupted(result)) {
+      const error = squashAtomCommandFailure(result);
+      const message =
+        error instanceof Error
+          ? (thrownErrorMessage(error, m) ?? error.message)
+          : gt`Failed to create pairing URL.`;
+      toastManager.add(
+        stackedThreadToast({
+          type: "error",
+          title: gt`Could not create pairing URL`,
+          description: message,
+        }),
+      );
+    }
+    setIsCreatingPairingLink(false);
+  };
+
+  const togglePairingScope = (scope: AuthGrantScope, checked: boolean) => {
+    setPairingScopes((current) => togglePairingScopeSelection(current, scope, checked));
+  };
 
   return (
-    <div className={ITEM_ROW_CLASSNAME}>
-      <div className={ITEM_ROW_INNER_CLASSNAME}>
-        <div data-broadcast-private className="min-w-0 flex-1 space-y-1">
-          <div className="flex min-h-5 items-center gap-1.5">
-            <ConnectionStatusDot
-              tooltipText={statusLabel}
-              tooltipContent={
-                isLive && lastConnectedAt ? (
-                  <ConnectedDurationTooltip lastConnectedAt={lastConnectedAt} />
-                ) : null
-              }
-              dotClassName={isLive ? "bg-success" : "bg-muted-foreground/30"}
-            />
-            <h3 className="text-sm font-medium text-foreground">{primaryLabel}</h3>
-            {clientSession.current ? (
-              <span className="text-3xs text-muted-foreground/80 rounded-md border border-border/50 bg-muted/50 px-1 py-0.5">
-                <T>This device</T>
+    <>
+      {pairingDenial !== undefined ? (
+        <ManagedControl reason={pairingDenial}>
+          <Button size="xs-multiline" className="max-w-full" variant="default" disabled>
+            <PlusIcon className="size-3" />
+            <T>Create link</T>
+          </Button>
+        </ManagedControl>
+      ) : null}
+      <Dialog
+        open={dialogOpen && pairingDenial === undefined}
+        onOpenChange={handlePairingDialogOpenChange}
+      >
+        {pairingDenial === undefined ? (
+          <DialogTrigger
+            render={
+              <Button size="xs-multiline" className="max-w-full" variant="default">
+                <PlusIcon className="size-3" />
+                <T>Create link</T>
+              </Button>
+            }
+          />
+        ) : null}
+        <DialogPopup className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              <T>Create pairing link</T>
+            </DialogTitle>
+            <DialogDescription>
+              <T>
+                Generate a one-time link that another device can use to pair with this backend as an
+                authorized client.
+              </T>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogPanel>
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-medium text-foreground">
+                <T>Client label (optional)</T>
               </span>
-            ) : null}
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {clientSession.current ? null : (
-              <>
-                {usage}
-                <span aria-hidden> · </span>
-              </>
-            )}
-            {deviceInfoBits.length > 0 ? (
-              <>
-                {deviceInfoBits.join(" · ")}
-                <span aria-hidden> · </span>
-              </>
-            ) : null}
-            <AccessScopeSummary scopes={clientSession.scopes} label={gt`Client scopes`} />
-          </p>
-        </div>
-        <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:justify-end">
-          {signOutNotice ? (
-            <span className="text-xs text-warning-foreground">{signOutNotice}</span>
-          ) : clientSession.current ? null : (
-            <span className="text-xs text-success">
-              <T>Signed in</T>
-            </span>
-          )}
-          {!clientSession.current ? (
+              <Input
+                data-broadcast-field
+                value={pairingLabel}
+                onChange={(event) => setPairingLabel(event.target.value)}
+                placeholder={gt`e.g. Living room iPad`}
+                disabled={isCreatingPairingLink}
+                autoFocus
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                  if (event.keyCode === 229) return;
+                  event.preventDefault();
+                  if (selectedScopes.length > 0) void handleCreatePairingLink();
+                }}
+              />
+            </label>
+            <section className="space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-xs font-medium text-foreground">
+                    <T>Permissions</T>
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    <T>Limit what the paired client can do.</T>
+                  </p>
+                </div>
+                <div className="flex gap-1">
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    disabled={isCreatingPairingLink}
+                    onClick={() =>
+                      setPairingScopes(pairingScopePreset("read-only", delegatableScopes))
+                    }
+                  >
+                    <T>Read only</T>
+                  </Button>
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    disabled={isCreatingPairingLink}
+                    onClick={() =>
+                      setPairingScopes(pairingScopePreset("standard", delegatableScopes))
+                    }
+                  >
+                    {gt({ context: "standard permission preset" })`Standard`}
+                  </Button>
+                </div>
+              </div>
+              <div className="divide-y divide-border/60 rounded-lg border border-input bg-muted/25">
+                {PAIRING_SCOPE_OPTIONS.filter(({ scope }) => delegatableScopes.includes(scope)).map(
+                  ({ scope, title, description }) => (
+                    <label
+                      key={scope}
+                      className="flex cursor-pointer items-start gap-3 px-3 py-2.5 transition-colors hover:bg-muted/40"
+                    >
+                      <Checkbox
+                        className="mt-0.5"
+                        checked={pairingScopes.includes(scope)}
+                        disabled={isCreatingPairingLink}
+                        onCheckedChange={(checked) => togglePairingScope(scope, checked === true)}
+                      />
+                      <span className="min-w-0">
+                        <span className="block text-xs font-medium text-foreground">
+                          {m(title)}
+                        </span>
+                        <span className="block text-xs leading-snug text-muted-foreground">
+                          {m(description)}
+                        </span>
+                        {/* Access management is warned about once, under the list. */}
+                        {scope !== AuthAccessWriteScope && selectedScopes.includes(scope) ? (
+                          <span className="block text-xs text-warning">
+                            {pairingScopeWarning(scope, m)}
+                          </span>
+                        ) : null}
+                      </span>
+                    </label>
+                  ),
+                )}
+              </div>
+              {selectedScopes.length === 0 ? (
+                <p className="text-xs text-destructive">
+                  <T>Select at least one permission.</T>
+                </p>
+              ) : selectedScopes.includes(AuthAccessWriteScope) ? (
+                <p className="text-xs text-warning">
+                  {pairingScopeWarning(AuthAccessWriteScope, m)}
+                </p>
+              ) : null}
+            </section>
+          </DialogPanel>
+          <DialogFooter variant="bare">
             <Button
-              size="xs"
               variant="outline"
-              disabled={!canRevoke || revokingClientSessionId === clientSession.sessionId}
-              onClick={() => void onRevokeSession(clientSession.sessionId)}
+              disabled={isCreatingPairingLink}
+              onClick={() => setDialogOpen(false)}
             >
-              {revokingClientSessionId === clientSession.sessionId
-                ? gt`Signing out…`
-                : gt`Sign out`}
+              <T>Cancel</T>
             </Button>
-          ) : null}
-        </div>
-      </div>
-    </div>
+            <Button
+              disabled={isCreatingPairingLink || selectedScopes.length === 0}
+              onClick={() => void handleCreatePairingLink()}
+            >
+              {isCreatingPairingLink ? gt`Creating…` : gt`Create link`}
+            </Button>
+          </DialogFooter>
+        </DialogPopup>
+      </Dialog>
+    </>
   );
 });
 
@@ -705,17 +810,6 @@ export function PairedDeviceIdleLimitRow({
   );
 }
 
-type AuthorizedClientsHeaderActionProps = {
-  environmentId: EnvironmentId;
-  onPairingLinkCreated: (result: AuthPairingCredentialResult) => void;
-  clientSessions: ReadonlyArray<ServerClientSessionRecord> | null;
-  isRevokingOtherClients: boolean;
-  onRevokeOtherClients: () => void;
-  delegatableScopes: ReadonlyArray<AuthEnvironmentScope>;
-  share: PairingShareTarget;
-};
-
-/** Where this machine can be reached, so a code carries the address the other device needs. */
 export interface PairingShareTarget {
   readonly servedByEnvironment: boolean;
   readonly endpointUrl: string | null | undefined;
@@ -723,95 +817,52 @@ export interface PairingShareTarget {
   readonly defaultEndpointKey: string | null;
 }
 
-export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHeaderAction({
-  environmentId,
-  onPairingLinkCreated,
-  clientSessions,
-  isRevokingOtherClients,
-  onRevokeOtherClients,
-  delegatableScopes,
-  share,
-}: AuthorizedClientsHeaderActionProps) {
-  const gt = useGT();
+/**
+ * Ctrl's Add a device: one dialog that makes a code at once and shares a link carrying this
+ * machine's address and the chats/agents choices, so the other device enters nothing else.
+ */
+export function AddDeviceButton(props: {
+  readonly environmentId: EnvironmentId;
+  readonly delegatableScopes: ReadonlyArray<AuthEnvironmentScope>;
+  readonly onPairingLinkCreated: (result: AuthPairingCredentialResult, watched: boolean) => void;
+  readonly share: PairingShareTarget;
+  readonly initiallyOpen?: boolean;
+}) {
   const m = useMessages();
   const pairingDenial = managedCapabilityDenial(
-    useManagedPolicy(environmentId),
+    useManagedPolicy(props.environmentId),
     "remoteClients",
     m,
   );
-  return (
-    <div className="flex flex-wrap items-center justify-end gap-2">
-      <Button
-        size="xs-multiline"
-        className="max-w-full"
-        variant="outline"
-        onClick={() => openUseInAnotherApp(environmentId)}
-      >
-        <PlugIcon className="size-3" />
-        <T>Use in another app (MCP)</T>
+  return pairingDenial !== undefined ? (
+    <ManagedControl reason={pairingDenial}>
+      <Button size="xs-multiline" className="max-w-full" variant="default" disabled>
+        <PlusIcon className="size-3" />
+        <T>Add a device</T>
       </Button>
-      <Menu>
-        <MenuTrigger
-          render={
-            <Button
-              type="button"
-              variant="ghost-muted"
-              size="icon-xs"
-              aria-label={gt`More actions for who can use this machine`}
-            />
-          }
-        >
-          <EllipsisIcon className="size-3.5" />
-        </MenuTrigger>
-        <MenuPopup align="end">
-          <MenuItem
-            variant="destructive"
-            disabled={isRevokingOtherClients || !canRevokeOtherClients(clientSessions)}
-            onClick={() => void onRevokeOtherClients()}
-          >
-            {isRevokingOtherClients ? gt`Signing out…` : gt`Sign out all other devices`}
-          </MenuItem>
-        </MenuPopup>
-      </Menu>
-      {pairingDenial !== undefined ? (
-        <ManagedControl reason={pairingDenial}>
-          <Button size="xs-multiline" className="max-w-full" variant="default" disabled>
-            <PlusIcon className="size-3" />
-            <T>Add a device</T>
-          </Button>
-        </ManagedControl>
-      ) : (
-        <AddDeviceDialog
-          environmentId={environmentId}
-          delegatableScopes={delegatableScopes}
-          onPairingLinkCreated={onPairingLinkCreated}
-          share={share}
-        />
-      )}
-    </div>
+    </ManagedControl>
+  ) : (
+    <AddDeviceDialog
+      environmentId={props.environmentId}
+      delegatableScopes={props.delegatableScopes}
+      onPairingLinkCreated={props.onPairingLinkCreated}
+      share={props.share}
+      initiallyOpen={props.initiallyOpen ?? false}
+    />
   );
-});
+}
 
-const READ_ONLY_SCOPES: ReadonlyArray<AuthGrantScope> = [
-  AuthOrchestrationReadScope,
-  AuthFilesystemReadScope,
-  AuthDiagnosticsReadScope,
-  AuthTerminalReadScope,
-];
-
-/**
- * Makes a one-time code as soon as it opens. Its link carries this machine's reachable address
- * and the two choices below, so the other device enters nothing else.
- */
 function AddDeviceDialog({
   environmentId,
   delegatableScopes,
   onPairingLinkCreated,
   share,
+  initiallyOpen,
 }: {
+  readonly initiallyOpen: boolean;
   readonly environmentId: EnvironmentId;
   readonly delegatableScopes: ReadonlyArray<AuthEnvironmentScope>;
-  readonly onPairingLinkCreated: (result: AuthPairingCredentialResult) => void;
+  readonly onPairingLinkCreated: (result: AuthPairingCredentialResult, watched: boolean) => void;
   readonly share: PairingShareTarget;
 }) {
   const gt = useGT();
@@ -819,10 +870,8 @@ function AddDeviceDialog({
   const createPairingCredential = useAtomCommand(authEnvironment.createPairingCredential, {
     reportFailure: false,
   });
-  const standardScopes = AuthStandardClientScopes.filter((scope) =>
-    delegatableScopes.includes(scope),
-  );
-  const [open, setOpen] = useState(false);
+  const standardScopes = pairingScopePreset("standard", delegatableScopes);
+  const [open, setOpen] = useState(initiallyOpen);
   const [issued, setIssued] = useState<AuthPairingCredentialResult | null>(null);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -830,10 +879,8 @@ function AddDeviceDialog({
   const [moreOpen, setMoreOpen] = useState(false);
   const [label, setLabel] = useState("");
   const [scopes, setScopes] = useState<ReadonlyArray<AuthGrantScope>>(standardScopes);
-  const selectedScopes = scopes.filter((scope) => delegatableScopes.includes(scope));
-  const terminalSelected = selectedScopes.includes(AuthTerminalOperateScope);
-  const relayAdminSelected = selectedScopes.includes(AuthRelayConfigureScope);
-  const nowMs = useNowSecond();
+  const selectedScopes = selectedPairingScopes(scopes, delegatableScopes);
+  const nowMs = useServerNowSecond(environmentId);
   // A code that arrives after the dialog closed belongs to that earlier opening.
   const dialogSessionRef = useRef(0);
 
@@ -858,13 +905,14 @@ function AddDeviceDialog({
       input: { ...(trimmed ? { label: trimmed } : {}), scopes: input.scopes },
     });
     if (dialogSession !== dialogSessionRef.current) {
-      if (result._tag === "Success") onPairingLinkCreated(result.value);
+      if (result._tag === "Success") onPairingLinkCreated(result.value, false);
       return;
     }
     setCreating(false);
     if (result._tag === "Success") {
       setIssued(result.value);
-      onPairingLinkCreated(result.value);
+      // This dialog shows the code, so the clients list must not open a second one for it.
+      onPairingLinkCreated(result.value, false);
     } else if (!isAtomCommandInterrupted(result)) {
       const failure = squashAtomCommandFailure(result);
       setError(
@@ -874,6 +922,15 @@ function AddDeviceDialog({
       );
     }
   };
+
+  const makeLinkedCode = useEffectEvent(() => {
+    void makeCode({ label: "", scopes: standardScopes });
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Opened by a link, the dialog asks the server for the code a click would have.
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- Making the code dispatches a server command, which marks itself pending before it awaits.
+    if (initiallyOpen) makeLinkedCode();
+  }, [initiallyOpen]);
 
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
@@ -896,8 +953,11 @@ function AddDeviceDialog({
       ? null
       : resolveShareablePairingUrl({
           credential: issued.credential,
-          ...share,
-          currentHostname: window.location.hostname,
+          servedByEnvironment: share.servedByEnvironment,
+          endpointUrl: share.endpointUrl,
+          endpoints: share.endpoints,
+          defaultEndpointKey: share.defaultEndpointKey,
+          currentHref: window.location.href,
         });
   const pairingUrl = baseUrl === null ? null : withPairingIntent(baseUrl, intent);
   const { copyToClipboard } = useCopyToClipboard<{ kind: "code" | "link" }>({
@@ -1047,7 +1107,6 @@ function AddDeviceDialog({
                   value={label}
                   onChange={(event) => setLabel(event.target.value)}
                   placeholder={gt`e.g. Living room iPad`}
-                  dir="auto"
                   disabled={creating}
                 />
               </label>
@@ -1060,11 +1119,7 @@ function AddDeviceDialog({
                     size="xs"
                     variant="outline"
                     disabled={creating}
-                    onClick={() =>
-                      setScopes(
-                        READ_ONLY_SCOPES.filter((scope) => delegatableScopes.includes(scope)),
-                      )
-                    }
+                    onClick={() => setScopes(pairingScopePreset("read-only", delegatableScopes))}
                   >
                     <T>Read only</T>
                   </Button>
@@ -1102,14 +1157,10 @@ function AddDeviceDialog({
                         <span className="block text-xs leading-snug text-muted-foreground">
                           {m(description)}
                         </span>
-                        {terminalSelected && scope === AuthTerminalOperateScope ? (
+                        {/* Access management is warned about once, under the list. */}
+                        {scope !== AuthAccessWriteScope && selectedScopes.includes(scope) ? (
                           <span className="block text-xs text-warning">
-                            {gt`Terminal commands can read or change files within the server account’s permissions.`}
-                          </span>
-                        ) : null}
-                        {relayAdminSelected && scope === AuthRelayConfigureScope ? (
-                          <span className="block text-xs text-warning">
-                            {gt`This client can change who can issue pairing credentials.`}
+                            {pairingScopeWarning(scope, m)}
                           </span>
                         ) : null}
                       </span>
@@ -1123,7 +1174,7 @@ function AddDeviceDialog({
                 </p>
               ) : selectedScopes.includes(AuthAccessWriteScope) ? (
                 <p className="text-xs text-warning">
-                  <T>This client can create or revoke access for other devices.</T>
+                  {pairingScopeWarning(AuthAccessWriteScope, m)}
                 </p>
               ) : null}
               <Button
@@ -1146,80 +1197,6 @@ function AddDeviceDialog({
     </Dialog>
   );
 }
-
-type PairingClientsListProps = {
-  servedByEnvironment: boolean;
-  endpointUrl: string | null | undefined;
-  endpoints: ReadonlyArray<AdvertisedEndpoint>;
-  defaultEndpointKey: string | null;
-  isLoading: boolean;
-  pairingLinks: ReadonlyArray<ServerPairingLinkRecord>;
-  createdPairingCredentials: ReadonlyMap<string, string>;
-  sharedPairingLinkId: string | null;
-  clientSessions: ReadonlyArray<ServerClientSessionRecord>;
-  revokingPairingLinkId: string | null;
-  revokingClientSessionId: string | null;
-  onRevokePairingLink: (id: string) => void;
-  onRevokeClientSession: (sessionId: ServerClientSessionRecord["sessionId"]) => void;
-  canRevoke: boolean;
-};
-
-export const PairingClientsList = memo(function PairingClientsList({
-  servedByEnvironment,
-  endpointUrl,
-  endpoints,
-  defaultEndpointKey,
-  isLoading,
-  pairingLinks,
-  createdPairingCredentials,
-  sharedPairingLinkId,
-  clientSessions,
-  revokingPairingLinkId,
-  revokingClientSessionId,
-  onRevokePairingLink,
-  onRevokeClientSession,
-  canRevoke,
-}: PairingClientsListProps) {
-  const broadcasting = useBroadcastModeEnabled();
-  const canRevokeRow = canRevoke && !broadcasting;
-  return (
-    <>
-      {pairingLinks.map((pairingLink) => (
-        <PairingLinkListRow
-          key={pairingLink.id}
-          pairingLink={pairingLink}
-          credential={createdPairingCredentials.get(pairingLink.id)}
-          defaultShareOpen={pairingLink.id === sharedPairingLinkId}
-          servedByEnvironment={servedByEnvironment}
-          endpointUrl={endpointUrl}
-          endpoints={endpoints}
-          defaultEndpointKey={defaultEndpointKey}
-          revokingPairingLinkId={revokingPairingLinkId}
-          onRevoke={onRevokePairingLink}
-          canRevoke={canRevokeRow}
-        />
-      ))}
-
-      {clientSessions.map((clientSession) => (
-        <ConnectedClientListRow
-          key={clientSession.sessionId}
-          clientSession={clientSession}
-          revokingClientSessionId={revokingClientSessionId}
-          onRevokeSession={onRevokeClientSession}
-          canRevoke={canRevokeRow}
-        />
-      ))}
-
-      {pairingLinks.length === 0 && clientSessions.length === 0 && !isLoading ? (
-        <div className={ITEM_ROW_CLASSNAME}>
-          <p className="text-xs text-muted-foreground/60">
-            <T>No pairing links or client sessions.</T>
-          </p>
-        </div>
-      ) : null}
-    </>
-  );
-});
 
 type AdvertisedEndpointListRowProps = {
   endpoint: AdvertisedEndpoint;

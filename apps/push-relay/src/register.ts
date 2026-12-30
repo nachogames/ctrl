@@ -1,4 +1,4 @@
-import { PushRelayRegisterRequest } from "@t3tools/contracts";
+import { PushRelayRegisterRequest } from "@t3tools/contracts/directPush";
 import * as Schema from "effect/Schema";
 
 import { type DeviceRecord, isStale, readDevice, writeDevice } from "./devices.ts";

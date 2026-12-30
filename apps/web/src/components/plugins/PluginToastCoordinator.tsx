@@ -1,4 +1,5 @@
-import type { EnvironmentId, PluginToast } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { PluginToast } from "@t3tools/contracts/plugins";
 import { useEffect, useRef } from "react";
 
 import { useEnvironments } from "~/state/environments";

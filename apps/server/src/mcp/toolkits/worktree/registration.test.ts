@@ -5,15 +5,18 @@ import * as ThreadViewers from "../../../orchestration-v2/ThreadViewers.ts";
 import * as DeviceService from "../../../device/DeviceService.ts";
 import * as ServerConfig from "../../../config.ts";
 import { expect, it } from "@effect/vitest";
-import { NodeHttpServer } from "@effect/platform-node";
+import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ProviderInstanceId, ThreadId } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-import { HttpBody, HttpClient, HttpRouter } from "effect/http";
+import * as HttpBody from "effect/http/HttpBody";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpRouter from "effect/http/HttpRouter";
 
 import * as ServerEnvironment from "../../../environment/ServerEnvironment.ts";
 import * as GitManager from "../../../git/GitManager.ts";
@@ -42,6 +45,7 @@ import * as SourceControlRepositoryService from "../../../sourceControl/SourceCo
 import * as GitVcsDriver from "../../../vcs/GitVcsDriver.ts";
 import { BUILT_IN_MCP_TOOL_NAMES } from "../../builtInToolNames.ts";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
+import * as LaunchNotices from "../../LaunchNotices.ts";
 import * as McpHttpServer from "../../McpHttpServer.ts";
 import * as McpSessionRegistry from "../../McpSessionRegistry.ts";
 import * as PreviewAutomationBroker from "../../PreviewAutomationBroker.ts";
@@ -71,6 +75,7 @@ import * as HomeWidgets from "../../../homeWidgets.ts";
 import * as HostResources from "../../../resourceTelemetry/HostResources.ts";
 import * as ThreadImportService from "../../../orchestration-v2/ThreadImportService.ts";
 import * as ReviewSessions from "../../../persistence/ReviewSessions.ts";
+import * as Sqlite from "../../../persistence/Sqlite.ts";
 import * as ThreadWorkspaceService from "../../../project/ThreadWorkspaceService.ts";
 import * as HandoffImport from "../../../peer/handoff/HandoffImport.ts";
 import * as ThreadHandoff from "../../../peer/handoff/ThreadHandoff.ts";
@@ -82,6 +87,7 @@ const layerStubServices = Layer.mergeAll(
   Layer.mock(DeviceService.DeviceService)({}),
   Layer.mock(ThreadManagementService.ThreadManagementService)({}),
   Layer.mock(ProviderRegistry.ProviderRegistry)({}),
+  Layer.mock(LaunchNotices.LaunchNotices)({}),
   Layer.mock(ProviderAdapterRegistry.ProviderAdapterRegistryV2)({}),
   Layer.mock(ScheduledTaskService.ScheduledTaskService)({}),
   Layer.mock(SecretRequests.SecretRequests)({}),
@@ -273,6 +279,7 @@ it.effect("production mcp layer lists worktree tools over http", () =>
         NodeCrypto.layer,
         Layer.mock(ProjectCloneTracker.ProjectCloneTracker)({}),
         Layer.mock(AssetSigner.AssetSigner)({}),
+        Sqlite.layerMemory,
       ),
     ),
   ),
@@ -366,6 +373,7 @@ it.effect("proxies remote MCP tools to every agent", () =>
         NodeCrypto.layer,
         Layer.mock(ProjectCloneTracker.ProjectCloneTracker)({}),
         Layer.mock(AssetSigner.AssetSigner)({}),
+        Sqlite.layerMemory,
       ),
     ),
   ),

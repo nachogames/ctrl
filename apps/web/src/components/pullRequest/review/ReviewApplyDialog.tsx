@@ -7,7 +7,7 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "../../ui/alert-dialog";
-import type { ReviewPendingChoice } from "@t3tools/contracts";
+import type { ReviewPendingChoice } from "@t3tools/contracts/reviewSession";
 import { part, plural, T, useGT } from "gt-react";
 import { Button } from "../../ui/button";
 

@@ -1,13 +1,14 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import type { EnvironmentThreadGroup } from "@t3tools/client-runtime/state/models";
-import type { ThreadGroupHandoff, ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ThreadGroupHandoff } from "@t3tools/contracts/threadGroup";
 import { T, useMessages } from "gt-react";
 import { useState } from "react";
 
 import { cn } from "~/lib/utils";
 import { useThreadShell } from "~/state/entities";
 
-import { formatElapsedDurationLabel } from "../../timestampFormat";
 import { Button } from "../ui/button";
 import { handoffNeedsCollapse, parseHandoffSummary } from "./GroupHandoffSection.logic";
 import { splitInlineCode } from "./GroupPanel.logic";
@@ -107,7 +108,7 @@ export function GroupHandoffSection(props: {
             {" · "}
           </>
         ) : null}
-        {formatElapsedDurationLabel(handoff.at)}
+        {formatRelativeTimeLabel(handoff.at, messages)}
       </p>
     </div>
   );

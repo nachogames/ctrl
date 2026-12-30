@@ -1,10 +1,5 @@
-import {
-  EnvironmentId,
-  ProjectId,
-  ThreadGroupId,
-  ThreadId,
-  type ThreadPullRequestLink,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, ThreadGroupId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import { describe, expect, it } from "vite-plus/test";
 
 import { soloGroupView } from "./soloGroupView";

@@ -156,8 +156,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
       (presentation) => presentation.serverConfig?.homeWorkspaceRoot,
     ),
   );
-  // Ctrl: Tools also holds sign-in MCP servers and plugins, so it shows without the Labs gateway.
-  const navGroups = settingsNavGroups(useHasSecretProvidersEnvironment(), true).map((group) => ({
+  const navGroups = settingsNavGroups(useHasSecretProvidersEnvironment()).map((group) => ({
     ...group,
     paths: group.paths.filter((to) => to !== "/settings/home" || canRunHome),
   }));

@@ -1,4 +1,4 @@
-import type { PluginToast } from "@t3tools/contracts";
+import type { PluginToast } from "@t3tools/contracts/plugins";
 
 /**
  * The toasts to show from a new frame, and the ids now seen. The first frame

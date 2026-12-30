@@ -5,7 +5,7 @@ import type {
   VoiceModeState,
   VoiceSessionTarget,
 } from "@t3tools/client-runtime/voice-mode";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useCallback, useSyncExternalStore } from "react";
 
 import { serverEnvironment } from "../../state/server";

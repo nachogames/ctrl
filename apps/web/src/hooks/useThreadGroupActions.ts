@@ -11,14 +11,10 @@ import {
   settlePromise,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import {
-  AuthOrchestrationOperateScope,
-  CommandId,
-  type ProjectIconOverride,
-  ThreadGroupId,
-  type ThreadGroupUpdatePayload,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { CommandId, ThreadGroupId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ProjectIconOverride } from "@t3tools/contracts/project";
+import type { ThreadGroupUpdatePayload } from "@t3tools/contracts/threadGroup";
 import { useRouter } from "@tanstack/react-router";
 import { type M, msg, useMessages } from "gt-react";
 

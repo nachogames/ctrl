@@ -1,4 +1,4 @@
-import type { PushAlertMessage } from "@t3tools/contracts";
+import type { PushAlertMessage } from "@t3tools/contracts/directPush";
 import { hashTelemetryId } from "./telemetryId.ts";
 import { describe, expect, it } from "vite-plus/test";
 

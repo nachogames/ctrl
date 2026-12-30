@@ -1,7 +1,8 @@
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { IssueProgress } from "@t3tools/client-runtime/issue-board";
 import type { EnvironmentIssueEntry } from "@t3tools/client-runtime/issue-list";
-import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 

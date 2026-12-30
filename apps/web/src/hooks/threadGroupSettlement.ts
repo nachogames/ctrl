@@ -2,7 +2,7 @@ import {
   type AtomCommandResult,
   isAtomCommandInterrupted,
 } from "@t3tools/client-runtime/state/runtime";
-import type { ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 
 type CommandResult = AtomCommandResult<unknown, unknown>;
 type CommandFailure = Extract<CommandResult, { readonly _tag: "Failure" }>;

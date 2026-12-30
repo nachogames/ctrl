@@ -1,4 +1,4 @@
-import type { PullRequestStackMembership } from "@t3tools/contracts";
+import type { PullRequestStackMembership } from "@t3tools/contracts/pullRequest";
 import { T, useGT, Var } from "gt-react";
 import { ChevronRightIcon } from "lucide-react";
 import type { ReactNode } from "react";

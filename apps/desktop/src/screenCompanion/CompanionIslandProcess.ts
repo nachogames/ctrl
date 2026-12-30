@@ -5,7 +5,7 @@ import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 
-import type { DesktopScreenCompanionIsland } from "@t3tools/contracts";
+import type { DesktopScreenCompanionIsland } from "@t3tools/contracts/ipc";
 
 /** Accessibility lookups that take longer than this are skipped; the mark keeps Shift's own guess. */
 const LOOKUP_TIMEOUT_MS = 400;

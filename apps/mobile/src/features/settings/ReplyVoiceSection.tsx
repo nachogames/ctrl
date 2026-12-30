@@ -1,13 +1,13 @@
 import { useGT } from "gt-react-native";
+import { AuthSettingsWriteScope } from "@t3tools/contracts/auth";
 import {
-  AuthSettingsWriteScope,
   CLOUD_VOICE_CATALOG,
   CLOUD_VOICE_PROVIDERS,
   type SpeechProvider,
   type SpeechSettingsPatch,
   type SpeechState,
   type SpeechVoiceId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/speech";
 import { useState } from "react";
 import { ScrollView } from "react-native";
 

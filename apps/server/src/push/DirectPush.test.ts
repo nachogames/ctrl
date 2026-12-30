@@ -1,7 +1,7 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import type { DirectPushDeviceRegistration } from "@t3tools/contracts";
+import type { DirectPushDeviceRegistration } from "@t3tools/contracts/directPush";
 import type { AgentAwarenessState } from "@t3tools/shared/agentAwareness";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

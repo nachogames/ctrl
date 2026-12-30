@@ -2,7 +2,7 @@ import {
   DEFAULT_DIRECT_PUSH_ALERT_KINDS,
   type DirectPushAlertKind,
   type PushAlertMessage,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/directPush";
 import type { AgentAwarenessPhase, AgentAwarenessState } from "@t3tools/shared/agentAwareness";
 
 /** A finished run older than this is history, not news. Matches the relay. */

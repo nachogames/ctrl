@@ -9,6 +9,8 @@ import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2DomainEvent } from "@t3tools/contracts/orchestrationV2";
 import {
   PLUGIN_API_VERSION,
   PLUGIN_MANIFEST_FILE,
@@ -25,9 +27,7 @@ import {
   type PluginUiSource,
   type PluginViewCallInput,
   type PluginViewReadResult,
-  ThreadId,
-  type OrchestrationV2DomainEvent,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import { injectHtmlRenderBootstrap } from "@t3tools/shared/htmlRender";
 import { PLUGIN_VIEW_BRIDGE_SCRIPT } from "@t3tools/shared/pluginView";
 import * as Cause from "effect/Cause";

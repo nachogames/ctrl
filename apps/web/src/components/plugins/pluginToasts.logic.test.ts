@@ -1,4 +1,4 @@
-import type { PluginToast } from "@t3tools/contracts";
+import type { PluginToast } from "@t3tools/contracts/plugins";
 import { describe, expect, it } from "vite-plus/test";
 
 import { unseenPluginToasts } from "./pluginToasts.logic";

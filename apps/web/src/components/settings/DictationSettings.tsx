@@ -1,11 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
-import {
-  AuthSettingsWriteScope,
-  type DictationInstallState,
-  type DictationState,
-  type EnvironmentId,
-  resolveEnvironmentMachineKind,
-} from "@t3tools/contracts";
+import { AuthSettingsWriteScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { DictationInstallState, DictationState } from "@t3tools/contracts/dictation";
+import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 import { mSource, msg, T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 

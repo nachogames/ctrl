@@ -7,7 +7,7 @@ import {
   reviewerAction,
   reviewerPointKind,
   sourceNeedsTriage,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/reviewSession";
 import type {
   ReviewerAction,
   ReviewerPointKind,
@@ -18,7 +18,7 @@ import type {
   ReviewRoundState,
   ReviewSessionSnapshot,
   ReviewSource,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/reviewSession";
 import { mSource, msg, part, plural } from "gt-i18n";
 import type { M } from "gt-i18n";
 

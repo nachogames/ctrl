@@ -1,8 +1,11 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import type { ThreadId } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import {
+  formatCompactRelativeElapsed,
+  relativeTimeElapsedMs,
+} from "@t3tools/client-runtime/relative-time";
+import { mSource, msg } from "gt-react";
 
-import { formatElapsedDurationLabel } from "../../timestampFormat";
 import { sidebarActivityMs, type SidebarThreadStatus } from "../Sidebar.logic";
 
 type GroupChatSubtitleThread = Pick<
@@ -24,10 +27,13 @@ export function groupChatSubtitle(input: {
   const { thread } = input;
   if (thread.id === input.currentThreadId) return "this chat";
   const activityMs = sidebarActivityMs(thread);
-  const elapsed = Number.isFinite(activityMs)
-    ? formatElapsedDurationLabel(new Date(activityMs).toISOString(), input.now)
-    : "";
-  const since = elapsed === "" || elapsed === "just now" ? null : elapsed;
+  const elapsedMs = Number.isFinite(activityMs)
+    ? relativeTimeElapsedMs(activityMs, input.now)
+    : null;
+  const since =
+    elapsedMs === null || elapsedMs < 60_000
+      ? null
+      : formatCompactRelativeElapsed(elapsedMs, mSource);
   if (thread.handedOffTo !== null) return since === null ? "handed off" : `handed off · ${since}`;
   if (thread.handedOffFrom !== null) {
     if (thread.handedOffFrom === input.currentThreadId) return "started from this chat";

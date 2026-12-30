@@ -1,5 +1,5 @@
 import { getMessages, type M, msg } from "gt-react";
-import { DICTATION_SAMPLE_RATE } from "@t3tools/contracts";
+import { DICTATION_SAMPLE_RATE } from "@t3tools/contracts/dictation";
 
 import processorUrl from "./pcmProcessor.worklet.ts?worker&url";
 

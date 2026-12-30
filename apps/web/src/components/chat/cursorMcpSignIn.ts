@@ -1,4 +1,4 @@
-import type { CursorMcpServer, CursorMcpStatusResult } from "@t3tools/contracts";
+import type { CursorMcpServer, CursorMcpStatusResult } from "@t3tools/contracts/cursorMcp";
 
 /** What a Cursor MCP server needs before this thread's agent can use it. */
 export type CursorMcpServerAction = "sign_in" | "restart" | null;

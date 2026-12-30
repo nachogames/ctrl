@@ -1,5 +1,6 @@
 import * as ProviderRegistry from "../ProviderRegistry.ts";
-import { ProviderSetupError, type ServerProvider } from "@t3tools/contracts";
+import { ProviderSetupError } from "@t3tools/contracts/providerSetup";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";

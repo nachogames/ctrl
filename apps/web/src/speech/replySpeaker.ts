@@ -1,7 +1,7 @@
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { spokenOpening } from "@t3tools/client-runtime/spoken-opening";
-import type { EnvironmentId } from "@t3tools/contracts";
-import type { AtomRegistry } from "effect/reactivity";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import { speechEnvironment } from "../state/speech";
 

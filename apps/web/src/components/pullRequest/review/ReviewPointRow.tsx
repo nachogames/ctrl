@@ -6,16 +6,15 @@ import {
   reviewDecisionLabel,
   reviewerApplyBadges,
 } from "@t3tools/client-runtime/state/review-sessions";
+import type { EnvironmentId, ReviewSessionId } from "@t3tools/contracts/baseSchemas";
 import {
   reviewerAction,
   reviewerPointKind,
-  type EnvironmentId,
   type ReviewPostAs,
   type ReviewDecision,
   type ReviewItem,
   type ReviewRoundState,
-  type ReviewSessionId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/reviewSession";
 import { part, plural, T, useGT, useMessages, Var } from "gt-react";
 import { BotIcon, ChevronRightIcon, LayersIcon, MessageSquareIcon } from "lucide-react";
 import { memo, type ReactNode } from "react";

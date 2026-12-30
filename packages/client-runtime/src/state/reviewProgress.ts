@@ -1,12 +1,7 @@
-import { isMinePoint, isReviewOverview, isViewerSource } from "@t3tools/contracts";
+import { isMinePoint, isReviewOverview, isViewerSource } from "@t3tools/contracts/reviewSession";
 import { isOpenReviewPoint, sourceNeedsTriage } from "@t3tools/shared/reviewPoints";
-import type {
-  PullRequestCheck,
-  PullRequestReviewDecision,
-  ReviewItem,
-  ReviewRole,
-  ReviewSource,
-} from "@t3tools/contracts";
+import type { PullRequestCheck, PullRequestReviewDecision } from "@t3tools/contracts/pullRequest";
+import type { ReviewItem, ReviewRole, ReviewSource } from "@t3tools/contracts/reviewSession";
 import { mSource, msg, part, plural } from "gt-i18n";
 import type { M } from "gt-i18n";
 

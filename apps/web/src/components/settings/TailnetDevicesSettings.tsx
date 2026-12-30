@@ -3,7 +3,8 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, TailnetDevice } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { TailnetDevice } from "@t3tools/contracts/tailnet";
 import { part, plural, useGT } from "gt-react";
 import { useState } from "react";
 

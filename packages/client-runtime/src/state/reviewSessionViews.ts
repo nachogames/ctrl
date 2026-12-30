@@ -1,4 +1,8 @@
-import { isActiveReviewItem, isReviewOverview, isViewerSource } from "@t3tools/contracts";
+import {
+  isActiveReviewItem,
+  isReviewOverview,
+  isViewerSource,
+} from "@t3tools/contracts/reviewSession";
 import type {
   ReviewDecision,
   ReviewItem,
@@ -6,7 +10,7 @@ import type {
   ReviewRound,
   ReviewSessionSnapshot,
   ReviewSource,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/reviewSession";
 import { mSource, msg, part, plural } from "gt-i18n";
 import type { M } from "gt-i18n";
 import { isOpenReviewPoint, sourceNeedsTriage } from "@t3tools/shared/reviewPoints";

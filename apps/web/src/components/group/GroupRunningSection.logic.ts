@@ -1,9 +1,9 @@
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ProjectScript } from "@t3tools/contracts/project";
 import type {
-  ProjectScript,
   ThreadGroupManualResource,
   ThreadGroupRunningResource,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadGroup";
 import { projectScriptTerminalId } from "@t3tools/shared/projectScripts";
 import { loopbackPort } from "@t3tools/shared/threadGroups";
 import { mSource, msg, part, plural } from "gt-react";

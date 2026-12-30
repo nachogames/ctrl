@@ -1,9 +1,9 @@
+import type { ProviderDisabledInventory } from "@t3tools/contracts/providerInstance";
 import type {
-  ProviderDisabledInventory,
   ProviderInventoryItem,
   ProviderInventorySection,
-  ServerProviderSkill,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerInventory";
+import type { ServerProviderSkill } from "@t3tools/contracts/server";
 import type * as CodexSchema from "effect-codex-app-server/schema";
 import type { ProviderInventoryDraft } from "@t3tools/provider-core/server/driver";
 

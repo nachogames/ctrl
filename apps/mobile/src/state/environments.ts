@@ -7,11 +7,8 @@ import {
 } from "@t3tools/client-runtime/connection";
 import type { ComposerEnvironmentCandidate } from "@t3tools/client-runtime/composerThreadItems";
 import { environmentDisplayLabel } from "@t3tools/client-runtime/state/presentation";
-import {
-  type EnvironmentId,
-  type HostBattery,
-  resolveEnvironmentMachineKind,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type HostBattery, resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 
 import { environmentCatalog } from "../connection/catalog";
 import { environmentPresentations } from "./presentation";

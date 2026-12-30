@@ -1,10 +1,9 @@
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  type EnvironmentId,
   PLUGIN_BAND_COLUMNS,
   type PluginStatusEntry,
   pluginUiSourceKey,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 
 import { pluginEnvironment } from "~/state/plugins";
 import { useEnvironmentQuery } from "~/state/query";

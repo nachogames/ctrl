@@ -1,9 +1,5 @@
-import {
-  AuthGrantScope,
-  type AuthEnvironmentScope,
-  TAILNET_APP_CAPABILITY,
-  TAILNET_GRANT_PRESETS,
-} from "@t3tools/contracts";
+import { AuthGrantScope, type AuthEnvironmentScope } from "@t3tools/contracts/auth";
+import { TAILNET_APP_CAPABILITY, TAILNET_GRANT_PRESETS } from "@t3tools/contracts/tailnet";
 import type { TailscaleStatus, TailscaleWhois } from "@t3tools/tailscale";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";

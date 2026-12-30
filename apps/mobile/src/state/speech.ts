@@ -1,5 +1,6 @@
 import { createSpeechEnvironmentAtoms } from "@t3tools/client-runtime/state/speech";
-import type { EnvironmentId, SpeechState } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { SpeechState } from "@t3tools/contracts/speech";
 
 import { connectionAtomRuntime } from "../connection/runtime";
 import { useEnvironmentQuery } from "./query";

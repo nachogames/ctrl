@@ -1,6 +1,6 @@
 import { createConnectionOfferCommands } from "@t3tools/client-runtime/state/connectionOffers";
 import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import { type EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { resolveRemotePairingTarget } from "@t3tools/shared/remote";
 import * as DateTime from "effect/DateTime";
 import { getMessages, msg } from "gt-react-native";

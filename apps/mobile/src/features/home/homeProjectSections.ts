@@ -1,13 +1,12 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import type { ProjectIconOverride } from "@t3tools/contracts";
+import type { ProjectIconOverride } from "@t3tools/contracts/project";
 import { sortInboxThreadsByReturn } from "@t3tools/client-runtime/state/thread-inbox";
 import { mSource, msg } from "gt-react-native";
 
-import {
-  resolveThreadListStatus,
-  type ThreadListRowItem,
-  type ThreadListThreadRow,
-} from "../threads/threadList";
+import type { ThreadListThreadRow } from "@t3tools/client-runtime/state/thread-list";
+import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
+
+import type { ThreadListRowItem } from "../threads/threadList";
 import { type MessageResolver } from "../../i18n/messages";
 
 export interface HomeSectionListItem {

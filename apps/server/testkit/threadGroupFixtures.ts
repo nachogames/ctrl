@@ -1,12 +1,10 @@
-import {
-  type ApplicationProjectEvent,
-  type ApplicationThreadGroupEvent,
-  EventId,
-  type ProjectId,
-  type ThreadGroupId,
-  type ThreadGroupUpdatePayload,
-  type ThreadPullRequestLink,
-} from "@t3tools/contracts";
+import type {
+  ApplicationProjectEvent,
+  ApplicationThreadGroupEvent,
+} from "@t3tools/contracts/applicationEvent";
+import { EventId, type ProjectId, type ThreadGroupId } from "@t3tools/contracts/baseSchemas";
+import type { ThreadGroupUpdatePayload } from "@t3tools/contracts/threadGroup";
+import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 
 import type { UnsequencedThreadGroupEvent } from "../src/persistence/OrchestrationEventStore.ts";
 

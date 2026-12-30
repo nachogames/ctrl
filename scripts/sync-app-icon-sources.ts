@@ -6,7 +6,7 @@
 // DMG background marks. Run `vp run icons:sources`, then `vp run icons:export`.
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
-import { APP_ICONS } from "@t3tools/contracts";
+import { APP_ICONS } from "@t3tools/contracts/settings";
 import {
   APP_ICON_ARTWORK,
   APP_ICON_MARK_VIEWBOX,

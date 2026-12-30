@@ -3,12 +3,12 @@
  * headless session. A band arrives only when asked with a `ui_render` control request, so this
  * asks on attach and on each `ui_invalidate`.
  */
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   PLUGIN_BAND_COLUMNS,
   type PluginUiElement,
   type PluginUiSource,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

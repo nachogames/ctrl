@@ -1,15 +1,15 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
+import { AuthSettingsWriteScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { DictationInstallState } from "@t3tools/contracts/dictation";
 import {
-  AuthSettingsWriteScope,
-  type DictationInstallState,
-  type EnvironmentId,
   type SpeechState,
   type SpeechVoiceId,
   CLOUD_VOICE_CATALOG,
   CLOUD_VOICE_PROVIDERS,
   type CloudSpeechVoiceProvider,
   type SpeechProvider,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/speech";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { PlayIcon, SquareIcon } from "lucide-react";
 import { use, useEffect, useState } from "react";

@@ -2,16 +2,16 @@
  * Ctrl: one spoken-reply voice setup across linked environments. Each keeps its own copy, so its
  * voice works while the others are off; conflicts resolve per part, last write wins by wall clock.
  */
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { EnvironmentHttpApi } from "@t3tools/contracts/environmentHttp";
+import { managedCapabilityDenial } from "@t3tools/contracts/managedPolicy";
+import type { PeerLinkVoiceSetup } from "@t3tools/contracts/peerLink";
 import {
   CLOUD_VOICE_PROVIDERS,
-  EnvironmentHttpApi,
-  type EnvironmentId,
-  type PeerLinkVoiceSetup,
   type SpeechProvider,
   type SpeechSettings,
-  managedCapabilityDenial,
   SpeechError,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/speech";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

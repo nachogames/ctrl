@@ -1,10 +1,10 @@
 import {
-  AdvertisedEndpoint,
   DesktopServerExposureModeSchema,
   DesktopServerExposureStateSchema,
   DesktopTailscaleStatusSchema,
-  TailnetPeerEnvironment,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/ipc";
+import { AdvertisedEndpoint } from "@t3tools/contracts/remoteAccess";
+import { TailnetPeerEnvironment } from "@t3tools/contracts/tailnet";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 

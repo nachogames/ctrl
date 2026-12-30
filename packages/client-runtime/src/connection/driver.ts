@@ -15,6 +15,7 @@ import type {
   ConnectionAttemptError,
   ConnectionAttemptStage,
   ConnectionRouteOutcome,
+  ConnectionTarget,
   PreparedConnection,
 } from "./model.ts";
 import { ConnectionTransientError } from "./model.ts";
@@ -40,6 +41,7 @@ import { fetchRemoteEnvironmentDescriptor } from "../environment/descriptor.ts";
 export type ConnectionDriverProgress =
   | {
       readonly stage: "preparing";
+      readonly target?: ConnectionTarget;
     }
   | {
       readonly stage: Exclude<ConnectionAttemptStage, "preparing">;
@@ -55,8 +57,6 @@ export interface RouteConnection {
 export interface EnvironmentConnectionLease extends RouteConnection {
   /** Saved routes whose host refused this device's credential before another route connected. */
   readonly refusedRouteIds: ReadonlyArray<string>;
-  /** Saved routes that were dialed during this attempt. */
-  readonly attemptedRouteIds?: ReadonlyArray<string>;
 }
 
 export type RouteCheck = "answered" | "silent" | "unchecked";
@@ -82,16 +82,24 @@ export const ConnectionRouteOrder = Context.Reference<RouteOrder>(
 const ROUTE_CHECK_TIMEOUT_MS = 2_500;
 // Preferred direct routes share one head start, so a relay connection does not
 // wait the full probe timeout for a LAN the device has already left. A route
-// that misses it connects over relay, then upgrades with a second reconnect.
+// that misses it connects over relay, then upgrades beside the live session.
 const ROUTE_CHECK_HEAD_START_MS = 500;
+// A reachable LAN answers about as soon as a farther route does, so once a
+// farther direct route has answered, a LAN still silent gets only this long,
+// even the one used last: a better-route check moves back to it if it answers.
+const NEARBY_ROUTE_GRACE_MS = 100;
 
 export interface ConnectionConnectOptions {
   /** Cooled-down routes attempted only after every non-cooled route fails. */
   readonly cooledDownRouteIds?: ReadonlySet<string>;
+  /** SSH routes whose preparation used up the last setup go last, even after cooled-down routes. */
+  readonly stalledSshRouteIds?: ReadonlySet<string>;
   /** Zero-based retry offset rotating silent fallback attempts so no silent route starves. */
   readonly silentRouteOffset?: number;
-  /** Remembered or switch-target route that keeps its own head start ahead of same-kind peers. */
+  /** Remembered route that keeps its own head start ahead of same-kind peers. */
   readonly prioritizedRouteId?: string;
+  /** Dials this route alone; the others stay in the entry for a credential it borrows. */
+  readonly onlyRouteId?: string;
 }
 
 export class ConnectionDriver extends Context.Service<
@@ -122,7 +130,10 @@ const connectOverRoutes = Effect.fn("ConnectionDriver.connectOverRoutes")(functi
   routeOrder: RouteOrder = "responsive",
   options?: ConnectionConnectOptions,
 ) {
-  const allRoutes = usableRoutes(entry);
+  const allRoutes = usableRoutes(entry).filter(
+    (route) =>
+      options?.onlyRouteId === undefined || connectionRouteId(route.target) === options.onlyRouteId,
+  );
   const describe = (route: ConnectionRoute) => ({
     routeId: connectionRouteId(route.target),
     kind: connectionRouteKind(route),
@@ -138,10 +149,8 @@ const connectOverRoutes = Effect.fn("ConnectionDriver.connectOverRoutes")(functi
   let expired: ConnectionAttemptError | undefined;
   let relayRefused: ConnectionAttemptError | undefined;
   const refusedRouteIds: Array<string> = [];
-  const attemptedRouteIds: Array<string> = [];
   // Each route gets its own scope so a half-open session closes before the next try.
   const attempt = Effect.fnUntraced(function* (route: ConnectionRoute) {
-    attemptedRouteIds.push(connectionRouteId(route.target));
     const routeScope = yield* Scope.fork(attemptScope);
     const result = yield* connectRoute(route).pipe(
       Scope.provide(routeScope),
@@ -191,8 +200,7 @@ const connectOverRoutes = Effect.fn("ConnectionDriver.connectOverRoutes")(functi
       ((blocked ?? relayRefused) === undefined || transient !== undefined)
     ) {
       const result = yield* attemptInTier(routes[0]!);
-      if (result._tag === "Success")
-        return { ...result.success, refusedRouteIds, attemptedRouteIds };
+      if (result._tag === "Success") return { ...result.success, refusedRouteIds };
       if (result.failure.reason === "unsupported") return yield* result.failure;
       return undefined;
     }
@@ -211,6 +219,25 @@ const connectOverRoutes = Effect.fn("ConnectionDriver.connectOverRoutes")(functi
       routeOrder === "responsive"
         ? yield* Effect.forkChild(Effect.sleep(ROUTE_CHECK_HEAD_START_MS))
         : undefined;
+    const isNearby = routes.map((route) => {
+      const kind = connectionRouteKind(route);
+      return kind === "loopback" || kind === "lan";
+    });
+    const nearbyHeadStart =
+      headStart === undefined || !isNearby.includes(false)
+        ? headStart
+        : yield* Effect.raceAll(
+            checks
+              .filter((_, index) => !isNearby[index])
+              .map((check) =>
+                Fiber.join(check).pipe(Effect.filterOrFail((answer) => answer === "answered")),
+              ),
+          ).pipe(
+            Effect.andThen(Effect.sleep(NEARBY_ROUTE_GRACE_MS)),
+            Effect.catch(() => Effect.never),
+            Effect.raceFirst(Fiber.join(headStart)),
+            Effect.forkChild,
+          );
     const silent: Array<{ readonly route: ConnectionRoute; readonly index: number }> = [];
     const stillSilent: typeof silent = [];
     for (let start = 0; start < routes.length;) {
@@ -224,6 +251,7 @@ const connectOverRoutes = Effect.fn("ConnectionDriver.connectOverRoutes")(functi
           end += 1;
         }
       }
+      const patience = isNearby[start] ? nearbyHeadStart : headStart;
       if (end - start === 1) {
         const route = routes[start]!;
         if (unusedWithTailnetSignIn(entry, route)) {
@@ -231,15 +259,15 @@ const connectOverRoutes = Effect.fn("ConnectionDriver.connectOverRoutes")(functi
           continue;
         }
         const checked = Fiber.join(checks[start]!);
-        const check = yield* headStart === undefined
+        const check = yield* patience === undefined
           ? checked
-          : Effect.raceFirst(checked, Fiber.join(headStart).pipe(Effect.as<RouteCheck>("silent")));
+          : Effect.raceFirst(checked, Fiber.join(patience).pipe(Effect.as<RouteCheck>("silent")));
         if (check === "silent") {
           (headStart === undefined ? stillSilent : silent).push({ route, index: start });
         } else {
           const result = yield* attemptInTier(route);
           if (result._tag === "Success") {
-            return { ...result.success, refusedRouteIds, attemptedRouteIds };
+            return { ...result.success, refusedRouteIds };
           }
           // An incompatible server is the same server on every route.
           if (result.failure.reason === "unsupported") return yield* result.failure;
@@ -258,7 +286,7 @@ const connectOverRoutes = Effect.fn("ConnectionDriver.connectOverRoutes")(functi
                 Effect.map((check) => ({ _tag: "Checked" as const, candidate, position, check })),
               ),
             ),
-            Fiber.join(headStart!).pipe(Effect.as({ _tag: "HeadStartExpired" as const })),
+            Fiber.join(patience!).pipe(Effect.as({ _tag: "HeadStartExpired" as const })),
           ]);
           if (raced._tag === "HeadStartExpired") {
             silent.push(...pending);
@@ -271,7 +299,7 @@ const connectOverRoutes = Effect.fn("ConnectionDriver.connectOverRoutes")(functi
           }
           const result = yield* attemptInTier(raced.candidate.route);
           if (result._tag === "Success") {
-            return { ...result.success, refusedRouteIds, attemptedRouteIds };
+            return { ...result.success, refusedRouteIds };
           }
           if (result.failure.reason === "unsupported") return yield* result.failure;
         }
@@ -292,8 +320,7 @@ const connectOverRoutes = Effect.fn("ConnectionDriver.connectOverRoutes")(functi
         continue;
       }
       const result = yield* attemptInTier(candidate.route);
-      if (result._tag === "Success")
-        return { ...result.success, refusedRouteIds, attemptedRouteIds };
+      if (result._tag === "Success") return { ...result.success, refusedRouteIds };
       if (result.failure.reason === "unsupported") return yield* result.failure;
     }
     stillSilent.sort((left, right) => left.index - right.index);
@@ -310,8 +337,7 @@ const connectOverRoutes = Effect.fn("ConnectionDriver.connectOverRoutes")(functi
       if (tierHasTransient) break;
       const hadTransientBefore = transient !== undefined;
       const result = yield* attemptInTier(route);
-      if (result._tag === "Success")
-        return { ...result.success, refusedRouteIds, attemptedRouteIds };
+      if (result._tag === "Success") return { ...result.success, refusedRouteIds };
       if (result.failure.reason === "unsupported") return yield* result.failure;
       // A route that never answered cannot explain why a host that answered refused,
       // but it must not discard a transient error already recorded before this silent attempt.
@@ -324,21 +350,18 @@ const connectOverRoutes = Effect.fn("ConnectionDriver.connectOverRoutes")(functi
     return undefined;
   });
 
-  const cooledIds = options?.cooledDownRouteIds;
-  const tiers: ReadonlyArray<ReadonlyArray<ConnectionRoute>> =
-    cooledIds === undefined || cooledIds.size === 0 || allRoutes.length <= 1
-      ? [allRoutes]
-      : (() => {
-          const ready = allRoutes.filter(
-            (route) => !cooledIds.has(connectionRouteId(route.target)),
-          );
-          const cooled = allRoutes.filter((route) =>
-            cooledIds.has(connectionRouteId(route.target)),
-          );
-          return ready.length === 0 || cooled.length === 0 ? [allRoutes] : [ready, cooled];
-        })();
+  const ready: Array<ConnectionRoute> = [];
+  const cooled: Array<ConnectionRoute> = [];
+  const stalled: Array<ConnectionRoute> = [];
+  for (const route of allRoutes) {
+    const id = connectionRouteId(route.target);
+    if (options?.stalledSshRouteIds?.has(id)) stalled.push(route);
+    else if (options?.cooledDownRouteIds?.has(id)) cooled.push(route);
+    else ready.push(route);
+  }
 
-  for (const tier of tiers) {
+  for (const tier of [ready, cooled, stalled]) {
+    if (tier.length === 0) continue;
     const connected = yield* tryTier(tier);
     if (connected !== undefined) return connected;
   }
@@ -484,8 +507,11 @@ export const make = Effect.gen(function* () {
       entry,
       (route) => checkRoute(entry, route),
       Effect.fnUntraced(function* (route) {
-        yield* reportProgress({ stage: "preparing" });
-        const prepared = yield* resolver.prepare(routeEntry(entry, route));
+        yield* reportProgress({ stage: "preparing", target: route.target });
+        // A failed route must not be blamed for time the next route's check spends.
+        const prepared = yield* resolver
+          .prepare(routeEntry(entry, route))
+          .pipe(Effect.tapError(() => reportProgress({ stage: "preparing" })));
         const directBearerToken =
           prepared.socketHeaders !== undefined && prepared.httpAuthorization?._tag === "Bearer"
             ? prepared.httpAuthorization.token
@@ -517,7 +543,9 @@ export const make = Effect.gen(function* () {
                 : { tailnetCredentialId: prepared.httpAuthorization.tailnetCredentialId }),
               ...(prepared.httpAuthorization.directConnection
                 ? { directConnection: prepared.httpAuthorization.directConnection }
-                : {}),
+                : prepared.target._tag === "RelayConnectionTarget"
+                  ? {}
+                  : { directHttpBaseUrl: prepared.httpBaseUrl }),
             })
             .pipe(
               Effect.catch((error) =>

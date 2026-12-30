@@ -1,4 +1,7 @@
-import type { ProviderInventory, ProviderInventoryItem } from "@t3tools/contracts";
+import type {
+  ProviderInventory,
+  ProviderInventoryItem,
+} from "@t3tools/contracts/providerInventory";
 import type { RemoteMcpServer } from "@t3tools/contracts/remoteMcp";
 import { describe, expect, it } from "vite-plus/test";
 

@@ -1,5 +1,5 @@
 import { connectedHostBattery } from "@t3tools/client-runtime/connection";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useEnvironment } from "~/state/environments";
 import { EnvironmentBattery } from "./EnvironmentBattery";
 

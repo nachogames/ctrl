@@ -1,12 +1,10 @@
-import {
-  AuthOrchestrationReadScope,
-  AuthProvidersManageScope,
-  type CursorMcpServer,
-  type CursorMcpServerTransport,
-  type CursorMcpStatusResult,
-  type EnvironmentId,
-  type ProjectId,
-} from "@t3tools/contracts";
+import { AuthOrchestrationReadScope, AuthProvidersManageScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type {
+  CursorMcpServer,
+  CursorMcpServerTransport,
+  CursorMcpStatusResult,
+} from "@t3tools/contracts/cursorMcp";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,

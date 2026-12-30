@@ -1,6 +1,6 @@
 import * as NodeAssert from "node:assert/strict";
 
-import type { ServerProviderSkill } from "@t3tools/contracts";
+import type { ServerProviderSkill } from "@t3tools/contracts/server";
 import type * as CodexSchema from "effect-codex-app-server/schema";
 import { describe, it } from "vite-plus/test";
 

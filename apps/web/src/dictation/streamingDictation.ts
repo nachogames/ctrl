@@ -12,9 +12,10 @@ import {
   type VoiceRecorder,
   type VoiceTranscriber,
 } from "@t3tools/client-runtime/voice-input";
-import type { DictationSessionId, EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { DictationSessionId } from "@t3tools/contracts/dictation";
 import * as Base64 from "effect/encoding/Base64";
-import type { AtomRegistry } from "effect/reactivity";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import { dictationEnvironment } from "../state/dictation";
 import { createDictationLevel, type DictationLevel } from "./dictationLevel";

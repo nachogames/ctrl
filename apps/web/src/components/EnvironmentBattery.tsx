@@ -1,9 +1,6 @@
 import { connectedHostBattery } from "@t3tools/client-runtime/connection";
-import {
-  type EnvironmentId,
-  type HostBattery,
-  resolveEnvironmentMachineKind,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type HostBattery, resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 import { mSource, msg, useGT, useMessages } from "gt-react";
 
 import { cn } from "../lib/utils";

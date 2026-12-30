@@ -1,15 +1,17 @@
 import {
   CommandId,
-  OrchestratorMcpFailure,
   ThreadGroupId,
-  type OrchestrationThreadGroupShell,
-  type OrchestrationV2ThreadShell,
-  type ThreadGroupLink,
-  type ThreadGroupManualResource,
-  type ThreadGroupUpdatePayload,
   type ProjectId,
   type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import type {
+  OrchestrationThreadGroupShell,
+  ThreadGroupLink,
+  ThreadGroupManualResource,
+  ThreadGroupUpdatePayload,
+} from "@t3tools/contracts/threadGroup";
 import { groupLinkLabel } from "@t3tools/shared/threadGroups";
 import { resolveNewestCurrentPullRequestLink } from "../../../sourceControl/threadPullRequests.ts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -274,7 +276,8 @@ const setMembersSettled = Effect.fn("mcp.group.setMembersSettled")(function* (
       assertTargetWithinLimits(context.limits, thread).pipe(
         Effect.andThen(() =>
           settled
-            ? context.threads.settleThread({
+            ? context.threads.closeThread({
+                action: "settle",
                 threadId: thread.id,
                 commandId: CommandId.make(`${commandId}:settle:${thread.id}`),
                 byOwnAgent: context.caller?.id === thread.id,

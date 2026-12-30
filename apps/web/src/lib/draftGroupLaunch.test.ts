@@ -1,4 +1,4 @@
-import type { EnvironmentId, ProjectId, ThreadGroupId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ThreadGroupId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import { liveDraftGroup, resolveDraftLaunchWorkspace } from "./draftGroupLaunch";

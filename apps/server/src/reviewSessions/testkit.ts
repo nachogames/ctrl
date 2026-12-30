@@ -2,19 +2,21 @@ import * as ThreadGroupService from "../orchestration-v2/ThreadGroupService.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import {
   ProjectId,
-  ProviderInstanceId,
   ReviewSessionId,
   ThreadGroupId,
   ThreadId,
-  type OrchestrationV2ThreadShell,
-  type PullRequestActor,
-  type ReviewItem,
-  type ReviewRound,
-  type ReviewSession,
-  type ReviewSource,
-  type ReviewSourceComment,
-  type ThreadPullRequestLink,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { PullRequestActor } from "@t3tools/contracts/pullRequest";
+import type {
+  ReviewItem,
+  ReviewRound,
+  ReviewSession,
+  ReviewSource,
+  ReviewSourceComment,
+} from "@t3tools/contracts/reviewSession";
+import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import type { ProviderChangeRequestReviewRound } from "@t3tools/source-control-core/server/PullRequestProvider";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

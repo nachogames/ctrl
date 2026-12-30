@@ -1,17 +1,16 @@
+import { CommandId, ThreadGroupId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  CommandId,
   COMPOSER_CONTEXT_LABEL_MAX_CHARS,
   ComposerContextId,
   type HandoffContextRecord,
-  type ModelSelection,
-  type OrchestrationThreadGroupShell,
-  type OrchestrationV2Actor,
-  type OrchestrationV2CreationSource,
-  type ProviderInteractionMode,
-  type RuntimeMode,
-  ThreadGroupId,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type {
+  OrchestrationV2Actor,
+  OrchestrationV2CreationSource,
+} from "@t3tools/contracts/orchestrationV2";
+import type { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/providerPolicy";
+import type { OrchestrationThreadGroupShell } from "@t3tools/contracts/threadGroup";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -314,7 +313,8 @@ const make = Effect.gen(function* () {
     const sourceSettle: ThreadGroupHandoffResult["sourceSettle"] = autoSettleOff
       ? "skipped"
       : yield* threads
-          .settleThread({
+          .closeThread({
+            action: "settle",
             threadId: source.id,
             commandId: CommandId.make(`${input.commandId}:settle`),
             // The source's own agent usually asks mid-turn; it settles once that turn ends.

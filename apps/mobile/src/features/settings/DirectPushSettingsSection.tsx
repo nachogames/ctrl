@@ -1,11 +1,11 @@
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   DEFAULT_DIRECT_PUSH_ALERT_KINDS,
   type DirectPushAlertKind,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/directPush";
 import { useAtomValue } from "@effect/atom-react";
 import { settleAsyncResult } from "@t3tools/client-runtime/state/runtime";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg, useGT, useMessages, type Msg } from "gt-react-native";
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { Alert, Linking } from "react-native";

@@ -1,4 +1,4 @@
-import type { HostBattery } from "@t3tools/contracts";
+import type { HostBattery } from "@t3tools/contracts/server";
 import { useGT } from "gt-react-native";
 import { useState } from "react";
 import { Pressable, View } from "react-native";

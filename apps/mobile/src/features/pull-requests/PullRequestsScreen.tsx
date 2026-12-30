@@ -12,7 +12,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useGT } from "gt-react-native";
 import { use, useMemo, useRef, useState, type ReactNode } from "react";
 import { useAtomValue } from "@effect/atom-react";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Keyboard, Platform, Pressable, View } from "react-native";
 import { RefreshControl } from "../../components/ui/RefreshControl";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
@@ -27,6 +27,7 @@ import { useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics
 import { useWorkspaceState } from "../../state/workspace";
 import { useProjects } from "../../state/entities";
 import { environmentPresentations } from "../../state/presentation";
+import { appReturningAtom } from "../../state/threads";
 import { PullRequestListRow } from "./PullRequestListRow";
 import { PullRequestStackHeaderRow } from "./PullRequestStackHeaderRow";
 import {
@@ -201,6 +202,11 @@ export function PullRequestsScreen(
         environment.connectionState === "connected",
     ),
   );
+  const reconnecting =
+    useAtomValue(appReturningAtom) && targets.length > 0 && connectedTargets.length === 0;
+  // The header names the projects that could not be read, so an empty list is not "no matches".
+  const readFailed =
+    connectedTargets.length > 0 && result.error === null && result.data.errors.length > 0;
   const { actions, select, busyKey } = usePullRequestListActions(
     connectedTargets.map((target) => target.environmentId),
     result.updateEntry,
@@ -267,7 +273,7 @@ export function PullRequestsScreen(
   });
   const filters = usePullRequestListFilters({
     environments: environments.map((item) => ({
-      id: String(item.environmentId),
+      id: item.environmentId,
       label: item.environmentLabel,
     })),
     environmentId,
@@ -484,11 +490,11 @@ export function PullRequestsScreen(
           ) : undefined
         }
         ListEmptyComponent={
-          result.isPending && connectedTargets.length > 0 ? (
+          reconnecting || (result.isPending && connectedTargets.length > 0) ? (
             <View className="items-center py-12">
               <AppActivityIndicator colorClassName="accent-icon" />
             </View>
-          ) : (
+          ) : readFailed ? null : (
             <View className="px-8 py-12">
               <EmptyState
                 title={

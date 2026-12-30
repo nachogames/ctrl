@@ -1,10 +1,8 @@
-import {
-  DEFAULT_TEXT_GENERATION_MODEL_BY_PROVIDER,
-  type SpeechState,
-  type DesktopScreenCompanionIsland,
-  type ModelSelection,
-  type ServerProvider,
-} from "@t3tools/contracts";
+import type { DesktopScreenCompanionIsland } from "@t3tools/contracts/ipc";
+import { DEFAULT_TEXT_GENERATION_MODEL_BY_PROVIDER } from "@t3tools/contracts/model";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import type { SpeechState } from "@t3tools/contracts/speech";
 import { resolveT3McpToolDefinition } from "@t3tools/shared/t3McpToolPresentation";
 import { mSource, msg } from "gt-react";
 

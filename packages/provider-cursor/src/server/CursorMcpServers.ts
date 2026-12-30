@@ -13,7 +13,7 @@ import {
   type CursorMcpServerStatus,
   type CursorMcpServerTransport,
   type CursorMcpStatusResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/cursorMcp";
 import {
   type CommandResult,
   isCommandMissingCause,

@@ -11,7 +11,8 @@ import {
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 import { resolveThreadListSection } from "@t3tools/client-runtime/state/thread-list";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { mSource } from "gt-react";
 import {
   hasUnseenCompletion,
   resolveThreadListStatus,
@@ -62,11 +63,11 @@ import {
 import {
   EnvironmentId,
   ProjectId,
-  ProviderInstanceId,
   RunId,
-  ThreadId,
   ThreadGroupId,
-} from "@t3tools/contracts";
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 
 import { DEFAULT_INTERACTION_MODE, DEFAULT_RUNTIME_MODE, type Thread } from "../types";
 import { makeThreadFixture, type ThreadFixtureOverrides } from "../test-fixtures";
@@ -288,6 +289,15 @@ describe("resolveThreadStatusPill", () => {
     };
     expect(resolveThreadListStatus(blocked)).toBe("waiting");
     expect(resolveThreadStatusPill({ thread: blocked })).toMatchObject({ label: "Waiting" });
+    // Opening the thread clears a failure, but a usage limit still holds, as its sidebar row says.
+    const opened = { ...failed, lastVisitedAt: "2026-03-09T10:06:00.000Z" };
+    expect(resolveThreadStatusPill({ thread: opened })).toBeNull();
+    const limited = {
+      ...opened,
+      runtime: { ...failed.runtime, lastErrorClass: "usage_limit" as const },
+    };
+    expect(resolveThreadListStatus(limited)).toBe("limited");
+    expect(mSource(resolveThreadStatusPill({ thread: limited })?.label)).toBe("Limited");
   });
 });
 
@@ -1491,7 +1501,7 @@ describe("resolveSidebarRouteReveal", () => {
         delegatedUnderParent: new Set(),
         findThread,
       }),
-    ).toEqual({ pendingKey: hiddenKey, widensScope: true });
+    ).toEqual({ pendingKey: hiddenKey, hiddenThread: hidden });
   });
 });
 

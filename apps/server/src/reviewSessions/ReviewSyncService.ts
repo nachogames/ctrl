@@ -1,10 +1,10 @@
+import type { ReviewSessionId } from "@t3tools/contracts/baseSchemas";
+import type { PullRequestRef } from "@t3tools/contracts/pullRequest";
 import {
   ReviewSessionError,
   reviewRole,
-  type PullRequestRef,
   type ReviewSession,
-  type ReviewSessionId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/reviewSession";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

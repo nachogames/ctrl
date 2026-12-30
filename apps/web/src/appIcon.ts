@@ -1,4 +1,4 @@
-import type { AppIcon, ClientSettings } from "@t3tools/contracts";
+import type { AppIcon, ClientSettings } from "@t3tools/contracts/settings";
 import { useEffect } from "react";
 
 import { useClientSettings } from "./hooks/useSettings";

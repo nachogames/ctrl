@@ -1,4 +1,4 @@
-import { type PluginStatusEntry, pluginUiSourceKey } from "@t3tools/contracts";
+import { type PluginStatusEntry, pluginUiSourceKey } from "@t3tools/contracts/plugins";
 
 import { cn } from "~/lib/utils";
 

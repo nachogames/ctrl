@@ -18,6 +18,7 @@ import CtrlMigration0007 from "./CtrlMigrations/007_ReviewWriteup.ts";
 import CtrlMigration0008 from "./CtrlMigrations/008_ReviewPendingRequest.ts";
 import CtrlMigration0009 from "./CtrlMigrations/009_AuthTailnetDeviceBlocks.ts";
 import CtrlMigration0010 from "./CtrlMigrations/010_ThreadGroupIcon.ts";
+import CtrlMigration0011 from "./CtrlMigrations/011_WorkflowStepListedIndexes.ts";
 
 export const CTRL_MIGRATIONS_TABLE = "ctrl_sql_migrations";
 
@@ -32,6 +33,7 @@ export const ctrlMigrationEntries = [
   [8, "ReviewPendingRequest", CtrlMigration0008],
   [9, "AuthTailnetDeviceBlocks", CtrlMigration0009],
   [10, "ThreadGroupIcon", CtrlMigration0010],
+  [11, "WorkflowStepListedIndexes", CtrlMigration0011],
 ] as const;
 
 /**

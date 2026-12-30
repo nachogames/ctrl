@@ -1,4 +1,4 @@
-import { DICTATION_SAMPLE_RATE } from "@t3tools/contracts";
+import { DICTATION_SAMPLE_RATE } from "@t3tools/contracts/dictation";
 
 /**
  * Smart Turn's input: Whisper's log-mel features for the last 8 s of a turn,

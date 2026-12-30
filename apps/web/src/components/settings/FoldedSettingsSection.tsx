@@ -12,8 +12,6 @@ export function FoldedSettingsSection({
   summary,
   control,
   headerPlacement = "inside",
-  collapsedContent,
-  defaultOpen = false,
   children,
 }: {
   readonly id: string;
@@ -21,12 +19,9 @@ export function FoldedSettingsSection({
   readonly summary?: string | null;
   readonly control?: ReactNode;
   readonly headerPlacement?: "inside" | "outside";
-  /** Shown under the header only while folded. */
-  readonly collapsedContent?: ReactNode;
-  readonly defaultOpen?: boolean;
   readonly children: ReactNode;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useState(false);
   const searchTargetId = useSettingsSearchTargetId();
   const targetRef = useSettingsSearchTarget<HTMLElement>(id);
   // A search jump lands inside the fold, so open it before the scroll runs.
@@ -92,9 +87,6 @@ export function FoldedSettingsSection({
             <div className="ms-auto flex max-w-full items-center py-1.5">{control}</div>
           ) : null}
         </div>
-        {!open && collapsedContent ? (
-          <div className="border-t border-border/50 empty:hidden">{collapsedContent}</div>
-        ) : null}
         <CollapsiblePanel>
           <div className="border-t border-border/50 *:not-first:border-t *:not-first:border-border/50">
             {children}

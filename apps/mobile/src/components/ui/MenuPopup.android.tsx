@@ -10,7 +10,7 @@ import {
 } from "@expo/ui/jetpack-compose";
 import { defaultMinSize, padding, size, weight, width } from "@expo/ui/jetpack-compose/modifiers";
 import type { MenuAction } from "@react-native-menu/menu";
-import { HostBattery } from "@t3tools/contracts";
+import { HostBattery } from "@t3tools/contracts/server";
 import * as Schema from "effect/Schema";
 import { Pressable, View } from "react-native";
 import { resolveScaledTextRole } from "../../lib/appearancePreferences";
@@ -94,6 +94,8 @@ export function MenuPopupItems(
   const muted = colors["--color-foreground-muted"];
   // A fixed native item height clips wrapped labels; a minimum lets each row grow.
   const itemModifiers = [width(props.menuWidth), defaultMinSize({ minHeight: menuItemHeight })];
+  // Compose does not redraw a mounted row when a slot is added, only when a slot's content changes.
+  const staysOpen = props.actions.some((action) => action.attributes?.keepsMenuPresented);
   return (
     <>
       {props.parent ? (
@@ -182,13 +184,15 @@ export function MenuPopupItems(
                   disabled={action.attributes?.disabled}
                 />
               </DropdownMenuItem.TrailingIcon>
-            ) : action.state === "on" ? (
+            ) : action.state === "on" || staysOpen ? (
               <DropdownMenuItem.TrailingIcon>
-                <MenuIcon
-                  name="checkmark"
-                  onPress={() => props.onPress(action)}
-                  disabled={action.attributes?.disabled}
-                />
+                {action.state === "on" ? (
+                  <MenuIcon
+                    name="checkmark"
+                    onPress={() => props.onPress(action)}
+                    disabled={action.attributes?.disabled}
+                  />
+                ) : null}
               </DropdownMenuItem.TrailingIcon>
             ) : null}
           </DropdownMenuItem>

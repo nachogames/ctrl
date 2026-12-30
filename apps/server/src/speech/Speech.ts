@@ -1,13 +1,13 @@
+import type { DictationInstallState } from "@t3tools/contracts/dictation";
 import {
   SpeechError,
   type SpeechProvider,
   type SpeechVoiceId,
-  type DictationInstallState,
   type SpeechState,
   type SpeechSynthesizeInput,
   type SpeechSynthesizeResult,
   type SpeechCloudVoiceAccess,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/speech";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

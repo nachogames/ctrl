@@ -1,11 +1,9 @@
-import type {
-  ProjectScript,
-  ThreadGroupLink,
-  ThreadGroupRunningResource,
-} from "@t3tools/contracts";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
+import type { ProjectScript } from "@t3tools/contracts/project";
+import type { ThreadGroupLink, ThreadGroupRunningResource } from "@t3tools/contracts/threadGroup";
 import { loopbackPort, pullRequestTitleIssueLinks } from "@t3tools/shared/threadGroups";
+import { mSource } from "gt-react";
 
-import { formatElapsedDurationLabel } from "../../timestampFormat";
 import type { SidebarThreadStatus } from "../Sidebar.logic";
 
 export type GlanceTone = "default" | "muted" | "success" | "warning" | "merged";
@@ -244,7 +242,7 @@ export function groupActivity(
     working,
     idle: members.length - working,
     lastActivityLabel: Number.isFinite(last)
-      ? formatElapsedDurationLabel(new Date(last).toISOString(), now)
+      ? formatRelativeTimeLabel(new Date(last).toISOString(), mSource, now)
       : null,
   };
 }

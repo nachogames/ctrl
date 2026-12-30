@@ -1,4 +1,4 @@
-import type { ReviewWritingStyleSettings } from "@t3tools/contracts";
+import type { ReviewWritingStyleSettings } from "@t3tools/contracts/settings";
 
 export interface ReviewWritingStyle {
   /** A built-in id, or a custom style's name. */

@@ -1,7 +1,7 @@
 import * as NodeAssert from "node:assert/strict";
 
 import type { McpServerStatus } from "@anthropic-ai/claude-agent-sdk";
-import type { ServerProviderSkill } from "@t3tools/contracts";
+import type { ServerProviderSkill } from "@t3tools/contracts/server";
 import { describe, it } from "vite-plus/test";
 
 import {

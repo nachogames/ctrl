@@ -3,12 +3,14 @@
  * Cartesia). Each provider's API key lives in this machine's secret store,
  * never in settings.
  */
-import { SpeechError, type CloudSpeechVoiceProvider } from "@t3tools/contracts";
+import { SpeechError, type CloudSpeechVoiceProvider } from "@t3tools/contracts/speech";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
-import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import { cloudVoiceRequest } from "@t3tools/shared/cloudVoiceRequest";
 import { CLOUD_VOICE_PROVIDERS, decodeCloudAudio, type CloudAudio } from "./cloudVoiceProviders.ts";

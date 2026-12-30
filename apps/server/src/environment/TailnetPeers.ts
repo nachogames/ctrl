@@ -1,4 +1,5 @@
-import { EnvironmentId, type TailnetPeerEnvironment } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { TailnetPeerEnvironment } from "@t3tools/contracts/tailnet";
 import { readT3EnvironmentId } from "@t3tools/tailscale";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
@@ -7,7 +8,7 @@ import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { HttpClient } from "effect/http";
+import * as HttpClient from "effect/http/HttpClient";
 
 import * as ServerConfig from "../config.ts";
 import * as TailscaleHost from "../tailscale/TailscaleHost.ts";

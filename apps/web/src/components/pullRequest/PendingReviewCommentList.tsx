@@ -1,10 +1,6 @@
-import {
-  isViewerSource,
-  type EnvironmentId,
-  type PullRequestRef,
-  type PullRequestReviewPosition,
-  type ReviewSourceComment,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { PullRequestRef, PullRequestReviewPosition } from "@t3tools/contracts/pullRequest";
+import { isViewerSource, type ReviewSourceComment } from "@t3tools/contracts/reviewSession";
 import { ExternalLinkIcon, XIcon } from "lucide-react";
 import { part, plural, useGT } from "gt-react";
 

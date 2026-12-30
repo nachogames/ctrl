@@ -1,4 +1,4 @@
-import type { IssueInvolvement, IssueListState } from "@t3tools/contracts";
+import type { IssueInvolvement, IssueListState } from "@t3tools/contracts/issue";
 import { msg } from "gt-react";
 import {
   AtSignIcon,

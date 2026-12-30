@@ -1,4 +1,4 @@
-import type { AppIcon } from "@t3tools/contracts";
+import type { AppIcon } from "@t3tools/contracts/settings";
 import { requireOptionalNativeModule } from "expo";
 
 interface CtrlAppIconModule {

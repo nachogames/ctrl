@@ -1,8 +1,6 @@
-import {
-  OrchestratorMcpFailure,
-  type ReviewSessionId,
-  type ReviewSessionError,
-} from "@t3tools/contracts";
+import type { ReviewSessionId } from "@t3tools/contracts/baseSchemas";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import type { ReviewSessionError } from "@t3tools/contracts/reviewSession";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import {
   REVIEW_WRITING_STYLE_PRESETS,

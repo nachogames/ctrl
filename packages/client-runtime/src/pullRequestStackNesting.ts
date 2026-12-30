@@ -1,4 +1,4 @@
-import type { PullRequestStackMembership } from "@t3tools/contracts";
+import type { PullRequestStackMembership } from "@t3tools/contracts/pullRequest";
 
 export interface StackablePullRequestEntry {
   readonly environmentId: string;

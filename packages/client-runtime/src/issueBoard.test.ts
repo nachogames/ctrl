@@ -1,4 +1,5 @@
-import type { EnvironmentId, IssueState, IssueTrackerKind, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { IssueState, IssueTrackerKind } from "@t3tools/contracts/issue";
 import { describe, expect, it } from "vite-plus/test";
 
 import { issueBoard } from "./issueBoard.ts";

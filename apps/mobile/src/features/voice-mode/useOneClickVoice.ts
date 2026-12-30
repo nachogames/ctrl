@@ -9,7 +9,7 @@ import {
   voiceAfterFirstTurnStatus,
   type VoiceModePhase,
 } from "@t3tools/client-runtime/voice-mode";
-import { MessageId, type EnvironmentId, type ThreadId } from "@t3tools/contracts";
+import { MessageId, type EnvironmentId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import { msg, useMessages } from "gt-react-native";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Alert } from "react-native";

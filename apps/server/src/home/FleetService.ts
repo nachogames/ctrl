@@ -3,19 +3,17 @@
  * organizing any thread and answering any request, approvals included. It runs
  * only here; on a linked machine Home acts as any linked agent. No deletes.
  */
-import {
-  CommandId,
-  type FleetActor,
-  type FleetInput,
-  type FleetInvokeInput,
-  type FleetOperation,
-  type FleetResult,
-  ProviderRequestKind,
-  type ProjectId,
-  type OrchestrationV2Command,
-  OrchestratorMcpFailure,
-  ThreadId,
-} from "@t3tools/contracts";
+import { CommandId, type ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type {
+  FleetActor,
+  FleetInput,
+  FleetInvokeInput,
+  FleetOperation,
+  FleetResult,
+} from "@t3tools/contracts/home";
+import type { OrchestrationV2Command } from "@t3tools/contracts/orchestrationV2";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import { ProviderRequestKind } from "@t3tools/contracts/providerPolicy";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";

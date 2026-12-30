@@ -12,24 +12,25 @@ import {
   reviewProgress,
   suggestedReviewVerdict,
 } from "@t3tools/client-runtime/state/review-sessions";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type {
+  PullRequestCheck,
+  PullRequestRef,
+  PullRequestReviewDecision,
+} from "@t3tools/contracts/pullRequest";
 import {
   isReviewOverview,
   latestViewerReview,
   reReviewReason,
   reviewRole,
   isViewerSource,
-  type EnvironmentId,
-  type PullRequestCheck,
-  type PullRequestRef,
-  type PullRequestReviewDecision,
   type ReviewDecision,
   type ReviewItem,
   type ReviewPendingChoice,
   type ReviewPostAs,
   type ReviewSessionSnapshot,
-  type ScopedThreadRef,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/reviewSession";
 import { part, plural, T, useGT, useMessages } from "gt-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 

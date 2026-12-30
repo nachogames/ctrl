@@ -2,11 +2,13 @@ import {
   AuthEnvironmentMaintainScope,
   AuthOrchestrationReadScope,
   AuthProvidersManageScope,
-  type CursorMcpFolderInput,
-  type CursorMcpServer,
-  type CursorMcpStatusResult,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type {
+  CursorMcpFolderInput,
+  CursorMcpServer,
+  CursorMcpStatusResult,
+} from "@t3tools/contracts/cursorMcp";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,

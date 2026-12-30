@@ -1,13 +1,15 @@
-import {
-  AuthProvidersManageScope,
-  type EnvironmentId,
-  type ProviderDisabledInventory,
-  type ProviderDriverKind,
-  type ProviderInstanceId,
-  type ProviderInventoryItem,
-  type ProviderInventoryKind,
-  type ProviderInventorySection as InventorySection,
-} from "@t3tools/contracts";
+import { AuthProvidersManageScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type {
+  ProviderDisabledInventory,
+  ProviderDriverKind,
+  ProviderInstanceId,
+  ProviderInventoryKind,
+} from "@t3tools/contracts/providerInstance";
+import type {
+  ProviderInventoryItem,
+  ProviderInventorySection as InventorySection,
+} from "@t3tools/contracts/providerInventory";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { ExternalLinkIcon } from "lucide-react";
 import { useState } from "react";

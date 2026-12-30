@@ -3,7 +3,7 @@ import type {
   ReviewPendingRequest,
   ReviewSessionSnapshot,
   ReviewSource,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/reviewSession";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

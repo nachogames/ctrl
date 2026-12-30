@@ -1,10 +1,10 @@
 import { useAtomValue } from "@effect/atom-react";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   DEFAULT_HOME_SETTINGS,
-  type EnvironmentId,
   type HomeSettings,
   type HomeWatchEvent,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/home";
 import { useEffect, useRef, useState } from "react";
 
 import { isElectron } from "../../env";

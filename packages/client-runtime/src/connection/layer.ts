@@ -121,8 +121,9 @@ const wakeBackedOffDiscoveredEnvironments = Effect.fn(
 
 /**
  * Saves every compatible environment the T3 Connect account lists, so a signed-in client
- * connects to all of them. Each state carries the relay generation captured when its refresh
- * started, so a listing queued across sign-out cannot re-adopt old environments.
+ * connects to all of them, and drops the T3 Connect routes of those it no longer lists. Each state
+ * carries the relay generation captured when its refresh started, so a listing queued across
+ * sign-out changes nothing.
  */
 const adoptDiscoveredEnvironments = Effect.fn("connection.adoptDiscoveredEnvironments")(
   function* () {
@@ -142,6 +143,7 @@ const adoptDiscoveredEnvironments = Effect.fn("connection.adoptDiscoveredEnviron
           }
           const generation = current.relayGeneration;
           if (!current.listed || generation === undefined) return;
+          yield* registry.dropUnlisted(current.environments, { adopt: generation });
           const saved = yield* SubscriptionRef.get(registry.entries);
           for (const { environment, availability, status } of current.environments.values()) {
             const environmentId = environment.environmentId;
@@ -184,16 +186,19 @@ export type ConnectionLayerOptions = RpcSession.RpcSessionOptions &
   };
 
 export function layerWithOptions(options: ConnectionLayerOptions) {
+  const layerRouteOrder = Layer.succeed(
+    ConnectionDriver.ConnectionRouteOrder,
+    options.routeOrder ?? "responsive",
+  );
   const layerDriver = ConnectionDriver.layer.pipe(
     Layer.provide(
-      Layer.mergeAll(
-        ConnectionResolver.layer,
-        RpcSession.layer(options),
-        Layer.succeed(ConnectionDriver.ConnectionRouteOrder, options.routeOrder ?? "responsive"),
-      ),
+      Layer.mergeAll(ConnectionResolver.layer, RpcSession.layer(options), layerRouteOrder),
     ),
   );
-  const layerRegistry = EnvironmentRegistry.layer.pipe(Layer.provide(layerDriver));
+  // Ctrl: supervisors read the route order too, so a saved order (Android) leads every connect.
+  const layerRegistry = EnvironmentRegistry.layer.pipe(
+    Layer.provide(Layer.merge(layerDriver, layerRouteOrder)),
+  );
   const layerOnboarding = ConnectionOnboarding.layer.pipe(Layer.provide(layerRegistry));
   const layerDiscovery = Layer.effect(
     RelayEnvironmentDiscovery.RelayEnvironmentDiscovery,

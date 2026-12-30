@@ -15,7 +15,7 @@ import {
   type ReviewItem,
   type ReviewPostAs,
   type ReviewRoundState,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/reviewSession";
 import { msg, T, useGT, useMessages, type M } from "gt-react-native";
 import { memo } from "react";
 import { Pressable, View } from "react-native";

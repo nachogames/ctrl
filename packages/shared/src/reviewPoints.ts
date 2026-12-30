@@ -1,1 +1,1 @@
-export { isOpenReviewPoint, sourceNeedsTriage } from "@t3tools/contracts";
+export { isOpenReviewPoint, sourceNeedsTriage } from "@t3tools/contracts/reviewSession";

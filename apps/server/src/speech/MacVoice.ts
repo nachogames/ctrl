@@ -4,7 +4,7 @@
  * in System Settings → Accessibility → Spoken Content. One helper stays running
  * while the voice is loaded, because starting it costs most of a second.
  */
-import { SpeechError } from "@t3tools/contracts";
+import { SpeechError } from "@t3tools/contracts/speech";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
@@ -18,7 +18,8 @@ import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as Ndjson from "effect/encoding/Ndjson";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import * as ChildProcess from "effect/process/ChildProcess";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import { resolveHelperBinary } from "../dictation/AppleSpeech.ts";
 import type { Voice } from "./SpeechSynthesizer.ts";
 

@@ -1,16 +1,14 @@
 import { describe, expect, it } from "@effect/vitest";
-import {
-  DEFAULT_SERVER_SETTINGS,
-  type DiscoveredLocalServer,
-  type OrchestrationThreadGroupShell,
-  type OrchestrationV2ThreadShell,
-  ProjectId,
-  ThreadGroupId,
-  ThreadId,
-  type ProjectScript,
-  type TerminalSummary,
-  type ThreadGroupRunningResource,
-} from "@t3tools/contracts";
+import { ProjectId, ThreadGroupId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
+import type { DiscoveredLocalServer } from "@t3tools/contracts/preview";
+import type { ProjectScript } from "@t3tools/contracts/project";
+import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
+import type { TerminalSummary } from "@t3tools/contracts/terminal";
+import type {
+  OrchestrationThreadGroupShell,
+  ThreadGroupRunningResource,
+} from "@t3tools/contracts/threadGroup";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

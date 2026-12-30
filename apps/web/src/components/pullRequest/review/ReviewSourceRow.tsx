@@ -4,13 +4,12 @@ import {
   reviewSourceStateLabel,
   reviewSourceTitle,
 } from "@t3tools/client-runtime/state/review-sessions";
+import type { EnvironmentId, ReviewSessionId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   ReviewItemSource,
-  ReviewSessionId,
   ReviewSource,
   ReviewSourceComment,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/reviewSession";
 import { T, useGT, useMessages } from "gt-react";
 import { BotIcon, ChevronRightIcon, CircleXIcon, LaptopIcon, RefreshCwIcon } from "lucide-react";
 import { memo, useState } from "react";

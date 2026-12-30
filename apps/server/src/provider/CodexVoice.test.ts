@@ -1,6 +1,6 @@
 import * as NodeAssert from "node:assert/strict";
 
-import type { ProviderVoiceSessionEvent } from "@t3tools/contracts";
+import type { ProviderVoiceSessionEvent } from "@t3tools/contracts/provider";
 import { describe, it } from "@effect/vitest";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

@@ -2,15 +2,15 @@
  * Sends agent alerts straight to APNs and FCM for phones not signed in to T3 Connect.
  * Credentials are files in `<stateDir>/push/` (docs/user/mobile-notifications.md).
  */
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   type DirectPushAlertKind,
   type DirectPushDeviceRegistration,
   DirectPushDeviceRegistration as DirectPushDeviceRegistrationSchema,
   type DirectPushStatus,
-  type OrchestrationV2DomainEvent,
-  type ThreadId,
   type PushRelayMessage,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/directPush";
+import type { OrchestrationV2DomainEvent } from "@t3tools/contracts/orchestrationV2";
 import {
   type AgentAwarenessPhase,
   type AgentAwarenessState,

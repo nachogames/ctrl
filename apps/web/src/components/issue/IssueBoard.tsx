@@ -16,7 +16,7 @@ import {
 } from "@t3tools/client-runtime/issue-board";
 import type { EnvironmentIssueEntry } from "@t3tools/client-runtime/issue-list";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { FlagIcon } from "lucide-react";
 import { Fragment, useState } from "react";

@@ -1,5 +1,5 @@
-import type { EnvironmentId } from "@t3tools/contracts";
-import type { ServerClientSessionRecord } from "~/environments/primary";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { AccessClientSession } from "@t3tools/client-runtime/environment-access";
 import { useNowSecond } from "../../hooks/useNowSecond";
 import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { Button } from "../ui/button";
@@ -29,8 +29,8 @@ export interface AgentsOnMachine {
 
 /** The machine's own sign-in on this one, when it is connected both ways. */
 export interface MachineSignedInHere {
-  readonly session: ServerClientSessionRecord;
-  readonly onSignOut: (sessionId: ServerClientSessionRecord["sessionId"]) => Promise<void>;
+  readonly session: AccessClientSession;
+  readonly onSignOut: (sessionId: AccessClientSession["sessionId"]) => Promise<void>;
 }
 
 /** The two things another machine is used for, each its own labeled switch. */
