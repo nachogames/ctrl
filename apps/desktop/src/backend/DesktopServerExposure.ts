@@ -287,7 +287,7 @@ export interface DesktopServerExposureBackendConfig {
   readonly tailscaleServeEnabled: boolean;
   readonly tailscaleServePort: number;
   readonly tailscaleSignInEnabled: boolean;
-  /** Sign-in on with Network access off: listen on every interface, accept only tailnet peers. */
+  /** Sign-in on with Network access off: the server listens on loopback and tailnet addresses only. */
   readonly tailscaleOnly: boolean;
 }
 
@@ -392,7 +392,7 @@ function runtimeStateFromResolvedExposure(input: {
   readonly port: number;
 }): RuntimeState {
   // Other tailnet devices sign in at the tailnet address, so a local-only backend
-  // listens on every interface and the server accepts only loopback and tailnet peers.
+  // asks for a wildcard bind, which the server narrows to loopback and its tailnet addresses.
   const tailscaleOnly =
     input.settings.tailscaleSignInEnabled && input.exposure.mode === "local-only";
   return {

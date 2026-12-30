@@ -52,6 +52,7 @@ import {
   keepIdleConnections,
   rejectRequestsUntilServing,
 } from "./httpResponseErrorGuard.ts";
+import { isWildcardHost } from "@t3tools/shared/hostClassification";
 import { claimLoopback, needsLoopbackClaim } from "./loopbackClaim.ts";
 import * as Ws from "./ws.ts";
 import * as AgentScopeLive from "./process/agentScope.ts";
@@ -475,6 +476,8 @@ const layerHttpServer = Layer.unwrap(
       privateNetworkOnly: config.privateNetworkOnly,
     });
     yield* ManagedLimits.closeTailscaleServeTo(policy, { host: bindHost, port: config.port });
+    // Ctrl: Tailscale sign-in serves loopback here; DirectEndpoints opens each tailnet address.
+    const listenHost = config.tailscaleOnly && isWildcardHost(bindHost) ? "127.0.0.1" : bindHost;
     const clock = yield* Clock.Clock;
     const runSync = Effect.runSyncWith(yield* Effect.context<never>());
     let httpServer: NodeHttp.Server | undefined;
@@ -502,7 +505,7 @@ const layerHttpServer = Layer.unwrap(
         return server;
       },
       {
-        host: bindHost,
+        host: listenHost,
         port: config.port,
         gracefulShutdownTimeout: HTTP_PREEMPTIVE_SHUTDOWN_GRACE_MS,
         // Context takeover stays enabled (ws default) so the compression
@@ -512,7 +515,7 @@ const layerHttpServer = Layer.unwrap(
         websocket: { perMessageDeflate: true },
       },
     );
-    const layerServe = needsLoopbackClaim(yield* HostProcess.Platform, bindHost)
+    const layerServe = needsLoopbackClaim(yield* HostProcess.Platform, listenHost)
       ? Layer.effectDiscard(Effect.suspend(() => claimLoopback(httpServer!))).pipe(
           Layer.provideMerge(layerListen),
         )
