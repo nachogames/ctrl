@@ -1,28 +1,12 @@
 # Grok Build
 
-Run Grok Build locally in T3 Code through the bundled Cursor SDK.
+Install Node.js 22.13+ on the host. In **Settings → Providers → Grok Build** sign in with a paid plan or choose **Use API key**. Switching accounts or signing out stops running threads. A configured key overrides browser login.
 
-## Prerequisites and sign-in
-
-- **Node.js 22.13+** on the environment's machine.
-- A **paid Grok Build plan** via browser sign-in or an API key.
-- Open **Settings → Providers → Grok Build** and choose **Sign in** (works on remote environments and configured mobile instances too), or **Use API key**.
-
-Each Grok Build instance keeps its own login separate from the desktop app and CLI. An API key replaces browser sign-in until you remove it. **Switch account** or **Sign out** stops running threads for that instance while keeping history (to revoke a key early, delete it in your account dashboard).
-
-## Upgrading
-
-Existing Cursor SDK threads, provider settings, and sign-in carry over. If you configure T3 Code with provider IDs, Grok Build still uses `cursor`. The SDK still uses `CURSOR_API_KEY` and the CLI still accepts `agent` commands.
-
-Threads from the retired Grok Build ACP integration remain readable in T3 Code. To continue work, choose Grok Build or another provider. T3 Code can carry conversation context forward, while the new provider starts its own session. Set up Grok Build sign-in if you previously used the Grok CLI or `XAI_API_KEY` with the ACP integration.
+Existing Cursor SDK settings and threads carry over. The provider ID remains `cursor` and uses `CURSOR_API_KEY`. Retired Grok ACP threads stay readable. Sign in again to continue in a fresh session.
 
 ## Capabilities and limits
 
-- Supports streaming text, reasoning, tool activity, plans, image attachments, mid-turn text steering (steers with attachments or mode changes restart the run), and **Edit from here** / checkpoint rewind (rewinding to the first message starts a fresh session).
-- **Subagents**: `task` subagents appear as read-only child threads; message the parent thread to interact.
-- **Forking**: Uses a [portable handoff](./portable-handoffs.md) into a fresh Grok Build session.
-- **Cloud agents**: Not yet supported—runs operate locally in your T3 Code workspace.
-- **Permissions**: **Full access** disables the SDK's sandbox; restricted modes enable it. On Windows, the Cursor SDK has no filesystem sandbox, so **Auto** and **Supervised** run without filesystem isolation when the SDK's Auto-review is enabled, while **Auto-accept edits** cannot start on Windows.
+Text can steer a turn. Attachments or mode changes restart it. Full access disables the sandbox. Windows has no filesystem sandbox. Auto-accept edits can't start there.
 
 ## Sandbox blocked on Ubuntu
 
@@ -42,7 +26,7 @@ Ubuntu 23.10 and later use AppArmor to block the sandbox that restricted modes n
 2. Load it: `sudo apparmor_parser -r /etc/apparmor.d/t3-cursor-sandbox`
 3. Restart T3 Code. Until then, turns keep failing.
 
-The profile keeps working after T3 Code updates and leaves Ubuntu's restriction on for other programs. It matches by path, so any program saved at a matching path is allowed too. To avoid the setup, use **Full access**, which runs without the sandbox.
+The profile keeps working after T3 Code updates and leaves Ubuntu's restriction on for other programs. It matches by path, so any program saved at a matching path is allowed too.
 
 ## MCP servers and plugins
 
@@ -57,3 +41,19 @@ agent mcp login <server>
 The Grok CLI also installs a command named `agent`, which has no `mcp login`. If both are installed, run `which -a agent` and call the Cursor Agent CLI by its full path (the installer puts it in `~/.local/bin`), for example `~/.local/bin/agent mcp login <server>`.
 
 After adding or changing skills, plugins, or MCP logins, run **Restart agent session** from the command palette.
+
+### Sign in from a thread
+
+Manage user-level servers in **Settings → Providers → Grok Build → MCP servers**. Status and sign-in use the Cursor Agent CLI on the host. Sign-ins are saved per folder, so each project and worktree signs in separately: open the **MCP** tab on a thread's composer and choose **Sign in**. The browser opens on the host. Open threads pick up the sign-in on their next message.
+
+Turn on **Share MCP sign-ins across folders** to sign in once for servers in `~/.cursor/mcp.json`. A folder's own sign-in is never replaced, and servers from a project's `.cursor/mcp.json` still sign in per folder. If a server shows **Restart to use**, choose **Restart** in the MCP tab. This interrupts running turns.
+
+### Approve MCP calls
+
+Turn on **Ask before MCP tools outside your allowlist** in **Settings → Providers → Grok Build** to get an approval card (**Allow**, **Allow for this chat**, **Deny**) for any MCP call your Cursor app allowlist doesn't cover, even in Full access. Add your own rules, including deny rules, to `~/.cursor/cli-config.json`:
+
+```json
+{ "permissions": { "allow": ["Mcp(ember:*)"], "deny": ["Mcp(linear:delete_*)"] } }
+```
+
+The setting adds a hook to `~/.cursor/hooks.json` and removes it when turned off. If the hook can't be installed, for example because the file has comments, Grok Build threads won't start until you fix it. Not supported on Windows.

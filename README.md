@@ -47,7 +47,7 @@ Connect several computers and the sidebar can show one machine's chats at a time
 
   <img src="assets/readme/app-icon.png" alt="The app icon picker" width="600">
 
-- Phone alerts sent directly from your server through Ctrl's push relay, with no T3 Connect. See [Mobile notifications](./docs/user/mobile-notifications.md).
+- Phone alerts sent directly from your server through Ctrl's push relay, with no T3 Connect. See [Mobile notifications](./docs/user/remote-access.md#server-notifications-without-t3-connect).
 - Signed desktop builds that update themselves, and Android updates over the air.
 
 ## Installation
@@ -96,17 +96,7 @@ To try it once without installing, run `npx t3@latest`. It offers to install the
 
 #### Desktop app
 
-[Download T3 Code](https://t3.codes/download) for macOS, Windows, or Linux. You can also use a package manager:
-
-| Platform       | Command                                                              |
-| -------------- | -------------------------------------------------------------------- |
-| macOS          | `brew install --cask t3-code`                                        |
-| Windows        | `winget install T3Tools.T3Code` or `scoop install extras/t3code`     |
-| Arch Linux     | `yay -S t3code-bin`                                                  |
-| Nix            | `nix profile add github:NixOS/nixpkgs/nixos-unstable#t3code`         |
-| Debian, Ubuntu | `.deb` from [Releases](https://github.com/pingdotgg/t3code/releases) |
-
-[Install T3 Code](./docs/user/install.md) covers nightly builds, AppImage, WSL, and NixOS.
+[Download T3 Code](https://t3.codes/download) for macOS, Windows, or Linux. See [package managers, WSL and AppImage](./docs/user/install.md#desktop-app).
 
 #### Phone
 
@@ -120,7 +110,7 @@ Ctrl's own features:
 
 - [Chat groups and the sidebar](./docs/user/thread-sidebar.md)
 - [PR reviews in the Review tab](./docs/user/source-control.md#conversational-pr-reviews)
-- [Mobile notifications and the push relay](./docs/user/mobile-notifications.md)
+- [Mobile notifications and the push relay](./docs/user/remote-access.md#server-notifications-without-t3-connect)
 
 Inherited from T3 Code:
 

@@ -219,6 +219,9 @@ export const loopbackUrlHostForAddress = (address: NetAddress.InetAddress): stri
 const normalizeHost = (host: string): string =>
   host.startsWith("[") && host.endsWith("]") ? host.slice(1, -1) : host;
 
+const isLinkLocalAddress = (address: string): boolean =>
+  address.startsWith("169.254.") || /^fe[89ab][\da-f]:/iu.test(address);
+
 // A startup URL names the address the server bound; `localhost` can resolve to the other
 // address family, where this server is not listening.
 const loopbackAddressFor = (host: string | undefined): string =>
@@ -263,10 +266,11 @@ const resolveHeadlessConnectionHost = (
         (isPrivateNetworkAddress(entry.address) &&
           !(platform === "win32" && WINDOWS_HOST_ADAPTER_MAC.test(entry.mac)))),
   );
-  // Proxy TUN adapters use 198.18.0.0/15 for fake-IP routing; use one only when nothing else is
-  // external, since falling back to loopback would point the scanning device at itself.
+  // Proxy TUN adapters use 198.18.0.0/15 for fake-IP routing and link-local addresses do not route
+  // off the link; use one only when nothing else is external, since falling back to loopback would
+  // point the scanning device at itself.
   const routableIpv4Entries = eligibleIpv4Entries.filter(
-    (entry) => !isBenchmarkingAddressHost(entry.address),
+    (entry) => !isBenchmarkingAddressHost(entry.address) && !isLinkLocalAddress(entry.address),
   );
   const externalIpv4Entries =
     routableIpv4Entries.length > 0 ? routableIpv4Entries : eligibleIpv4Entries;
@@ -282,9 +286,13 @@ const resolveHeadlessConnectionHost = (
     return loopbackAddressFor(host);
   }
 
-  const externalIpv6 = interfaceEntries.find(
+  const externalIpv6Entries = interfaceEntries.filter(
     (entry) => !entry.internal && isIpv6Family(entry.family),
   );
+  // A browser cannot open an fe80 URL without its zone.
+  const externalIpv6 =
+    externalIpv6Entries.find((entry) => !isLinkLocalAddress(entry.address)) ??
+    externalIpv6Entries[0];
   return externalIpv6 ? normalizeHost(externalIpv6.address) : loopbackAddressFor(host);
 };
 
