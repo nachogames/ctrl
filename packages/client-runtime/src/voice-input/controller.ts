@@ -261,7 +261,12 @@ export function resolveTranscriptCommit(
   // lands. Capitalize at a draft, line, or sentence start; mid-sentence drop the
   // leading capital (English only) unless the word is "I" or has other capitals
   // ("iOS"). Drop a final period when the sentence goes on.
-  const atSentenceStart = /(^|[.!?]\s*|\n\s*)$/.test(text.slice(0, start));
+  const boundary =
+    isEmptySelection && end === text.length && captured.appendBoundary?.(text, replacement);
+  // A new line after a fence or rule, or the first word of a bare list item, starts a sentence.
+  const atSentenceStart =
+    boundary === "line" ||
+    /(^|[.!?]\s*|\n\s*|(^|\n)\s*([-*+]|\d+[.)]))$/.test(text.slice(0, start));
   const firstWord = /^\S+/.exec(replacement)?.[0] ?? "";
   let insertion = replacement;
   if (atSentenceStart) {
@@ -275,8 +280,6 @@ export function resolveTranscriptCommit(
   if (/^\s*\p{Ll}/u.test(text.slice(end))) {
     insertion = insertion.replace(/[.!?]$/u, "");
   }
-  const boundary =
-    isEmptySelection && end === text.length && captured.appendBoundary?.(text, replacement);
   if (boundary === "line") {
     insertion = `\n${insertion}`;
   } else if (boundary === "space") {
