@@ -22,6 +22,15 @@ Each channel has one Icon Composer project per keycap design. `app-icon.icon` is
 
 Do not edit the generated PNG or ICO files directly.
 
+The desktop app also ships `nightly/Assets.car` or `prod/Assets.car`, which macOS 26 and newer use instead of the `.icns`. After changing an Icon Composer project, recompile its catalog with Xcode 26 or newer (shown for `nightly`):
+
+```sh
+xcrun actool assets/nightly/app-icon.icon --compile assets/nightly --app-icon app-icon \
+  --output-partial-info-plist /dev/null --target-device mac --platform macosx \
+  --minimum-deployment-target 26.0
+rm assets/nightly/app-icon.icns
+```
+
 ## Android launcher and splash artwork
 
 Android masks the central 72dp of a 108dp adaptive canvas, and the Android 12+ splash screen masks

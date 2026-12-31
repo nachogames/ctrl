@@ -93,6 +93,7 @@ export const environmentThreadShells = createEnvironmentThreadShellAtoms({
   snapshotAtom: threadEnvironment.snapshotAtom,
   shellStateAtom: environmentShell.stateValueAtom,
   threadFamilyAtom: threadFamilies.familyAtom,
+  subagentsSourceAtom: environmentThreadDetails.subagentsSourceAtom,
   hiddenThreadTagsAtom: serverEnvironment.hiddenThreadTagsAtom,
   // Ctrl's web sidebar draws its own chat groups, never upstream's, so it ignores their `group`.
   threadGroupsEnabledAtom: () => THREAD_GROUPS_OFF,
